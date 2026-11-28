@@ -1,0 +1,706 @@
+# 第 04 章　自动对焦与成像控制
+
+回到窗边人像：面部在近处，窗外建筑在远处，人物还可能轻微移动。相机已经测得几个镜头位置上的清晰度，下一步应该向哪里移动？如果上一帧变得更清楚，是镜头找到了正确位置，还是曝光提高了、锐化增强了、测量区域换到了窗框？如果发出新位置命令后立刻读到高分，又能否把它归给这个新位置？本章从这些问题出发，把自动对焦（autofocus，AF）组织成“观测 → 决策 → 执行 → 等待 → 再观测”的闭环。
+
+**学习目标**
+
+完成本章后，你应能够：
+
+1. 解释对比度检测与相位检测提供的不同观测，说明清晰度分数、相位误差与真实合焦之间的条件。
+2. 为给定对焦位置栈设计全扫描或粗细搜索，记录读取顺序、测量次数、停止条件与失败回退。
+3. 根据图像、位置和时序记录诊断弱纹理、多深度、运动或执行延迟造成的对焦问题，提出能区分候选原因的检查。
+
+先修内容为 CH02 的成像模糊与传感器概念、CH03 的数据域和局部处理。基础部分只要求数组运算与函数曲线，不要求控制理论或驱动开发。理论建议 90 分钟，L04 为课后约 2 小时。所有位置曲线、模糊参数和控制阈值均为教学构造；位置索引 0—8 既不是毫米、屈光度，也不是某款手机的马达码。设备观察作为能力核验后的选做任务，学生与教师材料分开维护。
+
+## 4.1 成像模糊与清晰度指标
+
+### 4.1.1 失焦、运动与处理后的边缘
+
+CH02 的薄透镜模型说明：针对一个物距设置像距时，另一物距的点可能在传感器上形成弥散圆。调整镜头组位置，会改变哪些深度的点接近理想像面。对焦的目标因此必须包含主体：让面部合焦，与让窗外建筑合焦，是两项不同任务。镜头位置只是一项控制量，不能消除所有成像模糊。
+
+运动模糊由曝光期间的相对运动产生。即使光学焦点正确，移动的人物轮廓也可能沿运动方向拖开；缩短曝光或减少相对运动会改变它，单纯移动镜头未必有效。CH03 的平滑可能削弱边缘，反锐化则可能制造过冲和亮边。这些处理差异也会改变“看起来锐不锐”，但没有增加同一次曝光中真正采集到的空间信息。
+
+先观察局部剖面，再列原因。例如，从窄边缘变成宽过渡可以来自失焦、运动、平滑或缩放；出现边缘两侧的亮暗带可能与锐化有关。若只拿最终 JPEG 比较，不知道曝光、处理和缩放是否相同，不能把差异唯一归因于 AF。后面的实验先固定这些因素，用可重建图像建立一个可检查的观测接口。
+
+```mermaid
+flowchart LR
+    S["主体与固定 ROI"] --> I["规定数据域的图像"]
+    I --> O["清晰度或相位观测"]
+    O --> D["候选、置信度与停止决策"]
+    D --> C["位置命令"]
+    C --> A["执行器运动"]
+    A --> W["等待稳定与帧配对"]
+    W --> I
+    M["曝光、增益、处理、场景变化"] -.-> I
+    W -.-> O
+```
+
+*图 4-1　教学 AF 闭环。位置命令和有效观测之间有执行与等待，干扰因素也能改变图像。*
+
+### 4.1.2 固定域和 ROI 的清晰度统计
+
+本章先在归一化线性亮度数组上计算相邻差分。对长度为 n 的一维数组 x，只使用内部相邻元素，不补零，也不把末尾与开头相连：
+
+<!-- equation-source
+$$
+F(x)=\frac{1}{n-1}\sum_{i=0}^{n-2}(x_{i+1}-x_i)^2\tag{4-1}
+$$
+-->
+![式（4-1）](../figures/equations/ch04-4-1.svg)
+
+它是梯度能量的平均值，反映相邻样本变化的强弱。若 x 无量纲，F 也是无量纲；若 x 使用 DN，F 的尺度为 DN²。换了归一化尺度，分数也会变，不能把两种尺度的阈值直接互换。
+
+二维统计使用矩形感兴趣区域（region of interest，ROI）内部的水平和垂直相邻对。设 E 为所有这样的相邻对集合，每对只计一次：
+
+<!-- equation-source
+$$
+F_\Omega=\frac{1}{\lvert E\rvert}\sum_{(u,v)\in E}(x(v)-x(u))^2\tag{4-2}
+$$
+-->
+![式（4-2）](../figures/equations/ch04-4-2.svg)
+
+ROI 采用左闭右开的坐标范围，坐标从 0 开始；只在区域内部形成差分，不跨 ROI 边界。h×w 的矩形共有 h(w−1)+(h−1)w 对。L04 的 16×16 ROI 有 480 对，水平、垂直各 240 对。这样冻结边界，是为了避免另一次实现通过补零或多计边界得到不同分数。
+
+**算例 4-1：同一阶跃的两种过渡。** 清晰数组 [0,0,1] 的相邻差为 [0,1]，F=0.5；扩散后的 [0,0.5,1] 的相邻差为 [0.5,0.5]，F=0.25。此例在相同尺度、相同区域和相同边缘幅度下，较宽过渡的分数较低。它支持本次局部比较，不能证明所有自然图像的分数都随失焦严格下降。
+
+### 4.1.3 噪声、纹理与锐化的混淆
+
+**算例 4-2：平坦区也能得到高分。** [0.5,0.5,0.5] 的 F=0；加入交替扰动后变为 [0.4,0.6,0.4]，F=0.04。这里没有任何新的主体边缘，分数完全来自扰动。若每个样本加独立零均值噪声，方差为 σ²，则每个差分中的噪声方差为 2σ²；交叉项期望为零时，有：
+
+<!-- equation-source
+$$
+\mathbb{E}[F(x+e)]=F(x)+2\sigma^2\tag{4-3}
+$$
+-->
+![式（4-3）](../figures/equations/ch04-4-3.svg)
+
+这一期望式要求相邻噪声独立、方差相同，不直接适用于经降噪形成的相关噪声。有限区域中的实际分数仍会波动。因此，分数上升可能是边缘增强，也可能是噪声增加。曝光、模拟增益或处理改变时，先检查这些条件，再解释焦点变化。
+
+**算例 4-3：过冲提高了代理分数。** 把 [0,0,1] 改为处理后的 [0,−0.25,1.25]，F=(0.0625+2.25)/2=1.15625，高于原来的 0.5。若之后裁剪回 [0,1]，这个三点例子的结果又回到 [0,0,1]。所以，在哪个阶段测分数也属于实验契约；不能把未裁剪锐化输出与另一张最终图混用。
+
+纹理还决定分数尺度。棋盘格、窗框、皮肤区域即使都准确合焦，梯度分数也可能不同。不能因为窗框得分高，就宣布窗框比面部更适合作为主体。对于没有足够变化的平坦区域，应允许“观测不足”，而不是强行在几乎相同的分数中挑出唯一合焦位置。
+
+**课堂练习 E01：分数与模糊。** 计算 [0,0,1]、[0,0.5,1]、[0.4,0.6,0.4] 的 F。分别说明，分数差异可以支持什么解释，还缺少哪些固定条件；若给第三个数组贴上“最清楚”的标签，会犯什么错误？
+
+## 4.2 对比度检测及粗细搜索
+
+### 4.2.1 从分数曲线到 CDAF
+
+对比度检测自动对焦（contrast-detection autofocus，CDAF）比较不同位置的图像统计，通过搜索提出候选。单个分数通常不包含移动方向；需要比较多个位置，或使用此前有效观测建立局部趋势。它得到的是“当前任务、当前 ROI、当前分数定义下的候选”，不是不依赖条件的真实物距答案。
+
+下面使用议程规定的离散位置和分数。一个位置对应一次已稳定、已正确配对的观测；先不加入噪声。
+
+| 位置索引 p | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| 单峰分数 | 2 | 5 | 9 | 16 | 25 | 18 | 10 | 6 | 3 |
+| 平台分数 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| 双峰反例分数 | 2 | 22 | 12 | 10 | 18 | 15 | 14 | 8 | 2 |
+
+*图 4-2　用离散曲线表展示单峰、平台和双峰。三行是教学输入，分数单位为约定的任意尺度；不能与 L04 图像梯度的绝对数值直接比较。*
+
+“单峰”在这里表示：沿离散位置走向唯一最大值时分数严格增加，离开后严格减少。现实中的平台、噪声和不同深度会破坏这一条件。搜索设计应先声明何时可以利用单峰条件，再把违反条件的输入纳入失败诊断。
+
+### 4.2.2 全扫描基线
+
+全扫描按 0、1、2、3、4、5、6、7、8 读取，每次更新当前最佳候选。并列时本章按较小位置索引选一个暂存值，同时保留并列信息；这一规则只是让结果可复现，不把并列转化成唯一焦点。完整离散区间读完后，可以确定该区间内的分数最大值；区间之外没有测过的位置不在这一结论内。
+
+**算例 4-4：九次观测的基线。** 单峰曲线的候选依次为 0、1、2、3、4、4、4、4、4，最后是 p=4、F=25。搜索用了 9 次有效观测、9 个独立位置。最后测量位置是 8，最佳候选是 4；实际执行时还需把镜头返回候选并确认。这一步不属于 H02 的九次搜索读取，L04 会另列确认读取和返回等待。
+
+全扫描既提供算法基线，也能帮助发现曲线形状。但“扫过所有位置”仍不能保证主体正确：若 ROI 包含更有纹理的背景，全扫描可能非常可靠地找到背景的分数峰。它消除了漏读离散位置这一种不确定性，没有消除任务和观测定义的错误。
+
+### 4.2.3 粗扫描与局部细化
+
+粗细法先读偶数位置 0、2、4、6、8，再读取最佳粗候选两侧尚未测过的相邻位置，按较小索引在先。已测值放入缓存；需要某位置的旧值时直接读取缓存，只有再次采图才算重复观测。
+
+**算例 4-5：七次观测的候选。** 单峰曲线粗阶段分数为 2、9、25、10、3，粗候选为 4。相邻位置 3、5 尚未测过，继续读得 16、18。完整轨迹为 0、2、4、6、8、3、5，最终候选仍为 4。用了 7 次观测、7 个独立位置，比全扫描少 2 次。对严格单峰的离散输入，最佳粗位置相邻的未测点足以涵盖可能优于它的细位置；这个结论需要曲线保持不变。
+
+| 步骤 | 请求位置 | 本次分数 | 当前候选 | 新测／缓存 | 搜索累计观测 |
+|---|---|---|---|---|---|
+| 1—5 | 0、2、4、6、8 | 2、9、25、10、3 | 4 | 均为新测 | 5 |
+| 6 | 3 | 16 | 4 | 新测 | 6 |
+| 7 | 5 | 18 | 4 | 新测 | 7 |
+| 候选检查 | 4 | 25 | 4 | 缓存 | 7 |
+| 返回后确认 | 4 | 重新测量 | 待检查 | 新测 | 搜索 7，确认 1 |
+
+*表 4-1　搜索轨迹示例。最后一行是执行后的确认，不能当作免费缓存读取。*
+
+### 4.2.4 停止、重复与回退
+
+**算例 4-6：少读两次也可能漏峰。** 对图 4-2 的双峰反例，粗阶段选 p=4、F=18，局部读取 3、5 后仍选 4；完整全扫描却选 p=1、F=22。第二个峰位于两个粗采样点之间，局部细化没有访问它。若生成标签规定有效位置为 {1}，粗细法的位置集合距离为 3，即使已测样本的峰很突出，也不能称为成功。
+
+停止协议至少明确搜索区间、步长、缓存有效期、测量预算、帧预算与最终确认。L04 的默认协议采用区间 [0,8]、粗步长 2、细步长 1；搜索轨迹走完后，再用一次独立观测确认候选。每次有效测量消耗一次测量预算，等待稳定只消耗帧预算。预算耗尽时返回当前候选及未完成原因，不能默默把它标成锁定。
+
+重复观测用于估计波动，或者检查候选返回后是否仍成立。若每位置取三帧并平均，独立位置数可以仍为 7，测量总数却是 21；最终确认还需另计。只有固定场景、固定处理、同一 ROI 和可靠时序对应时，重复才是在测同一条件。主体变化之后，把旧缓存与新图像拼成一条曲线会制造不存在的峰。
+
+本章用已测样本的峰间分离度作一种教学置信度：最佳分数与第二高分数的差，除以最佳分数的绝对值；分母接近零时另行判定低纹理。它不是成功概率，也不能证明未访问区域不存在更高峰。平台上的分离度为零；高分低差异也可能表示平台、噪声或景深内的多个有效位置。阈值必须随统计域、噪声和任务重新核定。
+
+一项明确的回退是：粗细法结束后继续访问所有未测位置，完成全区间覆盖。无场景变化、无重复需求时，搜索观测总数恢复为 9，而不是 7+9；这是缓存的价值。若场景或 ROI 已变，缓存失效，应重新计数。对静态平台，扩大扫描也不会自动产生纹理，应报告证据不足或保持上次可信位置。
+
+**课堂练习 E02：比较搜索轨迹。** 用单峰曲线列出两种方法的读取顺序、候选更新和观测次数。再换成双峰反例，指出粗细法未访问的真正最高位置；若采用全区间回退，需要新增哪些读取？
+
+## 4.3 相位检测的直觉与标定
+
+### 4.3.1 两路观测与相对位移
+
+相位检测自动对焦（phase-detection autofocus，PDAF）利用来自镜头不同孔径部分的双路观测，比较同一局部纹理的相对位移。一个概念图可以把它理解为两条观察通道：失焦时，同一边缘在两路中的位置不一致；在约定条件下，这个位移的符号提供调整方向线索。双路不是普通 RGB 中的两个颜色通道，也不是随意拿两张连续预览图做差。
+
+```mermaid
+flowchart LR
+    T["同一主体纹理"] --> L["孔径的一侧<br/>教学左路 L"]
+    T --> R["孔径的另一侧<br/>教学右路 R"]
+    L --> M["固定 ROI 的纹理匹配"]
+    R --> M
+    M --> D["有符号位移 d<br/>以及匹配置信度"]
+    D --> K["局部斜率与偏置校正"]
+    K --> P["有界位置候选"]
+```
+
+*图 4-3　PDAF 教学示意。左／右的命名、匹配方向和正号均须约定；图示不指定某颗传感器的 PD 布局。*
+
+Dual-Pixel 结构可作为直觉示例：同一成像像素中的两路光电信号分别参与相位检测，也可组合用于成像。Canon 的技术资料说明了这种双路信号思路 [2]。本章不继承其具体产品的覆盖率、速度或性能结论，也不把一种厂商结构推广为所有手机的实现。
+
+### 4.3.2 有符号误差与位置调整
+
+先冻结一个局部模型。d 的单位为图像像素，p 为教学位置步，a 为像素／位置步，b 为位移偏置，ε 为测量误差；p₀ 表示经偏置校正后的零误差位置：
+
+<!-- equation-source
+$$
+d=a(p-p_0)+b+\varepsilon\tag{4-4}
+$$
+-->
+![式（4-4）](../figures/equations/ch04-4-4.svg)
+
+若 a 非零、当前观测位于标定区间内，可提出：
+
+<!-- equation-source
+$$
+\Delta p=-\frac{d-b}{a},\qquad p_{\mathrm{next}}=p+\Delta p\tag{4-5}
+$$
+-->
+![式（4-5）](../figures/equations/ch04-4-5.svg)
+
+**算例 4-7：方向和单位。** 当前 p=8，a=0.5 像素／位置步，b=0，d=3 像素，得到 Δp=−6 位置步，候选为 2。负号表示向较小的教学索引移动，不自动表示向近处或远处；物理方向还需位置映射。若位移误差为 ±0.5 像素，且 a、b 准确，则调整量误差为 ±1 位置步，候选区间为 [1,3]。再有斜率或偏置误差时，不能沿用这个误差范围。
+
+**算例 4-8：忽略偏置会移错。** 保持 p=8、a=0.5，改为已知 b=1 像素、d=3 像素，校正后 Δp=−4，候选为 4；忽略 b 则仍到 2。可见“位移为零”与“图像最佳位置”之间的关系依赖标定。执行时还需把连续候选限制到工作区间，并按本章位置网格取整；范围外的建议应记录被限制，不能假装原预测已经得到验证。
+
+### 4.3.3 比例、偏置与有效范围
+
+本地英文底本 EN04 用 DCC（defocus conversion coefficient，离焦转换系数）讨论位移与位置的映射，并区分斜率和偏移主题 [1]。本章把式（4-4）的 a 明确定义为“位移变化／位置变化”；从位移误差求位置改变量使用其倒数并带负号。软件中名为 `slope` 的字段有可能存相反方向的映射，必须检查公式和单位，不能只凭缩写复制参数。
+
+教学标定可以在固定目标、稳定位置和固定处理下采集几组 p、d，再拟合局部直线，检查残差和有效区间。用独立的图像检查定义偏置校正后的目标位置，同时明确它属于哪个 ROI 和图像判据。线性只是某段工作区间内的近似；PD 像素密度高并不构成全工作区间线性的数学证明。
+
+真实映射还可能受光学、位置、温度、装配和观测质量影响。本章没有取得目标设备的标定表，也没有从普通 RAW 文件提取真实 PD 信号，因此不提供可直接写入设备的 a、b。PDAF 的图像位移不是一个通用物距公式，普通应用返回的焦距或 AF 状态也不足以反推出它。
+
+### 4.3.4 置信度与混合策略
+
+匹配应说明搜索范围、纹理方向、两路有效性和候选间差距。弱纹理的两路几乎都是常量时，多个位移可能同样匹配；重复条纹还可能产生多个相似匹配位置。即使相位算法输出一个有符号数，也应允许低置信度，不把任何有限数值都当作可靠方向。
+
+混合策略可以先用高置信度相位提出有界候选，等待到位后用图像统计检查；低置信度时扩大 CDAF 区间或回退。两种观测也可能共享同一个错误 ROI，因此“一致”不能自动消除主体选择错误。对方向相反或连续候选越界的情况，应检查符号、偏置、帧对应和场景变化，不应继续放大步长。
+
+**课堂练习 E03：相位调整方向。** 给定 a=−0.5 像素／位置步、b=1 像素、当前 d=3 像素，求 Δp。说明为何只看 d 的正号会移错；若 a 的可靠区间不包含当前位置，下一步应如何处理？
+
+## 4.4 执行器、反馈延迟与状态
+
+### 4.4.1 命令与实际位置
+
+命令位置是控制器希望达到的设置，实际位置是执行器当前的位置，两者之间有运动过程。移动方向、行程限制和稳定时间需要平台说明；有些系统能提供位置反馈，有些只返回抽象的焦点设置。不能把 API 返回的焦点距离字段直接称为内部马达位置传感器读数。
+
+此外，图像是一段曝光形成的观测。某帧开始时镜头已经到位，不意味着它整个曝光都处于稳定状态；若曝光中仍在运动，分数可能混合不同状态。基础模拟器把运动期的帧统一标成不可用于该候选的有效统计，实际设备检查还需曝光时间与结果元数据。
+
+### 4.4.2 位置稳定与有效观测
+
+本章“两帧延迟”约定为：在帧 t 前发命令，帧 t、t+1 为等待，第一帧可用于新候选的观测是 t+2；每次观测再消耗一帧。等待计数不包括这一测量帧。同一已稳定位置的重复测量不需要再次移动，但仍增加测量数。
+
+| 帧号 | 帧前事件 | 命令位置 | 实际／合成位置 | 本帧用途 | 分数归属 |
+|---|---|---|---|---|---|
+| 0 | 发命令到 2 | 2 | 0 | 等待 1 | 不归给 2 |
+| 1 | 继续等待 | 2 | 0 | 等待 2 | 不归给 2 |
+| 2 | 位置稳定 | 2 | 2 | 有效测量 | p=2 |
+| 3 | 发命令到 4 | 4 | 2 | 等待 1 | 不归给 4 |
+| 4 | 继续等待 | 4 | 2 | 等待 2 | 不归给 4 |
+| 5 | 位置稳定 | 4 | 4 | 有效测量 | p=4 |
+
+*图 4-4　教学两帧延迟时间线。实际设备未必保持旧位置两帧，这里只用来冻结模拟规则。*
+
+**算例 4-9：高分属于上一位置。** 对单峰曲线，发命令从 4 到 6 后，若仍停在 4 的等待帧得到 F=25，却把它标为 p=6，就会让控制器相信 6 比实际的 F=10 更好。搜索顺序改变时，这种误配还会改变错误曲线的形状。检查方法不是仅增加分数阈值，而是把命令、实际位置、曝光帧和有效标记配对。
+
+基础实现一次只保留一个未完成的移动。这样容易检查，但不等同于设备流水线。若扩展为多个在途请求，需为每个命令提供标识和预期应用时刻，处理过期结果；不能用“最近发出的命令”替代帧关联。
+
+### 4.4.3 搜索、锁定、重启与失败
+
+```mermaid
+flowchart TD
+    I["空闲"] --> S["搜索：选择未测位置"]
+    S --> W["发命令并等待稳定"]
+    W --> M["有效观测与帧配对"]
+    M --> U["更新缓存与候选"]
+    U -->|"仍需搜索且预算充足"| S
+    U -->|"搜索结束"| C["返回候选并独立确认"]
+    C -->|"证据满足协议"| L["教学锁定"]
+    C -->|"证据不足"| F["保持或失败报告"]
+    S -->|"预算耗尽"| F
+    L -->|"主体变化或持续失效"| R["重启并清空过期缓存"]
+    R --> S
+```
+
+*图 4-5　最小教学状态机。教学锁定是所声明协议的输出，不是 Camera2 状态枚举。*
+
+锁定应说明锁定了什么：主体 ROI、候选位置、有效观测时间、已覆盖区间和判据。粗细法在单峰假设下的锁定是条件结论；全扫描的锁定也只是离散区间内的统计结论。L04 分别记录 `CONDITIONAL_LOCK` 和 `LOCKED_SCORE`，不把它们映射成设备的成功状态。
+
+失败不是没有输出。可以输出当前候选、证据不足原因、仍有效的旧位置、下一项检查以及重搜限制。主体进入新的深度时，应重启或更新任务；若只是短暂遮挡，立即全扫描可能造成频繁拉焦。恢复策略需要衡量等待与错误保持的代价。
+
+### 4.4.4 日志中的帧与设置对应
+
+至少记录场景版本、ROI、请求标识、命令位置、实际或合成位置、命令帧、测量帧、等待计数、分数、有效标记、缓存与候选更新。请求发出时间、传感器时间和回调到达时间属于不同事件，也未必使用同一个时钟；先说明时间源再相减。
+
+**算例 4-10：测量少不一定总时间短。** 若每次换位置等待 2 帧，且初始状态尚未稳定，全扫描搜索 9 次需 18 等待帧和 9 测量帧；粗细法 7 次需 14 等待帧和 7 测量帧。两者最后都需返回候选并确认，分别总计 10、8 次测量和 20、16 等待帧，即 30、24 个模拟帧。这是 L04 规则下的计数，不包含真实通信、图像读出或计算时间，也不能当作手机 AF 毫秒性能。
+
+**课堂练习 E04：延迟后的有效帧。** 在图 4-4 中，把帧 0、3 的分数归给新命令会形成什么错误？若读图代码只保存回调到达顺序，没有帧号和时间戳，还能否可靠恢复位置曲线？请补出缺失字段。
+
+## 4.5 ROI、跟踪、失败与恢复
+
+### 4.5.1 为主体选择 ROI
+
+ROI 首先表达任务，其次限定统计。窗边人像以面部作为目标时，应预先标出面部区域，并说明背景是否进入评分。全图统计把不同纹理和不同深度的证据混合；平均能量不会自动赋予人物更高语义权重。
+
+**算例 4-11：高纹理背景赢得全图。** 假设面部与窗外贡献的相邻对数量相同，且只在各自区域内部计算差分。p=3 时两区分数分别为 0.04、0.01，平均为 0.025；p=6 时分别为 0.005、0.09，平均为 0.0475。全图偏向 6，面部任务偏向 3。两个答案来自不同目标函数；不能靠比较两者分数大小决定哪个 ROI“正确”。实际拼接区域若跨边界形成差分，还须计入边界项。
+
+固定区域适合基础实验，不要求学生先实现人脸检测。对有检测或跟踪的扩展，应保存每帧区域坐标、主体标识与有效性，并把坐标映射到评分图像。显示预览中的矩形、传感器有效区域和裁剪后的数组，不应直接共用坐标。
+
+### 4.5.2 多深度与主体变化
+
+两个深度可能分别产生峰，而不只是让一个峰变宽。全图曲线中的最大值可能属于背景；面部 ROI 内也可能包含眼镜框、脸后物体或遮挡。先检查局部图像和区域身份，再判断峰的物理含义。
+
+跟踪维持的是主体关联，不直接证明光学合焦。区域随人移动后，纹理、面积和可见部分都可能变；若保留以前的分数缓存，比较条件已不相同。可按“主体标识＋区域版本＋处理版本”管理缓存，任务变化后清空旧曲线。提高实验可以先使用已知移动矩形，把跟踪误差与搜索误差分开，不同时引入真实检测器的所有不确定性。
+
+### 4.5.3 弱纹理、运动与置信度
+
+弱纹理时，平坦图像在所有位置都可能几乎相同。增大曝光或增益后分数变高，仍可能主要来自噪声；真实改善需要新的可辨纹理证据。扩大 ROI 可以引入边缘，也可能引入不相关深度，代价应记录。
+
+来回搜索可能是噪声导致方向反转、相位符号或偏置错误、时序错配、移动主体，或者候选已经位于一个平台。不能仅凭“镜头来回”就断言执行器故障。比较稳定目标下的往返、候选帧的有效性、相位残差与处理设置，比反复修改同一个经验阈值更有区分力。
+
+运动既改变清晰度，也改变观察对象。若在搜索过程中人物从近处移向远处，逐位置曲线包含多个时刻的任务，不再是一条静态函数。此时增加重复帧也可能提高观测时延。应另设场景变化判据、过期样本策略和帧预算，报告延迟后的任务条件。
+
+### 4.5.4 保持、重搜与失败报告
+
+| 症状 | 候选原因 | 可区分检查 | 回退与代价 |
+|---|---|---|---|
+| 各位置分数相近 | 弱纹理；景深内平台；变化低于噪声 | 查看固定 ROI 剖面、重复波动和范围 | 保持可信旧位置；无法确认新主体 |
+| 背景清楚、面部模糊 | ROI 任务错误；前后景竞争 | 分别绘制面部与窗外曲线 | 改任务 ROI 后重搜；缓存失效 |
+| 候选来回跳 | 观测噪声；相位符号错误；帧错配 | 固定场景复测并核对位置和帧 | 限制重搜频率或扩大验证；增加等待 |
+| 到边界仍建议继续移动 | 工作区间不足；标定或符号错误 | 检查范围、残差和被限制命令 | 有界停止并报告；可能保留失焦 |
+| 锁定后短时掉分 | 遮挡；运动；曝光或处理变化 | 主体关联、曝光与区域版本日志 | 短时保持后再判断；响应较慢 |
+
+*表 4-2　失败与回退表。每条症状保留多个候选原因，检查应能改变判断。*
+
+**课堂练习 E05：为失败选回退。** 对平台和双峰反例各选择一项回退。写明适用条件、额外观测、代价和下一项检查。平台上的“取最小索引”只是并列规则，为什么不能强制标记为成功锁定？
+
+## 4.6 与 AE／AWB 的时序联系及 Camera2 行为观察
+
+### 4.6.1 对焦统计与曝光／颜色处理
+
+先用一个可推导的干扰说明耦合。在不裁剪、无噪声且亮度整体乘 g 的条件下，差分也乘 g，因此：
+
+<!-- equation-source
+$$
+F(gx)=g^2F(x)\tag{4-6}
+$$
+-->
+![式（4-6）](../figures/equations/ch04-4-6.svg)
+
+**算例 4-12：曝光变化假装焦点改善。** 镜头不动，线性亮度从 x 变为 2x，分数变为原来的 4 倍。真实采集中的噪声、饱和和处理还会改变这个关系。若只按“分数增加”判定搜索方向，就可能把曝光动作当成 AF 改善。
+
+AWB 改变通道增益，若评分亮度由 RGB 组合得到，也可能改变边缘幅度。降噪、锐化和色调则分别影响差分与尺度。基础路线固定输入、曝光、增益、ROI 和处理；联合 3A 的控制分工与协调留给 CH05、CH06。不能把锁定 AE 或 AWB 解释为自动关闭所有图像处理。
+
+### 4.6.2 隔离一个控制因素
+
+设备比较先选择一种变化：只改变 AF 触发、只改变手动焦点设置，或只改变曝光。把其余可以控制的参数固定，并从结果中检查是否实际保持；某个字段不支持控制时，应记录它仍是干扰因素。JPEG 或 Y 平面可以用作同一设备、同一流程下的观察域，但它们不是 L04 的已知线性输入。
+
+在设备上关闭 AE 后，AF 行为可能依实现而变；观察自动 AF 时应先核验该组合，不能把“手动曝光”直接当作通用隔离方法。手动位置扫描则需关闭 AF，并检查相机确有可变焦点和所需手动能力 [3]。
+
+Camera2 将请求与结果分开。请求描述希望采用的设置，结果描述这一帧报告的状态，输出图像还有自己的缓冲和时间戳 [3]。应用侧日志能观察接口行为，不能据此直接识别内部使用 CDAF、PDAF 或混合 AF。
+
+### 4.6.3 请求、结果与图像日志
+
+能力核验先查看 `CONTROL_AF_AVAILABLE_MODES`、`CONTROL_MAX_REGIONS_AF`、`LENS_INFO_MINIMUM_FOCUS_DISTANCE`、`LENS_INFO_FOCUS_DISTANCE_CALIBRATION` 和实际可用请求／结果键 [4]。区域数为零时不能假定可以指定 AF 区域。`LENS_FOCAL_LENGTH` 是镜头焦距，`LENS_FOCUS_DISTANCE` 是焦点距离设置，两者不是同一物理量；后者也不是内部马达码。
+
+焦点距离的单位依赖标定质量：`APPROXIMATE`、`CALIBRATED` 按屈光度，即 1/m 表示；`UNCALIBRATED` 不可直接换算成可靠物距。0 对应最远对焦，在屈光度标定下表示无穷远；范围上界由最近对焦能力给出，固定焦点镜头不能假定支持位置扫描。请求变化可能需要若干帧才体现 [3][4]。不要把“请求 2”与教学索引 p=2 混为一谈，也不要由同名日志列推断目标设备已完成物理标定。
+
+单次 `AUTO` 观察可在已有相机会话中给一个请求设置 `CONTROL_AF_TRIGGER_START`，后续重复请求回到 `IDLE`；需要取消时给一次 `CANCEL`。重复把 `START` 放进每帧会造成反复触发 [5]。连续拍照与连续视频模式的触发、锁定语义不同，观察前须冻结模式，不套用同一个触发时间解释。
+
+结果中的 `CONTROL_AF_STATE` 是算法状态。`ACTIVE_SCAN`、`PASSIVE_SCAN` 表示相应扫描；`FOCUSED_LOCKED` 与 `NOT_FOCUSED_LOCKED` 区分锁定时的成功或未成功判断，后者不能因为含有 `LOCKED` 就记为合焦。`PASSIVE_FOCUSED` 是连续模式的当前判断，可再次离开 [5]。这些状态与图 4-5 的教学状态分别记录。
+
+建议把请求标识、AF 模式与触发、结果帧号、`SENSOR_TIMESTAMP`、AF／AE／AWB 状态、曝光时间、感光度、焦点距离、`LENS_STATE`、白平衡增益和图像时间戳放入同一观察表。位置稳定字段只支持执行状态检查，不能证明面部图像清晰；结果缺失则标为缺失，不能用零替代。
+
+### 4.6.4 Qualcomm 实践入口
+
+仓库中的 [CamLab](../tools/camlab/README.md) 已有 `mode=log`、AF 触发时间参数和 Y 平面保存。当前源码记录结果帧号、传感器时间、3A 状态、焦点距离及相关参数；基础日志未完整记录每个请求标识和触发归属。因此，它可以作为观察入口，但若需要严格的请求因果配对，应先补充日志契约，不能把已有 CSV 当作完整控制链证据。
+
+以下是已有应用、已连接且通过能力核验设备上的选做命令示例；本章没有执行设备采集：
+
+```bash
+cd china/book/tools/camlab
+./capture.sh ch04-af-observation mode=log seconds=10 save_every=5 af_trigger_ms=2000
+```
+
+分别固定静态纹理、弱纹理和前后景目标，观察触发前后状态与图像，保存设备和应用版本。不要把 Y 平面截图计作真实 PDAF 双路数据，也不从一次成功状态推出马达策略或速度排名。Qualcomm 内部统计、PD 布局、标定表与算法扩展由 CH15—CH17 接续，基础 L04 不依赖这些访问权限。
+
+## 课堂理解检查与课后作业
+
+理解检查：CDAF 和 PDAF 各提供什么观测？当前分数对应哪个位置和哪个主体？锁定依赖哪些假设？哪些记录能区分运动、失焦、噪声和时序错误？
+
+本科必做 H01—H06；研究生完成基础理解检查并加做 H07—H08。开放题允许不同方案，但要求契约、可复查步骤与证据边界。
+
+**H01　概念：两类观测。** 比较 CDAF 与 PDAF 的输入、候选决策和置信度；分别给一个必须进一步检查的条件。不能仅用“慢”和“快”作答案。
+
+**H02　计算：两条搜索轨迹。** 使用图 4-2 单峰曲线。全扫描按 0—8；粗细法先读偶数位置，再读最佳粗候选的相邻未测位置。列顺序、观测次数、独立位置数和候选，注明不包含最后返回确认；说明结论依赖什么假设。
+
+**H03　计算：相位与误差。** 在 d=a(p−p₀) 中，a=0.5 像素／位置步，d=3 像素，求 Δp。位移测量误差为 ±0.5 像素时，估计调整量误差。写明局部映射、符号和单位，以及为什么不能把它当作一般物距误差。
+
+**H04　概念：状态、分数和主体。** 解释锁定状态、较高梯度分数与主体真实合焦为什么不能直接等同。区分失焦、运动模糊和处理过冲，并给各自需要的检查。
+
+**H05　诊断：三个症状。** 对弱纹理、前后景竞争、来回搜索各列两个候选原因和一项能区分原因的图像／时序检查。每项说明什么结果会改变判断。
+
+**H06　设计：窗边主体协议。** 明确 ROI、位置单位、区间、预算、稳定等待、缓存失效、停止和回退，写出固定条件与成功判据。分开记录“分数最佳”和“主体有效”，给至少一个失败输入。
+
+**H07　研究：只改变延迟。** 用同一合成栈比较延迟 0 与 2，固定噪声、测量预算和帧预算。分别统计观测数、等待帧、总帧和有效候选；再构造一项把等待帧归给新命令的错误实现，区分正确配对后的失败与跳过检查导致的误锁。
+
+**H08　研究：形状与不确定性。** 在单峰、平台、双峰上比较全扫描、粗细法及一项回退。预先声明有效位置集合、低证据状态、重复规则和评价单位。确定性输入不能产生概率结论；若加入随机扰动，固定种子集合、重复次数和共同扰动，按场景报告成功与失败，不能只汇总平均位置误差。
+
+## 实验 L04：离线对焦位置栈上的搜索与失败诊断
+
+### L04.1 输入与契约
+
+数据 ID 为 `CH04-L04-V1`。部分 A 是图 4-2 的三条离散曲线；部分 B 是参考程序生成的 24×48 线性灰度图像，每位置一张，p=0—8。这里沿用议程中的“焦距栈”实验名称，但实际变化的是对焦设置，未改变镜头焦距。
+
+部分 B 左、右各有一个 24×24 教学纹理块，不代表真实人脸或建筑。每块先生成棋盘纹理，再用独立的可分离高斯核模糊，边界按最近样本延拓。模糊标准差为 0.45|p−p₀| 个图像像素；p=p₀ 时直接保留原图。模糊是生成规则，不模拟真实镜头全部像差或运动。
+
+| 场景 | 左块 p₀／幅度 | 右块 p₀／幅度 | 默认任务 | 有效位置集合 |
+|---|---|---|---|---|
+| single | 4／0.10 | 4／0.10 | 左块主体 | {4} |
+| weak | 4／0 | 4／0 | 无可辨纹理 | {0,1,…,8}，同时标证据不足 |
+| double | 3／0.08 | 6／0.20 | 左块主体 | {3} |
+
+*表 4-3　生成标签和任务集合。弱纹理图像在各位置相同，集合距离为零也不能计作已识别焦点。*
+
+固定 ROI 为 `face=(y:[4,20),x:[4,20))`、`window=(y:[4,20),x:[28,44))`、`whole=(y:[4,20),x:[4,44))`。`whole` 包含两块及其接缝，按式（4-2）统计，不能直接用两块分数简单平均替代。即使改用 `whole`，双深度任务标签仍为左主体 {3}；这项单独变化用于诊断目标错误。
+
+基础无噪声、无位移、固定场景。参考实现采用教学分离度阈值 0.05、近零分数阈值 10⁻⁶、确认相对变化阈值 0.05，测量预算 12、帧预算 40；阈值只用于本数据尺度。`--delay 2` 单独引入两帧等待；`--fallback` 使粗细法续扫未测位置。其它噪声、运动和相位扩展另写契约，基础结果不假称测得它们。
+
+### L04.2 步骤与参考实现
+
+1. **预测与契约（15 分钟）。** 先完成 H02 的搜索轨迹，声明区域、生成标签、置信度和回退。预测平台与漏峰的失败。
+2. **基线与轨迹（35 分钟）。** 在相同曲线和图像栈上运行全扫描、粗细法，保存缓存与候选。不要先看结果再改有效集合。
+3. **测量与等待（25 分钟）。** 比较延迟 0、2，分开搜索、确认、独立位置、等待和总帧。核对每个有效观测的合成实际位置。
+4. **失败与回退（25 分钟）。** 对双峰曲线续扫未测位置；对双深度图像只改 ROI；对弱纹理检查为何不能强制锁定。
+5. **报告（20 分钟）。** 整理 1—2 页 Markdown、分场景表、轨迹和失败证据。未运行的配置写待测。
+
+将下面完整代码保存为本地 `l04_af.py`。仅依赖 Python 标准库；生成数据和执行输出保存在指定目录，不纳入教材源码。
+
+```bash
+python l04_af.py --out /tmp/l04-baseline
+python l04_af.py --delay 2 --out /tmp/l04-delay2
+python l04_af.py --fallback --out /tmp/l04-fallback
+python l04_af.py --roi whole --out /tmp/l04-whole
+```
+
+```python
+#!/usr/bin/env python3
+"""CH04-L04-REF-V1: deterministic offline focus search; Python standard library."""
+import argparse
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+
+VERSION = "CH04-L04-REF-V1"
+POSITIONS = tuple(range(9))
+ROIS = {"face": (4, 20, 4, 20), "window": (4, 20, 28, 44),
+        "whole": (4, 20, 4, 44)}
+CURVES = {"curve_single": [2, 5, 9, 16, 25, 18, 10, 6, 3],
+          "curve_plateau": [5] * 9,
+          "curve_double": [2, 22, 12, 10, 18, 15, 14, 8, 2]}
+
+
+def gradient(image, roi):
+    y0, y1, x0, x1 = roi
+    differences = [(image[y][x + 1] - image[y][x]) ** 2
+                   for y in range(y0, y1) for x in range(x0, x1 - 1)]
+    differences += [(image[y + 1][x] - image[y][x]) ** 2
+                    for y in range(y0, y1 - 1) for x in range(x0, x1)]
+    return sum(differences) / len(differences)
+
+
+def blur(tile, sigma):
+    if sigma == 0:
+        return [row[:] for row in tile]
+    radius = math.ceil(3 * sigma)
+    offsets = list(range(-radius, radius + 1))
+    weights = [math.exp(-k * k / (2 * sigma * sigma)) for k in offsets]
+    total = sum(weights)
+    weights = [w / total for w in weights]
+    h, w = len(tile), len(tile[0])
+    horizontal = [[sum(weight * tile[y][min(w - 1, max(0, x + k))]
+                       for k, weight in zip(offsets, weights))
+                   for x in range(w)] for y in range(h)]
+    return [[sum(weight * horizontal[min(h - 1, max(0, y + k))][x]
+                 for k, weight in zip(offsets, weights))
+             for x in range(w)] for y in range(h)]
+
+
+def image_stack(scene):
+    parameters = {"single": ((4, .10), (4, .10)),
+                  "weak": ((4, 0), (4, 0)),
+                  "double": ((3, .08), (6, .20))}[scene]
+    result = []
+    for p in POSITIONS:
+        blocks = []
+        for target, amplitude in parameters:
+            tile = [[.5 + amplitude * (1 if (x // 2 + y // 2) % 2 else -1)
+                     for x in range(24)] for y in range(24)]
+            blocks.append(blur(tile, .45 * abs(p - target)))
+        result.append([blocks[0][y] + blocks[1][y] for y in range(24)])
+    return result
+
+
+def write_csv(path, rows):
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+class Search:
+    def __init__(self, scores, args):
+        self.scores, self.args = scores, args
+        self.cache, self.trace, self.distinct = {}, [], set()
+        self.actual, self.frame = None, 0
+        self.measurements, self.waits = 0, 0
+
+    def event(self, action, command, value=None, valid=False):
+        self.trace.append(dict(frame=self.frame, action=action, command=command,
+                               actual=self.actual, score=value, valid=valid))
+
+    def best(self):
+        return min(self.cache, key=lambda p: (-self.cache[p], p))
+
+    def read(self, p, repeat=False):
+        if p in self.cache and not repeat:
+            self.event("CACHE", p, self.cache[p])
+            return self.cache[p]
+        wait = self.args.delay if self.actual != p else 0
+        if (self.measurements >= self.args.measurement_budget
+                or self.frame + wait + 1 > self.args.frame_budget):
+            self.event("BUDGET_STOP", p)
+            return None
+        if self.actual != p:
+            self.event("COMMAND", p)
+        for _ in range(wait):
+            self.event("WAIT", p)
+            self.frame += 1
+            self.waits += 1
+        self.actual = p
+        value = self.scores[p]
+        self.event("CONFIRM" if repeat else "MEASURE", p, value, True)
+        self.frame += 1
+        self.measurements += 1
+        self.distinct.add(p)
+        if not repeat:
+            self.cache[p] = value
+        return value
+
+    def run(self, method):
+        sequence = list(POSITIONS if method == "full" else POSITIONS[::2])
+        exhausted = False
+        for p in sequence:
+            if self.read(p) is None:
+                exhausted = True
+                break
+        if not exhausted and method == "coarse":
+            center = self.best()
+            for p in (center - 1, center + 1):
+                if p in POSITIONS and self.read(p) is None:
+                    exhausted = True
+                    break
+            if self.args.fallback and not exhausted:
+                for p in POSITIONS:
+                    if p not in self.cache and self.read(p) is None:
+                        exhausted = True
+                        break
+        search_count = self.measurements
+        candidate = self.best() if self.cache else None
+        margin = None
+        confirmation = None
+        if exhausted or candidate is None:
+            status = "BUDGET_EXHAUSTED"
+        else:
+            values = sorted(self.cache.values(), reverse=True)
+            margin = ((values[0] - values[1]) / abs(values[0])
+                      if abs(values[0]) >= 1e-6 else 0)
+            if values[0] < 1e-6:
+                status = "INSUFFICIENT_TEXTURE"
+            elif margin < .05:
+                status = "INSUFFICIENT_SEPARATION"
+            else:
+                old = self.read(candidate)  # Cached score consumes no frame.
+                confirmation = self.read(candidate, repeat=True)
+                if confirmation is None:
+                    status = "BUDGET_EXHAUSTED"
+                elif abs(confirmation - old) > .05 * max(abs(old), 1e-6):
+                    status = "FAILED_CONFIRMATION"
+                else:
+                    status = ("LOCKED_SCORE" if len(self.cache) == 9
+                              else "CONDITIONAL_LOCK")
+        return dict(candidate=candidate, status=status, separation=margin,
+                    search_measurements=search_count,
+                    confirmation_measurements=self.measurements - search_count,
+                    total_measurements=self.measurements,
+                    distinct_positions=len(self.distinct), wait_frames=self.waits,
+                    total_frames=self.frame, confirmation_score=confirmation)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--roi", choices=ROIS, default="face")
+    parser.add_argument("--delay", type=int, choices=(0, 2), default=0)
+    parser.add_argument("--fallback", action="store_true")
+    parser.add_argument("--measurement-budget", type=int, default=12)
+    parser.add_argument("--frame-budget", type=int, default=40)
+    args = parser.parse_args()
+    if args.measurement_budget < 1 or args.frame_budget < 1:
+        parser.error("Budgets must be positive")
+    args.out.mkdir(parents=True, exist_ok=True)
+    stacks = {scene: image_stack(scene) for scene in ("single", "weak", "double")}
+    serialized = json.dumps(stacks, sort_keys=True, separators=(",", ":"))
+    config = dict(version=VERSION, data_id="CH04-L04-V1", roi=args.roi,
+                  delay=args.delay, fallback=args.fallback,
+                  measurement_budget=args.measurement_budget,
+                  frame_budget=args.frame_budget,
+                  input_sha256=hashlib.sha256(serialized.encode()).hexdigest())
+    (args.out / "config.json").write_text(json.dumps(config, indent=2) + "\n")
+    scores = dict(CURVES)
+    effective = {"curve_single": {4}, "curve_plateau": set(POSITIONS),
+                 "curve_double": {1}, "single": {4},
+                 "weak": set(POSITIONS), "double": {3}}
+    for scene, stack in stacks.items():
+        folder = args.out / scene
+        folder.mkdir(exist_ok=True)
+        for p, image in enumerate(stack):
+            rows = [dict(y=y, x=x, value=image[y][x])
+                    for y in range(24) for x in range(48)]
+            write_csv(folder / f"p{p}.csv", rows)
+            pixels = bytes(min(255, max(0, math.floor(v * 255 + .5)))
+                           for row in image for v in row)
+            (folder / f"p{p}.pgm").write_bytes(b"P5\n48 24\n255\n" + pixels)
+        scores[scene] = [gradient(image, ROIS[args.roi]) for image in stack]
+    score_rows = [dict(scene=scene, position=p, score=curve[p])
+                  for scene, curve in scores.items() for p in POSITIONS]
+    write_csv(args.out / "scores.csv", score_rows)
+    summaries, traces = [], []
+    for scene, curve in scores.items():
+        reference = min(POSITIONS, key=lambda p: (-curve[p], p))
+        for method in ("full", "coarse"):
+            controller = Search(curve, args)
+            result = controller.run(method)
+            candidate = result["candidate"]
+            accepted = result["status"] in ("LOCKED_SCORE", "CONDITIONAL_LOCK")
+            result.update(score_reference=reference,
+                          effective_set=";".join(map(str, sorted(effective[scene]))),
+                          position_distance=(min(abs(candidate - q) for q in effective[scene])
+                                             if candidate is not None else None),
+                          task_success=accepted and candidate in effective[scene])
+            summaries.append(dict(scene=scene, method=method, **result))
+            for row in controller.trace:
+                traces.append(dict(scene=scene, method=method, **row))
+    write_csv(args.out / "summary.csv", summaries)
+    write_csv(args.out / "traces.csv", traces)
+    for row in summaries:
+        print(row["scene"], row["method"], "p=", row["candidate"],
+              row["status"], "measurements=", row["total_measurements"],
+              "wait=", row["wait_frames"], "distance=", row["position_distance"])
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### L04.3 评价与结果解释
+
+分数最优对照是同一输入、同一 ROI 的全区间扫描最大值；主体有效性另用表 4-3 的标签或图 4-2 预声明集合。对候选 p 和有效集合 S，本章位置距离为：
+
+<!-- equation-source
+$$
+e(p,S)=\min_{q\in S}\lvert p-q\rvert\tag{4-7}
+$$
+-->
+![式（4-7）](../figures/equations/ch04-4-7.svg)
+
+没有候选时记空值，不记零误差。报告还必须包含状态与证据充分性；平台中位置距离为零，不等于 AF 成功。双深度中，分数最大位置与主体有效位置可以不同；不要重新定义标签来掩盖错误 ROI。
+
+`summary.csv` 分开记录搜索测量、确认测量、总测量、独立位置、等待帧、总帧、候选、分数对照、主体集合距离与状态。`traces.csv` 保存命令、等待、测量和缓存读取。图像栈存为带浮点数据的 CSV；PGM 为固定映射的查看副本，分数始终从浮点输入计算，避免量化改变比较。
+
+图 4-2 单峰的搜索应分别读 9、7 个位置；各加一次最终确认。双峰反例中粗细法候选为 4，全扫描和续扫回退为 1；平台应输出证据不足。部分 B 的完整数值由实际程序运行核对，教师材料另列结果；这些都是合成算法输出，不能解释为手机位置精度或 AF 速度。
+
+程序默认初始实际位置未知，第一次采集也等待指定帧数；每次位置变化都等待。若把初始位置改为已稳定状态，或者把移动距离引入等待模型，需修改契约再比较。图像输入哈希记录在 `config.json` 中，同一图像栈只改延迟、ROI 或搜索策略时哈希应保持相同。
+
+### L04.4 提交、分层与评分
+
+提交报告、代码版本、复现命令、数据 ID 与输入哈希、固定配置、分场景评价和至少一个失败案例。报告中的停止／回退表须说明失败后做什么、增加多少观测，以及旧缓存是否还能用。
+
+```markdown
+# L04 AF 搜索与失败诊断报告
+
+## 问题与预测
+主体、观测域、曲线假设、有效集合及失败预测。
+
+## 输入与控制契约
+数据 ID、哈希、ROI、位置单位、预算、延迟和固定处理。
+
+## 轨迹与计数
+全扫描、粗细法、确认、缓存、等待及有效帧配对。
+
+## 分场景证据
+分数最优对照、主体集合距离、状态、图像或剖面。
+
+## 回退与限制
+一个单项回退、代价、不能确定的内容和下一项检查。
+```
+
+评分建议：问题与预测 15%、基线与决策 25%、记录与可重复性 20%、评价证据 25%、失败与局限 15%。本科提高组对照 `face` 与 `whole`，保留同一主体标签；研究生用延迟、重复或合成相位置信度替换部分基础操作，仍交公共契约。设备日志不是完成基础目标的必要条件。
+
+## 项目起点：AF 决策与时序卡
+
+一页卡片写明观测域、ROI、位置单位、候选规则、稳定等待、帧对应、缓存有效期、停止、置信度、回退和失败证据。P01 接入至少一种离线采集决策，P03 使用请求／结果日志契约，P04 可研究固定帧预算下的延迟与证据不足。CH05、CH06 接续曝光与白平衡闭环，CH07 接续统一评价，CH15—CH17 接续真实系统访问。
+
+## 关键术语
+
+| 中文／缩写 | 英文 | 本章含义 |
+|---|---|---|
+| 自动对焦／AF | Autofocus | 指定主体和观测条件下的位置闭环 |
+| 对比度检测／CDAF | Contrast-detection autofocus | 比较不同位置的图像统计并搜索 |
+| 相位检测／PDAF | Phase-detection autofocus | 双路局部位移、方向线索与标定 |
+| 感兴趣区域／ROI | Region of interest | 表达任务并冻结统计范围 |
+| 清晰度代理 | Focus measure | 本章的内部相邻梯度能量 |
+| 粗细搜索 | Coarse-to-fine search | 粗候选附近细化，依赖曲线条件 |
+| 置信度 | Confidence | 规定证据的充分程度，不自动是概率 |
+| 稳定等待 | Settling wait | 新命令到有效观测之前的等待 |
+| 帧配对 | Frame association | 将图像、结果和对应设置关联 |
+| 条件锁定 | Conditional lock | 在声明假设下接受候选 |
+| 回退 | Fallback | 证据不足或假设失败后的备用规则 |
+| 离焦转换系数／DCC | Defocus conversion coefficient | 位移和位置之间的标定主题，须注明映射方向 |
+
+## 参考与进一步阅读
+
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*. 本地英文书稿，第 4 章 *Autofocus*、第 5 章 *Autofocus System Implementation*。用于方法、ROI、标定及系统结构对照；本章未运行原稿外部实现。
+
+[2] Canon U.S.A. *Intro to Dual Pixel Autofocus (DPAF)*。双路光电信号与相位检测直觉；本章不采用其产品性能数字。地址：`https://www.usa.canon.com/learning/training-articles/training-articles-list/intro-to-dual-pixel-autofocus-dpaf`。
+
+[3] Android Developers. *android.hardware.camera2*；*CaptureRequest*，重点为请求／结果区分、`LENS_FOCAL_LENGTH`、`LENS_FOCUS_DISTANCE` 和 `CONTROL_AF_REGIONS`。地址：`https://developer.android.com/reference/android/hardware/camera2/package-summary`；`https://developer.android.com/reference/android/hardware/camera2/CaptureRequest`。
+
+[4] Android Developers. *CameraCharacteristics*，重点为 AF 模式、区域数、焦点距离范围和标定质量。地址：`https://developer.android.com/reference/android/hardware/camera2/CameraCharacteristics`。
+
+[5] Android Open Source Project. *3A modes and state transition*。触发、连续模式与 AF 状态机；状态应按模式解释。地址：`https://source.android.com/docs/core/camera/camera3_3Amodes`。
+
+本书公式、阈值、离散曲线和合成输入为明确条件下的教学设计。外部资料读取范围、英文底本差异及本轮验证见 [来源与编辑说明](../editorial/ch04-source-card.md)；答案与运行核对见 [教师备课说明](../teacher/ch04-notes.md)。
