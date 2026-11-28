@@ -18,7 +18,7 @@
 
 第 2 章把 RAW 解释为“码值加元数据”。读取前必须核对尺寸、有效区域、位深、存储布局、Bayer 相位和黑白电平。处理程序还需要知道输入已经完成哪些步骤：原始码值、已扣黑的码值和归一化采样不能共用一个未注明状态的入口。
 
-本章从已解包的单通道整数数组开始。设高度、宽度分别为 $`H`$、$`W`$，数组形状为 $`H\times W`$。Bayer 相位决定每个位置测得的颜色。例如 RGGB 的左上角四个位置依次为红、绿、绿、蓝。位置上的一个数不构成完整 RGB，另外两个颜色分量需要估计。
+本章从已解包的单通道整数数组开始。设高度、宽度分别为 <!-- inline-equation-source $`H`$ --><img src="../figures/equations/ch03-inline-44bd7ae60f478fae.png" width="19" height="19" alt="H">、<!-- inline-equation-source $`W`$ --><img src="../figures/equations/ch03-inline-fcb5f40df9be6bae.png" width="21" height="19" alt="W">，数组形状为 <!-- inline-equation-source $`H\times W`$ --><img src="../figures/equations/ch03-inline-f293fd22c4378a99.png" width="55" height="19" alt="H\times W">。Bayer 相位决定每个位置测得的颜色。例如 RGGB 的左上角四个位置依次为红、绿、绿、蓝。位置上的一个数不构成完整 RGB，另外两个颜色分量需要估计。
 
 最小流程先校正偏置，再重建颜色、调整固定增益与颜色关系，最后转换为指定输出表示。图 3-1 将图像流与参数来源分开。
 
@@ -45,11 +45,11 @@ flowchart LR
 
 “线性”描述数值与信号量的关系，不能单独指定颜色空间。一个归一化数组在未裁剪的假设下，信号加倍时数值加倍；但它的三个通道究竟表示传感器响应，还是 sRGB 原色下的线性分量，仍需另行声明。
 
-例如，同样的 $`(0.2, 0.3, 0.1)`$，若目标原色或白点不同，不能直接解释为同一种颜色。后续输出编码还会改变数值与线性信号的关系。ICC 的 sRGB 说明同时定义原色、白点与传递函数，说明“RGB”这个名字本身不够 [2]。
+例如，同样的 <!-- inline-equation-source $`(0.2, 0.3, 0.1)`$ --><img src="../figures/equations/ch03-inline-393277f7e54de95a.png" width="93" height="23" alt="(0.2, 0.3, 0.1)">，若目标原色或白点不同，不能直接解释为同一种颜色。后续输出编码还会改变数值与线性信号的关系。ICC 的 sRGB 说明同时定义原色、白点与传递函数，说明“RGB”这个名字本身不够 [2]。
 
 ### 3.1.3 编码 RGB、Y′CbCr 与文件
 
-对目标线性通道 $`C`$ 施加输出编码后，本章记为 $`C′`$；三个通道为 $`R′、G′、B′`$。例如 sRGB 使用分段传递函数，具体公式见 3.5.3。两个都被称为 RGB 的数组，一个在线性域，另一个在编码域，不能直接用同一个误差定义比较。
+对目标线性通道 <!-- inline-equation-source $`C`$ --><img src="../figures/equations/ch03-inline-6b23c0d5f35d1b11.png" width="17" height="20" alt="C"> 施加输出编码后，本章记为 <!-- inline-equation-source $`C′`$ --><img src="../figures/equations/ch03-inline-d7c3e4828c201fc2.png" width="22" height="20" alt="C′">；三个通道为 <!-- inline-equation-source $`R′、G′、B′`$ --><img src="../figures/equations/ch03-inline-f6a3d7ae378faef7.png" width="71" height="22" alt="R′、G′、B′">。例如 sRGB 使用分段传递函数，具体公式见 3.5.3。两个都被称为 RGB 的数组，一个在线性域，另一个在编码域，不能直接用同一个误差定义比较。
 
 YUV 常作为工程统称；这里用 **Y′CbCr** 指亮度相关分量和色差分量的数字表示。其矩阵系数、范围、色度采样位置和内存布局分别需要说明。3.5.4 用 BT.601 的系数作一个独立教学例子；L03 的必做输出仍为编码 RGB。
 
@@ -75,18 +75,18 @@ YUV 常作为工程统称；这里用 **Y′CbCr** 指亮度相关分量和色�
 
 ### 3.2.1 扣黑只执行一次
 
-复用第 2 章式（2-8），对原始码值 $`v`$ 执行：
+复用第 2 章式（2-8），对原始码值 <!-- inline-equation-source $`v`$ --><img src="../figures/equations/ch03-inline-4c94485e0c21ae6c.png" width="12" height="15" alt="v"> 执行：
 
 <!-- equation-source
 $$
 x=\frac{v-b}{w-b}\tag{3-1}
 $$
 -->
-![式（3-1）](../figures/equations/ch03-3-1.svg)
+<img src="../figures/equations/ch03-3-1.png" width="174" height="59" alt="式（3-1）：x=\frac{v-b}{w-b}">
 
-$`b、w、v`$ 的单位均为 DN；$`x`$ 无量纲。这里采用固定标量黑白电平，是教学简化。实际输入若提供逐通道或每帧电平，契约应注明其坐标与对应关系。
+<!-- inline-equation-source $`b、w、v`$ --><img src="../figures/equations/ch03-inline-dc34ab73724ab43d.png" width="46" height="22" alt="b、w、v"> 的单位均为 DN；<!-- inline-equation-source $`x`$ --><img src="../figures/equations/ch03-inline-2d711642b726b044.png" width="14" height="15" alt="x"> 无量纲。这里采用固定标量黑白电平，是教学简化。实际输入若提供逐通道或每帧电平，契约应注明其坐标与对应关系。
 
-**算例 3-1：同一个码值，错误出在哪里。** 取 $`v = 100、b = 64、w = 4095`$，正确结果为 $`36/4031 \approx 0.008931`$。误把黑电平设为 80 时得到 $`20/4015 \approx 0.004981`$；若对已经归一化的 0.008931 再当作 DN 扣黑，则得到约 −0.015875。前者是参数错误，后者是输入阶段错误，都可能使暗部变暗，但检查方法不同。
+**算例 3-1：同一个码值，错误出在哪里。** 取 <!-- inline-equation-source $`v = 100、b = 64、w = 4095`$ --><img src="../figures/equations/ch03-inline-3db2dc73d25619c6.png" width="182" height="22" alt="v = 100、b = 64、w = 4095">，正确结果为 <!-- inline-equation-source $`36/4031 \approx 0.008931`$ --><img src="../figures/equations/ch03-inline-affecbf9678e61d8.png" width="142" height="23" alt="36/4031 \approx 0.008931">。误把黑电平设为 80 时得到 <!-- inline-equation-source $`20/4015 \approx 0.004981`$ --><img src="../figures/equations/ch03-inline-55ad11bd3a635ebc.png" width="142" height="23" alt="20/4015 \approx 0.004981">；若对已经归一化的 0.008931 再当作 DN 扣黑，则得到约 −0.015875。前者是参数错误，后者是输入阶段错误，都可能使暗部变暗，但检查方法不同。
 
 位置低于黑电平时保留负值，避免在均值计算前截断噪声。原始码值达到白电平时记录饱和掩码；后续把它压暗，并不能恢复已经丢失的高光差异。输出阶段出现小于 0 或大于 1 的分量，还可能来自增益和矩阵运算，应另记为处理范围事件。
 
@@ -107,28 +107,28 @@ $$
 y_c(p)=g_c(p)\,x_c(p)\tag{3-2}
 $$
 -->
-![式（3-2）](../figures/equations/ch03-3-2.svg)
+<img src="../figures/equations/ch03-3-2.png" width="236" height="38" alt="式（3-2）：y_c(p)=g_c(p)\,x_c(p)">
 
-$`p`$ 表示像素坐标，$`c`$ 表示该位置对应的颜色，增益 $`g_c`$ 无量纲，输入已扣黑。标定表必须对应同一有效区域、尺寸和相位。若用稀疏网格插值，还需记录网格位置与插值方式。
+<!-- inline-equation-source $`p`$ --><img src="../figures/equations/ch03-inline-148de9c5a7a44d19.png" width="13" height="18" alt="p"> 表示像素坐标，<!-- inline-equation-source $`c`$ --><img src="../figures/equations/ch03-inline-2e7d2c03a9507ae2.png" width="11" height="15" alt="c"> 表示该位置对应的颜色，增益 <!-- inline-equation-source $`g_c`$ --><img src="../figures/equations/ch03-inline-a4676088e867baee.png" width="19" height="18" alt="g_c"> 无量纲，输入已扣黑。标定表必须对应同一有效区域、尺寸和相位。若用稀疏网格插值，还需记录网格位置与插值方式。
 
 这项操作改变数值幅度，不移动坐标。径向畸变和不同颜色边缘错位需要几何模型；它们不由式（3-2）的逐点乘法直接解决。实际校正也不能简单把“边角较暗”全归因于镜头：场景照明本来就可能不同。
 
 ### 3.2.4 变亮后的噪声
 
-若一个采样的均值为 $`\mu`$、噪声标准差为 $`\sigma`$，乘固定正增益 $`g`$，在没有裁剪和量化的条件下：
+若一个采样的均值为 <!-- inline-equation-source $`\mu`$ --><img src="../figures/equations/ch03-inline-492247e1bab15272.png" width="14" height="18" alt="\mu">、噪声标准差为 <!-- inline-equation-source $`\sigma`$ --><img src="../figures/equations/ch03-inline-9c3245dfb4ac54c1.png" width="14" height="15" alt="\sigma">，乘固定正增益 <!-- inline-equation-source $`g`$ --><img src="../figures/equations/ch03-inline-cd0aa9856147b6c5.png" width="12" height="18" alt="g">，在没有裁剪和量化的条件下：
 
 <!-- equation-source
 $$
 \text{均值}=g\mu;\quad \text{标准差}=g\sigma;\quad \text{方差}=g^2\sigma^2;\quad \mathrm{SNR}=\mu/\sigma\tag{3-3}
 $$
 -->
-![式（3-3）](../figures/equations/ch03-3-3.svg)
+<img src="../figures/equations/ch03-3-3.png" width="524" height="41" alt="式（3-3）：\text{均值}=g\mu;\quad \text{标准差}=g\sigma;\quad \text{方差}=g^2\sigma^2;\quad \mathrm{SNR}=\mu/\sigma">
 
 **算例 3-3：边角增益为 2。** 输入信号 100 DN、标准差 5 DN，校正后信号 200 DN、标准差 10 DN、方差 100 DN²；SNR 仍为 20。边角更亮，已有噪声也更明显。这与第 2 章“增益改变数值，信息量还需单独判断”的结论衔接。
 
 若增益来自不准确标定，还会增加空间或颜色偏差。若增益把结果推到输出上限，裁剪又会破坏式（3-3）的条件。评阅时应同时看校正目标和这些代价。
 
-**课堂练习 E02：校正与噪声。** 对 $`v = 164、b = 64`$，先在扣黑 DN 域求信号，再乘阴影增益 1.5。原噪声标准差为 4 DN，计算输出标准差和方差。解释为什么重复扣黑不能当作更强的校正。
+**课堂练习 E02：校正与噪声。** 对 <!-- inline-equation-source $`v = 164、b = 64`$ --><img src="../figures/equations/ch03-inline-085503477cfc2d02.png" width="109" height="22" alt="v = 164、b = 64">，先在扣黑 DN 域求信号，再乘阴影增益 1.5。原噪声标准差为 4 DN，计算输出标准差和方差。解释为什么重复扣黑不能当作更强的校正。
 
 ## 3.3 去马赛克与插值伪影
 
@@ -149,7 +149,7 @@ RGGB；行、列均从 1 开始：
 
 ### 3.3.2 三类位置的双线性规则
 
-设扣黑、归一化后的 Bayer 值为 $`x(i,j)`$。在一个内部红位置：
+设扣黑、归一化后的 Bayer 值为 <!-- inline-equation-source $`x(i,j)`$ --><img src="../figures/equations/ch03-inline-8a531777779c49b2.png" width="45" height="23" alt="x(i,j)">。在一个内部红位置：
 
 <!-- equation-source
 $$
@@ -160,7 +160,7 @@ B&=\frac{x(i-1,j-1)+x(i-1,j+1)+x(i+1,j-1)+x(i+1,j+1)}{4}
 \end{aligned}\tag{3-4}
 $$
 -->
-![式（3-4）](../figures/equations/ch03-3-4.svg)
+<img src="../figures/equations/ch03-3-4.png" width="639" height="127" alt="式（3-4）：\begin{aligned} R&amp;=x(i,j)\\ G&amp;=\frac{x(i-1,j)+x(i+1,j)+x(i,j-1)+x(i,j+1)}{4}\\ B&amp;=\frac{x(i-1,j-1)+x(i-1,j+1)+x(i+1,j-1)+x(i+1,j+1)}{4} \end{aligned}">
 
 内部蓝位置交换红、蓝角色。内部绿色位置需要区分所在行：在红色所在的行，左右两格是红采样，上下两格是蓝采样；在蓝色所在的行，方向相反。表 3-2 将四种相位位置全部列出。
 
@@ -173,17 +173,17 @@ $$
 
 *表 3-2　双线性内点规则；每项只使用对应颜色的观测。*
 
-**算例 3-4：重建 (2,2)。** 使用 L03 部分 A 的数组，该位置是蓝采样。扣黑后的对角红采样为 256、272、240、264 DN，轴向绿采样为 448、444、452、440 DN，中心蓝采样为 126 DN。因此 RGB 在扣黑 DN 尺度上为 $`(258, 446, 126)`$，归一化后为 $`(258,446,126)/4031 \approx (0.064004,0.110643,0.031258)`$。红、绿是估计，蓝来自中心采样；这三个数并不具有相同的观测身份。
+**算例 3-4：重建 (2,2)。** 使用 L03 部分 A 的数组，该位置是蓝采样。扣黑后的对角红采样为 256、272、240、264 DN，轴向绿采样为 448、444、452、440 DN，中心蓝采样为 126 DN。因此 RGB 在扣黑 DN 尺度上为 <!-- inline-equation-source $`(258, 446, 126)`$ --><img src="../figures/equations/ch03-inline-b838d4d64e8c7df6.png" width="103" height="23" alt="(258, 446, 126)">，归一化后为 <!-- inline-equation-source $`(258,446,126)/4031 \approx (0.064004,0.110643,0.031258)`$ --><img src="../figures/equations/ch03-inline-7f0562c15e0d16c4.png" width="373" height="23" alt="(258,446,126)/4031 \approx (0.064004,0.110643,0.031258)">。红、绿是估计，蓝来自中心采样；这三个数并不具有相同的观测身份。
 
 ### 3.3.3 边界与裁剪相位
 
-边界外没有采样，必须给出规则。可用只保留有效同色邻域并重新归一化，也可定义延拓。本章 L03 固定采用**不重复边缘像素的镜像延拓**：长度为 $`n`$ 的轴，索引 −1 映射到 1，索引 $`n`$ 映射到 $`n-2`$。镜像映射保持索引奇偶性，使所需位置仍来自同色采样。最小数组各轴至少为 2。
+边界外没有采样，必须给出规则。可用只保留有效同色邻域并重新归一化，也可定义延拓。本章 L03 固定采用**不重复边缘像素的镜像延拓**：长度为 <!-- inline-equation-source $`n`$ --><img src="../figures/equations/ch03-inline-1b16b1df538ba12d.png" width="14" height="15" alt="n"> 的轴，索引 −1 映射到 1，索引 <!-- inline-equation-source $`n`$ --><img src="../figures/equations/ch03-inline-1b16b1df538ba12d.png" width="14" height="15" alt="n"> 映射到 <!-- inline-equation-source $`n-2`$ --><img src="../figures/equations/ch03-inline-cf7e2b71151c83db.png" width="42" height="20" alt="n-2">。镜像映射保持索引奇偶性，使所需位置仍来自同色采样。最小数组各轴至少为 2。
 
 例如，左上红位置 (1,1) 的上、左两个绿色邻居分别由 (2,1)、(1,2) 镜像得到，四点平均中它们各出现两次。把整张 Bayer 数组按普通“重复边缘值”填充，会把红采样复制到本应绿色的位置，必须另行处理。
 
 裁剪后的相位也会变：原 RGGB 图若从原来的 (1,2) 开始裁剪，新左上角为绿色，新 2×2 为 GRBG。若从 (2,1) 开始，则为 GBRG；从 (2,2) 开始为 BGGR。输入的行列起点及相位应一起更新。
 
-**算例 3-5：读错相位。** 对同一数组，从 RGGB 改为 BGGR，只改变解析声明。算例 3-4 的去马赛克结果会交换红蓝，变为 $`(126,446,258)/4031`$。这发生在固定 WB 之前；加上固定增益之后，偏色又被放大或重新组合。不能从最终偏色直接断言只有 WB 错了。
+**算例 3-5：读错相位。** 对同一数组，从 RGGB 改为 BGGR，只改变解析声明。算例 3-4 的去马赛克结果会交换红蓝，变为 <!-- inline-equation-source $`(126,446,258)/4031`$ --><img src="../figures/equations/ch03-inline-59e6c99615c11db3.png" width="143" height="23" alt="(126,446,258)/4031">。这发生在固定 WB 之前；加上固定增益之后，偏色又被放大或重新组合。不能从最终偏色直接断言只有 WB 错了。
 
 **课堂练习 E03：重建内点并预测。** 独立完成算例 3-4，再按表 3-2 计算 (2,3) 的 RGB。预测读错为 BGGR 后，哪些输出分量交换、哪些中心采样仍被保留。
 
@@ -199,18 +199,18 @@ $$
 
 ### 3.4.1 给定白平衡增益
 
-白平衡（white balance，WB）在这里表示施加给定通道增益。自动白平衡（auto white balance，AWB）则需要依据场景估计参数；本章不从图像求增益。对传感器线性 RGB 列向量 $`r`$，定义：
+白平衡（white balance，WB）在这里表示施加给定通道增益。自动白平衡（auto white balance，AWB）则需要依据场景估计参数；本章不从图像求增益。对传感器线性 RGB 列向量 <!-- inline-equation-source $`r`$ --><img src="../figures/equations/ch03-inline-454349e422f05297.png" width="12" height="15" alt="r">，定义：
 
 <!-- equation-source
 $$
 u=Dr;\quad D=\mathrm{diag}(g_R,g_G,g_B)\tag{3-5}
 $$
 -->
-![式（3-5）](../figures/equations/ch03-3-5.svg)
+<img src="../figures/equations/ch03-3-5.png" width="336" height="38" alt="式（3-5）：u=Dr;\quad D=\mathrm{diag}(g_R,g_G,g_B)">
 
 增益为正、无量纲。本章两个绿色位置共用同一个增益；若实际数据给出两个不同绿色增益，这个三通道简化需要重新检查。AOSP 的颜色校正说明给出了 Bayer 域四通道增益与去马赛克后 3×3 矩阵的约定 [4]；本章后置固定 WB 是便于手算的教学选择，等价条件在 3.6.3 讨论。
 
-**算例 3-6：一个中性块和一个采样点。** 取 $`D = \mathrm{diag}(1.5,1,2)`$。教学中性块的传感器 RGB 为 $`(0.08,0.12,0.06)`$，乘增益后得到 $`(0.12,0.12,0.12)`$。这是生成模型指定的中性关系，不能由任意彩色场景的平均值证明光源真值。算例 3-4 的像素则变为 $`(387,446,252)/4031 \approx (0.096006,0.110643,0.062515)`$。
+**算例 3-6：一个中性块和一个采样点。** 取 <!-- inline-equation-source $`D = \mathrm{diag}(1.5,1,2)`$ --><img src="../figures/equations/ch03-inline-13da5a44a74d23d2.png" width="132" height="23" alt="D = \mathrm{diag}(1.5,1,2)">。教学中性块的传感器 RGB 为 <!-- inline-equation-source $`(0.08,0.12,0.06)`$ --><img src="../figures/equations/ch03-inline-69224a6254b1e22c.png" width="117" height="23" alt="(0.08,0.12,0.06)">，乘增益后得到 <!-- inline-equation-source $`(0.12,0.12,0.12)`$ --><img src="../figures/equations/ch03-inline-77ecc93c39ba1161.png" width="117" height="23" alt="(0.12,0.12,0.12)">。这是生成模型指定的中性关系，不能由任意彩色场景的平均值证明光源真值。算例 3-4 的像素则变为 <!-- inline-equation-source $`(387,446,252)/4031 \approx (0.096006,0.110643,0.062515)`$ --><img src="../figures/equations/ch03-inline-6b15ee595dfa2c0a.png" width="373" height="23" alt="(387,446,252)/4031 \approx (0.096006,0.110643,0.062515)">。
 
 ### 3.4.2 颜色矩阵混合通道
 
@@ -221,7 +221,7 @@ $$
 z=Mu=MDr\tag{3-6}
 $$
 -->
-![式（3-6）](../figures/equations/ch03-3-6.svg)
+<img src="../figures/equations/ch03-3-6.png" width="218" height="38" alt="式（3-6）：z=Mu=MDr">
 
 本章全部使用列向量：矩阵每一行产生一个输出通道。L03 采用下列合成矩阵，输出被定义为目标线性 sRGB；这一指定用于生成可比较参考，不构成真实传感器的标定。
 
@@ -234,38 +234,38 @@ M=\begin{bmatrix}
 \end{bmatrix}\tag{3-7}
 $$
 -->
-![式（3-7）](../figures/equations/ch03-3-7.svg)
+<img src="../figures/equations/ch03-3-7.png" width="340" height="88" alt="式（3-7）：M=\begin{bmatrix} 1.10&amp;-0.10&amp;0.00\\ -0.05&amp;1.10&amp;-0.05\\ 0.00&amp;-0.10&amp;1.10 \end{bmatrix}">
 
-矩阵各行和为 1，所以 $`(a,a,a)`$ 在这项合成变换下仍为 $`(a,a,a)`$。但“各行和为 1”不能单独证明某个真实相机颜色准确，仍需参考颜色和标定条件。
+矩阵各行和为 1，所以 <!-- inline-equation-source $`(a,a,a)`$ --><img src="../figures/equations/ch03-inline-62948eaa02681414.png" width="57" height="23" alt="(a,a,a)"> 在这项合成变换下仍为 <!-- inline-equation-source $`(a,a,a)`$ --><img src="../figures/equations/ch03-inline-62948eaa02681414.png" width="57" height="23" alt="(a,a,a)">。但“各行和为 1”不能单独证明某个真实相机颜色准确，仍需参考颜色和标定条件。
 
-**算例 3-7：从 WB 到 CCM。** 对 $`(387,446,252)/4031`$，输出为 $`(381.1,458.65,232.6)/4031 \approx (0.094542,0.113781,0.057703)`$。红色由红、绿共同组成；绿色也使用了红、蓝。把矩阵转置或改为行向量乘法会得到另一组结果，必须按契约核对。
+**算例 3-7：从 WB 到 CCM。** 对 <!-- inline-equation-source $`(387,446,252)/4031`$ --><img src="../figures/equations/ch03-inline-50cfc490c9763ca5.png" width="143" height="23" alt="(387,446,252)/4031">，输出为 <!-- inline-equation-source $`(381.1,458.65,232.6)/4031 \approx (0.094542,0.113781,0.057703)`$ --><img src="../figures/equations/ch03-inline-3d2633fd17571fea.png" width="418" height="23" alt="(381.1,458.65,232.6)/4031 \approx (0.094542,0.113781,0.057703)">。红色由红、绿共同组成；绿色也使用了红、蓝。把矩阵转置或改为行向量乘法会得到另一组结果，必须按契约核对。
 
 ### 3.4.3 负值、超范围与颜色判断
 
-带负系数的矩阵可以产生负分量；通道增益也可以把数值推到 1 以上。例如式（3-7）对 $`u = (0.05,0.8,0.05)`$ 得到 $`z = (-0.025,0.875,-0.025)`$。这两个负值来自矩阵组合，与原始 RAW 低于黑电平具有不同原因。中间阶段保留它们，在输出映射处明确处理。
+带负系数的矩阵可以产生负分量；通道增益也可以把数值推到 1 以上。例如式（3-7）对 <!-- inline-equation-source $`u = (0.05,0.8,0.05)`$ --><img src="../figures/equations/ch03-inline-9ecc44e3af502b71.png" width="139" height="23" alt="u = (0.05,0.8,0.05)"> 得到 <!-- inline-equation-source $`z = (-0.025,0.875,-0.025)`$ --><img src="../figures/equations/ch03-inline-175581035de6f8d3.png" width="194" height="23" alt="z = (-0.025,0.875,-0.025)">。这两个负值来自矩阵组合，与原始 RAW 低于黑电平具有不同原因。中间阶段保留它们，在输出映射处明确处理。
 
 若输入尚未饱和，而 WB 后某通道达到 1.2，这说明该阶段超出了本章归一化输出范围，不能反推传感器已经饱和。如果立刻剪成 1，后续矩阵就无法利用原来的 1.2。提前限制范围是一个真实操作，必须记录位置。
 
 颜色比较保持同一目标空间、编码、裁剪与查看条件。没有参考颜色时，可以记录“某中性候选块的通道比例变化”，却不能由此计算真实照明误差或宣布肤色准确。第 6 章会进一步讨论颜色科学与参数估计。
 
-**课堂练习 E04：固定颜色处理。** 对 $`r = (0.4,0.3,0.1)`$，先施加 $`D = \mathrm{diag}(1.5,1,2)`$，再施加式（3-7）的 $`M`$。列出两阶段数值。另对 $`u = (0.05,0.8,0.05)`$ 标出 CCM 后需要在输出阶段处理的分量，并解释其来源。
+**课堂练习 E04：固定颜色处理。** 对 <!-- inline-equation-source $`r = (0.4,0.3,0.1)`$ --><img src="../figures/equations/ch03-inline-5d5dd2728945a190.png" width="121" height="23" alt="r = (0.4,0.3,0.1)">，先施加 <!-- inline-equation-source $`D = \mathrm{diag}(1.5,1,2)`$ --><img src="../figures/equations/ch03-inline-13da5a44a74d23d2.png" width="132" height="23" alt="D = \mathrm{diag}(1.5,1,2)">，再施加式（3-7）的 <!-- inline-equation-source $`M`$ --><img src="../figures/equations/ch03-inline-08f271887ce94707.png" width="21" height="19" alt="M">。列出两阶段数值。另对 <!-- inline-equation-source $`u = (0.05,0.8,0.05)`$ --><img src="../figures/equations/ch03-inline-9ecc44e3af502b71.png" width="139" height="23" alt="u = (0.05,0.8,0.05)"> 标出 CCM 后需要在输出阶段处理的分量，并解释其来源。
 
 ## 3.5 降噪、锐化、色调和输出编码
 
 ### 3.5.1 邻域滤波与细节代价
 
-为理解滤波，先用一维线性信号 $`x_i`$ 和三点平滑核。令边界规则已固定，有：
+为理解滤波，先用一维线性信号 <!-- inline-equation-source $`x_i`$ --><img src="../figures/equations/ch03-inline-4f0f1e4a3167d257.png" width="19" height="17" alt="x_i"> 和三点平滑核。令边界规则已固定，有：
 
 <!-- equation-source
 $$
 (h*x)_i=\frac{x_{i-1}+2x_i+x_{i+1}}{4};\quad h=[1,2,1]/4\tag{3-8}
 $$
 -->
-![式（3-8）](../figures/equations/ch03-3-8.svg)
+<img src="../figures/equations/ch03-3-8.png" width="446" height="57" alt="式（3-8）：(h*x)_i=\frac{x_{i-1}+2x_i+x_{i+1}}{4};\quad h=[1,2,1]/4">
 
-核权重之和为 1，因此常量区域保持原值。若三个样本的噪声独立且方差同为 $`\sigma^2`$，滤波输出方差是权重平方和乘方差，即 $`3\sigma^2/8`$。第 2 章的信号相关噪声、空间相关性或不同位置方差，会使这一简化需要修正。
+核权重之和为 1，因此常量区域保持原值。若三个样本的噪声独立且方差同为 <!-- inline-equation-source $`\sigma^2`$ --><img src="../figures/equations/ch03-inline-914fbbb84366f58b.png" width="21" height="21" alt="\sigma^2">，滤波输出方差是权重平方和乘方差，即 <!-- inline-equation-source $`3\sigma^2/8`$ --><img src="../figures/equations/ch03-inline-207372554be8d744.png" width="45" height="25" alt="3\sigma^2/8">。第 2 章的信号相关噪声、空间相关性或不同位置方差，会使这一简化需要修正。
 
-**算例 3-8：同一滤波的收益与代价。** 在平坦区域，噪声标准差为 4 时，滤波后标准差为 $`4\sqrt{3/8} \approx 2.449`$。但对阶跃 $`[0,0,0,1,1,1]`$，使用固定镜像边界后得到 $`[0,0,0.25,0.75,1,1]`$。波动减小与边缘变软同时发生。只展示平坦区不能证明细节也被保留。
+**算例 3-8：同一滤波的收益与代价。** 在平坦区域，噪声标准差为 4 时，滤波后标准差为 <!-- inline-equation-source $`4\sqrt{3/8} \approx 2.449`$ --><img src="../figures/equations/ch03-inline-3851151b6fc97172.png" width="110" height="27" alt="4\sqrt{3/8} \approx 2.449">。但对阶跃 <!-- inline-equation-source $`[0,0,0,1,1,1]`$ --><img src="../figures/equations/ch03-inline-212ace3082da5fa4.png" width="97" height="23" alt="[0,0,0,1,1,1]">，使用固定镜像边界后得到 <!-- inline-equation-source $`[0,0,0.25,0.75,1,1]`$ --><img src="../figures/equations/ch03-inline-a974077c3a7e2f57.png" width="138" height="23" alt="[0,0,0.25,0.75,1,1]">。波动减小与边缘变软同时发生。只展示平坦区不能证明细节也被保留。
 
 RGB、RAW 或色差域的滤波改变不同对象。对 Bayer 直接使用普通 RGB 邻域核会混合颜色采样，需要先定义对应处理。L03 基线不加入降噪；提高组在注明的线性 RGB 阶段插入一种固定滤波，并保留无滤波基线。
 
@@ -278,19 +278,19 @@ $$
 y=x+\alpha(x-h*x)\tag{3-9}
 $$
 -->
-![式（3-9）](../figures/equations/ch03-3-9.svg)
+<img src="../figures/equations/ch03-3-9.png" width="251" height="38" alt="式（3-9）：y=x+\alpha(x-h*x)">
 
-$`\alpha \ge 0`$ 为无量纲强度，所有信号在同一数据域。这里的“锐”来自局部对比增加，并不自动说明丢失细节被恢复。
+<!-- inline-equation-source $`\alpha \ge 0`$ --><img src="../figures/equations/ch03-inline-5739c66b58d43664.png" width="44" height="20" alt="\alpha \ge 0"> 为无量纲强度，所有信号在同一数据域。这里的“锐”来自局部对比增加，并不自动说明丢失细节被恢复。
 
-**算例 3-9：更锐也可能出现亮边。** 对算例 3-8 的阶跃，取 $`\alpha = 1`$，得到 $`[0,0,-0.25,1.25,1,1]`$。过冲出现在边缘两侧。若此后剪到 [0,1]，六个采样恰好回到原阶跃，但中间的过冲证据被隐藏。对带噪纹理或不同输入，裁剪后的效果不一定如此；要同时保存裁剪前范围与最终局部图。
+**算例 3-9：更锐也可能出现亮边。** 对算例 3-8 的阶跃，取 <!-- inline-equation-source $`\alpha = 1`$ --><img src="../figures/equations/ch03-inline-b62e17f07daf8575.png" width="44" height="19" alt="\alpha = 1">，得到 <!-- inline-equation-source $`[0,0,-0.25,1.25,1,1]`$ --><img src="../figures/equations/ch03-inline-61663f94892eaecf.png" width="150" height="23" alt="[0,0,-0.25,1.25,1,1]">。过冲出现在边缘两侧。若此后剪到 [0,1]，六个采样恰好回到原阶跃，但中间的过冲证据被隐藏。对带噪纹理或不同输入，裁剪后的效果不一定如此；要同时保存裁剪前范围与最终局部图。
 
 降噪后锐化与锐化后降噪，在不同自适应权重、阈值和裁剪位置下可能不同。研究对照需要写出实际算子，基础课先完成单个滤波和单个反锐化的核对。
 
 ### 3.5.3 色调曲线与 sRGB 编码
 
-色调映射规定画面的信号如何进入输出范围；输出传递函数规定目标线性分量如何编码。两者分别记录。在一个限定为 $`[0,1]`$ 的教学例子中，可用 $`T(C) = \sqrt{C}`$ 提亮中间值，但它是额外的色调曲线，不能称为精确 sRGB 编码。L03 为隔离颜色和相位错误，固定色调为恒等映射 $`T(C)=C`$。
+色调映射规定画面的信号如何进入输出范围；输出传递函数规定目标线性分量如何编码。两者分别记录。在一个限定为 <!-- inline-equation-source $`[0,1]`$ --><img src="../figures/equations/ch03-inline-463f2998327eb3a6.png" width="37" height="23" alt="[0,1]"> 的教学例子中，可用 <!-- inline-equation-source $`T(C) = \sqrt{C}`$ --><img src="../figures/equations/ch03-inline-f57cbc646874abd1.png" width="87" height="26" alt="T(C) = \sqrt{C}"> 提亮中间值，但它是额外的色调曲线，不能称为精确 sRGB 编码。L03 为隔离颜色和相位错误，固定色调为恒等映射 <!-- inline-equation-source $`T(C)=C`$ --><img src="../figures/equations/ch03-inline-f8aa9ac5281a8165.png" width="74" height="23" alt="T(C)=C">。
 
-对经过范围限制的目标线性 sRGB 通道 $`C \in [0,1]`$，sRGB 编码采用 [2]：
+对经过范围限制的目标线性 sRGB 通道 <!-- inline-equation-source $`C \in [0,1]`$ --><img src="../figures/equations/ch03-inline-f9a641b30e48a5df.png" width="68" height="23" alt="C \in [0,1]">，sRGB 编码采用 [2]：
 
 <!-- equation-source
 $$
@@ -300,24 +300,24 @@ f(C)=C'=\begin{cases}
 \end{cases}\tag{3-10}
 $$
 -->
-![式（3-10）](../figures/equations/ch03-3-10.svg)
+<img src="../figures/equations/ch03-3-10.png" width="516" height="63" alt="式（3-10）：f(C)=C&#x27;=\begin{cases} 12.92\,C, &amp; C\le 0.0031308\\ 1.055\,C^{1/2.4}-0.055, &amp; C&gt;0.0031308 \end{cases}">
 
-**算例 3-10：线性 0.18 如何保存。** $`C = 0.18`$ 得 $`C′ \approx 0.461356`$，再采用本章 8 位舍入规则：
+**算例 3-10：线性 0.18 如何保存。** <!-- inline-equation-source $`C = 0.18`$ --><img src="../figures/equations/ch03-inline-9c341f995b87ecd6.png" width="66" height="20" alt="C = 0.18"> 得 <!-- inline-equation-source $`C′ \approx 0.461356`$ --><img src="../figures/equations/ch03-inline-0314358aeaa185af.png" width="103" height="20" alt="C′ \approx 0.461356">，再采用本章 8 位舍入规则：
 
 <!-- equation-source
 $$
 q=\lfloor 255C'+0.5\rfloor\tag{3-11}
 $$
 -->
-![式（3-11）](../figures/equations/ch03-3-11.svg)
+<img src="../figures/equations/ch03-3-11.png" width="239" height="39" alt="式（3-11）：q=\lfloor 255C&#x27;+0.5\rfloor">
 
-得到 118。若误把 0.18 直接当作编码值保存，则为 46。这个差异来自输出解释，不能归因于曝光改变。若在恒等色调之外先加 $`\sqrt{C}`$，结果也会改变，因为处理操作增加了一项。
+得到 118。若误把 0.18 直接当作编码值保存，则为 46。这个差异来自输出解释，不能归因于曝光改变。若在恒等色调之外先加 <!-- inline-equation-source $`\sqrt{C}`$ --><img src="../figures/equations/ch03-inline-00e8ce193ecd9ada.png" width="30" height="24" alt="\sqrt{C}">，结果也会改变，因为处理操作增加了一项。
 
 范围限制、编码和量化的顺序必须固定。L03 在 CCM 后记录未限制的目标线性 RGB，再施加恒等色调、剪到 [0,1]、执行式（3-10）、执行式（3-11）。矩阵前没有范围限制。8 位线性量化和 8 位编码量化的误差分布不同，研究生在 H08 分析。
 
 ### 3.5.4 Y′CbCr 的矩阵、范围和布局
 
-作为独立输出示例，采用 BT.601-6 第 2.5 节的非线性分量与色差构造 [5]。令输入 $`R′、G′、B′ \in [0,1]`$ 已具有该例的编码与颜色约定：
+作为独立输出示例，采用 BT.601-6 第 2.5 节的非线性分量与色差构造 [5]。令输入 <!-- inline-equation-source $`R′、G′、B′ \in [0,1]`$ --><img src="../figures/equations/ch03-inline-c05ffc643fc87f05.png" width="121" height="24" alt="R′、G′、B′ \in [0,1]"> 已具有该例的编码与颜色约定：
 
 <!-- equation-source
 $$
@@ -327,9 +327,9 @@ C_b&=(B'-Y')/1.772;\quad C_r=(R'-Y')/1.402
 \end{aligned}\tag{3-12}
 $$
 -->
-![式（3-12）](../figures/equations/ch03-3-12.svg)
+<img src="../figures/equations/ch03-3-12.png" width="470" height="62" alt="式（3-12）：\begin{aligned} Y&#x27;&amp;=0.299R&#x27;+0.587G&#x27;+0.114B&#x27;\\ C_b&amp;=(B&#x27;-Y&#x27;)/1.772;\quad C_r=(R&#x27;-Y&#x27;)/1.402 \end{aligned}">
 
-在这一归一化约定下，$`Y′`$ 的标称范围为 $`[0,1]`$，$`C_b、C_r`$ 为 $`[-0.5,0.5]`$。8 位有限范围用：
+在这一归一化约定下，<!-- inline-equation-source $`Y′`$ --><img src="../figures/equations/ch03-inline-018882aa4b495ab4.png" width="22" height="18" alt="Y′"> 的标称范围为 <!-- inline-equation-source $`[0,1]`$ --><img src="../figures/equations/ch03-inline-463f2998327eb3a6.png" width="37" height="23" alt="[0,1]">，<!-- inline-equation-source $`C_b、C_r`$ --><img src="../figures/equations/ch03-inline-8ea6b263f8b606a7.png" width="48" height="22" alt="C_b、C_r"> 为 <!-- inline-equation-source $`[-0.5,0.5]`$ --><img src="../figures/equations/ch03-inline-33c4cdfd561a8ffa.png" width="74" height="23" alt="[-0.5,0.5]">。8 位有限范围用：
 
 <!-- equation-source
 $$
@@ -340,9 +340,9 @@ C_{r,8}&=\lfloor 128+224C_r+0.5\rfloor
 \end{aligned}\tag{3-13}
 $$
 -->
-![式（3-13）](../figures/equations/ch03-3-13.svg)
+<img src="../figures/equations/ch03-3-13.png" width="317" height="89" alt="式（3-13）：\begin{aligned} Y_8&amp;=\lfloor 16+219Y&#x27;+0.5\rfloor\\ C_{b,8}&amp;=\lfloor 128+224C_b+0.5\rfloor\\ C_{r,8}&amp;=\lfloor 128+224C_r+0.5\rfloor \end{aligned}">
 
-**算例 3-11：一个中性编码值。** 输入 $`(0.5,0.5,0.5)`$，得到 $`Y′ = 0.5、C_b = C_r = 0`$，有限范围输出为 $`(126,128,128)`$。本书若另外定义全范围教学映射 $`Y_8 = \lfloor 255Y′+0.5\rfloor`$，同一亮度相关分量得到 128。因此矩阵相同，范围映射不同也能产生数值差异。解码端必须使用匹配约定。
+**算例 3-11：一个中性编码值。** 输入 <!-- inline-equation-source $`(0.5,0.5,0.5)`$ --><img src="../figures/equations/ch03-inline-eafb8a802a35a843.png" width="93" height="23" alt="(0.5,0.5,0.5)">，得到 <!-- inline-equation-source $`Y′ = 0.5、C_b = C_r = 0`$ --><img src="../figures/equations/ch03-inline-2544c2db567d68c3.png" width="157" height="22" alt="Y′ = 0.5、C_b = C_r = 0">，有限范围输出为 <!-- inline-equation-source $`(126,128,128)`$ --><img src="../figures/equations/ch03-inline-40b9ff540f3210b7.png" width="103" height="23" alt="(126,128,128)">。本书若另外定义全范围教学映射 <!-- inline-equation-source $`Y_8 = \lfloor 255Y′+0.5\rfloor`$ --><img src="../figures/equations/ch03-inline-96b22f19afdb794a.png" width="137" height="23" alt="Y_8 = \lfloor 255Y′+0.5\rfloor">，同一亮度相关分量得到 128。因此矩阵相同，范围映射不同也能产生数值差异。解码端必须使用匹配约定。
 
 这个例子展示矩阵与范围的作用，不把 L03 的 sRGB 输出自动声明为完整 BT.601 视频信号。转为视频还需匹配目标原色、白点、传递函数与采样规则；不能只换矩阵名称。
 
@@ -385,20 +385,20 @@ flowchart TD
 
 ### 3.6.3 研究生讨论：顺序何时等价
 
-令 $`L`$ 为固定相位、固定边界、每个颜色独立执行的线性去马赛克，$`D_{\mathrm{RAW}}`$ 按采样颜色乘固定增益，$`D_{\mathrm{RGB}}`$ 对输出三个通道乘相同增益。若两个绿色位置共用增益，且没有裁剪、取整和自适应权重，则：
+令 <!-- inline-equation-source $`L`$ --><img src="../figures/equations/ch03-inline-72dfcfb0c470ac25.png" width="15" height="19" alt="L"> 为固定相位、固定边界、每个颜色独立执行的线性去马赛克，<!-- inline-equation-source $`D_{\mathrm{RAW}}`$ --><img src="../figures/equations/ch03-inline-554a956b60b46248.png" width="48" height="21" alt="D_{\mathrm{RAW}}"> 按采样颜色乘固定增益，<!-- inline-equation-source $`D_{\mathrm{RGB}}`$ --><img src="../figures/equations/ch03-inline-a9de35834ff2ceaa.png" width="45" height="20" alt="D_{\mathrm{RGB}}"> 对输出三个通道乘相同增益。若两个绿色位置共用增益，且没有裁剪、取整和自适应权重，则：
 
 <!-- equation-source
 $$
 L(D_{\mathrm{RAW}}x)=D_{\mathrm{RGB}}L(x)\tag{3-14}
 $$
 -->
-![式（3-14）](../figures/equations/ch03-3-14.svg)
+<img src="../figures/equations/ch03-3-14.png" width="291" height="38" alt="式（3-14）：L(D_{\mathrm{RAW}}x)=D_{\mathrm{RGB}}L(x)">
 
-理由是每个缺失颜色都为同色样本的加权和：$`\sum a_k(g_c x_k)=g_c\sum a_k x_k`$。已观测采样也满足该关系。边界延拓必须仍取同色样本。两个绿色增益不同、权重依赖图像或中间量化时，这个证明的条件就不齐全。
+理由是每个缺失颜色都为同色样本的加权和：<!-- inline-equation-source $`\sum a_k(g_c x_k)=g_c\sum a_k x_k`$ --><img src="../figures/equations/ch03-inline-3327114afd4a545d.png" width="174" height="23" alt="\sum a_k(g_c x_k)=g_c\sum a_k x_k">。已观测采样也满足该关系。边界延拓必须仍取同色样本。两个绿色增益不同、权重依赖图像或中间量化时，这个证明的条件就不齐全。
 
-**算例 3-12：裁剪打破等价。** 一个待估计红色的两点邻域为 0.4、0.8，红增益为 2。先乘并剪到 [0,1] 再平均，得 $`(0.8+1)/2=0.9`$；先平均再乘并剪，得 $`\mathrm{clip}(0.6\times 2)=1`$。输入、增益相同，差异来自非线性限制的位置。
+**算例 3-12：裁剪打破等价。** 一个待估计红色的两点邻域为 0.4、0.8，红增益为 2。先乘并剪到 [0,1] 再平均，得 <!-- inline-equation-source $`(0.8+1)/2=0.9`$ --><img src="../figures/equations/ch03-inline-57bc4d994754a7c6.png" width="123" height="23" alt="(0.8+1)/2=0.9">；先平均再乘并剪，得 <!-- inline-equation-source $`\mathrm{clip}(0.6\times 2)=1`$ --><img src="../figures/equations/ch03-inline-9d22569f19119299.png" width="119" height="23" alt="\mathrm{clip}(0.6\times 2)=1">。输入、增益相同，差异来自非线性限制的位置。
 
-CCM 与 WB 是另一项顺序问题：$`MD`$ 与 $`DM`$ 一般不相等。用 $`r=(0.4,0.3,0.1)`$、式（3-7）的矩阵与固定增益，得到 $`MDr=(0.63,0.29,0.19)`$，$`DMr=(0.615,0.305,0.16)`$。因此“两个操作都是线性的”不能证明可交换。H07、H08 应给具体算子与反例，而不是只写结论。
+CCM 与 WB 是另一项顺序问题：<!-- inline-equation-source $`MD`$ --><img src="../figures/equations/ch03-inline-7abcf6dac49247ef.png" width="35" height="19" alt="MD"> 与 <!-- inline-equation-source $`DM`$ --><img src="../figures/equations/ch03-inline-6a3aea19761ac823.png" width="35" height="19" alt="DM"> 一般不相等。用 <!-- inline-equation-source $`r=(0.4,0.3,0.1)`$ --><img src="../figures/equations/ch03-inline-b70b3e95a8d14205.png" width="121" height="23" alt="r=(0.4,0.3,0.1)">、式（3-7）的矩阵与固定增益，得到 <!-- inline-equation-source $`MDr=(0.63,0.29,0.19)`$ --><img src="../figures/equations/ch03-inline-c1bb7c710393c253.png" width="175" height="23" alt="MDr=(0.63,0.29,0.19)">，<!-- inline-equation-source $`DMr=(0.615,0.305,0.16)`$ --><img src="../figures/equations/ch03-inline-c2510cafbecda72d.png" width="191" height="23" alt="DMr=(0.615,0.305,0.16)">。因此“两个操作都是线性的”不能证明可交换。H07、H08 应给具体算子与反例，而不是只写结论。
 
 ### 3.6.4 从教学流程进入 Qualcomm 系统
 
@@ -422,7 +422,7 @@ CCM 与 WB 是另一项顺序问题：$`MD`$ 与 $`DM`$ 一般不相等。用 $`
 
 **H01　概念：五种表示。** 为 Bayer RAW、传感器线性 RGB、目标线性 RGB、编码 RGB 与 Y′CbCr 分别写出通道含义及必要约定。解释为何相同数值不保证相同颜色或亮度。
 
-**H02　计算：从 Bayer 到固定 WB。** 使用 L03 部分 A，按 RGGB、黑电平 64、白电平 4095，手算 (2,2) 的双线性线性 RGB，再乘 WB 增益 $`(1.5,1,2)`$。注明坐标、邻域、尺度、已知和估计分量。公式允许使用正文，计算过程独立完成。
+**H02　计算：从 Bayer 到固定 WB。** 使用 L03 部分 A，按 RGGB、黑电平 64、白电平 4095，手算 (2,2) 的双线性线性 RGB，再乘 WB 增益 <!-- inline-equation-source $`(1.5,1,2)`$ --><img src="../figures/equations/ch03-inline-f4711d95ddef1baa.png" width="68" height="23" alt="(1.5,1,2)">。注明坐标、邻域、尺度、已知和估计分量。公式允许使用正文，计算过程独立完成。
 
 **H03　计算：阴影增益与噪声。** 扣黑后的边角信号为 100 DN、噪声标准差为 5 DN，阴影增益为 2。忽略量化和裁剪，计算输出信号、标准差、方差与 SNR。解释变亮能够支持哪些结论。
 
@@ -434,7 +434,7 @@ CCM 与 WB 是另一项顺序问题：$`MD`$ 与 $`DM`$ 一般不相等。用 $`
 
 **H07　研究：固定 WB 的位置。** 在固定同色线性插值、共用绿色增益、无裁剪和无限精度的条件下，分析 RAW 域 WB 与去马赛克后 WB 的关系。再用含裁剪、取整或自适应权重的具体例子检验差异，注明边界与算子。
 
-**H08　研究：两个量化位置。** 在同一最小 ISP 中比较“传感器线性 RGB 后量化”和“输出编码后量化”。规定 8 位尺度、范围限制、$`\lfloor t+0.5\rfloor`$ 舍入与必要反变换，以暗部、彩色块和边缘为固定输入，在线性目标域评价误差。分析是否能迁移到另一组传感器参数，不把两种数据域的整数直接相减。
+**H08　研究：两个量化位置。** 在同一最小 ISP 中比较“传感器线性 RGB 后量化”和“输出编码后量化”。规定 8 位尺度、范围限制、<!-- inline-equation-source $`\lfloor t+0.5\rfloor`$ --><img src="../figures/equations/ch03-inline-7270e39c0186823b.png" width="65" height="23" alt="\lfloor t+0.5\rfloor"> 舍入与必要反变换，以暗部、彩色块和边缘为固定输入，在线性目标域评价误差。分析是否能迁移到另一组传感器参数，不把两种数据域的整数直接相减。
 
 ## 实验 L03　最小 ISP 与逐阶段错误诊断
 
@@ -455,7 +455,7 @@ CCM 与 WB 是另一项顺序问题：$`MD`$ 与 $`DM`$ 一般不相等。用 $`
 
 压力对照将 (3,3) 恢复为 4095、(4,4) 恢复为 58，沿用 CH02 的两项特殊采样。前者记录原始饱和，后者记录低于黑电平；仅凭这两个标签不自动列入坏点表。学生重算受影响内点，说明参考插值的局限。
 
-**部分 B：64×64 合成场景。** 数据 ID 为 `CH03-L03-B-V1`。下表使用从 0 开始的坐标及左闭右开范围，定义每个位置的理想传感器线性 RGB $`S(y,x)`$。从左上开始 RGGB 采样；像素不是实拍人像，而是用于分别检验暗部、颜色、边缘与高频失败的测试场景。
+**部分 B：64×64 合成场景。** 数据 ID 为 `CH03-L03-B-V1`。下表使用从 0 开始的坐标及左闭右开范围，定义每个位置的理想传感器线性 RGB <!-- inline-equation-source $`S(y,x)`$ --><img src="../figures/equations/ch03-inline-2ddf56848989b12c.png" width="52" height="23" alt="S(y,x)">。从左上开始 RGGB 采样；像素不是实拍人像，而是用于分别检验暗部、颜色、边缘与高频失败的测试场景。
 
 | 区域 | 坐标条件 | 理想传感器 RGB |
 |---|---|---|
@@ -469,7 +469,7 @@ CCM 与 WB 是另一项顺序问题：$`MD`$ 与 $`DM`$ 一般不相等。用 $`
 
 *表 3-5　可重建的场景定义。条纹故意挑战颜色采样假设，高增益块用于区分原始饱和与处理超范围。*
 
-令该位置的采样颜色为 $`c(y,x)`$，构造原始码值：
+令该位置的采样颜色为 <!-- inline-equation-source $`c(y,x)`$ --><img src="../figures/equations/ch03-inline-60ac7e0f01e78316.png" width="48" height="23" alt="c(y,x)">，构造原始码值：
 
 <!-- equation-source
 $$
@@ -479,11 +479,11 @@ v(y,x)&=\mathrm{clip}_{[0,4095]}\bigl(64+\lfloor 4031\,S_c(y,x)+0.5\rfloor+\delt
 \end{aligned}\tag{3-15}
 $$
 -->
-![式（3-15）](../figures/equations/ch03-3-15.svg)
+<img src="../figures/equations/ch03-3-15.png" width="498" height="67" alt="式（3-15）：\begin{aligned} \delta(y,x)&amp;=((17y+13x)\bmod 5)-2\\ v(y,x)&amp;=\mathrm{clip}_{[0,4095]}\bigl(64+\lfloor 4031\,S_c(y,x)+0.5\rfloor+\delta\bigr) \end{aligned}">
 
-$`\delta`$ 是 −2 到 2 DN 的固定周期扰动，**不是泊松—高斯随机样本**。L03 共享 CH02 的黑白电平和归一化尺度，用这个确定性输入检查处理与诊断，不用它估计真实噪声参数。没有随机种子；复现记录应写“确定性坐标公式”。
+<!-- inline-equation-source $`\delta`$ --><img src="../figures/equations/ch03-inline-d203ba01eef4198c.png" width="12" height="20" alt="\delta"> 是 −2 到 2 DN 的固定周期扰动，**不是泊松—高斯随机样本**。L03 共享 CH02 的黑白电平和归一化尺度，用这个确定性输入检查处理与诊断，不用它估计真实噪声参数。没有随机种子；复现记录应写“确定性坐标公式”。
 
-完整理想 RGB 已知，合成目标参考为 $`z_{\mathrm{ref}}(y,x)=MD\,S(y,x)`$，不经过 Bayer 抽样或插值。它在线性目标域用于绝对误差比较；显示参考再经过与输出完全相同的恒等色调、范围限制、sRGB 编码和舍入。这个参考只代表本实验生成模型，不替代真实照片的真值。
+完整理想 RGB 已知，合成目标参考为 <!-- inline-equation-source $`z_{\mathrm{ref}}(y,x)=MD\,S(y,x)`$ --><img src="../figures/equations/ch03-inline-a88d2754117cff46.png" width="165" height="23" alt="z_{\mathrm{ref}}(y,x)=MD\,S(y,x)">，不经过 Bayer 抽样或插值。它在线性目标域用于绝对误差比较；显示参考再经过与输出完全相同的恒等色调、范围限制、sRGB 编码和舍入。这个参考只代表本实验生成模型，不替代真实照片的真值。
 
 ### L03.2 固定流程与运行方式
 
@@ -683,9 +683,9 @@ $$
 \mathrm{MAE}_\Omega=\frac{\sum_{p\in\Omega}\sum_{c=R,G,B}\lvert z_c(p)-z_{\mathrm{ref},c}(p)\rvert}{3\lvert\Omega\rvert}\tag{3-16}
 $$
 -->
-![式（3-16）](../figures/equations/ch03-3-16.svg)
+<img src="../figures/equations/ch03-3-16.png" width="432" height="67" alt="式（3-16）：\mathrm{MAE}_\Omega=\frac{\sum_{p\in\Omega}\sum_{c=R,G,B}\lvert z_c(p)-z_{\mathrm{ref},c}(p)\rvert}{3\lvert\Omega\rvert}">
 
-$`\Omega`$ 为相同坐标 ROI，$`z`$ 与参考都在**未输出裁剪的目标线性域**，尺度由式（3-1）和教学变换定义，无量纲。程序 ROI 采用表 3-6，不因结果好坏临时改变。高增益块的未裁剪线性误差与显示损失分别解释。
+<!-- inline-equation-source $`\Omega`$ --><img src="../figures/equations/ch03-inline-d6aef031749de4a7.png" width="16" height="20" alt="\Omega"> 为相同坐标 ROI，<!-- inline-equation-source $`z`$ --><img src="../figures/equations/ch03-inline-594e519ae499312b.png" width="12" height="15" alt="z"> 与参考都在**未输出裁剪的目标线性域**，尺度由式（3-1）和教学变换定义，无量纲。程序 ROI 采用表 3-6，不因结果好坏临时改变。高增益块的未裁剪线性误差与显示损失分别解释。
 
 | ROI | y 范围 | x 范围 | 主要检查 |
 |---|---|---|---|
