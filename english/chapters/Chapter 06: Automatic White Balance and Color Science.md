@@ -1,0 +1,421 @@
+# Chapter 06: Automatic White Balance and Color Science
+
+How do red walls or mixed light affect the assumption that “the average color should be gray”? In a portrait by a window, indoor lighting and daylight from outside may illuminate the face at the same time; a red background may also occupy most of the image. If the controller interprets all the red in the image as reddish illumination, it may correct the red wall to gray; if it uses only a gray card by the window, the indoor area may still be color-cast. CH03 has already applied the given white balance and color matrix. This chapter goes further to discuss where the parameters come from, which assumptions they rely on, and what conclusions can be supported when ground truth is insufficient.
+
+**Learning objectives**
+
+1. Distinguish illumination estimation, white balance gains, color matrices, white points, and encoding; explain the non-uniqueness of illumination and reflectance.
+2. Apply the gray-world method or a given neutral-ROI method to linear input without estimated WB applied, and record the mask, means, gains, matrix, and range.
+3. Evaluate illumination and color against explicit references, diagnose failures involving colorful scenes, mixed light, clipping, and temporal smoothing, and explain the limits when ground truth is unavailable.
+
+Allow 60–90 minutes for reading, 90 minutes for discussion and about 2 hours for core Lab L06. Fitted calibration and temporal recovery add about 1 hour. These estimates await student trials. Core scope is valid-mask estimation, stage ordering and a failure case; least-squares fitting, conditioning and temporal recovery are advanced. Prerequisites are white balance (WB), color correction matrices (CCMs), linear and encoded RGB, and basic means and matrix operations from CH03, together with settings and timing from CH05. The fundamentals use a synthetic diagonal model and fixed output; real spectral calibration, complete chromatic adaptation, trained networks, and proprietary AWB tuning are deferred.
+
+## 6.1 Illumination, Reflectance, and Sensor Response
+
+### 6.1.1 Intuition for Spectra and Channel Integration
+
+A channel reading does not directly measure “how much red light there is.” It is jointly affected by the light source’s energy at different wavelengths, the object’s reflectance, lens transmittance, and sensor response; exposure, offset, and saturation also alter the code value. An ideal linear-channel model is:
+
+<!-- equation-source
+$$
+x_c=k\int E(\lambda)\rho(\lambda)S_c(\lambda)\,d\lambda\tag{6-1}
+$$
+-->
+![Equation (6-1)](../figures/equations/ch06-6-1.svg)
+
+k includes exposure and a common scale, E is the illumination spectrum, ρ is reflectance, and Sc is the channel response; the lens and other effects can be incorporated into the response convention. This integral establishes a conceptual relationship only; students are not expected to calculate it with a spectrometer. This chapter does not provide the actual response curves of a target phone.
+
+Readings for the same object change under different illumination, and different objects also produce different readings under the same illumination. Three channels compress information from many wavelengths into three numbers, so a single set of three channel values cannot recover the complete spectrum. The transformations between RAW, sensor RGB, and standard RGB must also be made explicit; one cannot call all three “true color” without specifying the conditions.
+
+The integral model can be explained using two beams of light at different wavelengths. If a channel is sensitive to both beams, it records the sum of their contributions; changing the light source distribution or changing the object reflectance can both change this sum. Even when the total energy remains unchanged, the channel ratios may change. Students should therefore distinguish the image observation “the illumination is reddish” from the physical explanation “which part of the spectrum has increased in energy.” Without response curves and a measurement basis, three-channel observations cannot determine the complete spectral change.
+
+Metamerism further illustrates the limitations of coordinates. Two spectra may produce similar tristimulus values under a specified observer, yet yield different readings under another set of sensor responses. Here, this is used only to develop awareness of the issue; calculating matching spectra is not required. When comparing across cameras, first ask whether the images have been transformed to the same target representation and whether their responses and color processing are the same; having three channels in both does not by itself prove that their colors are aligned.
+
+### 6.1.2 Diagonal Color Model and Its Conditions
+
+The basic calculations use:
+
+<!-- equation-source
+$$
+x=e\odot\rho\tag{6-2}
+$$
+-->
+![Equation (6-2)](../figures/equations/ch06-6-2.svg)
+
+x is the three-channel linear sensor signal before white balance, e is the teaching illumination vector, ρ is the synthetic object signal, and ⊙ denotes element-wise multiplication. These are quantities specified by the generator; an arbitrary RGB triplet is not interpreted as the exact result of spectral integration.
+
+**Worked example 6-1: Observation of a neutral sample.** Let ρ=(0.3, 0.3, 0.3), e=(1.6, 1, 0.7); this gives x=(0.48, 0.30, 0.21). If the sample is known to be neutral, the channel ratios provide the direction of e; the sample’s gray level and the common exposure scale remain entangled in the overall magnitude. Therefore, this chapter discusses direction and relative gains using green as the reference, without claiming to obtain the absolute light-source intensity.
+
+Multiply channelwise: 1.6×0.3 = 0.48, 1×0.3 = 0.30, 0.7×0.3 = 0.21. Dividing by green gives direction (1.6, 1, 0.7). Transfer: if exposure doubles, which direction remains identifiable and which absolute scale changes?
+
+The diagonal model ignores channel crosstalk, complex spectra, and interactions with reflectance. Even if a gray card can be corrected to neutral, that does not prove the model is accurate for all colored objects. The crosstalk extension in L06 deliberately violates the diagonal assumption and requires retaining color error; balancing a gray card must not be treated as completion of full calibration.
+
+### 6.1.3 XYZ, Primaries, and White Points
+
+CIE XYZ uses color-matching functions for a specified observer to establish tristimulus values, whereas sensor R, G, and B are defined by their own spectral responses. The publicly available 1931 2° dataset from CIE provides the corresponding color-matching functions and source [2]; this chapter reads the dataset description but does not perform full spectral integration or treat it directly as a phone response curve.
+
+The primaries and white point of the target RGB define another set of coordinates. CH03 uses a fixed teaching CCM to transform to a specified target linear representation, then encodes it as sRGB. The reference white point is part of this color representation and viewing condition; it is not the “brightest pixel in the image, ” nor is it automatically the complete spectrum of the brightest light on site.
+
+**Worked example 6-2: Neutral does not mean the same numbers.** In linear target RGB, a neutral patch can be written as (0.2, 0.2, 0.2); in unbalanced sensor RGB, the same generated object is (0.32, 0.20, 0.14). The two describe different stages. Treating the latter directly as a colored object, or forcing any unequal channel values to be equal, ignores the effects of the light source and sensor.
+
+### 6.1.4 Color Temperature and the Limits of Illumination Descriptions
+
+Correlated color temperature (CCT) describes one aspect of illumination through its color relationship to a reference locus; it is not a complete spectrum or a unique set of WB gains. Two illuminants may have similar color temperatures yet differ in spectral shape and sensor response; mixed light cannot automatically be assigned a unique whole-image temperature either.
+
+This chapter does not implement CCT inversion or a standard chromatic adaptation matrix. A corresponding model can be used in color experiments only after its specific definition, reference white point, and applicable conditions have actually been consulted. When a device returns a color temperature or mode label, first clarify whether it is an estimate, metadata, or an external measurement; a label cannot substitute for a true illumination reference.
+
+## 6.2 Color Constancy and Identifiability
+
+There may also be a gap between the white point, the illumination estimate, and the rendered image style. A creative intent may call for preserving the warmth of a sunset, and full neutralization may not suit the viewing task; a measurement task, however, may aim to minimize the influence of illumination as much as possible. Record separately the reference used for evaluation and the style used for display; do not let subjective preference rewrite illumination ground truth. Recovering the direction from a given neutral gray card can verify the mathematical model, whereas whether the rendered image is pleasing requires a separate, explicitly defined viewing task.
+
+When discussing color temperature in class, students can first list the information it does not include: spectral details, sensor response, object reflectance, and spatial mixing. Then ask, “Does the same label require the same gains?” Without these conditions, the answer cannot be uniquely determined. An estimated color temperature in device metadata can help diagnose a state, but it comes from a different source than a reading from an external spectrometer; without corresponding calibration, one value should not be used to directly invalidate the other.
+
+### 6.2.1 Different Interpretations of the Same Reading
+
+**Worked example 6-3: Two explanations for the same input.** x=(0.2, 0.4, 0.2) may come from e=(1, 1, 1), ρ=(0.2, 0.4, 0.2), or from e=(0.5, 1, 0.5), ρ=(0.4, 0.4, 0.4). The first is a green object under neutral illumination; the second is a neutral object under greenish illumination. Both reflectance values are within the valid teaching range, and x alone cannot tell us which is correct.
+
+More generally, any positive vector h can, within the permitted range, change e to e⊙h and ρ to ρ/h without changing the product. Estimation therefore requires additional information: a known neutral region, an assumption about average scene reflectance, a finite set of illuminants, or a training prior. An algorithm’s outputting a vector only indicates that some inference has been performed; it does not automatically mean that the decomposition is unique.
+
+### 6.2.2 Neutrality, Scene Statistics, and Priors
+
+The gray-world assumption posits that the average reflectance of a valid scene is approximately neutral across channels; a given neutral ROI, by contrast, uses a local label. The assumptions differ, so even the same input may produce different estimates. “A method performs better on average on this dataset” cannot be generalized into a conclusion that is independent of the scene.
+
+A neutral label also has a source. A mask provided by the generator can serve as known information under synthetic conditions; in real scenes, the location of a gray card, consistency of the light source, reflections, and suitability of exposure all need to be checked. Automatic gray-card detection and a given gray-card ROI are different tasks; success on the latter cannot be used to prove that the former has been implemented.
+
+Identifiability and estimation accuracy are different levels of the problem. With an additional gray-card label, the illumination direction in the model may be identifiable; however, sample noise, offset, and local illumination still introduce estimation error. More reliable samples from the same gray card can help reduce fluctuations, but cannot fix an incorrect label. Grading should first check whether the problem has sufficient conditions, then check the formulas, values, and valid samples; one should not accept an inference with an unspecified source of information merely because its final gains are close to the reference.
+
+Algorithmic priors need not appear as explicit text. Training labels, a set of candidate illuminants, and normalization of the input color distribution can all constrain the permitted explanations. If graduate students use a learning-based method, they should list the training and validation cameras, illuminants, labels, and scene distributions, and explain where the model obtains the information that distinguishes the two explanations. Stable outputs on a validation set do not prove that the input decomposition is unique; stability is only evidence of behavior, and accuracy still requires an independent reference.
+
+### 6.2.3 Object Color and Correction Targets
+
+One goal of color constancy is to reduce the influence of illumination changes on the representation of object color while preserving color distinctions between objects. A red wall should remain red after proper correction; forcing the mean of every scene to gray may remove reflectance colors that should be preserved.
+
+**Worked example 6-4: The trap of the red-wall mean.** Under reddish illumination, a red object has reflectance (0.6, 0.15, 0.15) and an observation of (0.96, 0.15, 0.105). If this object itself is treated as the gray-world average, the gain is (0.15625, 1, 1.42857), and all three channels after correction are approximately 0.15. The loss of the wall's red color is not evidence of correct illumination estimation; it is the result of an incorrect neutrality assumption.
+
+Using μG/μR = 0.15/0.96 = 0.15625 erases the red object distinction. The correct illumination inverse gives red gain 0.625 instead. Transfer: duplicate the wall pixels and check why a more precise mean can remain biased.
+
+Graduate students can construct counterexamples that keep the input unchanged while changing the valid ground-truth decomposition. Evaluation must first specify which decomposition serves as the task reference; without this information, reporting the assumptions and output changes is more accurate than claiming to “recover the true light source.”
+
+**Classroom exercise E01: Two interpretations.** Review Worked example 6-3, then construct another pair of valid e and ρ. Identify which additional conditions can distinguish them and which merely change preferences without adding observations.
+
+## 6.3 Gray World, White Points, and Region Selection
+
+### 6.3.1 Linear Statistics Before White Balance
+
+The input for estimation must be linear data to which the WB being estimated has not yet been applied. If gains are re-estimated from a result already corrected in the previous frame, the algorithm reads the product of the illumination and the old gains; repeatedly applying this without specifying the feedback relationship can cause overcorrection or oscillation.
+
+Statistics also require a shared set of spatial samples. If R uses one set of pixels and B another, the ratio of their means also incorporates differences in object distribution. The basic L06 excludes any pixel that is too dark, near the upper limit, or originally saturated in any channel, using the same valid mask for all three channels; Gray World and neutral ROI differ only in whether a neutral label is additionally required.
+
+Using a common mask for all three channels solves the sample correspondence problem; it does not automatically ensure that the average reflectance is neutral. Suppose a red patch is excluded because one channel happens to be saturated. Although the remaining pixels correspond exactly, the color composition has changed. The validity conditions for Gray World require checking both the mask and the content. The program should output the number of retained samples and their means, so readers can judge whether changes come from the original scene or the selection rule; providing only the final gains obscures this layer.
+
+When comparing different methods, the valid mask can be fixed as input, and the neutral method can additionally intersect it with the neutral labels. The two methods therefore share the basic reliability conditions, but still use different sample counts and assumptions. The experiment report should list both sample counts and state that the neutral labels are additional information. One must not claim that the gray-card method uses less information simply because it uses fewer pixels; the labels themselves provide a constraint unavailable from the whole-image mean.
+
+### 6.3.2 Gray-World Gains
+
+Let the valid-sample means be μR, μG, and μB, and use green as the reference:
+
+<!-- equation-source
+$$
+g=\left(\frac{\mu_G}{\mu_R},1,\frac{\mu_G}{\mu_B}\right),\qquad D=\mathrm{diag}(g_R,1,g_B)\tag{6-3}
+$$
+-->
+![Equation (6-3)](../figures/equations/ch06-6-3.svg)
+
+The denominator must be reliable and greater than the specified threshold. With no samples or a near-zero denominator, the output is invalid; do not use an enormous gain to pretend that estimation succeeded. Multiplying all gains by a common constant changes brightness but not the compensation direction; therefore, record the normalization, and use a consistent scale for color error as well.
+
+**Worked example 6-5: Gray-World calculation by hand.** For means (0.2, 0.4, 0.25), g=(2, 1, 1.6). Applied to x=(0.1, 0.2, 0.05), this gives (0.2, 0.2, 0.08). Balancing the means does not mean that every pixel should become gray; the blue value of this pixel is still relatively small, which may be due to the object's color.
+
+The ratios 0.4/0.2 and 0.4/0.25 yield 2 and 1.6. Applying them once gives (0.2, 0.2, 0.08). Transfer: what happens if these ratios are estimated from an image already carrying the previous gains?
+
+The basic green normalization allows some gains to be less than 1. This is a relative scale for teaching and does not guarantee that every device accepts the request; if a device lower bound must be accommodated, scale all gains up together and record the brightness scale and exposure cost again. Do not simply clip gains below 1 and then claim equivalence to the original algorithm.
+
+### 6.3.3 White-Point Estimation from a Given Neutral ROI
+
+The given-neutral-ROI method computes the same mean ratios over valid neutral samples. If the region is truly neutral, under the same illumination, and unclipped, it can recover the illumination direction in this model. The brightest point, however, may be a colored reflection, specular highlight, or saturated pixel, and cannot be assumed to be a neutral white point.
+
+**Worked example 6-6: Local evidence from the same input.** In Worked example 6-1, the gray-card mean (0.48, 0.30, 0.21) gives g=(0.625, 1, 1.42857), and correcting the observation yields (0.30, 0.30, 0.30). Applying the same gain to the red object approximately recovers (0.60, 0.15, 0.15). This success depends on the given gray-card label and shared illumination; it cannot be generalized to arbitrary highlights.
+
+The known neutral label supplies information absent from the wall mean. Multiplying (0.96, 0.15, 0.105) by (0.625, 1, 10/7) gives (0.6, 0.15, 0.15). Transfer: move the gray card to another illuminant and state which shared-light assumption fails.
+
+Before computing statistics, one can indicate whether enough neutral samples are present; if not, report failure or use another assumption. The local extension L06 has no gray card in the right half of the red-wall scene, so it retains `NO_VALID_REGION` rather than deleting this input. When a method lacks required information, it should be shown as incomplete, not quietly disappear from the results table.
+
+The gray card's location also has spatial significance. If the card is near the subject but under a different light, it accurately describes its own illumination, but not necessarily the subject's. If the card's edges are affected by mixed lighting, reflections, or occlusion, a common mask may still retain incorrect colors. For real photographs, first inspect the spatial distribution within the card, then compare it with another neutral object near the subject; without such a reference, illumination consistency should be listed as an assumption. In the basic synthetic experiment, this condition is written into the generator rather than presented as an automatically detected result.
+
+If a white-point method is changed to select the brightest pixel, the brightness ranking and tie-breaking rules must also be defined. Selecting the maximum in each channel separately yields a triplet that may not belong to any single pixel; selecting one brightest pixel may instead pick a colored highlight. Neither is the neutral-region method specified in this chapter. In comparisons, use distinct names and input contracts, retain candidate pixel locations, and test the method's assumptions using known colored highlights.
+
+### 6.3.4 Dark Regions, Saturation, and Valid Samples
+
+Black-level errors in dark regions change ratios, and near-zero denominators amplify small errors; saturation, in turn, corrupts the original channel ratios. Adding the same offset to all three channels does not preserve the ratios, even though the added values are identical. The offset handling in CH02 and range recording in CH03 therefore remain part of the AWB contract.
+
+**Worked example 6-7: An offset changes the ratio.** The green-normalized gain for the true neutral observation (0.20, 0.10, 0.05) is (0.5, 1, 2); with residual offset 0.05, it is read as (0.25, 0.15, 0.10), yielding (0.6, 1, 1.5). A common offset is not a common multiplication, so the corrected result retains color error.
+
+Excluding saturated points avoids directly using distorted ratios, but it can also change the assumption about the scene's average reflectance. If most red objects are excluded because R is saturated, the remaining average may no longer be neutral. The saturated input in L06 preserves this counterexample: the neutral ROI can estimate the correct illumination direction, but clipped colored pixels still cannot be fully recovered.
+
+**Classroom exercise E02: Gains and pixels.** Complete Worked example 6-5 and specify the domain and scale.
+
+**Classroom exercise E03: Red wall and gray card.** Compare the gains in Worked example 6-4 and 6-6, and explain why the red object should retain its color and which conditions make the local label unreliable.
+
+## 6.4 Gains, CCM, Linear RGB, and Encoding
+
+### 6.4.1 From Illumination Estimation to Gain Application
+
+Estimation determines D; application applies it at a specified stage. The basic input is an already reconstructed linear three-channel image, and this chapter multiplies by the gains in that domain for ease of verification. The sampled channels and the two green positions for real Bayer gains, however, require device-interface documentation; the three-channel array in this chapter must not be treated directly as a driver layout.
+
+With green as the reference, the teaching illumination direction inferred from the gains is (1/gR, 1, 1/gB). Do not calculate an angle between the gain vector and e directly: gains compensate for illumination, and their direction is generally different from the illumination direction. If a common brightness gain is included, first align the scales, then evaluate the direction.
+
+The estimated gains and the gains actually applied should be saved separately. If device constraints, quantization, or subsequent brightness normalization changes the values, the final color cannot be attributed solely to the estimator. The basic program allows continuous relative gains and fixes the common scale, making the theoretical result directly verifiable. For transfer, one can add a separate experiment on application constraints: first keep the estimate unchanged, then compare the target linear values before and after applying the constraints. This measures the effect of application rather than a mixture of effects from re-estimation.
+
+The two green sampling channels also involve spatial position and processing order. The mean green value in a three-channel reconstructed image does not contain all the original sampling-layout information. If a device request provides four-channel gains, students must first check what each field means rather than assume that writing the green value twice completes RAW pipeline verification. Public-source information about the object structure explains the interface's meaning; practical use also requires evidence from the result and image stage.
+
+### 6.4.2 Fixed CCM and Target Colors
+
+Keep the column-vector order of CH03:
+
+<!-- equation-source
+$$
+z=MDx\tag{6-4}
+$$
+-->
+![Equation (6-4)](../figures/equations/ch06-6-4.svg)
+
+The three rows of M are (1.1, −0.1, 0), (−0.05, 1.1, −0.05), and (−0, −0.1, 1.1), respectively. In the main AWB comparison, only the method for estimating D changes; M, tone, and encoding are fixed. The separate calibration extension fits M and freezes that fitted matrix before evaluation. M for a real sensor requires calibration; the teaching matrix cannot be transferred directly.
+
+**Worked example 6-8: The matrix after gain application.** The corrected value in Worked example 6-5 is (0.2, 0.2, 0.08); multiplying by M gives (0.2, 0.206, 0.068). This is the result in the target linear domain, unclipped. WB balances the specified statistics, while the matrix changes the channel combination; these two effects cannot be combined under a single label such as “color adjustment.”
+
+Row products are 0.22−0.02 = 0.20, −0.01+0.22−0.004 = 0.206 and −0.02+0.088 = 0.068. A row-batch implementation uses x@M.T. Transfer: which asymmetric test catches a transposed matrix while a neutral patch might not?
+
+The same gain with different matrices may produce different target colors, and M and D generally cannot be interchanged. If a method changes both WB and CCM, it is no longer an ablation comparing only statistical methods. Reports should save parameters and values at each stage to locate the first difference, rather than judging only the final result as warm or cool.
+
+### Fitting a CCM without fitting the evaluation target
+
+Let X contain n linear, WB-corrected camera patches as rows, shape n×3, and Y contain paired target linear RGB under the same reference white. For column-vector convention z = Mx, row batches satisfy Y ≈ XMᵀ. Minimize the squared residual sum ||XMᵀ−Y||². Setting its derivative to zero gives XᵀXMᵀ = XᵀY; solve for Mᵀ, then transpose. With ridge λ, solve (XᵀX+λI)Mᵀ = XᵀY. λ is a declared regularizer, not a device calibration parameter.
+
+For an illustrative hand fit, use rows X = [(0.2, 0, 0), (0, 0.2, 0), (0, 0, 0.2)] and targets Y = [(0.22, −0.01, 0), (−0.02, 0.22, −0.02), (0, −0.01, 0.22)]. XᵀX = 0.04I, so solving gives the fixed M above exactly. Negative target components are retained in the linear calculation; this constructed basis is not a measured color chart. Held-out x = (0.2, 0.2, 0.08) gives (0.2, 0.206, 0.068). It is excluded from fitting.
+
+Three repeated gray patches have rank one: they can constrain neutral behavior but cannot identify nine matrix entries. Report rank, singular values or condition number, training residual and held-out residual. Ridge can reduce instability but cannot supply missing color evidence. Even a full-rank exact synthetic fit verifies only its declared linear model. The [T05 calibration route](../units/t05-color-calibration.md) uses 24 fitting and 12 separately generated held-out patches, with changed illumination and encoded-domain fitting as transfer cases. These are synthetic patches, not independent physical scenes or standard perceptual color measurements.
+
+### 6.4.3 White Points, Chromatic Adaptation, and Model Scope
+
+Diagonal gains are the minimal compensation model used in this chapter. Standard chromatic adaptation transforms involve a selected color space, source white, target white, and a specific method; the two processes cannot be treated as identical merely because both involve multiplying three channels. Real color accuracy is also affected by the response, spectrum, and target mapping.
+
+In this chapter, the reference for fixed M is Mρ, with eG=1, so that the scale after ideal compensation matches the reference. If eG is changed to another value, a common amplitude remains after green normalization, requiring a separate definition of brightness matching; one cannot attribute the entire scale error to an AWB color-direction error.
+
+The row sums of a matrix need not be one in all real systems; the teaching M in this chapter has row sums of one, so that an equal-channel neutral vector remains neutral at the same scale. This hand-computable property helps understanding, but it cannot be used to judge any arbitrary calibration matrix as correct. Real color mapping requires a target, response, and fitting data. The main AWB comparison keeps M fixed; the separate fit below supplies the data and target needed to assess a matrix. A few matrix properties do not establish complete color calibration.
+
+Negative channels after the matrix should not immediately be treated as a programming error. Channel mixing can produce values outside the target representation's range, and display must constrain them according to the specified convention; clipping before evaluation changes the error. Save the linear output, out-of-range labels, and a display copy to locate whether differences occur in WB, CCM, or display. If only an eight-bit image is saved, rounding and range constraints discard some diagnostic information, making it impossible to recompute the original linear error precisely.
+
+### 6.4.4 Tone, Clipping, and Consistent Display
+
+Negative or out-of-range values after the matrix are recorded separately; display then applies fixed-range clipping, sRGB encoding, and rounding. Illumination angle is computed in parameter space, color MAE in the target linear domain before output clipping, and the PPM is merely a viewing copy of the same mapping.
+
+```mermaid
+flowchart LR
+    X["Unbalanced linear RGB and common mask"] --> S["Gray-world / specified neutral ROI"]
+    S --> D["Relative gains D and validity"]
+    X --> W["Apply fixed-stage WB"]
+    D --> W
+    W --> M["Fixed CCM"]
+    M --> E["Target linear-color evaluation"]
+    M --> C["Uniform clipping, encoding, and display"]
+    R["Independently generated reference Mρ"] -.-> E
+```
+
+*Figure 6-1 Estimation and application are separated; the reference is not recomputed based on the estimate.*
+
+**Classroom exercise E04: Matrix and range.** Work through Worked example 6-8 by hand, specifying column vectors, gains, and matrix sources; if an output channel exceeds 1, explain linear evaluation and display processing separately.
+
+## 6.5 Mixed lighting, saturation, and color bias
+
+### 6.5.1 Assumption mismatch in colorful scenes
+
+When a red wall occupies most of the image, the whole-image mean mixes object color with illumination. In L06, compare scenes containing many neutral regions with red-wall scenes under the same illumination; only the object distribution differs. This tests the gray-world assumption rather than changing exposure, sensor, and light source at the same time.
+
+**Worked example 6-9: More samples do not necessarily correct bias.** If the red object in Worked example 6-4 is repeatedly duplicated, the mean remains (0.96, 0.15, 0.105), and the incorrect gain also remains unchanged. Increasing the sample count may reduce random variation, but cannot correct a mismatch in the scene prior. Reporting a high sample count does not prove that the ground truth is sufficient.
+
+A specified gray card can provide additional information, but if it is under a different light source, local success still cannot guarantee success across the whole image. When checking color references, retaining their association with regional light sources is more informative than looking only at channel balance.
+
+For the red-wall counterexample, keep the light source unchanged and replace the neutral-rich scene with one dominated by red objects. This connects gray-world failure to the reflectance distribution, rather than changing illumination at the same time. Then process the same input using the specified-gray-card method to show the value of the additional label. If both methods fail, first check the validity of the gray card and the model assumptions; do not infer which factor is at fault solely from the method's name.
+
+A simple mean can also be affected by the selection of clipped samples. Increasing the proportion of red objects and excluding red objects because of saturation can shift the effective mean in different directions. Only recording the overall proportions of objects, the valid mask, and the retained proportion together makes it possible to explain why the gain changes. The experiment can first use an unclipped scene to observe content bias, then add an upper-limit check separately to examine selection bias, avoiding the mixing of two causes in a single final number.
+
+### 6.5.2 Mixed illumination and local evaluation
+
+When the left and right regions are illuminated by e₁=(1.6, 1, 0.7) and e₂=(0.7, 1, 1.6), respectively, no single global diagonal gain can fully compensate for both. The whole-image average may yield a compromise direction; this average should not automatically be called the unique physical ground truth.
+
+**Worked example 6-10: Conflict between two gray cards.** The left gray card is x₁=(0.48, 0.30, 0.21), and the right gray card is x₂=(0.21, 0.30, 0.48). The global mean (0.345, 0.30, 0.345) gives gains of approximately (0.869565, 1, 0.869565); the left patch still has high R and low B, while the right shows the opposite. Applying the respective gain to each side can restore neutrality, but requires regional labels and sufficient samples.
+
+The shared gain gives left (0.417391, 0.30, 0.182609) and right (0.182609, 0.30, 0.417391). A symmetric global average hides opposite regional residuals. Transfer: if one half lacks a neutral label, which output is incomplete rather than assignable a zero error?
+
+Local methods also require checking boundaries. Hard gain switching may create seams where the actual illumination is continuous; the illumination in this chapter's generator really does jump by region, and the local ground truth is known, so accurate recovery is merely the result of this discrete model. A more advanced task could add continuous illumination and gain interpolation, and evaluate boundaries separately, rather than treating all local strategies as improvements without cost.
+
+### 6.5.3 Saturation, black level, and masks
+
+**Worked example 6-11: Even the correct gain cannot recover clipped values.** ρR=0.6, eR=2, and the original R=1.2 is limited by the upper bound to 1. Even with the correct estimate gR=0.5, the output is only 0.5, less than the true object signal 0.6. Correct direction and recovery of color information are two different conclusions; for clipped pixels, retain the original saturation label.
+
+Clipping maps all raw R≥1 to the same stored value, so multiplying by 0.5 cannot distinguish 1.2 from 1.4. Retain saturation even when the corrected result lies within range. Transfer: why must excluded estimation pixels remain in the fixed evaluation region?
+
+Sample selection and output application are also different. Excluding a point for estimation does not mean it can be removed from the final image and evaluation; this chapter still scores the entire region. Otherwise, a method could improve its average by deleting difficult cases without improving actual imaging.
+
+A saturated channel loses magnitude, and the unsaturated channels cannot guarantee that it can be uniquely recovered. Ambiguity between object reflectance and illumination remains; further recovery requires a new model or acquisition information. Filling in values based on neighboring colors is a separate algorithm; preserve the original saturation label and evaluate it independently. The basic program applies only gains and a fixed matrix, deliberately leaving residual error to help students distinguish “correct direction estimation” from “complete recovery of image information.”
+
+In dark regions, the issue may be a small signal rather than a different illumination direction. Residual bias becomes larger relative to the signal, making channel ratios prone to deviation; statistical thresholds can exclude some unreliable samples, but may also leave a region with no information at all. An empty region should have an explicit status, original sample count, and valid sample count, rather than having missing data replaced by a zero angle. Keep failure records in the per-scene table to avoid having the success average cover only easy inputs.
+
+### 6.5.4 Estimation error and color observation
+
+The direction angle for a single illuminant is:
+
+<!-- equation-source
+$$
+\theta=\arccos\!\left(\frac{\widehat e\cdot e}{\lVert\widehat e\rVert\lVert e\rVert}\right)\frac{180}{\pi}\tag{6-5}
+$$
+-->
+![Equation (6-5)](../figures/equations/ch06-6-5.svg)
+
+The vectors must be nonzero, and during floating-point computation the cosine is constrained to [−1, 1]; the result is in degrees. For mixed light, compare by region; for real photographs without an external illumination reference, do not fill in ground-truth angles. A CCT label or automatic WB mode cannot replace ground-truth direction e.
+
+**Worked example 6-12: Gain is not the illumination vector.** e=(2, 1, 1), and the ideal gain is (0.5, 1, 1). Taking its reciprocal gives ehat=(2, 1, 1), with an angle of zero; calculating the angle directly between g and e would yield a nonzero value, incorrectly rejecting ideal compensation.
+
+Color error is evaluated separately by comparing z with fixed Mρ. A zero illumination angle does not guarantee zero color MAE; saturation and response mismatch are counterexamples. Nor does balance in a neutral region guarantee that all color patches are correct. Evaluation cannot use a single overall score in place of evidence from the inputs, parameters, and pixels.
+
+## 6.6 Temporal smoothing, learning methods, and device observation
+
+### 6.6.1 Per-frame estimation and gain smoothing
+
+The unsmoothed estimate comes from this frame's input before white balance; the gain used in practice can be smoothed in the log domain. Let hc=log₂(gc); this chapter's extension uses:
+
+<!-- equation-source
+$$
+h_{k,c}=(1-\beta)h_{k-1,c}+\beta\widehat h_{k,c}\tag{6-6}
+$$
+-->
+![Equation (6-6)](../figures/equations/ch06-6-6.svg)
+
+Green is fixed at 1, corresponding to hG=0; β=1 means no smoothing, while β=0.5 means half-step smoothing. Retain both the raw estimate and applied gain for each frame; do not record only the final smoothed value. This extension processes already-acquired RAW, applying the gain offline to the same frame; it does not simulate device-request latency.
+
+### 6.6.2 Stability, latency, and illumination changes
+
+After illumination changes, smoothing may reduce gain jumps but cause color to temporarily deviate from the new reference. Report both gain differences in log₂ and angular adaptation; do not ignore prolonged error just because the color is smoother, and do not judge transition quality by looking only at the final value.
+
+L06 provides 24 frames of a known neutral sequence, with the illumination switching at frame 8; the initial applied gain already corresponds to the old illumination, avoiding mixing initialization with the illumination change. The adaptation criterion can be defined as an angle ≤1° for three consecutive frames; record the window and confirmation, and do not apply the brightness tolerance units of CH05.
+
+Temporal smoothing requires observing both parameters and images. A small change in one channel's gain may simply mean that smoothing is very strong; it does not indicate that the gain is keeping up with the actual illumination. The neutral-patch residual, regional angle, and number of frames to sustained adaptation during the transition respectively address color performance, estimated direction, and the temporal task. This chapter uses known neutral inputs to rule out changes in scene content; subject motion, occlusion, and exposure changes in real video should be listed as separate events and not all counted as illumination changes.
+
+If a region loses its valid samples, the smoothing rule should also have a branch for this case. Updating toward a missing estimate has no mathematical meaning; holding the old value, switching to another prior, and expanding the region are different fallback strategies. An advanced experiment could occlude the gray card for several consecutive frames, specify the fallback in advance, and then observe the angle and jumps after recovery. Do not calculate adaptation time only over valid frames while deleting the occlusion period, or the reported duration of actual failure will be underestimated.
+
+### 6.6.3 Learning priors and generalization
+
+Learning-based estimation uses illumination, reflectance, sensor, and target priors from the training data; it can go beyond a simple mean, but still requires stating the input domain, label sources, and training distribution. Across sensors, differences in response may change the channel direction for the same spectrum, so input normalization and old labels cannot simply be reused.
+
+The crosstalk extension in this chapter changes the input using a fixed non-diagonal response matrix, while M remains in its original teaching configuration. The gray card may be calibrated to be approximately neutral, but color-object errors remain; this shows that migration of priors and models requires new evidence, not that a particular real learning method must fail. Full training and learning-based ISP are covered in CH14.
+
+### 6.6.4 Device requests and actual processing
+
+Device observation should distinguish four layers: algorithm estimate, request object, result metadata, and actual image. A requested gain being written to the object proves only that the application submitted the value; the value reported in the result can be used to check execution constraints; an image from the same stage helps explain color changes. Without RAW, JPEG still includes other processing and cannot be used to directly infer sensor response from a three-channel compositing model. Registering the evidence at each layer separately is more accurate than labeling a single photo “manual WB successful.”
+
+Switching between automatic and manual modes may also span in-flight requests. After locking the current automatic result, wait for the corresponding result before recording the parameters used; do not assume that the most recently viewed preview frame is the one from the moment of locking. Specific switching procedures and mode support must be verified for the interface and device; this chapter adds no device-execution procedure and does not fill in frame latency that has not been measured. Experiments can first practice matching raw estimates to applied values on offline sequences, then design fields for real logs.
+
+Transferring color parameters also requires a brightness scale. A green-normalized gain may be less than one, while the device's effective range may differ; scaling all gains up preserves direction but changes common image brightness and clipping headroom. If exposure compensation is then reduced, record it as joint control. Do not call the original AWB method an unchanged port merely because the final neutral patches are equal. Differences among the model, interface, and task must be retained separately.
+
+Camera2 `COLOR_CORRECTION_GAINS` uses four channels: R, G_even, G_odd, and B; the result records the gains actually applied. The three-channel model in this chapter is not this object's memory layout. For manual color control, verify `CONTROL_AWB_MODE_OFF`, `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX`, and the available keys; when AWB is enabled, do not assume that the given matrix and gains are applied [3].
+
+AWB lock preserves the automatic result; it neither provides spectral ground truth nor means that arbitrary manual color parameters will take effect. As an optional device observation, record the mode, lock, request, result frame, exposure, gains, matrix, input state, and image timestamp; mark missing fields separately. An ordinary JPEG cannot automatically recover true RAW color or a proprietary AWB strategy.
+
+**Classroom exercise E05: Mixing and time.** For two left/right light sources, explain whether a unique global e exists; for an illumination step, describe the smoothing domain, affected frames, and adaptation cost. Choose regional angular, color-error, and temporal metrics separately; do not mix units.
+
+**Worked example 6-13: Device example—manual white-balance request on R1.** On reference device R1 (a publicly available retail phone with a Snapdragon 8 Gen 3, capturing through Camera2), on a device supporting manual color control, the application can disable AWB, select `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX`, and supply both the gains and color transform; capture results report the gains actually applied [Public documentation]. Using the green-normalized model from this chapter, let the teaching example gray-card observation be x=(0.48, 0.30, 0.21), and hand-calculate gain g=(0.625, 1, 1.42857); the interface object is arranged in four channels, R, G_even, G_odd, and B, and this three-channel teaching model uses the same gain for both green channels [Public API semantics]. The red gain 0.625 is below the universally guaranteed unclipped range of [1, 3]; do not assume the green-normalized vector can be submitted unchanged on every device. Any common rescaling must also be accounted for in output brightness and clipping. If `CONTROL_AWB_MODE_AUTO` remains enabled in the same session, the requested manual gains may be overridden by the automatic result [Public API semantics]. Measurement boundary: g is a teaching example value, not measured on R1; the gains actually applied and frame-by-frame pairing must be captured on that device using the recording method in CH15—CH17 and L06. Classroom question: Why does the interface have two green channels, while the three-channel model in this chapter uses only one?
+
+## Comprehension Check and Homework
+
+Comprehension check: Which neutral assumption does the current estimate use? What do WB, CCM, white point, and encoding each change? Where does the reference come from? In the absence of ground truth, which observations can still provide support?
+
+Undergraduates must complete H01—H06; graduate students additionally complete H07—H08.
+
+**H01 Concept.** Use equations (6-2) to construct two legal combinations that produce the same reading, and explain the additional conditions and the limits of the diagonal model.
+
+**H02 Calculation.** Mean (0.2, 0.4, 0.25); use green as the reference to calculate gains and apply them to (0.1, 0.2, 0.05). Explain the near-zero denominator and normalization.
+
+**H03 Calculation.** Use the H02-corrected result and the fixed M in equations (6-4) to calculate the target linear RGB; specify column vectors, ordering, and the unclipped state.
+
+**H04 Concept.** Distinguish the illumination vector, WB gains, white point, CCM, CCT, and encoding; explain why neutral balancing is not equivalent to complete color accuracy.
+
+**H05 Diagnosis.** For color cast on a red wall, abnormal highlight color, and lag after a change in light source, give two causes and one discriminating check for each.
+
+**H06 Design.** Fairly compare whole-image gray world with a given neutral ROI, fixing the input, common valid mask, CCM, and display; record the source of ground truth and failures.
+
+**H07 Research.** Compare global and local WB in two illumination regions; define regional ground truth, angular, color, and boundary metrics, and explain why the global average is insufficient.
+
+**H08 Research.** Using a known sequence, compare no smoothing with fixed log-domain smoothing, evaluating jumps and adaptation; then change only the crosstalk response and analyze model transfer and label changes.
+
+## Lab L06: Linear-domain white-balance estimation and counterexamples
+
+### L06.1 Data, masks, and reference
+
+Data ID `CH06-L06-V1`, version `CH06-L06-REF-V1`. A 16×24 three-channel linear image, with four object signals: (0.3, 0.3, 0.3), (0.6, 0.15, 0.15), (0.15, 0.6, 0.15), (0.15, 0.15, 0.6). In the neutral-rich scene, the four signals repeat every three columns along x, making the average reflectance neutral both across the entire image and in each half.
+
+| Scene | Object distribution | Illumination | Known neutral labels |
+|---|---|---|---|
+| neutral_rich | Equal amounts of four signals | (1.6, 1, 0.7) | Neutral patches |
+| red_wall | Red objects everywhere except for a small gray card | (1.6, 1, 0.7) | y:[4, 8), x:[4, 8) |
+| mixed | Complete sets of four colors in each half | Left (1.6, 1, 0.7), right (0.7, 1, 1.6) | Neutral patches in both halves |
+| saturated | Equal amounts of four colors | (2, 1, 0.7) | Neutral patches; red patch R is clipped |
+
+*Figure 6-2 Input table with known labels. The left and right regions are x:[0, 12), [12, 24); regional ground truth is recorded separately.*
+
+The observation is e⊙ρ restricted to [0, 1]. A common valid sample must have all channels strictly within (0.01, 0.98) and must be unsaturated in the original values; all three channels share the same mask. Unit gain, whole-image gray world, and the given neutral ROI share the same input; `--local` estimates separately from the left and right neutral labels, and explicitly fails if either region lacks samples.
+
+The reference is always Mρ, with illumination green equal to 1. The angle is calculated by comparing the inverse gains with known e; the global angle for mixed illumination is undefined, while regional angles are retained. Color MAE uses all output pixels; saturated points excluded during estimation must not then be removed from evaluation. Report original saturation and output out-of-range values separately.
+
+### L06.2 Steps and complete reference program
+
+1. **Contract and predictions, 15 minutes.** Record the linear input, labels, gain reference, and fixed M; first predict the red-wall and mixed-illumination cases.
+2. **Estimation and execution, 35 minutes.** Compare the three baselines, saving sample counts, means, gains, and outputs.
+3. **Single-illumination evaluation, 25 minutes.** Calculate directional angles and fixed-region linear MAE, and inspect the uniformly encoded PPM.
+4. **Failures, 25 minutes.** Retain the red wall, clipping, and mixed illumination; for local or crosstalk cases, change only one factor.
+5. **Report, 20 minutes.** Explain what information each method depends on and which conclusions cannot be supported without ground truth.
+
+Implement [AWB student interfaces](../student/awb.py): a common valid mask, green-normalized estimation and log-domain smoothing with invalid-estimate hold. The [input-only generator](../tools/labs/awb_inputs.py) supplies pixels, original clipping and neutral/region labels; it does not estimate gains. The complete [L06 reference](../instructor/legacy/ch06_l06.py) is instructor material. The advanced route also implements [CCM fitting](../student/color.py) using the declared separate calibration patches.
+
+For a short estimation demonstration, one known neutral sample (0.48, 0.30, 0.21) gives (0.625, 1, 10/7). Unit-gain output is the baseline; estimation from the given neutral ROI is distinct from automatically detecting one. For transfer, withhold neutral samples in one region or supply a clipped pixel: preserve invalid status and original masks. For temporal recovery, remove the estimate on frames 9–11 after the illumination step, hold previous gains and retain all elapsed frames in the adaptation metric.
+
+Submit implementations, shared masks/counts, linear stage outputs, fixed-display comparison, per-region angles and color residuals, plus one unfamiliar failure. The commands below reproduce instructor checks.
+
+```bash
+python book/instructor/legacy/ch06_l06.py --out /tmp/l06-base
+python book/instructor/legacy/ch06_l06.py --local --out /tmp/l06-local
+python book/instructor/legacy/ch06_l06.py --cross-talk --out /tmp/l06-cross
+python book/instructor/legacy/ch06_l06.py --temporal --out /tmp/l06-time
+```
+
+
+
+### L06.3 Outputs, stratification, and submission
+
+`statistics.csv` saves the regional statistic selection, sample count, mean, gains, and validity; the left and right records for a global method share the same estimate. `metrics.csv` saves regional angles, linear MAE, original clipping, processing out-of-range values, and status. If a local method lacks a region, retain empty metrics and a failure status, and do not output an image falsely presented as valid.
+
+For each scene, the CSV saves the reference and target linear results; the PPM uses the same fixed sRGB encoding. The input to `--temporal` is a separately specified neutral sequence, and the output includes raw/smoothed gains and angles; `--cross-talk` changes the observation response using ((1, 0.1, 0), (0, 1, 0), (0.05, 0, 1)), changing the input hash while keeping the reference fixed at Mρ.
+
+Submit a 1—2-page report, code version, reproduction command, masks and hashes, statistics/gain tables, regional metrics, a uniform comparison, and one failure. Undergraduate extension: choose a mask or local method; graduate extension: choose temporal behavior or response mismatch. Grading: predictions 15%, estimation and domain 25%, records 20%, evaluation 25%, failures and limitations 15%. For real captures without an external illumination reference, do not fill in synthetic angular ground truth.
+
+## Project Starting Point and Key Terms
+
+The “AWB Estimation and Color Contract Card” includes the input domain, mask, assumptions, gain normalization, CCM, target space, encoding, ground-truth scope, and temporal strategy. P01 replaces CH03 fixed WB with an interpretable estimate; P02 retains multi-frame consistency; P04 studies mixed illumination or cross-sensor cases; CH07 continues with unified evaluation.
+
+| Term | Meaning in this chapter |
+|---|---|
+| Illumination estimation | Inferring the direction of teaching e under additional assumptions |
+| Gray world | The assumption that the valid average reflectance is neutral |
+| Neutral ROI | Locally sampled data with given labels; not equivalent to automatic detection |
+| White point | A reference specified for a particular color representation and viewing condition |
+| Angular error | Difference in illumination direction; not directly comparable with gains |
+| Chromatic adaptation | Also requires spatial information, source white, target white, and a specific model |
+| Temporal smoothing | A tradeoff between stability and adaptation speed |
+
+## References and Further Reading
+
+[1] REN Jianfeng, HAN Junwei. Local English manuscript, EN06 *Auto White Balance*, EN07 *Auto White Balance (AWB) System*; comparison of methods and modules; external implementations in the original manuscript were not run.
+
+[2] CIE. *CIE 1931 colour-matching functions, 2 degree observer*, DOI 10.25039/CIE.DS.xvudnb9b: `https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer`. This chapter only checks the observer and data source; it does not claim to have completed standard colorimetric calibration.
+
+[3] Android Developers. *CaptureRequest*: `https://developer.android.com/reference/android/hardware/camera2/CaptureRequest`, public semantics for color gains, modes, and matrices; actual support must be verified on the device.
+
+The data and thresholds are instructional design choices. See the [Source Card](../editorial/ch06-source-card.md) and [Teacher Materials](../teacher/ch06-notes.md).
