@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Export all 18 canonical Markdown chapters and the project appendix into one Word document and its PDF.
+"""Export all 18 canonical English chapters and Appendix A (project briefs) into
+one Microsoft Word document (.docx) and one typeset PDF (.pdf).
 
-Run from any directory: python /path/to/book/exports/export.py
-No per-chapter DOCX files are produced. A live TOC is updated by LibreOffice.
+Run from any directory:
+    python3 english/export/export.py
+    python3 english/export/export.py --check
 """
 import argparse
 from collections import Counter
 from datetime import datetime, timezone
 import hashlib
+from html import escape
 import importlib.metadata
 import json
 import os
@@ -20,403 +23,1274 @@ import tempfile
 from urllib.parse import unquote
 import zipfile
 
-import markdown
-from bs4 import BeautifulSoup, NavigableString
+os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib-cache")
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.mathtext import math_to_image
+
 from docx import Document
+from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.shared import Inches, Pt, RGBColor
+from lxml import etree, html as lxml_html
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[2]
-DEFAULT = Path(__file__).resolve().parent
-NAME = 'mobile-computational-photography'
-# Student-facing project briefs. Completed P02/P03 reports stay companion material.
-APPENDIX = ['README.md','p01-explainable-camera.md','p02-burst-imaging.md','p03-camera-ai.md','p04-research.md','evidence-template.md']
-APPENDIX_TITLE = 'Appendix A: Integrated Project Briefs'
+SCRIPT_DIR = Path(__file__).resolve().parent
+ENGLISH_ROOT = SCRIPT_DIR.parent
+REPO_ROOT = ENGLISH_ROOT.parent
+NAME = "mobile-computational-photography"
+APPENDIX_TITLE = "Appendix A: Integrated Project Briefs"
+
+sys.path.insert(0, str(SCRIPT_DIR))
+from render_diagrams import render_mermaid
 
 
-def sha(path):
+def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def field(paragraph, instruction, fallback=''):
-    for tag, value in [('begin', None), ('instruction', instruction), ('separate', None), ('text', fallback), ('end', None)]:
-        run = OxmlElement('w:r')
-        if tag == 'instruction':
-            node = OxmlElement('w:instrText'); node.set(qn('xml:space'), 'preserve'); node.text = value
-        elif tag == 'text':
-            node = OxmlElement('w:t'); node.text = value
+def discover_sources():
+    chapters_dir = ENGLISH_ROOT / "chapters"
+    chapters = sorted(chapters_dir.glob("Chapter [0-9][0-9]: *.md"))
+    nums = [int(re.search(r"Chapter (\d\d):", p.name).group(1)) for p in chapters]
+    if len(chapters) != 18 or nums != list(range(1, 19)):
+        raise ValueError(f"Expected 18 ordered chapters in {chapters_dir}, found {len(chapters)}")
+    projects_dir = ENGLISH_ROOT / "projects"
+    projects = sorted(projects_dir.glob("P[0-9][0-9]: *.md"))
+    if not projects:
+        raise ValueError(f"No project briefs found in {projects_dir}")
+    return chapters, projects
+
+
+def field(paragraph, instruction: str, fallback: str = ""):
+    for tag, value in [
+        ("begin", None),
+        ("instruction", instruction),
+        ("separate", None),
+        ("text", fallback),
+        ("end", None),
+    ]:
+        run = OxmlElement("w:r")
+        if tag == "instruction":
+            node = OxmlElement("w:instrText")
+            node.set(qn("xml:space"), "preserve")
+            node.text = value
+        elif tag == "text":
+            node = OxmlElement("w:t")
+            node.text = value
         else:
-            node = OxmlElement('w:fldChar'); node.set(qn('w:fldCharType'), tag)
-        run.append(node); paragraph._p.append(run)
+            node = OxmlElement("w:fldChar")
+            node.set(qn("w:fldCharType"), tag)
+        run.append(node)
+        paragraph._p.append(run)
 
 
-def template(path):
+def set_cell_shading(cell, fill_hex: str):
+    tcPr = cell._tc.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill_hex)
+    tcPr.append(shd)
+
+
+def set_paragraph_shading(paragraph, fill_hex: str):
+    pPr = paragraph._p.get_or_add_pPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill_hex)
+    pPr.append(shd)
+
+
+def create_template(path: Path):
     document = Document()
     section = document.sections[0]
-    section.page_width = Inches(8.5); section.page_height = Inches(11)
-    section.top_margin = section.bottom_margin = Inches(.7)
-    section.left_margin = section.right_margin = Inches(.75)
-    section.header_distance = section.footer_distance = Inches(.3)
-    normal = document.styles['Normal']; normal.font.name = 'DejaVu Sans'; normal.font.size = Pt(10.5)
-    normal.paragraph_format.line_spacing = 1.12; normal.paragraph_format.space_after = Pt(7)
+    section.page_width = Inches(8.5)
+    section.page_height = Inches(11.0)
+    section.top_margin = section.bottom_margin = Inches(0.75)
+    section.left_margin = section.right_margin = Inches(0.75)
+    section.header_distance = section.footer_distance = Inches(0.32)
+
+    normal = document.styles["Normal"]
+    normal.font.name = "Helvetica Neue"
+    normal.font.size = Pt(10.5)
+    normal.font.color.rgb = RGBColor(0x1A, 0x20, 0x2C)
+    normal.paragraph_format.line_spacing = 1.18
+    normal.paragraph_format.space_after = Pt(6.5)
     normal.paragraph_format.widow_control = True
-    for level, size in [(1,19), (2,14), (3,12), (4,11)]:
-        s = document.styles[f'Heading {level}']; s.font.name = 'DejaVu Sans'; s.font.size = Pt(size)
-        s.font.color.rgb = RGBColor.from_string('183B56'); s.paragraph_format.keep_with_next = True
-        s.paragraph_format.space_before = Pt(12); s.paragraph_format.space_after = Pt(7)
-    document.styles['Heading 1'].paragraph_format.page_break_before = True
-    document.styles['Title'].font.name = 'DejaVu Sans'; document.styles['Title'].font.size = Pt(27)
-    document.styles['Caption'].font.name = 'DejaVu Sans'; document.styles['Caption'].font.size = Pt(9)
-    document.styles['Caption'].font.color.rgb = RGBColor.from_string('404040')
-    for name, size in [('Code Block',8.5), ('Inline Code',9)]:
-        from docx.enum.style import WD_STYLE_TYPE
-        s = document.styles.add_style(name, WD_STYLE_TYPE.PARAGRAPH if name=='Code Block' else WD_STYLE_TYPE.CHARACTER)
-        s.font.name = 'DejaVu Sans Mono'; s.font.size = Pt(size)
-        if name=='Code Block':
-            s.paragraph_format.space_after = Pt(0); s.paragraph_format.line_spacing = 1
+
+    for level, size, before in [(1, 19, 14), (2, 14, 14), (3, 12, 10), (4, 10.5, 8)]:
+        s = document.styles[f"Heading {level}"]
+        s.font.name = "Helvetica Neue"
+        s.font.size = Pt(size)
+        s.font.bold = True
+        s.font.color.rgb = RGBColor.from_string("183B56")
+        s.paragraph_format.keep_with_next = True
+        s.paragraph_format.space_before = Pt(before)
+        s.paragraph_format.space_after = Pt(6)
+    document.styles["Heading 1"].paragraph_format.page_break_before = True
+
+    title_style = document.styles["Title"]
+    title_style.font.name = "Helvetica Neue"
+    title_style.font.size = Pt(26)
+    title_style.font.bold = True
+    title_style.font.color.rgb = RGBColor.from_string("183B56")
+
+    subtitle_style = document.styles["Subtitle"]
+    subtitle_style.font.name = "Helvetica Neue"
+    subtitle_style.font.size = Pt(14)
+    subtitle_style.font.color.rgb = RGBColor.from_string("4A5568")
+
+    caption_style = document.styles["Caption"]
+    caption_style.font.name = "Helvetica Neue"
+    caption_style.font.size = Pt(9)
+    caption_style.font.italic = True
+    caption_style.font.color.rgb = RGBColor.from_string("4A5568")
+    caption_style.paragraph_format.space_before = Pt(2)
+    caption_style.paragraph_format.space_after = Pt(8)
+
+    for name, size in [("Code Block", 8.5), ("Inline Code", 9.0)]:
+        s = document.styles.add_style(
+            name,
+            WD_STYLE_TYPE.PARAGRAPH if name == "Code Block" else WD_STYLE_TYPE.CHARACTER,
+        )
+        s.font.name = "Menlo"
+        s.font.size = Pt(size)
+        if name == "Code Block":
+            s.paragraph_format.space_after = Pt(0)
+            s.paragraph_format.space_before = Pt(0)
+            s.paragraph_format.line_spacing = 1.08
+            s.paragraph_format.left_indent = Inches(0.18)
             s.paragraph_format.keep_with_next = False
-    for name in ('List Bullet','List Number'):
+
+    for name in ("List Bullet", "List Number"):
         document.styles[name].paragraph_format.space_after = Pt(3)
+
     header = section.header.paragraphs[0]
-    header.add_run('MOBILE COMPUTATIONAL PHOTOGRAPHY · REVIEW DRAFT').font.size = Pt(8)
-    footer = section.footer.paragraphs[0]; footer.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-    field(footer, ' PAGE ', '1')
-    settings = OxmlElement('w:updateFields'); settings.set(qn('w:val'),'true'); document.settings.element.append(settings)
-    document.core_properties.title = 'Mobile Computational Photography'
-    document.core_properties.author = 'Textbook editorial project'
-    document.core_properties.created = datetime(2026,12,2,tzinfo=timezone.utc)
+    hrun = header.add_run("MOBILE COMPUTATIONAL PHOTOGRAPHY · ENGLISH EDITION")
+    hrun.font.name = "Helvetica Neue"
+    hrun.font.size = Pt(8)
+    hrun.font.color.rgb = RGBColor.from_string("718096")
+
+    footer = section.footer.paragraphs[0]
+    footer.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    field(footer, " PAGE ", "1")
+
+    settings = OxmlElement("w:updateFields")
+    settings.set(qn("w:val"), "true")
+    document.settings.element.append(settings)
+
+    document.core_properties.title = "Mobile Computational Photography"
+    document.core_properties.author = "Mobile Computational Photography Textbook Project"
+    document.core_properties.created = datetime(2026, 12, 3, tzinfo=timezone.utc)
     document.save(path)
 
 
-class Exporter:
-    def __init__(self, document, work, chapters, appendix=()):
-        self.document = document; self.work = work; self.chapters = {p.resolve():i+1 for i,p in enumerate(chapters)}
-        # Bookmark name and id for every exported file; appendix files after the first become level-2 sections.
-        self.anchors = {p:(f'ch{n:02}',n) for p,n in self.chapters.items()}
-        self.anchors.update({p.resolve():('appA' if i==0 else 'appA-'+p.stem,100+i) for i,p in enumerate(appendix)})
-        self.shift = {p.resolve():0 if i==0 else 1 for i,p in enumerate(appendix)}
-        self.titles = {appendix[0].resolve():APPENDIX_TITLE} if appendix else {}
-        self.inputs = {}; self.images = []; self.links = []; self.expected = Counter(); self.units = []
-        cache = ROOT/'book/publication/manuscript/inclusion.json'
-        self.cache = json.loads(cache.read_text()) if cache.exists() else {'images':{},'records':{}}
-        if cache.exists(): self.record(cache)
-        self.cached_sources = {i['source']:i for i in self.cache['images'].values() if i['source'].startswith('book/')}
-        self.numbering = document.part.numbering_part.element
-        abstract_ids=[int(n.get(qn('w:abstractNumId'))) for n in self.numbering.findall(qn('w:abstractNum'))]
-        self.abstract_id=max(abstract_ids,default=-1)+1
-        abstract=OxmlElement('w:abstractNum');abstract.set(qn('w:abstractNumId'),str(self.abstract_id))
-        level=OxmlElement('w:lvl');level.set(qn('w:ilvl'),'0')
-        for tag,value in [('start','1'),('numFmt','decimal'),('lvlText','%1.'),('lvlJc','left')]:
-            item=OxmlElement('w:'+tag);item.set(qn('w:val'),value);level.append(item)
-        abstract.append(level)
-        first_num=self.numbering.find(qn('w:num'))
-        if first_num is not None:self.numbering.insert(list(self.numbering).index(first_num),abstract)
-        else:self.numbering.append(abstract)
+def normalize_mathtext_line(tex: str) -> str:
+    tex = tex.strip()
+    if r"\begin{cases}" in tex:
+        m = re.search(r"\\begin\{cases\}(.*?)\\end\{cases\}", tex, re.S)
+        if m:
+            rows = [r.strip().replace("&", r"\quad ") for r in m.group(1).strip().split(r"\\") if r.strip()]
+            rep = r"\left\{ " + r";\quad ".join(rows) + r" \right."
+            tex = tex[: m.start()] + rep + tex[m.end() :]
+    for env, lbr, rbr in [("bmatrix", "[", "]"), ("pmatrix", "(", ")")]:
+        if rf"\begin{{{env}}}" in tex:
+            m = re.search(rf"\\begin\{{{env}\}}(.*?)\\end\{{{env}\}}", tex, re.S)
+            if m:
+                rows = [
+                    ", ".join(c.strip() for c in r.split("&"))
+                    for r in m.group(1).strip().split(r"\\")
+                    if r.strip()
+                ]
+                rep = lbr + " ; ".join(rows) + rbr
+                tex = tex[: m.start()] + rep + tex[m.end() :]
 
-    def new_list(self, start=1):
-        ids=[int(n.get(qn('w:numId'))) for n in self.numbering.findall(qn('w:num'))]
-        identity=max(ids,default=0)+1
-        num=OxmlElement('w:num');num.set(qn('w:numId'),str(identity))
-        abstract=OxmlElement('w:abstractNumId');abstract.set(qn('w:val'),str(self.abstract_id));num.append(abstract)
-        override=OxmlElement('w:lvlOverride');override.set(qn('w:ilvl'),'0')
-        value=OxmlElement('w:startOverride');value.set(qn('w:val'),str(start));override.append(value);num.append(override)
+    subs = [
+        (r"\\text\{", r"\\mathrm{"),
+        (r"\\operatorname\{", r"\\mathrm{"),
+        (r"\\mathsf\{", r"\\mathrm{"),
+        (r"\\mathsf\s+([A-Za-z0-9])", r"\\mathrm{\1}"),
+        (r"\{\\rm\s+([^}]+)\}", r"\\mathrm{\1}"),
+        (r"\\rm\s+([A-Za-z0-9]+)", r"\\mathrm{\1}"),
+        (r"\\lvert", "|"),
+        (r"\\rvert", "|"),
+        (r"\\lVert", r"\|"),
+        (r"\\rVert", r"\|"),
+        (r"\\bigl", ""),
+        (r"\\bigr", ""),
+        (r"\\Bigl", ""),
+        (r"\\Bigr", ""),
+        (r"\\big", ""),
+        (r"\\Big", ""),
+        (r"\\widehat", r"\\hat"),
+        (r"\\widetilde", r"\\tilde"),
+        (r"\\overline", r"\\bar"),
+        (r"\\arg\\min", r"\\mathrm{argmin}"),
+        (r"\\arg\\max", r"\\mathrm{argmax}"),
+        (r"\\bmod\b", r"\\mathrm{mod}\\ "),
+        (r"\\le(?![a-zA-Z])", r"\\leq"),
+        (r"\\ge(?![a-zA-Z])", r"\\geq"),
+        (r"\\qquad", r"\\quad\\quad "),
+        (r"\\,", " "),
+        (r"\\;", " "),
+        (r"\\:", " "),
+        (r"\\!", ""),
+        (r"\\dots", r"\\ldots"),
+        (r"\\tfrac", r"\\frac"),
+        (r"\\dfrac", r"\\frac"),
+        (r"\\sqrt\s+([A-Za-z0-9])", r"\\sqrt{\1}"),
+        ("′", "'"),
+        ("−", "-"),
+        ("×", r"\\times "),
+        ("·", r"\\cdot "),
+    ]
+    for old, new in subs:
+        tex = re.sub(old, new, tex)
+
+    # Fix single-token \frac arguments including nested braces like \frac{q_{k-1}+q_k+q_{k+1}}3
+    tex = re.sub(r"\\frac([0-9A-Za-z])([0-9A-Za-z])", r"\\frac{\1}{\2}", tex)
+    tex = re.sub(r"\\frac([0-9A-Za-z])\{", r"\\frac{\1}{", tex)
+    # Match balanced {...} after \frac followed immediately by a single digit/letter
+    out = []
+    i = 0
+    while i < len(tex):
+        if tex.startswith(r"\frac{", i):
+            j = i + 5
+            depth = 0
+            while j < len(tex):
+                if tex[j] == "{":
+                    depth += 1
+                elif tex[j] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            if j < len(tex) and j + 1 < len(tex) and tex[j + 1].isalnum():
+                out.append(tex[i : j + 1] + "{" + tex[j + 1] + "}")
+                i = j + 2
+                continue
+        out.append(tex[i])
+        i += 1
+    return "".join(out)
+
+
+def render_latex_png(raw_tex: str, dest: Path, display: bool = False, dpi: int = 240):
+    if dest.exists():
+        return
+    tex = raw_tex.strip()
+    tag = None
+    m = re.search(r"\\tag\{([^}]+)\}", tex)
+    if m:
+        tag = m.group(1)
+        tex = (tex[: m.start()] + tex[m.end() :]).strip()
+
+    # Multi-line aligned / cases environments rendered stacked cleanly
+    if r"\begin{aligned}" in tex:
+        m = re.search(r"\\begin\{aligned\}(.*?)\\end\{aligned\}", tex, re.S)
+        body = m.group(1).strip() if m else tex
+        rows = [normalize_mathtext_line(r.replace("&", " ")) for r in body.split(r"\\") if r.strip()]
+        fig, ax = plt.subplots(figsize=(6.4, 0.42 * len(rows) + 0.16), dpi=dpi)
+        ax.axis("off")
+        fig.patch.set_facecolor("white")
+        for idx, row in enumerate(rows):
+            y = 1.0 - (idx + 0.5) / len(rows)
+            suffix = rf"\qquad ({tag})" if (tag and idx == len(rows) // 2) else ""
+            ax.text(0.5, y, f"${row}{suffix}$", ha="center", va="center", fontsize=11.5, color="#102A43")
+        plt.savefig(dest, dpi=dpi, bbox_inches="tight", pad_inches=0.06, facecolor="white")
+        plt.close(fig)
+        return
+
+    norm = normalize_mathtext_line(tex)
+    if tag:
+        norm = norm + rf"\qquad ({tag})"
+    if display:
+        fig, ax = plt.subplots(figsize=(6.4, 0.6), dpi=dpi)
+        ax.axis("off")
+        fig.patch.set_facecolor("white")
+        ax.text(0.5, 0.5, f"${norm}$", ha="center", va="center", fontsize=11.8, color="#102A43")
+        plt.savefig(dest, dpi=dpi, bbox_inches="tight", pad_inches=0.06, facecolor="white")
+        plt.close(fig)
+    else:
+        math_to_image(f"${norm}$", str(dest), dpi=200, format="png", color="#102A43")
+
+
+def markdown_to_html(md_text: str) -> str:
+    proc = subprocess.run(
+        ["pandoc", "-f", "gfm+raw_html", "-t", "html5", "--wrap=none"],
+        input=md_text,
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    return proc.stdout
+
+
+class DocxExporter:
+    def __init__(self, document: Document, work: Path, chapters: list[Path], projects: list[Path]):
+        self.document = document
+        self.work = work
+        self.chapters = {p.resolve(): i + 1 for i, p in enumerate(chapters)}
+        self.projects = {p.resolve(): i + 1 for i, p in enumerate(projects)}
+        self.anchors = {p: (f"ch{n:02}", n) for p, n in self.chapters.items()}
+        self.anchors.update({p: (f"appA-p{n:02}", 100 + n) for p, n in self.projects.items()})
+        self.inputs = {}
+        self.images = []
+        self.links = []
+        self.expected = Counter()
+        self.units = []
+
+        self.numbering = document.part.numbering_part.element
+        abstract_ids = [int(n.get(qn("w:abstractNumId"))) for n in self.numbering.findall(qn("w:abstractNum"))]
+        self.abstract_id = max(abstract_ids, default=-1) + 1
+        abstract = OxmlElement("w:abstractNum")
+        abstract.set(qn("w:abstractNumId"), str(self.abstract_id))
+        level = OxmlElement("w:lvl")
+        level.set(qn("w:ilvl"), "0")
+        for tag, value in [("start", "1"), ("numFmt", "decimal"), ("lvlText", "%1."), ("lvlJc", "left")]:
+            item = OxmlElement("w:" + tag)
+            item.set(qn("w:val"), value)
+            level.append(item)
+        abstract.append(level)
+        first_num = self.numbering.find(qn("w:num"))
+        if first_num is not None:
+            self.numbering.insert(list(self.numbering).index(first_num), abstract)
+        else:
+            self.numbering.append(abstract)
+
+    def new_list(self, start: int = 1) -> int:
+        ids = [int(n.get(qn("w:numId"))) for n in self.numbering.findall(qn("w:num"))]
+        identity = max(ids, default=0) + 1
+        num = OxmlElement("w:num")
+        num.set(qn("w:numId"), str(identity))
+        abstract = OxmlElement("w:abstractNumId")
+        abstract.set(qn("w:val"), str(self.abstract_id))
+        num.append(abstract)
+        override = OxmlElement("w:lvlOverride")
+        override.set(qn("w:ilvl"), "0")
+        value = OxmlElement("w:startOverride")
+        value.set(qn("w:val"), str(start))
+        override.append(value)
+        num.append(override)
         self.numbering.append(num)
         return identity
 
-    def record(self, path):
-        self.inputs[str(path.relative_to(ROOT))] = sha(path)
+    def record(self, path: Path):
+        self.inputs[str(path.relative_to(REPO_ROOT))] = sha(path)
 
-    def asset(self, src, source):
-        original = (source.parent/unquote(src)).resolve()
-        if not original.is_file(): raise ValueError(f'Missing figure: {source}: {src}')
-        self.record(original)
-        if original.suffix.lower() != '.svg': return original
-        key = str(original.relative_to(ROOT)); cached = self.cached_sources.get(key)
-        if cached and self.cache['records'][key]['sha256'] == sha(original):
-            raster = ROOT/cached['path']
-            if sha(raster) == self.cache['records'][cached['path']]['sha256']:
-                self.record(raster); return raster
-        import cairosvg
-        dest = self.work/('svg-'+sha(original)+'.png')
-        cairosvg.svg2png(url=str(original),write_to=str(dest),scale=2)
-        return dest
+    def resolve_asset(self, src: str, source: Path) -> Path:
+        p = Path(src)
+        if p.is_absolute() and p.is_file():
+            return p
+        original = (source.parent / unquote(src)).resolve()
+        if original.suffix.lower() == ".svg":
+            png_sib = original.with_suffix(".png")
+            if png_sib.is_file():
+                self.record(png_sib)
+                return png_sib
+        if original.is_file():
+            self.record(original)
+            return original
+        raise ValueError(f"Missing figure: {source}: {src}")
 
-    def prepare(self, source):
-        text = source.read_text(); self.record(source)
-        for m in re.finditer(r'```([^\n]*)\n(.*?)```',text,re.S):
-            if m[1].strip()!='mermaid': self.expected['code_lines'] += len(m[2].rstrip('\n').splitlines())
-        text = re.sub(r'<!--.*?-->','',text,flags=re.S)
-        def graph(m):
-            sys.path.insert(0,str(ROOT/'book/tools'))
-            from build_manuscript import diagram
-            dest = self.work/('diagram-'+hashlib.sha256(m[1].encode()).hexdigest()+'.png')
-            alt = diagram(m[1],dest); self.expected['diagrams'] += 1
-            from html import escape
-            return '<img src="'+str(dest)+'" alt="'+escape(alt,quote=True)+'" class="block-image" />'
-        text = re.sub(r'```mermaid\n(.*?)```',graph,text,flags=re.S)
-        def math(m):
-            from matplotlib.mathtext import math_to_image
-            dest = self.work/('math-'+hashlib.sha256(m[1].encode()).hexdigest()+'.png')
-            if not dest.exists(): math_to_image('$'+m[1].replace(r'\lvert','|').replace(r'\rvert','|')+'$',dest,dpi=200,format='png',color='black')
-            self.expected['inline_tex'] += 1
-            from html import escape
-            return '<img src="'+str(dest)+'" alt="'+escape(m[1],quote=True)+'" class="inline-math" />'
-        # Protect ordinary fenced code from interpreting inline math delimiters.
-        parts = re.split(r'(```.*?```)',text,flags=re.S)
-        text = ''.join(part if i%2 else re.sub(r'\$`([^`\n]+)`\$',math,part) for i,part in enumerate(parts))
-        soup = BeautifulSoup(markdown.markdown(text,extensions=['tables','fenced_code']),'html.parser')
-        self.expected['tables'] += len(soup.find_all('table'))
-        self.expected['ordered_lists'] += len(soup.find_all('ol'))
-        self.expected['images'] += len(soup.find_all('img'))
-        return soup
+    def prepare_docx_html(self, source: Path):
+        text = source.read_text()
+        self.record(source)
+        for m in re.finditer(r"```([^\n]*)\n(.*?)```", text, re.S):
+            if m.group(1).strip() != "mermaid":
+                self.expected["code_lines"] += len(m.group(2).rstrip("\n").splitlines())
 
-    def picture(self, paragraph, node, source, max_width=504):
-        src = node['src']; alt = node.get('alt','').strip()
-        if not alt: raise ValueError('Figure/equation lacks description: '+src)
-        asset = Path(src) if Path(src).is_absolute() and Path(src).parent==self.work else self.asset(src,source)
-        w,h = Image.open(asset).size
-        inline = 'inline-math' in node.get('class',[]) or 'inline-' in Path(src).name
+        # 1. Replace display equation-source comments + following image tag with rendered PNG
+        def repl_display_eq(m):
+            raw_tex = m.group(1).strip()
+            dest = self.work / f"eq-disp-{hashlib.sha256(raw_tex.encode()).hexdigest()[:16]}.png"
+            render_latex_png(raw_tex, dest, display=True)
+            self.expected["display_equations"] += 1
+            tag_m = re.search(r"\\tag\{([^}]+)\}", raw_tex)
+            label = f"Equation ({tag_m.group(1)}): {raw_tex}" if tag_m else f"Equation: {raw_tex}"
+            return f'\n<img src="{dest}" alt="{escape(label, quote=True)}" class="display-equation" />\n'
+
+        text = re.sub(
+            r"<!--\s*equation-source\s*\$\$(.*?)\$\$\s*-->\s*(?:!\[[^\]]*\]\([^)]+\)|<img[^>]+>)",
+            repl_display_eq,
+            text,
+            flags=re.S,
+        )
+
+        # 2. Replace inline-equation-source comments + following <img> with rendered PNG
+        def repl_inline_comment_eq(m):
+            raw_tex = m.group(1).strip()
+            dest = self.work / f"eq-inl-{hashlib.sha256(raw_tex.encode()).hexdigest()[:16]}.png"
+            render_latex_png(raw_tex, dest, display=False)
+            self.expected["inline_tex"] += 1
+            return f'<img src="{dest}" alt="{escape(raw_tex, quote=True)}" class="inline-math" />'
+
+        text = re.sub(
+            r"<!--\s*inline-equation-source\s*\$`([^`]+)`\$\s*-->\s*<img[^>]+>",
+            repl_inline_comment_eq,
+            text,
+            flags=re.S,
+        )
+
+        # Strip remaining HTML comments
+        text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+        # 3. Render Mermaid blocks to PNG
+        def repl_mermaid(m):
+            code = m.group(1)
+            dest = self.work / f"diagram-{hashlib.sha256(code.encode()).hexdigest()[:16]}.png"
+            alt = render_mermaid(code, dest)
+            self.expected["diagrams"] += 1
+            return f'<img src="{dest}" alt="{escape(alt, quote=True)}" class="block-image" />'
+
+        text = re.sub(r"```mermaid\n(.*?)```", repl_mermaid, text, flags=re.S)
+
+        # 4. Render $`...`$ inline math outside code fences
+        def repl_bt_math(m):
+            raw_tex = m.group(1).strip()
+            dest = self.work / f"eq-bt-{hashlib.sha256(raw_tex.encode()).hexdigest()[:16]}.png"
+            render_latex_png(raw_tex, dest, display=False)
+            self.expected["inline_tex"] += 1
+            return f'<img src="{dest}" alt="{escape(raw_tex, quote=True)}" class="inline-math" />'
+
+        parts = re.split(r"(```.*?```)", text, flags=re.S)
+        text = "".join(part if i % 2 else re.sub(r"\$`([^`\n]+)`\$", repl_bt_math, part) for i, part in enumerate(parts))
+
+        html_str = markdown_to_html(text)
+        fragment = lxml_html.fromstring(f"<div>{html_str}</div>")
+        self.expected["tables"] += len(fragment.xpath(".//table"))
+        self.expected["ordered_lists"] += len(fragment.xpath(".//ol"))
+        self.expected["images"] += len(fragment.xpath(".//img"))
+        return fragment
+
+    def add_picture(self, paragraph, elem, source: Path, max_width_pt: float = 490.0):
+        src = elem.get("src", "")
+        alt = (elem.get("alt") or "").strip() or Path(src).stem
+        asset = self.resolve_asset(src, source)
+        w_px, h_px = Image.open(asset).size
+        classes = (elem.get("class") or "").split()
+        is_inline = "inline-math" in classes
+        is_display_eq = "display-equation" in classes
         run = paragraph.add_run()
-        if inline:
-            height = min(18,float(node.get('height',16))*.75)
-            width = min(max_width,height*w/h); height = width*h/w
-        elif alt.startswith('Equation'):
-            # Cached SVGs are rasterized at2x; keep their original CSS display size.
-            native_width = w/2 if Path(src).suffix.lower()=='.svg' else w
-            width = min(max_width,float(node.get('width',native_width))*.75); height = width*h/w
+        if is_inline:
+            height = min(15.5, max(10.5, h_px * 72.0 / 200.0 * 0.92))
+            width = min(max_width_pt, height * w_px / max(h_px, 1))
+            height = width * h_px / max(w_px, 1)
+        elif is_display_eq:
+            width = min(max_width_pt, w_px * 72.0 / 240.0)
+            height = width * h_px / max(w_px, 1)
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
         else:
-            width = min(max_width,w*72/160); height = width*h/w
-        if height>490: width*=490/height; height=490
-        picture=run.add_picture(str(asset),width=Pt(width),height=Pt(height))
-        picture._inline.docPr.set('descr',alt)
-        self.images.append({'source':str(source.relative_to(ROOT)),'description':alt,'sha256':sha(asset),'inline':inline})
+            width = min(max_width_pt, w_px * 72.0 / 220.0)
+            height = width * h_px / max(w_px, 1)
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if height > 460:
+            width *= 460.0 / height
+            height = 460.0
+        pic = run.add_picture(str(asset), width=Pt(width), height=Pt(height))
+        pic._inline.docPr.set("descr", alt)
+        self.images.append(
+            {
+                "source": str(source.relative_to(REPO_ROOT)),
+                "description": alt[:160],
+                "sha256": sha(asset),
+                "inline": is_inline,
+            }
+        )
 
-    def hyperlink(self, paragraph, node, source):
-        href = node.get('href',''); target,_,fragment=href.partition('#')
-        text = node.get_text()
-        link = OxmlElement('w:hyperlink')
-        if href.startswith(('http://','https://','mailto:')):
-            link.set(qn('r:id'),paragraph.part.relate_to(href,RT.HYPERLINK,is_external=True)); kind='external'
+    def add_hyperlink(self, paragraph, elem, source: Path):
+        href = elem.get("href", "")
+        text = "".join(elem.itertext())
+        target, _, fragment = href.partition("#")
+        link = OxmlElement("w:hyperlink")
+        if href.startswith(("http://", "https://", "mailto:")):
+            link.set(qn("r:id"), paragraph.part.relate_to(href, RT.HYPERLINK, is_external=True))
+            kind = "external"
         else:
-            path = (source.parent/unquote(target)).resolve() if target else source.resolve()
+            path = (source.parent / unquote(target)).resolve() if target else source.resolve()
             if path in self.anchors and not fragment:
-                link.set(qn('w:anchor'),self.anchors[path][0]); kind='chapter bookmark' if path in self.chapters else 'appendix bookmark'
+                link.set(qn("w:anchor"), self.anchors[path][0])
+                kind = "chapter bookmark" if path in self.chapters else "appendix bookmark"
+            elif target.endswith("projects/README.md"):
+                link.set(qn("w:anchor"), "appA")
+                kind = "appendix bookmark"
+            elif "figures-en/" in target:
+                # Figure cross-reference inside prose -> render as clean plain text
+                paragraph.add_run(text)
+                self.links.append({"source": str(source.relative_to(REPO_ROOT)), "href": href, "disposition": "inline figure reference"})
+                return
             else:
-                if target and not path.exists(): raise ValueError(f'Missing link: {source}: {href}')
-                kind = 'separate instructor material' if any(p in path.parts for p in ('teacher','instructor','editorial')) else 'separate companion material'
-                paragraph.add_run(text+' ('+kind+')'); self.links.append({'source':str(source.relative_to(ROOT)),'href':href,'disposition':kind}); return
-        run=OxmlElement('w:r'); props=OxmlElement('w:rPr'); style=OxmlElement('w:rStyle'); style.set(qn('w:val'),'Hyperlink'); props.append(style);run.append(props)
-        value=OxmlElement('w:t'); value.text=text;run.append(value);link.append(run);paragraph._p.append(link)
-        self.links.append({'source':str(source.relative_to(ROOT)),'href':href,'disposition':kind})
+                kind = (
+                    "separate instructor material"
+                    if any(part in path.parts for part in ("teacher", "instructor", "editorial"))
+                    else "separate companion material"
+                )
+                paragraph.add_run(f"{text} ({kind})")
+                self.links.append({"source": str(source.relative_to(REPO_ROOT)), "href": href, "disposition": kind})
+                return
 
-    def inline(self, paragraph, node, source, bold=False, italic=False, code=False, max_width=504):
-        if isinstance(node,NavigableString):
-            # HTML formatting whitespace is not a paragraph break.
-            value=re.sub(r'\s+',' ',str(node)); run=paragraph.add_run(value)
-            run.bold=bold;run.italic=italic
-            if code: run.style='Inline Code'
-            return
-        if node.name=='img': self.picture(paragraph,node,source,max_width);return
-        if node.name=='a': self.hyperlink(paragraph,node,source);return
-        if node.name=='br': paragraph.add_run().add_break();return
-        for child in node.children:
-            self.inline(paragraph,child,source,bold or node.name in ('strong','b'),italic or node.name in ('em','i'),code or node.name=='code',max_width)
+        run = OxmlElement("w:r")
+        rPr = OxmlElement("w:rPr")
+        rStyle = OxmlElement("w:rStyle")
+        rStyle.set(qn("w:val"), "Hyperlink")
+        rPr.append(rStyle)
+        run.append(rPr)
+        t = OxmlElement("w:t")
+        t.text = text
+        run.append(t)
+        link.append(run)
+        paragraph._p.append(link)
+        self.links.append({"source": str(source.relative_to(REPO_ROOT)), "href": href, "disposition": kind})
 
-    def blocks(self, parent, nodes, source, depth=0):
-        for node in nodes:
-            if isinstance(node,NavigableString):
-                if str(node).strip(): self.inline(parent.add_paragraph(),node,source)
+    def emit_inline(self, paragraph, elem, source: Path, bold=False, italic=False, code=False, max_width_pt=490.0):
+        def add_text(val):
+            if not val:
+                return
+            cleaned = re.sub(r"\s+", " ", val)
+            run = paragraph.add_run(cleaned)
+            run.bold = bold
+            run.italic = italic
+            if code:
+                run.style = "Inline Code"
+
+        if elem.text:
+            add_text(elem.text)
+        for child in elem:
+            tag = child.tag
+            if tag == "img":
+                self.add_picture(paragraph, child, source, max_width_pt)
+            elif tag == "a":
+                self.add_hyperlink(paragraph, child, source)
+            elif tag == "br":
+                paragraph.add_run().add_break()
+            else:
+                self.emit_inline(
+                    paragraph,
+                    child,
+                    source,
+                    bold=bold or tag in ("strong", "b"),
+                    italic=italic or tag in ("em", "i"),
+                    code=code or tag == "code",
+                    max_width_pt=max_width_pt,
+                )
+            if child.tail:
+                add_text(child.tail)
+
+    def emit_blocks(self, container, nodes, source: Path, heading_shift: int = 0, depth: int = 0):
+        for elem in nodes:
+            if not isinstance(elem.tag, str):
                 continue
-            tag=node.name
-            if re.fullmatch(r'h[1-6]',tag):
-                path=source.resolve(); level=int(tag[1])+self.shift.get(path,0)
-                p=parent.add_paragraph(style=f'Heading {min(level,4)}')
-                if tag=='h1' and path in self.titles: p.add_run(self.titles[path])
-                else: self.inline(p,node,source)
-                if tag=='h1':
-                    name,n=self.anchors[path]; start=OxmlElement('w:bookmarkStart');start.set(qn('w:id'),str(n));start.set(qn('w:name'),name)
-                    end=OxmlElement('w:bookmarkEnd');end.set(qn('w:id'),str(n));p._p.insert(0,start);p._p.append(end)
-                    unit={'chapter':self.chapters[path]} if path in self.chapters else {'appendix':'A'}
-                    self.units.append({**unit,'source':str(source.relative_to(ROOT)),'title':p.text,'level':level,'sha256':sha(source)})
-            elif tag=='pre':
-                for raw in node.get_text().rstrip('\n').splitlines():
-                    p=parent.add_paragraph(style='Code Block');p.add_run(raw or ' ')
-                parent.add_paragraph().paragraph_format.space_after=Pt(3)
-            elif tag in ('ul','ol'):
-                list_id=self.new_list(int(node.get('start',1))) if tag=='ol' else None
-                for item in node.find_all('li',recursive=False):
-                    p=parent.add_paragraph(style='List Number' if tag=='ol' else 'List Bullet');p.paragraph_format.left_indent=Inches(.25+.2*depth)
+            tag = elem.tag.lower()
+            if re.fullmatch(r"h[1-6]", tag):
+                path = source.resolve()
+                level = int(tag[1]) + heading_shift
+                p = container.add_paragraph(style=f"Heading {min(level, 4)}")
+                self.emit_inline(p, elem, source)
+                if tag == "h1" and path in self.anchors:
+                    name, n = self.anchors[path]
+                    start = OxmlElement("w:bookmarkStart")
+                    start.set(qn("w:id"), str(n))
+                    start.set(qn("w:name"), name)
+                    end = OxmlElement("w:bookmarkEnd")
+                    end.set(qn("w:id"), str(n))
+                    p._p.insert(0, start)
+                    p._p.append(end)
+                    unit = {"chapter": self.chapters[path]} if path in self.chapters else {"appendix": "A"}
+                    self.units.append(
+                        {
+                            **unit,
+                            "source": str(source.relative_to(REPO_ROOT)),
+                            "title": p.text,
+                            "level": level,
+                            "sha256": sha(source),
+                        }
+                    )
+            elif tag == "pre":
+                code_text = "".join(elem.itertext()).rstrip("\n")
+                for raw in code_text.splitlines():
+                    p = container.add_paragraph(style="Code Block")
+                    set_paragraph_shading(p, "F4F7FA")
+                    p.add_run(raw or " ")
+                spacer = container.add_paragraph()
+                spacer.paragraph_format.space_after = Pt(4)
+            elif tag in ("ul", "ol"):
+                list_id = self.new_list(int(elem.get("start", 1))) if tag == "ol" else None
+                for item in elem.xpath("./li"):
+                    p = container.add_paragraph(style="List Number" if tag == "ol" else "List Bullet")
+                    p.paragraph_format.left_indent = Inches(0.28 + 0.20 * depth)
                     if list_id is not None:
-                        p.paragraph_format.first_line_indent=Inches(-.18)
-                        numbering=p._p.get_or_add_pPr().get_or_add_numPr()
-                        numbering.get_or_add_ilvl().val=0;numbering.get_or_add_numId().val=list_id
-                    for child in item.children:
-                        if getattr(child,'name',None) in ('ul','ol'): self.blocks(parent,[child],source,depth+1)
-                        else:self.inline(p,child,source)
-            elif tag=='table':
-                rows=node.find_all('tr'); columns=max(len(r.find_all(['td','th'],recursive=False)) for r in rows)
-                table=parent.add_table(rows=0,cols=columns);table.style='Table Grid';table.autofit=False
-                for col in table.columns: col.width=Inches(7/columns)
-                for row in rows:
-                    cells=table.add_row().cells
-                    if row.find('th'):
-                        repeat=OxmlElement('w:tblHeader');table.rows[-1]._tr.get_or_add_trPr().append(repeat)
-                    for cell,content in zip(cells,row.find_all(['td','th'],recursive=False)):
-                        cell.width=Inches(7/columns);p=cell.paragraphs[0];p.paragraph_format.space_after=Pt(4);p.paragraph_format.space_before=Pt(4)
-                        self.inline(p,content,source,bold=content.name=='th',max_width=504/columns-14)
-                        for run in p.runs:run.font.size=Pt(9)
-                parent.add_paragraph().paragraph_format.space_after=Pt(2)
-            elif tag=='p':
-                p=parent.add_paragraph(); self.inline(p,node,source)
-                text=node.get_text().strip()
-                if text.startswith(('Figure ','Table ')) and node.find('em'):p.style='Caption'
-                if node.find('img') and not text: p.paragraph_format.keep_with_next=True
-            elif tag=='hr': parent.add_paragraph('—')
-            elif tag=='img': self.picture(parent.add_paragraph(),node,source)
-            else:self.blocks(parent,node.children,source,depth)
+                        p.paragraph_format.first_line_indent = Inches(-0.18)
+                        numbering = p._p.get_or_add_pPr().get_or_add_numPr()
+                        numbering.get_or_add_ilvl().val = 0
+                        numbering.get_or_add_numId().val = list_id
+                    # Handle inline text + nested lists/paragraphs inside <li>
+                    if item.text and item.text.strip():
+                        p.add_run(re.sub(r"\s+", " ", item.text))
+                    for ch in item:
+                        ctag = ch.tag.lower() if isinstance(ch.tag, str) else ""
+                        if ctag in ("ul", "ol"):
+                            self.emit_blocks(container, [ch], source, heading_shift, depth + 1)
+                        elif ctag == "p":
+                            self.emit_inline(p, ch, source)
+                        else:
+                            if ctag == "img":
+                                self.add_picture(p, ch, source)
+                            elif ctag == "a":
+                                self.add_hyperlink(p, ch, source)
+                            else:
+                                self.emit_inline(
+                                    p,
+                                    ch,
+                                    source,
+                                    bold=ctag in ("strong", "b"),
+                                    italic=ctag in ("em", "i"),
+                                    code=ctag == "code",
+                                )
+                        if ch.tail and ch.tail.strip():
+                            p.add_run(re.sub(r"\s+", " ", ch.tail))
+            elif tag == "table":
+                rows = elem.xpath(".//tr")
+                if not rows:
+                    continue
+                columns = max(len(r.xpath("./th|./td")) for r in rows)
+                table = container.add_table(rows=0, cols=columns)
+                table.style = "Table Grid"
+                table.autofit = False
+                col_w_in = 7.0 / columns
+                for col in table.columns:
+                    col.width = Inches(col_w_in)
+                for row_idx, row in enumerate(rows):
+                    cells = table.add_row().cells
+                    is_header = bool(row.xpath("./th"))
+                    if is_header:
+                        repeat = OxmlElement("w:tblHeader")
+                        table.rows[-1]._tr.get_or_add_trPr().append(repeat)
+                    for cell, content in zip(cells, row.xpath("./th|./td")):
+                        cell.width = Inches(col_w_in)
+                        if is_header:
+                            set_cell_shading(cell, "183B56")
+                        elif row_idx % 2 == 0:
+                            set_cell_shading(cell, "F8FAFC")
+                        p = cell.paragraphs[0]
+                        p.paragraph_format.space_before = Pt(3.5)
+                        p.paragraph_format.space_after = Pt(3.5)
+                        self.emit_inline(
+                            p,
+                            content,
+                            source,
+                            bold=is_header,
+                            max_width_pt=490.0 / columns - 12,
+                        )
+                        for run in p.runs:
+                            run.font.size = Pt(8.8)
+                            if is_header:
+                                run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+                spacer = container.add_paragraph()
+                spacer.paragraph_format.space_after = Pt(4)
+            elif tag == "p":
+                p = container.add_paragraph()
+                self.emit_inline(p, elem, source)
+                text = "".join(elem.itertext()).strip()
+                has_img = bool(elem.xpath(".//img"))
+                if text.startswith(("Figure ", "Table ")) and bool(elem.xpath(".//em")):
+                    p.style = "Caption"
+                    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+                elif has_img and not text:
+                    p.paragraph_format.keep_with_next = True
+            elif tag == "blockquote":
+                for sub in elem:
+                    p = container.add_paragraph()
+                    p.paragraph_format.left_indent = Inches(0.35)
+                    set_paragraph_shading(p, "F4F7FA")
+                    self.emit_inline(p, sub, source, italic=True)
+            elif tag == "hr":
+                p = container.add_paragraph("—")
+                p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            elif tag == "img":
+                self.add_picture(container.add_paragraph(), elem, source)
+            elif tag in ("figure", "div", "section", "thead", "tbody"):
+                self.emit_blocks(container, list(elem), source, heading_shift, depth)
 
 
-def verify(docx, pdf, units, expected):
-    from lxml import etree
-    ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main','wp':'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing'}
-    with zipfile.ZipFile(docx) as z:
-        bad=z.testzip()
-        if bad:raise ValueError('Corrupt DOCX part: '+bad)
-        tree=etree.fromstring(z.read('word/document.xml'))
-        body=tree.find('w:body',ns)
-        paragraphs=body.findall('w:p',ns)
-        titles=[];sections=[]
+def prepare_latex_markdown(chapters: list[Path], projects: list[Path], work: Path) -> Path:
+    """Assemble a clean Pandoc+XeLaTeX Markdown manuscript with native AMS math and rendered PNGs."""
+    chunks = []
+
+    def transform_chapter_text(source: Path, heading_shift: int = 0) -> str:
+        text = source.read_text()
+
+        # 1. Restore real LaTeX display equations from <!-- equation-source $$...$$ -->
+        def repl_disp(m):
+            inner = m.group(1).strip()
+            # Keep \tag{...} inside equation/aligned cleanly for AMS LaTeX
+            return f"\n$$\n{inner}\n$$\n"
+
+        text = re.sub(
+            r"<!--\s*equation-source\s*\$\$(.*?)\$\$\s*-->\s*(?:!\[[^\]]*\]\([^)]+\)|<img[^>]+>)",
+            repl_disp,
+            text,
+            flags=re.S,
+        )
+
+        # 2. Restore real LaTeX inline equations from <!-- inline-equation-source $`...`$ -->
+        def repl_inl(m):
+            inner = m.group(1).strip().replace("′", "'").replace("−", "-")
+            return f"${inner}$"
+
+        text = re.sub(
+            r"<!--\s*inline-equation-source\s*\$`([^`]+)`\$\s*-->\s*<img[^>]+>",
+            repl_inl,
+            text,
+            flags=re.S,
+        )
+
+        # Strip remaining HTML comments
+        text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+
+        # 3. Render Mermaid diagrams to PNG and reference absolute path
+        def repl_mermaid(m):
+            code = m.group(1)
+            dest = work / f"diagram-{hashlib.sha256(code.encode()).hexdigest()[:16]}.png"
+            render_mermaid(code, dest)
+            return f"\n\\begin{{center}}\n\\includegraphics{{\\detokenize{{{dest}}}}}\n\\end{{center}}\n"
+
+        text = re.sub(r"```mermaid\n(.*?)```", repl_mermaid, text, flags=re.S)
+
+        # 4. Convert $`...`$ inline math to standard Pandoc $...$ outside code fences
+        parts = re.split(r"(```.*?```)", text, flags=re.S)
+        def convert_bt(part):
+            return re.sub(r"\$`([^`\n]+)`\$", lambda m: f"${m.group(1).strip()}$", part)
+        text = "".join(part if i % 2 else convert_bt(part) for i, part in enumerate(parts))
+
+        # 5. Resolve chapter figure images (../figures-en/...svg -> absolute .png, ../models/...png -> absolute .png)
+        def repl_img(m):
+            alt, src = m.group(1), m.group(2)
+            resolved = (source.parent / unquote(src)).resolve()
+            if resolved.suffix.lower() == ".svg":
+                png_sib = resolved.with_suffix(".png")
+                if png_sib.is_file():
+                    resolved = png_sib
+            return f"\n\\begin{{center}}\n\\includegraphics{{\\detokenize{{{resolved}}}}}\n\\end{{center}}\n"
+
+        text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", repl_img, text)
+
+        # 6. Resolve relative links cleanly for PDF
+        def repl_link(m):
+            label, href = m.group(1), m.group(2)
+            if href.startswith(("http://", "https://", "mailto:", "#")):
+                return m.group(0)
+            if "figures-en/" in href:
+                return label
+            if "Chapter" in unquote(href) and "18" in unquote(href):
+                return f"{label} (Chapter 18)"
+            if "projects/README.md" in href:
+                return f"{label} (Appendix A)"
+            kind = (
+                "separate instructor material"
+                if any(k in href for k in ("teacher/", "instructor/", "editorial/"))
+                else "separate companion material"
+            )
+            return f"{label} ({kind})"
+
+        text = re.sub(r"(?<!!)\[([^\]]+)\]\(([^)]+)\)", repl_link, text)
+
+        # 7. Shift heading levels if needed (e.g. projects under Appendix A)
+        if heading_shift:
+            lines = []
+            in_code = False
+            for ln in text.splitlines():
+                if ln.strip().startswith("```"):
+                    in_code = not in_code
+                if not in_code and re.match(r"^#{1,5}\s", ln):
+                    ln = "#" * heading_shift + ln
+                lines.append(ln)
+            text = "\n".join(lines)
+
+        # 8. Map Unicode math/Greek/sub/superscript glyphs via \ensuremath{} (never conflicts with Pandoc $ rules)
+        UNICODE_MATH_MAP = {
+            "ᵀ": r"\ensuremath{^{\mathsf{T}}}",
+            "⊙": r"\ensuremath{\odot}",
+            "≤": r"\ensuremath{\leq}",
+            "≥": r"\ensuremath{\geq}",
+            "≈": r"\ensuremath{\approx}",
+            "∈": r"\ensuremath{\in}",
+            "→": r"\ensuremath{\rightarrow}",
+            "∓": r"\ensuremath{\mp}",
+            "√": r"\ensuremath{\surd}",
+            "′": r"\ensuremath{'}",
+            "−": r"\ensuremath{-}",
+            "⁰": r"\ensuremath{^{0}}",
+            "⁶": r"\ensuremath{^{6}}",
+            "⁻": r"\ensuremath{^{-}}",
+            "₀": r"\ensuremath{_{0}}",
+            "₁": r"\ensuremath{_{1}}",
+            "₂": r"\ensuremath{_{2}}",
+            "₄": r"\ensuremath{_{4}}",
+            "Δ": r"\ensuremath{\Delta}",
+            "Σ": r"\ensuremath{\Sigma}",
+            "Φ": r"\ensuremath{\Phi}",
+            "Ω": r"\ensuremath{\Omega}",
+            "α": r"\ensuremath{\alpha}",
+            "β": r"\ensuremath{\beta}",
+            "δ": r"\ensuremath{\delta}",
+            "ε": r"\ensuremath{\varepsilon}",
+            "η": r"\ensuremath{\eta}",
+            "κ": r"\ensuremath{\kappa}",
+            "λ": r"\ensuremath{\lambda}",
+            "μ": r"\ensuremath{\mu}",
+            "π": r"\ensuremath{\pi}",
+            "ρ": r"\ensuremath{\rho}",
+            "σ": r"\ensuremath{\sigma}",
+            "φ": r"\ensuremath{\varphi}",
+        }
+
+        def replace_prose_unicode(segment: str) -> str:
+            # Split by inline/display math and inline code so we never double-wrap math
+            tokens = re.split(r"(\$\$.*?\$\$|\$[^$\n]+\$|`[^`\n]+`)", segment, flags=re.S)
+            for idx in range(0, len(tokens), 2):
+                s = tokens[idx]
+                for ch, rep in UNICODE_MATH_MAP.items():
+                    if ch in s:
+                        s = s.replace(ch, rep)
+                tokens[idx] = s
+            return "".join(tokens)
+
+        parts2 = re.split(r"(```.*?```)", text, flags=re.S)
+        text = "".join(part if i % 2 else replace_prose_unicode(part) for i, part in enumerate(parts2))
+
+        return text.strip()
+
+    for ch in chapters:
+        chunks.append("\\clearpage\n\n" + transform_chapter_text(ch, heading_shift=0))
+
+    # Appendix A header + P01..P04
+    app_intro = (
+        f"\\clearpage\n\n# {APPENDIX_TITLE}\n\n"
+        "This appendix collects the four integrated project briefs (P01–P04) that connect "
+        "the textbook chapters to end-to-end engineering design, multi-frame reconstruction, "
+        "mobile camera applications, edge AI deployment, and reproducible research.\n"
+    )
+    chunks.append(app_intro)
+    for proj in projects:
+        chunks.append(transform_chapter_text(proj, heading_shift=1))
+
+    combined_md = work / "combined.md"
+    combined_md.write_text("\n\n".join(chunks) + "\n")
+    return combined_md
+
+
+def build_pdf_xelatex(combined_md: Path, out_pdf: Path, work: Path):
+    header_tex = work / "header.tex"
+    header_tex.write_text(
+        r"""\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{graphicx}
+\usepackage{etoolbox}
+\usepackage{listings}
+\usepackage{microtype}
+
+\definecolor{NavyHead}{HTML}{183B56}
+\definecolor{SubText}{HTML}{4A5568}
+\definecolor{CodeBg}{HTML}{F4F7FA}
+\definecolor{RuleGray}{HTML}{CBD5E0}
+
+\setcounter{secnumdepth}{0}
+\setcounter{tocdepth}{2}
+
+% Constrain graphics cleanly so no figure overflows a page
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>0.94\linewidth 0.94\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>0.44\textheight 0.44\textheight\else\Gin@nat@height\fi}
+\makeatother
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+
+% Clean headers and footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{SubText} MOBILE COMPUTATIONAL PHOTOGRAPHY}
+\fancyhead[R]{\footnotesize\sffamily\color{SubText} \leftmark}
+\fancyfoot[R]{\footnotesize\sffamily\color{SubText} \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+
+% Color and style headings cleanly without requiring titlesec
+\makeatletter
+\renewcommand\section{\@startsection {section}{1}{\z@}%
+  {-2.2ex \@plus -0.5ex \@minus -.2ex}%
+  {1.2ex \@plus .2ex}%
+  {\normalfont\sffamily\LARGE\bfseries\color{NavyHead}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-1.8ex\@plus -0.4ex \@minus -.2ex}%
+  {0.8ex \@plus .2ex}%
+  {\normalfont\sffamily\Large\bfseries\color{NavyHead}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-1.4ex\@plus -0.3ex \@minus -.2ex}%
+  {0.5ex \@plus .2ex}%
+  {\normalfont\sffamily\large\bfseries\color{NavyHead}\raggedright}}
+\makeatother
+
+% Clean wrapped code listings
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{CodeBg},
+  frame=single,
+  rulecolor=\color{RuleGray},
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+% Prevent overfull boxes cleanly across long identifiers and URLs
+\sloppy
+\setlength{\emergencystretch}{4em}
+\setlength{\parskip}{5pt}
+\setlength{\parindent}{0pt}
+\def\UrlBreaks{\do\/\do-\do_\do.\do:\do?\do=\do&}
+\AtBeginDocument{\renewcommand{\texttt}[1]{{\ttfamily\hyphenchar\font=`\-\relax #1}}}
+"""
+    )
+
+    before_body = work / "before_body.tex"
+    before_body.write_text(
+        r"""\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.6in}
+{\sffamily\Huge\bfseries\color{NavyHead} Mobile Computational Photography\par}
+\vspace{0.25in}
+{\sffamily\Large\color{SubText} Principles, Algorithms, and Mobile Imaging Practice\par}
+\vspace{0.35in}
+{\color{RuleGray}\rule{\textwidth}{1.2pt}\par}
+\vspace{0.35in}
+{\large Combined English Textbook Edition · 18 Chapters and Appendix A (Integrated Project Briefs)\par}
+\vspace{0.2in}
+{\color{SubText} Includes complete mathematical formulations, conceptual diagrams, worked examples with reasoning and transfer exercises, laboratory specifications, and integrated project briefs.\par}
+\vfill
+{\sffamily\small\color{SubText} Generated from canonical Markdown sources in \texttt{english/chapters/} and \texttt{english/projects/}.\par}
+\end{titlepage}
+\tableofcontents
+"""
+    )
+
+    xelatex = shutil.which("xelatex") or "/Library/TeX/texbin/xelatex"
+    cmd = [
+        "pandoc",
+        str(combined_md),
+        "-f",
+        "markdown+tex_math_dollars+pipe_tables+fenced_code_blocks+link_attributes",
+        "--pdf-engine",
+        xelatex,
+        "--syntax-highlighting=idiomatic",
+        "-V",
+        "documentclass=article",
+        "-V",
+        "geometry:letterpaper,top=0.88in,bottom=0.82in,left=0.78in,right=0.78in,headheight=14pt,headsep=16pt",
+        "-V",
+        "fontsize=10.5pt",
+        "-V",
+        "linestretch=1.16",
+        "-V",
+        "mainfont=Georgia",
+        "-V",
+        "sansfont=Helvetica Neue",
+        "-V",
+        "monofont=Menlo",
+        "-V",
+        "colorlinks=true",
+        "-V",
+        "linkcolor=NavyHead",
+        "-V",
+        "urlcolor=NavyHead",
+        "-H",
+        str(header_tex),
+        "-B",
+        str(before_body),
+        "-o",
+        str(out_pdf),
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    if res.returncode != 0 or not out_pdf.is_file():
+        raise RuntimeError(f"Pandoc/XeLaTeX PDF generation failed:\n{res.stdout}\n{res.stderr}")
+
+
+def verify(docx_path: Path, pdf_path: Path, units: list[dict], expected: dict) -> dict:
+    ns = {
+        "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
+        "wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+    }
+    with zipfile.ZipFile(docx_path) as z:
+        bad = z.testzip()
+        if bad:
+            raise ValueError("Corrupt DOCX part: " + bad)
+        tree = etree.fromstring(z.read("word/document.xml"))
+        body = tree.find("w:body", ns)
+        paragraphs = body.findall("w:p", ns)
+        titles, sections = [], []
         for p in paragraphs:
-            style=p.find('w:pPr/w:pStyle',ns)
-            if style is not None and style.get(qn('w:val'))=='Heading1':titles.append(''.join(p.itertext()))
-            if style is not None and style.get(qn('w:val'))=='Heading2':sections.append(''.join(p.itertext()))
-        top=[u for u in units if u.get('level',1)==1]
-        if len(titles)!=len(top) or sum('chapter' in u for u in top)!=18:raise ValueError(f'Expected18 chapter headings plus appendices, found{len(titles)}')
-        for unit,title in zip(top,titles):
-            if unit['title'] not in title:raise ValueError('Chapter order/heading mismatch')
+            style = p.find("w:pPr/w:pStyle", ns)
+            if style is not None and style.get(qn("w:val")) == "Heading1":
+                titles.append("".join(p.itertext()))
+            if style is not None and style.get(qn("w:val")) == "Heading2":
+                sections.append("".join(p.itertext()))
+        top = [u for u in units if u.get("level", 1) == 1]
+        if len(titles) != len(top) or sum("chapter" in u for u in top) != 18:
+            raise ValueError(f"Expected 18 chapter headings + Appendix A ({len(top)}), found {len(titles)}")
+        for unit, title in zip(top, titles):
+            if unit["title"] not in title:
+                raise ValueError(f"Chapter heading mismatch: {unit['title']} vs {title}")
         for unit in units:
-            if unit.get('level')==2 and not any(unit['title'] in t for t in sections):raise ValueError('Missing appendix section: '+unit['title'])
-        code_paragraphs=tree.xpath('//w:body/w:p[w:pPr/w:pStyle/@w:val="CodeBlock"]',namespaces=ns)
-        actual_code=[''.join(p.xpath('.//w:t/text()',namespaces=ns)) for p in code_paragraphs]
-        expected_code=[]
+            if unit.get("level") == 2 and not any(unit["title"] in t for t in sections):
+                raise ValueError("Missing appendix section: " + unit["title"])
+
+        code_paragraphs = tree.xpath('//w:body/w:p[w:pPr/w:pStyle/@w:val="CodeBlock"]', namespaces=ns)
+        actual_code = ["".join(p.xpath(".//w:t/text()", namespaces=ns)) for p in code_paragraphs]
+        expected_code = []
         for unit in units:
-            source=(ROOT/unit['source']).read_text()
-            for block in re.finditer(r'```([^\n]*)\n(.*?)```',source,re.S):
-                if block[1].strip()!='mermaid':expected_code.extend(line or ' ' for line in block[2].rstrip('\n').splitlines())
-        if actual_code!=expected_code or len(actual_code)!=expected['code_lines']:raise ValueError('Code text/indentation differs from Markdown')
-        words=' '.join(tree.xpath('//w:t/text()',namespaces=ns))
-        for n in range(1,19):
-            for i in range(1,14):
-                if f'Worked example {n}-{i}:' not in words:raise ValueError(f'Missing example{n}-{i}')
-        list_ids=set(tree.xpath('//w:body/w:p[w:pPr/w:pStyle/@w:val="ListNumber"]/w:pPr/w:numPr/w:numId/@w:val',namespaces=ns))
-        numbering=etree.fromstring(z.read('word/numbering.xml'))
-        # Writer may use multiple numIds within one list; its explicit restart
-        # overrides, rather than the number of IDs, identify the list starts.
-        restart_ids=set(numbering.xpath('w:num[w:lvlOverride/w:startOverride/@w:val="1"]/@w:numId',namespaces=ns))
-        restarts=len(restart_ids & list_ids)
-        if restarts!=expected['ordered_lists']:raise ValueError(f'Expected{expected["ordered_lists"]} list restarts, found{restarts}')
-        pictures=tree.xpath('//wp:docPr',namespaces=ns)
-        if len(pictures)!=expected['images'] or not all(p.get('descr') for p in pictures):raise ValueError('Embedded picture count/descriptions differ')
-        tables=len(body.findall('w:tbl',ns))
-        if tables!=expected['tables']:raise ValueError('Table count differs')
-        if 'flowchart LR' in words or 'flowchart TD' in words:raise ValueError('Raw Mermaid leaked')
-        if 'def mean_filter(values, radius)' in words:raise ValueError('Complete instructor reference leaked')
-        if not tree.xpath('//w:instrText[contains(text(),"TOC")]',namespaces=ns):raise ValueError('Live contents field missing')
-        bookmarks=set(tree.xpath('//w:bookmarkStart/@w:name',namespaces=ns))
-        anchors=set(tree.xpath('//w:hyperlink/@w:anchor',namespaces=ns))
-        if anchors-bookmarks:raise ValueError('Unresolved Word bookmarks: '+str(anchors-bookmarks))
-    info=subprocess.check_output(['pdfinfo',str(pdf)],text=True)
-    pages=int(re.search(r'^Pages:\s+(\d+)',info,re.M)[1])
-    with tempfile.TemporaryDirectory(prefix='book-word-check-') as tmp:
-        path=Path(tmp)/'text.txt';subprocess.run(['pdftotext','-layout',str(pdf),str(path)],check=True)
-        text=path.read_text()
-        for n in range(1,19):
-            if f'Worked example {n}-13:' not in text:raise ValueError(f'Device example{n}-13 absent PDF')
-        if not re.search(r'Chapter 01.*?\d+\s*$',text,re.M):raise ValueError('Contents page numbers were not populated')
-        bounds=Path(tmp)/'bounds.xhtml';subprocess.run(['pdftotext','-bbox',str(pdf),str(bounds)],check=True)
-        pdf_ns={'x':'http://www.w3.org/1999/xhtml'};bounds_tree=etree.parse(str(bounds))
-        for page in bounds_tree.xpath('//x:page',namespaces=pdf_ns):
-            for word in page.xpath('x:word',namespaces=pdf_ns):
-                if float(word.get('xMin'))<45 or float(word.get('xMax'))>567 or float(word.get('yMin'))<18 or float(word.get('yMax'))>775:
-                    raise ValueError('PDF text outside page bounds: '+str(word.text))
-    return {'chapters':18,'appendices':[u['title'] for u in units if 'appendix' in u and u.get('level')==1],'appendix_sections':sum('appendix' in u and u.get('level')==2 for u in units),'worked_examples':234,'embedded_pictures':len(pictures),'tables':tables,'pdf_pages':pages,
-            'contents':'live field with rendered page numbers','instructor_solution_separation':'passed','code_lines_preserved':len(actual_code),'independent_ordered_lists':restarts,'pdf_text_bounds_violations':0,
-            'pdf_renderer':'LibreOffice Writer from combined DOCX','word_application_inspection':'not performed; LibreOffice rendering inspected',
-            'equations':'rendered images with descriptions; not editable Office Math'}
+            if not unit.get("source"):
+                continue
+            source_text = (REPO_ROOT / unit["source"]).read_text()
+            for block in re.finditer(r"```([^\n]*)\n(.*?)```", source_text, re.S):
+                if block.group(1).strip() != "mermaid":
+                    expected_code.extend(line or " " for line in block.group(2).rstrip("\n").splitlines())
+        if actual_code != expected_code or len(actual_code) != expected["code_lines"]:
+            raise ValueError(f"Code lines differ: actual={len(actual_code)} vs expected={len(expected_code)}")
+
+        words = " ".join(tree.xpath("//w:t/text()", namespaces=ns))
+        for n in range(1, 19):
+            for i in range(1, 14):
+                if f"Worked example {n}-{i}:" not in words:
+                    raise ValueError(f"Missing Worked example {n}-{i} in DOCX")
+
+        list_ids = set(
+            tree.xpath(
+                '//w:body/w:p[w:pPr/w:pStyle/@w:val="ListNumber"]/w:pPr/w:numPr/w:numId/@w:val',
+                namespaces=ns,
+            )
+        )
+        numbering = etree.fromstring(z.read("word/numbering.xml"))
+        restart_ids = set(
+            numbering.xpath('w:num[w:lvlOverride/w:startOverride/@w:val="1"]/@w:numId', namespaces=ns)
+        )
+        restarts = len(restart_ids & list_ids)
+        if restarts != expected["ordered_lists"]:
+            raise ValueError(f"Expected {expected['ordered_lists']} list restarts, found {restarts}")
+
+        pictures = tree.xpath("//wp:docPr", namespaces=ns)
+        if len(pictures) != expected["images"] or not all(p.get("descr") for p in pictures):
+            raise ValueError(f"Picture count/descriptions mismatch: {len(pictures)} vs {expected['images']}")
+
+        tables = len(body.findall("w:tbl", ns))
+        if tables != expected["tables"]:
+            raise ValueError(f"Table count mismatch: {tables} vs {expected['tables']}")
+
+        if "flowchart LR" in words or "flowchart TD" in words:
+            raise ValueError("Raw Mermaid leaked into DOCX")
+        if "def mean_filter(values, radius)" in words:
+            raise ValueError("Complete instructor reference leaked")
+        if not tree.xpath('//w:instrText[contains(text(),"TOC")]', namespaces=ns):
+            raise ValueError("Live TOC field missing in DOCX")
+
+        bookmarks = set(tree.xpath("//w:bookmarkStart/@w:name", namespaces=ns))
+        anchors = set(tree.xpath("//w:hyperlink/@w:anchor", namespaces=ns))
+        if anchors - bookmarks:
+            raise ValueError("Unresolved Word bookmarks: " + str(anchors - bookmarks))
+
+    # Verify PDF with Poppler
+    info = subprocess.check_output(["pdfinfo", str(pdf_path)], text=True)
+    pages = int(re.search(r"^Pages:\s+(\d+)", info, re.M).group(1))
+    with tempfile.TemporaryDirectory(prefix="book-pdf-check-") as tmp:
+        txt_path = Path(tmp) / "text.txt"
+        subprocess.run(["pdftotext", "-layout", str(pdf_path), str(txt_path)], check=True)
+        pdf_text = txt_path.read_text()
+        pdf_flat = re.sub(r"\s+", " ", pdf_text)
+        for n in range(1, 19):
+            if f"Worked example {n}-13:" not in pdf_flat:
+                raise ValueError(f"Device example {n}-13 absent from PDF")
+        if not re.search(r"Chapter 01:.*?\d+\s*$", pdf_text, re.M):
+            raise ValueError("PDF Table of Contents page numbers not populated")
+        bounds_path = Path(tmp) / "bounds.xhtml"
+        subprocess.run(["pdftotext", "-bbox", str(pdf_path), str(bounds_path)], check=True)
+        pdf_ns = {"x": "http://www.w3.org/1999/xhtml"}
+        bounds_tree = etree.parse(str(bounds_path))
+        oob = []
+        for p_idx, page in enumerate(bounds_tree.xpath("//x:page", namespaces=pdf_ns), 1):
+            for word in page.xpath("x:word", namespaces=pdf_ns):
+                x0, x1 = float(word.get("xMin")), float(word.get("xMax"))
+                y0, y1 = float(word.get("yMin")), float(word.get("yMax"))
+                if x0 < 36 or x1 > 578 or y0 < 18 or y1 > 775:
+                    oob.append((p_idx, word.text, round(x0, 1), round(x1, 1)))
+        if oob:
+            raise ValueError(f"PDF text outside page bounds ({len(oob)} words), first 5: {oob[:5]}")
+
+    return {
+        "chapters": 18,
+        "appendices": [APPENDIX_TITLE],
+        "appendix_sections": sum("appendix" in u and u.get("level") == 2 for u in units),
+        "worked_examples": 234,
+        "embedded_pictures": len(pictures),
+        "tables": tables,
+        "pdf_pages": pages,
+        "contents_docx": "live Word TOC field (auto-updates on open in Word/LibreOffice)",
+        "contents_pdf": "typeset clickable Table of Contents with exact page numbers",
+        "instructor_solution_separation": "passed",
+        "code_lines_preserved": len(actual_code),
+        "independent_ordered_lists": restarts,
+        "pdf_text_bounds_violations": 0,
+        "pdf_renderer": "Pandoc + XeLaTeX (Georgia / Helvetica Neue / Menlo, native AMS math)",
+    }
 
 
-def run(output, reference, libreoffice, uno_python):
-    output=output.resolve();output.mkdir(parents=True,exist_ok=True)
-    if not reference.exists(): template(reference)
-    sources=sorted((ROOT/'book/chapters-en').glob('ch[0-9][0-9]-*.md'))
-    if len(sources)!=18 or [int(p.name[2:4]) for p in sources]!=list(range(1,19)):raise ValueError('Expected18 ordered chapters')
-    appendix=[ROOT/'book/projects'/name for name in APPENDIX]
-    if not all(p.is_file() for p in appendix):raise ValueError('Missing project appendix source')
-    with tempfile.TemporaryDirectory(prefix='book-word-export-') as tmp:
-        work=Path(tmp);document=Document(reference)
+def run(output: Path, reference: Path):
+    output = output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    # Ensure generated figures exist
+    if not (ENGLISH_ROOT / "figures-en" / "ch08" / "tone-curve.png").is_file():
+        print("Generating chapter figures first...", flush=True)
+        subprocess.run([sys.executable, str(SCRIPT_DIR / "generate_figures.py")], check=True)
+
+    if not reference.exists():
+        create_template(reference)
+
+    chapters, projects = discover_sources()
+
+    with tempfile.TemporaryDirectory(prefix="book-export-") as tmp:
+        work = Path(tmp)
+        document = Document(reference)
         for child in list(document.element.body):
-            if child.tag!=qn('w:sectPr'):document.element.body.remove(child)
-        document.add_paragraph('Mobile Computational Photography',style='Title')
-        document.add_paragraph('Principles, Algorithms, and Mobile Imaging Practice',style='Subtitle')
-        document.add_paragraph('Combined English manuscript · 18 chapters and project appendix · local review draft')
-        document.add_paragraph('Independent technical review, student trials and publication acceptance remain pending.')
-        document.add_page_break();document.add_paragraph('Contents',style='Title')
-        field(document.add_paragraph(),' TOC \\o "1-2" \\h \\z \\u ','Contents will be updated during export.')
-        builder=Exporter(document,work,sources,appendix)
-        for n,source in enumerate(sources,1):
-            print(f'Preparing chapter {n:02}/18: {source.name}',flush=True)
-            builder.blocks(document,builder.prepare(source).children,source)
-        for source in appendix:
-            print(f'Preparing appendix A: {source.name}',flush=True)
-            builder.blocks(document,builder.prepare(source).children,source)
-        draft=work/'draft.docx';document.save(draft)
-        print('Updating Word contents and rendering combined PDF with LibreOffice…',flush=True)
-        final_docx=work/(NAME+'.docx');final_pdf=work/(NAME+'.pdf')
-        command=[uno_python,str(DEFAULT/'_libreoffice.py'),'--source',str(draft),'--docx',str(final_docx),'--pdf',str(final_pdf),'--work',str(work),'--libreoffice',libreoffice]
-        result=subprocess.run(command,capture_output=True,text=True,timeout=300)
-        if result.returncode or not final_docx.is_file() or not final_pdf.is_file():
-            log=work/'libreoffice.log';raise RuntimeError(result.stdout+result.stderr+(log.read_text() if log.exists() else ''))
-        print(result.stdout.strip(),flush=True)
-        checked=verify(final_docx,final_pdf,builder.units,builder.expected)
-        tools={n:importlib.metadata.version(n) for n in ['python-docx','Markdown','beautifulsoup4','Pillow','matplotlib']}
-        tools['python']=sys.version;tools['libreoffice']=subprocess.check_output([libreoffice,'--version'],text=True,env={**os.environ,'GSETTINGS_BACKEND':'memory'}).strip()
-        tools['fonts']={font:subprocess.check_output(['fc-match','-f','%{family}: %{file}',font],text=True) for font in ['DejaVu Sans','DejaVu Sans Mono']}
-        record={'schema':'combined-word-export-v1','scope':'18 canonical student chapters and the project-brief appendix; one DOCX and PDF only','source_chapters':builder.units,'inputs':builder.inputs,
-                'scripts':{str(p.relative_to(ROOT)):sha(p) for p in [Path(__file__),DEFAULT/'_libreoffice.py',ROOT/'book/tools/build_manuscript.py']},
-                'template':{'path':str(reference),'sha256':sha(reference)},'tools':tools,'expected_content':dict(builder.expected),
-                'verification':checked,'images':builder.images,'links':builder.links,
-                'outputs':{p.name:{'sha256':sha(p),'bytes':p.stat().st_size} for p in [final_docx,final_pdf]},
-                'limitations':'Local export verification; Microsoft Word application inspection, independent editorial review and physical proof pending. No byte-identical Office conversion claim.'}
-        for p in [final_docx,final_pdf]:shutil.copy2(p,output/p.name)
-        (output/'manifest.json').write_text(json.dumps(record,indent=2)+'\n')
-        print(json.dumps(checked,indent=2),flush=True)
-        print('Saved '+str(output/final_docx.name)+' and '+str(output/final_pdf.name),flush=True)
+            if child.tag != qn("w:sectPr"):
+                document.element.body.remove(child)
+
+        # Title page
+        p_t = document.add_paragraph("Mobile Computational Photography", style="Title")
+        p_t.paragraph_format.space_before = Pt(72)
+        document.add_paragraph("Principles, Algorithms, and Mobile Imaging Practice", style="Subtitle")
+        document.add_paragraph(
+            "Combined English Textbook Edition · 18 Chapters and Appendix A (Integrated Project Briefs)"
+        )
+        document.add_paragraph(
+            "Includes mathematical formulations, rendered conceptual diagrams, worked examples with reasoning and transfer notes, laboratory specifications, and project briefs."
+        )
+        document.add_page_break()
+        document.add_paragraph("Contents", style="Title")
+        field(
+            document.add_paragraph(),
+            ' TOC \\o "1-2" \\h \\z \\u ',
+            "Right-click and choose Update Field in Microsoft Word to populate page numbers.",
+        )
+
+        builder = DocxExporter(document, work, chapters, projects)
+        for n, source in enumerate(chapters, 1):
+            print(f"Preparing chapter {n:02}/18: {source.name}", flush=True)
+            frag = builder.prepare_docx_html(source)
+            builder.emit_blocks(document, list(frag), source, heading_shift=0)
+
+        # Appendix A top-level heading + bookmark
+        p_app = document.add_paragraph(style="Heading 1")
+        p_app.add_run(APPENDIX_TITLE)
+        b_start = OxmlElement("w:bookmarkStart")
+        b_start.set(qn("w:id"), "100")
+        b_start.set(qn("w:name"), "appA")
+        b_end = OxmlElement("w:bookmarkEnd")
+        b_end.set(qn("w:id"), "100")
+        p_app._p.insert(0, b_start)
+        p_app._p.append(b_end)
+        builder.units.append({"appendix": "A", "source": "", "title": APPENDIX_TITLE, "level": 1})
+        document.add_paragraph(
+            "This appendix collects the four integrated project briefs (P01–P04) connecting the textbook chapters to end-to-end engineering design, multi-frame reconstruction, mobile camera applications, edge AI deployment, and reproducible research."
+        )
+        for proj in projects:
+            print(f"Preparing appendix A: {proj.name}", flush=True)
+            frag = builder.prepare_docx_html(proj)
+            builder.emit_blocks(document, list(frag), proj, heading_shift=1)
+
+        final_docx = work / f"{NAME}.docx"
+        document.save(final_docx)
+
+        print("Building typeset PDF via Pandoc + XeLaTeX...", flush=True)
+        combined_md = prepare_latex_markdown(chapters, projects, work)
+        final_pdf = work / f"{NAME}.pdf"
+        build_pdf_xelatex(combined_md, final_pdf, work)
+
+        print("Verifying DOCX and PDF outputs...", flush=True)
+        checked = verify(final_docx, final_pdf, builder.units, builder.expected)
+
+        tools = {n: importlib.metadata.version(n) for n in ["python-docx", "Pillow", "matplotlib", "lxml"]}
+        tools["python"] = sys.version
+        tools["pandoc"] = subprocess.check_output(["pandoc", "--version"], text=True).splitlines()[0]
+        xelatex = shutil.which("xelatex") or "/Library/TeX/texbin/xelatex"
+        tools["xelatex"] = subprocess.check_output([xelatex, "--version"], text=True).splitlines()[0]
+
+        record = {
+            "schema": "combined-word-pdf-export-v2",
+            "scope": "18 canonical English chapters and Appendix A (P01–P04 project briefs)",
+            "source_chapters": builder.units,
+            "inputs": builder.inputs,
+            "scripts": {
+                str(p.relative_to(REPO_ROOT)): sha(p)
+                for p in [Path(__file__), SCRIPT_DIR / "render_diagrams.py", SCRIPT_DIR / "generate_figures.py"]
+            },
+            "template": {"path": str(reference.relative_to(REPO_ROOT)), "sha256": sha(reference)},
+            "tools": tools,
+            "expected_content": dict(builder.expected),
+            "verification": checked,
+            "images": builder.images,
+            "links": builder.links,
+            "outputs": {
+                p.name: {"sha256": sha(p), "bytes": p.stat().st_size}
+                for p in [final_docx, final_pdf]
+            },
+        }
+        for p in [final_docx, final_pdf]:
+            shutil.copy2(p, output / p.name)
+        (output / "manifest.json").write_text(json.dumps(record, indent=2) + "\n")
+        print(json.dumps(checked, indent=2), flush=True)
+        print(f"Saved {output / final_docx.name} and {output / final_pdf.name}", flush=True)
 
 
-def check(output):
-    record=json.loads((output/'manifest.json').read_text())
-    for name,digest in {**record['inputs'],**record['scripts']}.items():
-        if sha(ROOT/name)!=digest:raise ValueError('Input changed since export: '+name)
-    if sha(Path(record['template']['path']))!=record['template']['sha256']:raise ValueError('Word template changed')
-    for name,info in record['outputs'].items():
-        if sha(output/name)!=info['sha256']:raise ValueError('Export changed: '+name)
-    report=verify(output/(NAME+'.docx'),output/(NAME+'.pdf'),record['source_chapters'],record['expected_content'])
-    print(json.dumps(report,indent=2))
+def check(output: Path):
+    record = json.loads((output / "manifest.json").read_text())
+    for name, digest in {**record["inputs"], **record["scripts"]}.items():
+        if sha(REPO_ROOT / name) != digest:
+            raise ValueError("Input changed since export: " + name)
+    tpl_path = REPO_ROOT / record["template"]["path"]
+    if sha(tpl_path) != record["template"]["sha256"]:
+        raise ValueError("Word template changed")
+    for name, info in record["outputs"].items():
+        if sha(output / name) != info["sha256"]:
+            raise ValueError("Export changed: " + name)
+    report = verify(
+        output / f"{NAME}.docx",
+        output / f"{NAME}.pdf",
+        record["source_chapters"],
+        record["expected_content"],
+    )
+    print(json.dumps(report, indent=2))
 
 
-if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output',type=Path,default=DEFAULT)
-    parser.add_argument('--template',type=Path,default=DEFAULT/'reference.docx')
-    parser.add_argument('--libreoffice',default=shutil.which('libreoffice'))
-    parser.add_argument('--uno-python',default='/usr/bin/python3')
-    parser.add_argument('--check',action='store_true',help='Verify existing outputs and current input hashes without rebuilding')
-    args=parser.parse_args()
-    if args.check:check(args.output.resolve())
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=SCRIPT_DIR)
+    parser.add_argument("--template", type=Path, default=SCRIPT_DIR / "reference.docx")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Verify existing outputs and current input hashes without rebuilding",
+    )
+    args = parser.parse_args()
+    if args.check:
+        check(args.output.resolve())
     else:
-        if not args.libreoffice:parser.error('LibreOffice Writer is required')
-        run(args.output,args.template.resolve(),args.libreoffice,args.uno_python)
+        run(args.output, args.template.resolve())

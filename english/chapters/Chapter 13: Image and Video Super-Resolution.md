@@ -29,7 +29,7 @@ x is the high-resolution normalized signal, H is a fixed blur operator, D_s is s
 
 **Worked example 13-1: Different sources for the same observation.** Averaging adjacent pairs turns both [0, 1, 0, 1] and [0.5, 0.5, 0.5, 0.5] into [0.5, 0.5]. The first set has high-frequency variation, while the second does not; the input cannot distinguish them. The third set [0.2, 0.8, 0.8, 0.2] gives the same result as well. This is not a failure of the model's computation, but an insufficiency of the observation itself.
 
-Each pair has sum 1 and mean .5. The observation fixes two sums, not four values. Transfer: add a phase-shifted observation and count independent constraints before claiming recovered detail.
+**Reasoning and transfer.** Each pair has sum 1 and mean .5. The observation fixes two sums, not four values. Transfer: add a phase-shifted observation and count independent constraints before claiming recovered detail.
 
 ### 13.1.2 Kernels, Boundaries, and Phase Are All Part of the Model
 
@@ -38,6 +38,8 @@ A blur kernel needs a normalization and support range, and the boundary rule mus
 **Worked example 13-2: Sampling phase changes the observation.** For the one-dimensional signal [0, 0, 1, 1, 0, 0], the two-point average is [0, 1, 0] when the grouping starts at 0; when it starts at 1 and only complete groups are retained, the result is [0.5, 0.5]. The length, boundary, and positions all differ. Computing errors by treating these arrays directly as aligned images of the same size would mix errors in the sampling convention into the restoration evaluation.
 
 ![Figure 13-1 Different high-resolution solutions and the same observation](../figures-en/ch13/nonunique.svg)
+
+*Figure 13-1 Different high-resolution solutions and the same observation.*
 
 ### 13.1.3 Non-uniqueness and Instability
 
@@ -80,7 +82,7 @@ L can be a fixed difference operator, and the second term favors a particular sm
 
 **Worked example 13-4: A prior selects a solution.** For observation y=0.5 and constraint (x₀+x₁)/2=0.5, minimizing (x₁−x₀)² selects [0.5, 0.5], whose difference term is zero. [0, 1] satisfies the data term equally well, but its smoothness cost is 1. Stating which solution a prior favors makes the method easier to evaluate than claiming that it “restores more detail.”
 
-Under x1=1−x0, the penalty is (1−2x0)², minimized at x0=.5. Its derivative is−4(1−2x0). Transfer: change the true signal to[0, 1] and explain why exact data consistency still permits an incorrect smooth solution.
+**Reasoning and transfer.** Under x1 = 1 − x0, the penalty is (1 − 2x0)², minimized at x0 = 0.5. Its derivative is −4(1 − 2x0). Transfer: change the true signal to [0, 1] and explain why exact data consistency still permits an incorrect smooth solution.
 
 ### 13.2.4 Same Crop and Same-Domain Evaluation
 
@@ -96,9 +98,11 @@ Multiple frames can add spatial information only if they contain different effec
 
 ![Figure 13-2 Sampling, phase, and effective coverage](../figures-en/ch13/sampling.svg)
 
+*Figure 13-2 Sampling, phase, and effective coverage.*
+
 **Worked example 13-5: Complementary versus repeated samples.** The ideal high-resolution grid is [0.1, 0.4, 0.7, 0.2]; with point sampling and no blur, A samples even positions to obtain [0.1, 0.7], while B samples odd positions to obtain [0.4, 0.2]. Given the phase, the four points can be interleaved; two copies of A still lack the odd points. This point-sampling upper bound differs from the block averaging in L13 and cannot be presented as actual multi-frame restoration.
 
-Even/odd observations supply disjoint positions only under the declared point sampler and known phase. Repeating A improves independent noise estimates but supplies no odd values. Transfer: blur before sampling and explain why direct interleaving ceases to invert the forward model.
+**Reasoning and transfer.** Even/odd observations supply disjoint positions only under the declared point sampler and known phase. Repeating A improves independent noise estimates but supplies no odd values. Transfer: blur before sampling and explain why direct interleaving ceases to invert the forward model.
 
 ### 13.3.2 Coordinates, Exposure, and a Shared Scene
 
@@ -133,9 +137,11 @@ $$
 -->
 <img src="../figures/equations/ch13-13-3.png" width="406" height="43" alt="Equation (13-3): \hat x_{2j+r,2i+t}=w_{r, t}^{\mathsf T}\phi(y, i, j),\quad r, t\in\{0,1\}.">
 
-φ contains nine neighborhood values arranged by row and a constant 1; the weights have dimensions 10×4, for a total of 40 parameters. Coordinates i/j are the low-resolution horizontal/vertical positions, and r/t are the high-resolution row/column phases. **Worked example 13-7: Writing back phases.** The output [0.1, 0.2, 0.3, 0.4] should become the top row [0.1, 0.2] and the bottom row [0.3, 0.4]; misordered channels can produce a regular checkerboard pattern.
+φ contains nine neighborhood values arranged by row and a constant 1; the weights have dimensions 10×4, for a total of 40 parameters. Coordinates i/j are the low-resolution horizontal/vertical positions, and r/t are the high-resolution row/column phases.
 
-The linear head writes phases 00, 01, 10, 11 into the four corresponding positions. For the nonlinear extension, a single feature h=tanh(wx), output z=v h and loss(z−y)² give dL/dw=2(z−y)v(1−h²)x. With x1, w0, v.2, y.1, derivative−.04; a gradient step of .1 changes w to .004. Transfer: check the finite difference before replacing this scalar demonstration with matrix backprop.
+**Worked example 13-7: Writing back phases.** The output [0.1, 0.2, 0.3, 0.4] should become the top row [0.1, 0.2] and the bottom row [0.3, 0.4]; misordered channels can produce a regular checkerboard pattern.
+
+**Reasoning and transfer.** The linear head writes phases 00, 01, 10, 11 into the four corresponding positions. For the nonlinear extension, a single feature h=tanh(wx), output z = v·h and loss (z − y)² give dL/dw = 2(z − y)v(1 − h²)x. With x = 1, w = 0, v = 0.2, y = 0.1, the derivative is −0.04; a gradient step of 0.1 changes w to 0.004. Transfer: check the finite difference before replacing this scalar demonstration with matrix backprop.
 
 ### 13.4.2 How Training Is Performed
 
@@ -156,7 +162,7 @@ Squared error tends toward the conditional mean, so different high-frequency det
 
 **Worked example 13-8: The average solution can also be reasonable.** If the same input corresponds with equal probability in the training data to the high-resolution values 0 and 1, the single-point prediction that minimizes mean squared error is 0.5; its error for either case is 0.25. Forcing the output to be 0 or 1 may look sharper, but it will make a larger error in half the cases. A sharp appearance does not prove that the result is supported by the input.
 
-Expected squared loss at prediction p is .5p²+.5(p−1)²; derivative2p−1 gives p=.5 and loss.25. Transfer: distinguish uncertainty in missing information from numerical training failure.
+**Reasoning and transfer.** Expected squared loss at prediction p is 0.5 p² + 0.5(p − 1)²; the derivative 2p − 1 = 0 gives p = 0.5 and loss 0.25. Transfer: distinguish uncertainty in missing information from numerical training failure.
 
 ### 13.4.4 Scene Splits and Artifacts
 
@@ -165,6 +171,8 @@ Split by original scene first, then extract patches. If adjacent crops from the 
 Weights, configuration, and input hashes are all saved. The validation set is used only for reporting under a frozen protocol, and the model is not changed based on test results. When students need to tune parameters, only the training/development data should be made available; evaluate the sealed test set only after the model is frozen. Teacher-provided weight inference and student retraining are different workloads, and the provenance of artifacts must be saved for both.
 
 ![Figure 13-3 Supervised Convolution and Data Splits](../figures-en/ch13/learning.svg)
+
+*Figure 13-3 Supervised Convolution and Data Splits.*
 
 ## 13.5 Video Alignment and Temporal Consistency
 
@@ -192,6 +200,8 @@ Save spatial errors at target times, structural observations in fixed regions, m
 
 ![Figure 13-4 Available Video Frames and Costs](../figures-en/ch13/time.svg)
 
+*Figure 13-4 Available Video Frames and Costs.*
+
 ## 13.6 Degradation Mismatch, Generated Details, and Mobile Costs
 
 ### 13.6.1 Single-Factor Mismatch Experiment
@@ -200,7 +210,7 @@ Testing with the same kernel validates restoration near the training model; addi
 
 **Worked example 13-11: A local improvement can hide an overall decline.** The two regions have the same number of pixels. The baseline MSEs are 0.01/0.04, and the candidate’s are 0.008/0.05. Although the candidate improves the first region, it increases the mean from 0.025 to 0.029. If the pixel counts differ, the weighting must also be explained. Save text and texture ROIs so that failures are not masked by flat regions.
 
-Equal areas give baseline(.01+.04)/2=.025 and candidate(.008+.05)/2=.029. A better first region cannot support an overall improvement. Transfer: use unequal pixel counts and preserve region-specific failures.
+**Reasoning and transfer.** Equal areas give baseline (0.01 + 0.04)/2 = 0.025 and candidate (0.008 + 0.05)/2 = 0.029. A better first region cannot support an overall improvement. Transfer: use unequal pixel counts and preserve region-specific failures.
 
 ### 13.6.2 Evidence for Strokes and Text
 
@@ -210,7 +220,7 @@ When the same high-frequency texture is eliminated by downsampling, a learned mo
 
 ### 13.6.3 Size, Caching, and Tiling
 
-**Worked example 13-12: 2× is not 2× the memory.** An 1280×720 RGB float32 image occupies 11, 059, 200 bytes, or 10.546875 MiB. After scaling by 2560×1440 along the two axes, it occupies 44, 236, 800 bytes, or 42.1875 MiB. This does not yet include low-resolution copies, features, weights, adjacent frames, or temporary buffers. Python objects or process RSS cannot be replaced by this payload-based estimate.
+**Worked example 13-12: 2× is not 2× the memory.** A 1280×720 RGB float32 image occupies 11,059,200 bytes, or 10.546875 MiB. After scaling to 2560×1440 along the two axes, it occupies 44,236,800 bytes, or 42.1875 MiB. This does not yet include low-resolution copies, features, weights, adjacent frames, or temporary buffers. Python objects or process RSS cannot be replaced by this payload-based estimate.
 
 Tiled processing requires a neighborhood halo, with boundaries handled in full-image coordinates; independently replicating boundaries in each small tile may create seams. When stitching, compare the same locations against a full-image reference; reducing peak memory may also increase overlapping computation and copying. The choice of actual backend depends on CH17’s operator support and records of actual runs.
 
@@ -218,11 +228,13 @@ Tiled processing requires a neighborhood halo, with boundaries handled in full-i
 
 L13 records the inference kernel for this PC run on a small array, excluding training, generation, evaluation, and saving. It validates numerical behavior and the teaching mechanism; it cannot prove real-time performance on a phone. Before integrating the model into P03, reuse the weights and input contract, and check conversion, quantization, the actual backend, and the complete runtime; a faster model does not necessarily make the application proportionally faster overall.
 
-**Worked example 13-13: Device example—estimating the work before deployment.** Consider deploying this chapter's 40-parameter convolutional head on R1, the Snapdragon 8 Gen 3 reference-phone scenario. Establish the CPU reference first, then verify model conversion and the available target runtime before comparing measured execution times; neither a platform name nor an advertised backend proves that this model runs there. The model in Section 13.4.1 reads nine scalar neighborhood values and produces four phase outputs per low-resolution pixel. Excluding bias additions, this requires 9×4=36 multiply-accumulates per input pixel. A 1280×720 input has 921, 600 pixels, so the model requires 921, 600×36=33, 177, 600 multiply-accumulates, approximately 33.18 million, plus four bias additions per input pixel [Teaching example values]. The four phase outputs already give 2× enlargement in each dimension, or 4× as many output pixels. This operation count is not a device timing estimate: quantization, transfers, synchronization, and scheduling require measurements on T1/T2 devices using CH15–CH17 and their labs. Remote profiling and local application timing have different measurement boundaries. Classroom question: if the same 3×3 input neighborhood instead produces sixteen phases for 4× enlargement in each dimension, how do the operation count and output storage change?
+**Worked example 13-13: Device example—estimating the work before deployment.** Consider deploying this chapter's 40-parameter convolutional head on R1, the Snapdragon 8 Gen 3 reference-phone scenario. Establish the CPU reference first, then verify model conversion and the available target runtime before comparing measured execution times; neither a platform name nor an advertised backend proves that this model runs there. The model in Section 13.4.1 reads nine scalar neighborhood values and produces four phase outputs per low-resolution pixel. Excluding bias additions, this requires 9×4=36 multiply-accumulates per input pixel. A 1280×720 input has 921,600 pixels, so the model requires 921,600×36=33,177,600 multiply-accumulates, approximately 33.18 million, plus four bias additions per input pixel [Teaching example values]. The four phase outputs already give 2× enlargement in each dimension, or 4× as many output pixels. This operation count is not a device timing estimate: quantization, transfers, synchronization, and scheduling require measurements on T1/T2 devices using CH15–CH17 and their labs. Remote profiling and local application timing have different measurement boundaries. Classroom question: if the same 3×3 input neighborhood instead produces sixteen phases for 4× enlargement in each dimension, how do the operation count and output storage change?
 
-The baseline has 9×4=36 MAC/pixel, 33, 177, 600 total. Sixteen outputs give 144 MAC/pixel, 132, 710, 400 total and 16 times input pixel count. Teacher/source notes previously counted only 18 MAC/pixel; this is corrected. Transfer: count the nonlinear hidden layer separately and measure its actual CPU implementation rather than scaling milliseconds from this formula.
+**Reasoning and transfer.** The baseline has 9×4=36 MAC/pixel, 33,177,600 total. Sixteen outputs give 144 MAC/pixel, 132,710,400 total and 16 times input pixel count. Teacher/source notes previously counted only 18 MAC/pixel; this is corrected. Transfer: count the nonlinear hidden layer separately and measure its actual CPU implementation rather than scaling milliseconds from this formula.
 
 ![Figure 13-5 Degradation and Resource Evidence](../figures-en/ch13/evidence.svg)
+
+*Figure 13-5 Degradation and Resource Evidence.*
 
 ## 13.7 Classroom Exercises and Homework
 
@@ -255,9 +267,9 @@ Implement [SR sampling/assembly/fitting](../student/sr.py) for the core route an
 
 T15 uses ten inputs: row-major 3×3 scalar patch plus bias 1, with center at index 4. Hidden h=tanh(XW1), W1 shape 10×16; append bias to h and use W2 shape 17×4. Output repeats the observed center as a residual base plus four learned phases. MSE averages all N×4 outputs. If G=2(prediction−target)/(4N), then dW2=FᵀG and dW1=Xᵀ[(G W2_without_biasᵀ)⊙(1−h²)]. Both matrices update; the fixed-feature ablation freezes W1 only.
 
-Adam maintains first/second gradient moments .9/.999, bias-corrects with update count, and applies learning rate .003 with epsilon 1e−8. Batch 288, max 180 epochs, patience 30 and validation improvement 1e−7 are frozen teaching settings. Groups 100–119 train, 200–204 validate, 300–304 test are split before patches. Checkpoint selection is validation-only; test is read once after freezing. The [model card](../models/t15/MODEL-CARD.md) and [actual training record](../models/t15/training.json) describe this route.
+Adam maintains first/second gradient moments 0.9/0.999, bias-corrects with update count, and applies learning rate 0.003 with epsilon 1e−8. Batch 288, max 180 epochs, patience 30 and validation improvement 1e−7 are frozen teaching settings. Groups 100–119 train, 200–204 validate, 300–304 test are split before patches. Checkpoint selection is validation-only; test is read once after freezing. The [model card](../models/t15/MODEL-CARD.md) and [actual training record](../models/t15/training.json) describe this route.
 
-The retained run selects epoch 97, validation MSE .00057745097 and W1 change norm 1.47956. Mean matched test MSE is learned .00107620613 versus linear.00106064690: learned features slightly underperform this baseline. Frozen features and paired augmentation are separate ablations. Mirror high-resolution odd-seed scenes first, then regenerate blurred/even-phase low-resolution inputs; mirroring the low-resolution image alone changes the phase. No-blur testing measures a single degradation change, not real-device transfer.
+The retained run selects epoch 97, validation MSE 0.00057745097 and W1 change norm 1.47956. Mean matched test MSE is learned 0.00107620613 versus linear 0.00106064690: learned features slightly underperform this baseline. Frozen features and paired augmentation are separate ablations. Mirror high-resolution odd-seed scenes first, then regenerate blurred/even-phase low-resolution inputs; mirroring the low-resolution image alone changes the phase. No-blur testing measures a single degradation change, not real-device transfer.
 
 Submit finite-difference evidence for feature/bias/head gradients, curves and selected checkpoint, frozen/augmentation ablations, grouped test rows, a phase or blur transfer, and retained text/support failures. Predictions reload within 1e−8 on declared CPU; timing is measured separately. This scalar low-resolution model supplies optimization pedagogy for CH14, but is not a RAW-to-RGB ISP.
 

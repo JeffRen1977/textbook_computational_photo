@@ -26,7 +26,7 @@ Model inputs have channels, layouts, and normalization. CH14's hybrid RAW route 
 
 **Worked example 17-2: Correct dimensions, wrong layout.** Four outputs [0.1, 0.2, 0.3, 0.4] must occupy the top-left, top-right, bottom-left, and bottom-right positions of a 2×2 block. Transposing channels can preserve dimensions and the set of values while changing the pattern. After shape checking, compare points or grids; comparing means is insufficient.
 
-Writing 00, 01, 10, 11 places values.1, .2, .3, .4 in row-major 2×2 order. Swapping 01/10 changes spatial output while keeping histogram/mean unchanged. Transfer: use an asymmetric grid and compare coordinates instead of only tensor averages.
+**Reasoning and transfer.** Writing 00, 01, 10, 11 places values 0.1, 0.2, 0.3, 0.4 in row-major 2×2 order. Swapping 01/10 changes spatial output while keeping histogram/mean unchanged. Transfer: use an asymmetric grid and compare coordinates instead of only tensor averages.
 
 ### 17.1.3 Numerical and task references
 
@@ -34,13 +34,15 @@ The floating-point reference is the original model's actual output, used to chec
 
 **Worked example 17-3: Consistent and jointly wrong.** Both floating-point and quantized models output 0.4 while the true target is 0.7. Inter-model error is 0 and task squared error is 0.09. L17 saves reference outputs and target evaluation separately so both relationships are visible. Python floating point uses double precision on this host; it is not evidence of execution on an FP32 device.
 
-Inter-model difference.4−.4=0; each error against target.7 is−.3 and square.09. Transfer: report numerical fidelity and task quality as separate columns after quantization.
+**Reasoning and transfer.** Inter-model difference is 0.4 − 0.4 = 0; each error against target 0.7 is −0.3 and its square is 0.09. Transfer: report numerical fidelity and task quality as separate columns after quantization.
 
 ### 17.1.4 Artifacts and reproducible inputs
 
 Input tensors, models, and outputs have checksums. Save color transformations and cropping before and after execution. Start with fixed files before connecting a live camera, avoiding simultaneous changes in capture, model, backend, and display. A live application reuses CH16's frame numbers and actual metadata; outputs cannot be associated arbitrarily by callback order.
 
 ![Figure 17-1: References and artifacts](../figures-en/ch17/reference.svg)
+
+*Figure 17-1: References and artifacts.*
 
 ## 17.2 Versions, Targets, Operators, and Conversion
 
@@ -83,11 +85,13 @@ $$
 
 x, s, and the dequantized value occupy the same numerical domain; z and q are integers. This chapter rounds halfway cases away from zero. Real tools may use other conventions, so Python's default round cannot be substituted without checking ties. Clipping follows rounding and the offset; out-of-range error is no longer bounded by half a scale step.
 
-**Worked example 17-5: Ordinary error.** With s=0.02, z=128, and uint8 range 0–255, x=0.134 gives x/s=6.7, rounds to 7, yields q=135, and dequantizes to 0.14. Absolute error is 0.006.** Worked example 17-6: Saturation.** With the same configuration and x=3, unclipped q is 278, clipped q is 255, and dequantization gives 2.54, for error 0.46. The half-step of 0.01 is not a bound on saturation error.
+**Worked example 17-5: Ordinary error.** With s = 0.02, z = 128, and uint8 range 0–255, x = 0.134 gives x/s = 6.7, rounds to 7, yields q = 135, and dequantizes to 0.14. Absolute error is 0.006.
 
-x/s=150, offset 278 exceeds 255; output.02×127=2.54, error .46. Transfer: count clipped samples and identify whether calibration range or input contract changed.
+**Reasoning and transfer.** Here x/s = 6.7 rounds to 7, adding 128 gives 135, and dequantization gives 0.02 × 7 = 0.14 (error 0.006). Transfer: use x = 0.13 at a half tie and compare legacy away-from-zero with T17 ties-to-even; they select 7 and 6 respectively.
 
-x/s=6.7, round 7, add 128→135; dequantize.02×7=.14, error .006. Transfer: use x=.13 at a half tie and compare legacy away-from-zero with T17 ties-to-even; they select 7 and 6 respectively.
+**Worked example 17-6: Saturation.** With the same configuration and x = 3, unclipped q is 278, clipped q is 255, and dequantization gives 2.54, for error 0.46. The half-step of 0.01 is not a bound on saturation error.
+
+**Reasoning and transfer.** Here x/s = 150 and the offset value 278 exceeds 255; clipping yields output 0.02 × 127 = 2.54 (error 0.46). Transfer: count clipped samples and identify whether calibration range or input contract changed.
 
 ### 17.3.2 Weight and activation granularity
 
@@ -95,7 +99,7 @@ Per-tensor quantization uses one scale; per-channel quantization must specify th
 
 **Worked example 17-7: Integer accumulation.** Input q=100 with zero-point 0 and weight q=−10 produce integer product −1000. With activation scale 0.01 and weight scale 0.002, the dequantized product is −0.02, followed by floating-point bias in the same domain. Offsets, scales, and channels cannot be omitted. The maximum magnitude of nine integer products is 9×255×127=291465, theoretically within int32 for this small model; the actual program uses Python integers.
 
-Integer dot−1000 multiplied by(.01×.002) gives−.02. Nine unsigned 8/signed 8 products bound absolute sum at 291465; T17 hidden head 16×127²=258064. Transfer: enlarge the reduction dimension and verify accumulator range before retaining int32.
+**Reasoning and transfer.** Integer dot product −1000 multiplied by (0.01 × 0.002) gives −0.02. Nine unsigned 8/signed 8 products bound absolute sum at 291465; T17 hidden head 16×127²=258064. Transfer: enlarge the reduction dimension and verify accumulator range before retaining int32.
 
 ### 17.3.3 Calibration is not tuning on test data
 
@@ -111,7 +115,11 @@ Quantization is not always faster; Python integer emulation may be slower. It ve
 
 ![Figure 17-2: Quantization and clipping](../figures-en/ch17/quantization.svg)
 
+*Figure 17-2: Quantization and clipping.*
+
 ![Figure 17-3: Calibration and mismatch](../figures-en/ch17/calibration.svg)
+
+*Figure 17-3: Calibration and mismatch.*
 
 ## 17.4 AI Engine Direct/QNN and Available Backends
 
@@ -159,7 +167,7 @@ L17 records the first call separately, then performs 10 warmups and 100 measured
 
 **Worked example 17-11: The P90 position.** For 100 sorted times, nearest-rank P90 is the 90th value, not the maximum or the 10th. Interpolated quantile implementations may differ; specify the protocol. CPU temperature is not measured and thermal-state fields are empty. A short 100-call loop does not establish long-term thermal stability.
 
-Nearest-rank P90 of 100 sorted values selects index 89. T17 NumPy interpolates .9 quantile; native 1000-call code uses upper index 900. Transfer: specify these distinct rules or recompute from saved samples before comparing tails.
+**Reasoning and transfer.** Nearest-rank P90 of 100 sorted values selects index 89. T17 NumPy interpolates .9 quantile; native 1000-call code uses upper index 900. Transfer: specify these distinct rules or recompute from saved samples before comparing tails.
 
 ### 17.5.4 Sustained performance and resources
 
@@ -173,7 +181,7 @@ The program separates timing from deterministic quality files. Quality and artif
 
 **Worked example 17-12: The complete workflow.** Capture 20, preprocessing 10, inference 40, and postprocessing/display 30 ms total 100 ms. Reducing inference alone to 10 ms gives 70 ms total, for speedup 100/70≈1.43. Even ideal zero-time inference leaves 60 ms, limiting speedup to 100/60≈1.67. This is a serial teaching budget, not measured camera performance or video throughput.
 
-Fixed cost 20+10+30=60 ms. Fourfold inference acceleration gives 60+10=70 ms and 100/70≈1.42857; zero inference leaves60 ms and limit 1.66667. Transfer: model overlap/shared resources with CH15 rather than apply this serial formula to video throughput.
+**Reasoning and transfer.** Fixed cost 20+10+30=60 ms. Fourfold inference acceleration gives 60+10=70 ms and 100/70≈1.42857; zero inference leaves 60 ms and limit 1.66667. Transfer: model overlap/shared resources with CH15 rather than apply this serial formula to video throughput.
 
 <!-- equation-source
 $$
@@ -204,7 +212,11 @@ Deliver model sources, versions, input domains, calibration, conversion, actual 
 
 ![Figure 17-4: Model and workflow acceleration](../figures-en/ch17/latency.svg)
 
+*Figure 17-4: Model and workflow acceleration.*
+
 ![Figure 17-5: Timing and backend evidence](../figures-en/ch17/timing.svg)
+
+*Figure 17-5: Timing and backend evidence.*
 
 ## 17.7 Classroom Exercises and Homework
 
@@ -233,15 +245,15 @@ H01–H06 are core homework; H07–H08 are research extensions. Graduate student
 
 ### Assigned fidelity and measured CPU deployment
 
-Implement [the deployment student functions](../student/deployment.py), then compare the trained T15 artifact on identical saved patches. Original L17 serializes the 40-parameter linear L13 head and uses Python integer emulation/ties away from zero. T17 deploys book-tanh-sr-v1 with 10→16tanh→4 residual phases; it uses uint8 input, per-output symmetric int8 weights, float bias/tanh/residual/dequantization and int32 dots. It is a mixed arithmetic path, not entirely integer inference. CH14's1188-parameter packed-RAW model is a separate artifact and has no conversion here.
+Implement [the deployment student functions](../student/deployment.py), then compare the trained T15 artifact on identical saved patches. Original L17 serializes the 40-parameter linear L13 head and uses Python integer emulation/ties away from zero. T17 deploys book-tanh-sr-v1 with 10→16 (tanh)→4 residual phases; it uses uint8 input, per-output symmetric int8 weights, float bias/tanh/residual/dequantization and int32 dots. It is a mixed arithmetic path, not entirely integer inference. CH14's 1188-parameter packed-RAW model is a separate artifact and has no conversion here.
 
 T17 calibrates groups 400–404, evaluates 300–304 and uses nearest ties-to-even via NumPy rint. W1 weights 9×16, W2 weights 16×4 exclude bias rows; per-output scales divide maximum absolute weight by 127. Input scale is maximum calibration scalar/255; hidden scale 1/127. Saturation follows rounding. Native C++ nearbyint reproduces default ties-to-even. Dot-product bounds are 291465 and 258064, below int32, for these reduction dimensions only.
 
-Run python -m book.companion.deployment --output /tmp/t17-deployment and optionally python -m book.companion.native_conversion --output /tmp/t17-native. The [reference](../companion/deployment.py) executes actual quantized matrices on NumPy CPU; [native converter](../companion/native_conversion.py) writes validated header constants, compiles g++ C++17/O2 and executes the same graph. Schema/shape/finite/range validation precedes conversion. Model/input/source/compiler hashes and actual backend accompany results; the source must be compared at the same patch/output boundary.
+Run `python -m book.companion.deployment --output /tmp/t17-deployment` and optionally `python -m book.companion.native_conversion --output /tmp/t17-native`. The [reference](../companion/deployment.py) executes actual quantized matrices on NumPy CPU; [native converter](../companion/native_conversion.py) writes validated header constants, compiles g++ C++17/O2 and executes the same graph. Schema/shape/finite/range validation precedes conversion. Model/input/source/compiler hashes and actual backend accompany results; the source must be compared at the same patch/output boundary.
 
-Committed T17 calibrated maximum difference is below.0048 versus float; native differences are below1e−10 versus quantized NumPy. Dark calibration clips valid bright test patches and worsens error. NumPy quantized calls were slower than float in the recorded run; a new host timing can change and cannot prove mobile acceleration. Numerical fidelity and task MSE remain separate.
+Committed T17 calibrated maximum difference is below 0.0048 versus float; native differences are below 1e−10 versus quantized NumPy. Dark calibration clips valid bright test patches and worsens error. NumPy quantized calls were slower than float in the recorded run; a new host timing can change and cannot prove mobile acceleration. Numerical fidelity and task MSE remain separate.
 
-Timing: original L17 first-call, 10warmups/100 samples and nearest-rankP90; T17 uses 10warmups/100calls and NumPy interpolated .9 quantile; native uses 10warmups/1000calls and sorted upper index 900. Report these policies explicitly. Kernel return is synchronous; loading, process startup, input capture and file I/O are excluded. Save measurements/environment and do not infer power or phone FPS. P03 composes this CPU route with replay; realCamera2 and accelerators remain separate.
+Timing: original L17 first-call, 10 warmups / 100 samples and nearest-rank P90; T17 uses 10 warmups / 100 calls and NumPy interpolated 0.9 quantile; native uses 10 warmups / 1000 calls and sorted upper index 900. Report these policies explicitly. Kernel return is synchronous; loading, process startup, input capture and file I/O are excluded. Save measurements/environment and do not infer power or phone FPS. P03 composes this CPU route with replay; real Camera2 and accelerators remain separate.
 
 Submit quantizer/fidelity checks, calibration grouping, phase/reload rejection, clipping transfer and measured float/quantized CPU comparison with limits. Optional native conversion retains actual executable logs; QNN/AIHub requires a new versioned conversion/execution record rather than passing the book JSON to a vendor SDK.
 

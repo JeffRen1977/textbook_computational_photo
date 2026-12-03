@@ -24,7 +24,7 @@ With aperture, response gain, and scene fixed, in the unsaturated linear region,
 
 **Worked example 8-1: Coverage and Gaps.** Take two frames with exposure times of 2/8 ms. If the relative scene signal is 0.05/ms, the samples are 0.1/0.4, and both frames are valid; if it is 0.2/ms, the samples are 0.4/1.0, and only the short frame is valid; if it is 0.001/ms, the samples are 0.002/0.008, and neither frame meets this chapter's lower threshold. If it is 0.8/ms, both frames are clipped to 1.0. These last three cases are, respectively, highlight complementarity, missing shadow information, and missing highlight information; they should not all be labeled successful fusion.
 
-Apply the range test to captured values before normalization. The long observation at 0.2/ms is 1.6 before clipping, and both observations at 0.8/ms exceed 1. Transfer: compute a third exposure interval and state whether it fixes both the amplitude and timing gaps.
+**Reasoning and transfer.** Apply the range test to captured values before normalization. The long observation at 0.2/ms is 1.6 before clipping, and both observations at 0.8/ms exceed 1. Transfer: compute a third exposure interval and state whether it fixes both the amplitude and timing gaps.
 
 | Figure 8-1/Exposure coverage diagram | Short frame | Long frame | Decision in this chapter |
 |---|---|---|---|
@@ -76,7 +76,7 @@ JPEG generally includes encoding and processing; a fourfold difference in displa
 
 **Worked example 8-3: Dividing by Exposure Time After Clipping.** For 0.4/1.0, the short-frame estimate is 0.2/ms. The long-frame value 1.0 has been marked as saturated; dividing it by 8 to obtain 0.125/ms merely scales the clipped code value and does not recover the scene amplitude at that location. If the two are still averaged equally, the result will be 0.1625/ms, producing a definite underestimate. The numerical comparison in Figure 8-2 shows that an attractive intermediate result can also come from invalid input.
 
-Averaging 0.2 and clipped 0.125 gives 0.1625, an error of −0.0375/ms or −18.75% against 0.2. Reject the clipped contribution rather than trying to infer its magnitude from 1. Transfer: if both exposures clip, which coverage and error fields must be missing?
+**Reasoning and transfer.** Averaging 0.2 and clipped 0.125 gives 0.1625, an error of −0.0375/ms or −18.75% against 0.2. Reject the clipped contribution rather than trying to infer its magnitude from 1. Transfer: if both exposures clip, which coverage and error fields must be missing?
 
 | Figure 8-2/Location | Time ms | Observation | Divided by time | Can participate? |
 |---|---|---|---|---|
@@ -98,9 +98,11 @@ $$
 
 The simplest scheme uses binary weights: 1 for valid and 0 for invalid. It is easy to calculate by hand and clearly exposes the role of the input range. Weights do not create information; assigning even a small positive weight to a saturated sample still introduces an unknown amplitude. If there are no valid samples, Equation (8-2) is undefined. This chapter outputs a validity flag rather than merely using a tiny denominator to avoid an error.
 
-Given independent unbiased estimates and their variances, precision weights can be taken proportional to the inverse variances. Here, the variances should be those after exposure normalization; the original sampling variances must not be substituted directly. Differences in time, signal-dependent noise, alignment errors, and shared bias can change the conclusion. **Worked example 8-4: Precision weights.** The two normalized estimates are 0.04/0.06, their variances are 0.0004/0.0001, the precision ratio is 1:4, and the weighted result is 0.056; the equal-weight result is 0.05. This example assumes that the variances and independence are given; it does not justify claiming that the longer frame is always better.
+Given independent unbiased estimates and their variances, precision weights can be taken proportional to the inverse variances. Here, the variances should be those after exposure normalization; the original sampling variances must not be substituted directly. Differences in time, signal-dependent noise, alignment errors, and shared bias can change the conclusion.
 
-Weights proportional to inverse variance are 2500 and 10000; normalize to 0.2 and 0.8. The estimate is 0.2×0.04+0.8×0.06 = 0.056. Under the stipulated unbiased independent model, fused variance is 1/(2500+10000) = 0.00008. Transfer: why do shared bias or correlated noise invalidate that variance claim?
+**Worked example 8-4: Precision weights.** The two normalized estimates are 0.04/0.06, their variances are 0.0004/0.0001, the precision ratio is 1:4, and the weighted result is 0.056; the equal-weight result is 0.05. This example assumes that the variances and independence are given; it does not justify claiming that the longer frame is always better.
+
+**Reasoning and transfer.** Weights proportional to inverse variance are 2500 and 10000; normalize to 0.2 and 0.8. The estimate is 0.2×0.04+0.8×0.06 = 0.056. Under the stipulated unbiased independent model, fused variance is 1/(2500+10000) = 0.00008. Transfer: why do shared bias or correlated noise invalidate that variance claim?
 
 ### 8.2.4 No Valid Samples and a Common Scale
 
@@ -124,7 +126,7 @@ Define the reference frame as k=0. If a static background point appears at x in 
 
 **Worked example 8-5: Alignment direction.** The reference bright point is at x=10, and the bright point in the second frame is at x=12. The content displacement is +2; when producing the aligned output at x=10, read the second frame at x=12. If calling a forward translation function, pass −2. If +2 is passed by mistake, the bright point will move to x=14, increasing the error. Checking the sign with a single point or a small array is more reliable than guessing the direction from the final image.
 
-Output index 10 must sample source index 12. A content displacement +2 and an output forward shift −2 describe the same registration. Transfer: use a single impulse to verify a new API before trusting the sign in a full image.
+**Reasoning and transfer.** Output index 10 must sample source index 12. A content displacement +2 and an output forward shift −2 describe the same registration. Transfer: use a single impulse to verify a new API before trusting the sign in a full image.
 
 ### 8.3.2 Known and Estimated Translation
 
@@ -180,7 +182,7 @@ Using the reference time as the target, compare the aligned, valid, normalized R
 
 **Worked example 8-8: The cost of fallback.** Two frames at the same location give 0.05/0.20, possibly because a person passed through. Direct averaging gives 0.125; the rule detects a difference of 0.15 and falls back to the valid estimate 0.05 from the reference. If the reference frame is already invalid at that location, the system marks it as unrecovered and retains the reference image only for display. Suppressing ghosting may leave noise in local shadows, and may also leave local highlights clipped. The benefits and costs of fallback should both be accounted for.
 
-Difference 0.15/ms exceeds the 0.025/ms threshold; retain the reference estimate 0.05. No averaging benefit remains there. Transfer: if the reference is invalid and only the auxiliary sample is valid, distinguish the declared conservative fallback from unconditionally trusting that auxiliary surface.
+**Reasoning and transfer.** Difference 0.15/ms exceeds the 0.025/ms threshold; retain the reference estimate 0.05. No averaging benefit remains there. Transfer: if the reference is invalid and only the auxiliary sample is valid, distinguish the declared conservative fallback from unconditionally trusting that auxiliary surface.
 
 ### 8.4.4 Weight ablation and failure
 
@@ -225,9 +227,11 @@ It is continuous and monotonic, and its output is less than 1; its derivative de
 
 **Worked example 8-9: Compression and differences.** When u=0.25/1/4, T is 0.2/0.5/0.8. The two input differences are 0.75/3, and both output differences are 0.3. Compression preserves order, but not difference in magnitude or ratio. The curve in Figure 8-5 is shown in [compression curve](../figures-en/ch08/tone-curve.svg), where the horizontal axis is the common dimensionless u and the vertical axis is the pre-display value.
 
-T(0.25)=0.25/1.25=0.2, T(1)=0.5 and T(4)=0.8. Derivative 1/(1+u)² reduces large-amplitude differences. Transfer: compare two radiance errors after this compression and explain why display error may favor a different method.
+**Reasoning and transfer.** T(0.25)=0.25/1.25=0.2, T(1)=0.5 and T(4)=0.8. Derivative 1/(1+u)² reduces large-amplitude differences. Transfer: compare two radiance errors after this compression and explain why display error may favor a different method.
 
 ![compression curve](../figures-en/ch08/tone-curve.svg)
+
+*Figure 8-3 Global Reinhard tone-compression curve T(u) = u / (1 + u), showing how large highlight ratios are compressed into [0, 1).*
 
 If L0 is adjusted automatically for each candidate, output differences include changes from both fusion and mapping. First freeze L0, then compare the images; if automatic mapping itself is the variable under study, list it separately and evaluate its stability, color, and task performance. Mapping can make shadows more visible, but it cannot recover details already lost in the input. Once multiple true values have been clipped to the same code value, monotonically expanding that code value cannot reveal their original order.
 
@@ -267,7 +271,7 @@ First fix the domain, units, and reference regions for error measurement. This e
 
 **Worked example 8-11: False improvement by dropping points.** A region has 100 points. Candidate A uses all points, with mean squared error 0.002; B accepts only 20 points, with valid error 0.0001, while the rest fall back and the full-output error is 0.01. The valid portion of B is more accurate, but this does not justify calling the entire region better. The actual table should retain all three columns. For motion bands, also inspect edge profiles and the inconsistency map; mean error is not directly equivalent to the number of ghosts.
 
-B coverage is 20/100=0.2. Its full squared-error sum is 100×0.01=1; the valid part contributes 20×0.0001=0.002, leaving 0.998 on fallback points. Transfer: can a smaller valid error support recovery accuracy when the accepted locations differ between methods?
+**Reasoning and transfer.** B coverage is 20/100=0.2. Its full squared-error sum is 100×0.01=1; the valid part contributes 20×0.0001=0.002, leaving 0.998 on fallback points. Transfer: can a smaller valid error support recovery accuracy when the accepted locations differ between methods?
 
 ### 8.6.3 Same-mapping display and two types of fusion evaluation
 
@@ -277,7 +281,7 @@ The gains from going from a single frame to fusion may come from additional samp
 
 ### 8.6.4 Resources and transfer
 
-**Worked example 8-12: Input buffers.** At 640×480, RGB float32, one frame occupies 3, 686, 400 bytes, or 3.515625 MiB; two frames occupy 7.03125 MiB. This is only an input representation model; it does not include alignment images, weights, outputs, runtime objects, or copies. Python lists are not tightly packed float32, so this number cannot stand in for actual process memory. The interval between exposure centers, wait for the last frame, processing, saving, and display should also be timed separately.
+**Worked example 8-12: Input buffers.** At 640×480, RGB float32, one frame occupies 3,686,400 bytes, or 3.515625 MiB; two frames occupy 7.03125 MiB. This is only an input representation model; it does not include alignment images, weights, outputs, runtime objects, or copies. Python lists are not tightly packed float32, so this number cannot stand in for actual process memory. The interval between exposure centers, wait for the last frame, processing, saving, and display should also be timed separately.
 
 Kernel time in an experiment only demonstrates the runtime conditions of this offline implementation; it does not establish end-to-end latency for mobile HDR. Sensor multi-exposure readout, on-chip fusion, or video HDR encoding must be checked separately on the target device and through its official interfaces. P02 receives this chapter’s “exposure–time–fusion–display card”; freeze the target and budget before switching to more complex algorithms. Chapter 9 changes capture to equal exposures and re-establishes the statistical assumptions for averaging noise.
 

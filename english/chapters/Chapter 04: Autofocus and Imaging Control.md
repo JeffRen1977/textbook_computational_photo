@@ -417,7 +417,7 @@ The baseline has no noise or displacement and uses a fixed scene. The reference 
 2. **Baseline and trajectories (35 minutes).** Run full scan and coarse-to-fine on the same curves and image stack, and save the cache and candidates. Do not inspect the results before changing the valid set.
 3. **Measurement and waiting (25 minutes).** Compare delays 0 and 2, separating search, confirmation, distinct positions, waits, and total frames. Check the synthetic actual position for every valid observation.
 4. **Failure and fallback (25 minutes).** Continue scanning unmeasured positions for the bimodal curve; change only the ROI for the dual-depth images; check why the weak-texture case cannot be forced to lock.
-5. **Report (20 minutes).** Prepare 1—2 pages of Markdown, per-scene tables, trajectories, and failure evidence. Mark unrun configurations as pending measurement.
+5. **Report (20 minutes).** Prepare 1–2 pages of Markdown, per-scene tables, trajectories, and failure evidence. Mark unrun configurations as pending measurement.
 
 Implement the functions in [the AF student interface](../student/autofocus.py): an ROI statistic, deterministic search order, fitted phase calibration, bounded phase proposal and observation validation. Keep the [input generator](../tools/labs/af_inputs.py) separate from the controller. The complete [instructor reference](../instructor/legacy/ch04_l04.py) remains in the instructor distribution.
 

@@ -100,7 +100,7 @@ Defective pixel correction (DPC) requires evidence of a defect. The advanced pat
 
 **Worked example 3-2: Replace a labeled defective red pixel.** An interior red sample is labeled defective; the black-subtracted red samples two pixels away to its left, right, above, and below are 240, 260, 250, and 250 DN, respectively. The simple replacement value is 250 DN. If instead the immediately adjacent green samples are used, their average may be 440 DN, contaminating the red information with a channel having a different response. This same-color average also assumes the neighborhood varies smoothly; edges require separate inspection.
 
-**Reasoning and transfer.** Choose neighbors by CFA color and offset, not immediate adjacency. The four red values average250DN; replacement requires a known defect and local smoothness. Transfer: what evidence is needed for a defect on an edge?
+**Reasoning and transfer.** Choose neighbors by CFA color and offset, not immediate adjacency. The four red values average 250 DN; replacement requires a known defect and local smoothness. Transfer: what evidence is needed for a defect on an edge?
 
 An isolated bright point could also be a small light, a reflection, or a star. Replacing every local maximum would erase genuine detail as well. Dynamic defect detection must take into account repeated frames, neighborhood structure, or temperature/gain conditions; this chapter only discusses this failure mode. The saturation mask, defect table, and below-black-level mask remain separate.
 
@@ -470,7 +470,7 @@ This experiment takes approximately 3 hours. Use pen and paper to check arrays, 
 
 **Part A: 4×4 array.** Data ID: `CH03-L03-A-V1`. 12-bit unpacked integers, RGGB, black level 64, white level 4095, row-major order, with row and column coordinates starting at 1.
 
-| Row\Column | 1 | 2 | 3 | 4 |
+| Row / Column | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | 1 | 320 | 512 | 336 | 520 |
 | 2 | 508 | 190 | 516 | 196 |
@@ -595,9 +595,9 @@ Graduate students may replace basic repeated operations with sequential or quant
 
 Implement demosaic(mosaic, pattern), encode_srgb(linear) and process(codes, black, white, cfa, gains, matrix) in [the student ISP interface](../student/isp.py), reusing CH02 normalization. Return normalized mosaic, raw validity, camera RGB, balanced RGB, target-linear RGB and displayed RGB. Use normalized convolution from 3.3.5 and no intermediate range clipping. The matrix is M·rgb for column vectors, or row-array rgb·Mᵀ.
 
-Begin with Part A and reproduce its two interior points independently. Example 3-4 is a short demonstration. Test all four CFA phases on constant-color inputs, preserve measured samples, check M on basis vectors and encoding at.0031308. Keep raw saturation and processing over-range separate.
+Begin with Part A and reproduce its two interior points independently. Example 3-4 is a short demonstration. Test all four CFA phases on constant-color inputs, preserve measured samples, check M on basis vectors and encoding at 0.0031308. Keep raw saturation and processing over-range separate.
 
-Transfer one observed flat crop from the [RAW card](../data/teaching/raw-v1/DATA-CARD.md):BGGR, black 64, white 1023, 16-bit storage. Unit gains/identity matrix yield an uncalibrated preview, not physical color truth. For an unfamiliar case, change crop parity and unequal phase black levels, or clip one diagonal sample; state which estimates lose support.
+Transfer one observed flat crop from the [RAW card](../data/teaching/raw-v1/DATA-CARD.md): BGGR, black 64, white 1023, 16-bit storage. Unit gains/identity matrix yield an uncalibrated preview, not physical color truth. For an unfamiliar case, change crop parity and unequal phase black levels, or clip one diagonal sample; state which estimates lose support.
 
 Submit implementation, configuration, hashes, stage samples, boundary tests, phase fault/recovery and fixed-region results. This supports T05-A/B/C/D. The preserved Part B scene uses mirror extension; compare it only under that declared boundary, or rerun the same input/reference under a newly declared variant. A silent boundary switch is a second intervention.
 

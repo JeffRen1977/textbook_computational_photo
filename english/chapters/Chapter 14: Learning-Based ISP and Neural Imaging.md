@@ -28,13 +28,15 @@ L14 first applies fixed demosaicing and normalization using known teaching expos
 
 ![Figure 14-1 Locations of traditional and learning modules](../figures-en/ch14/pipelines.svg)
 
+*Figure 14-1 Locations of traditional and learning modules.*
+
 ### 14.1.3 Sources of Supervision Targets
 
 A supervision target may come from an independent high-quality capture, a long exposure, another camera, or the output of a fixed teacher ISP. Different targets contain different processing and errors. A long exposure may include motion; another camera may introduce disparity and color differences; a teacher output may include sharpening/local tone mapping. The model fits the specified target, which does not automatically make that target the sole physical ground truth.
 
 **Worked example 14-2: Consequences of teacher clipping.** The teacher clips a linear value of 1.2 to 1. A prediction of 1 has zero error relative to the teacher, but this does not prove that the response beyond saturation was recovered. If the research goal is only to imitate the teacher, this result can support a claim of mapping fit; if the goal is true radiometric recovery, unsaturated observations and a reference are needed. The conclusions must not be conflated.
 
-The clipped teacher value eliminates the difference between underlying 1 and 1.2, so zero teacher loss cannot verify recovery above saturation. Transfer: preserve saturated validity and add a lower-exposure observation before claiming radiometric recovery.
+**Reasoning and transfer.** The clipped teacher value eliminates the difference between underlying 1 and 1.2, so zero teacher loss cannot verify recovery above saturation. Transfer: preserve saturated validity and add a lower-exposure observation before claiming radiometric recovery.
 
 ### 14.1.4 Interpretable References and Research Questions
 
@@ -50,9 +52,11 @@ Tightly packed RAW12, 16-bit containers, and floating-point normalization are di
 
 **Worked example 14-3: Phase changes with cropping.** The top row of RGGB is R, G, and the next row is G, B. Shift the crop origin one pixel to the right, and the top row becomes G, R while the bottom row becomes B, G—that is, GRBG. Reading it as RGGB still gives the network incorrect color locations. Before investigating checkerboard artifacts in the network, check the crop, packing, and output phase.
 
-For even-origin RGGB, packed channel k=2r+c reads raw[2j+r, 2i+c]:00R, 01G, 10G, 11B. A 4×4 raw grid packs to 2×2×4, while outputs have four RGB triplets per cell. Transfer: shift origin right and reject GRBG unless a declared conversion/model exists.
+**Reasoning and transfer.** For even-origin RGGB, packed channel k=2r+c reads raw[2j+r, 2i+c]:00R, 01G, 10G, 11B. A 4×4 raw grid packs to 2×2×4, while outputs have four RGB triplets per cell. Transfer: shift origin right and reject GRBG unless a declared conversion/model exists.
 
 ![Figure 14-2 RAW range and phase](../figures-en/ch14/raw-contract.svg)
+
+*Figure 14-2 RAW range and phase.*
 
 ### 14.2.2 Black and White Levels
 
@@ -69,7 +73,7 @@ p, b, and w use the same RAW code-value units; u is dimensionless. Per-channel b
 
 **Worked example 14-4: Range calculation.** p=544, b=64, w=1024, span 960, u=480/960=0.5. Writing the denominator as 1024 gives 0.46875, introducing a systematic scale error into the network. If the same model is used with different black and white levels, the input should be mapped as specified rather than having its range guessed from sensor bit depth.
 
-The effective span is 1024−64=960 code units. Subtracting black gives 480, hence .5. Dividing by white alone gives .46875. Transfer: use the actual RAW-v1 white 1023 and keep its 959 span distinct from this illustrative 960.
+**Reasoning and transfer.** The effective span is 1024−64=960 code units. Subtracting black gives 480, hence .5. Dividing by white alone gives .46875. Transfer: use the actual RAW-v1 white 1023 and keep its 959 span distinct from this illustrative 960.
 
 ### 14.2.3 Geometry and Timing of Paired Data
 
@@ -96,7 +100,9 @@ $$
 -->
 <img src="../figures/equations/ch14-14-2.png" width="358" height="41" alt="Equation (14-2): \hat t(p)=B(u)(p)+W^{\mathsf T}\phi(B(u), p).">
 
-B is the fixed traditional processing, p is the output coordinate, and t is the target. φ contains local nonlinear features; the fixed features are not learned, and W has 45 trainable coefficients in total. **Worked example 14-6: Residual domain.** Add the linear residual [0.01, −0.02, 0] to the baseline RGB [0.2, 0.4, 0.6] to obtain [0.21, 0.38, 0.6]. If the residual was trained in the encoded domain, it cannot be added directly to the linear baseline.
+B is the fixed traditional processing, p is the output coordinate, and t is the target. φ contains local nonlinear features; the fixed features are not learned, and W has 45 trainable coefficients in total.
+
+**Worked example 14-6: Residual domain.** Add the linear residual [0.01, −0.02, 0] to the baseline RGB [0.2, 0.4, 0.6] to obtain [0.21, 0.38, 0.6]. If the residual was trained in the encoded domain, it cannot be added directly to the linear baseline.
 
 ### 14.3.2 Pixel Loss and Edge Term
 
@@ -113,7 +119,7 @@ r=t−B, and p/q are horizontally adjacent interior points; η=0.2, λ=0.01. Mul
 
 **Worked example 14-7: Single-pixel error.** Target [0.2, 0.4, 0.6], prediction [0.3, 0.4, 0.5], three-channel MAE is 1/15, and MSE is 1/150; the sum of squared channel errors 0.02 must not be called the mean error. Changing the domain or MAX also changes the evaluation, so these must be fixed first.
 
-Absolute differences .1, 0, .1 sum .2; mean .2/3=1/15. Squared differences sum .02; mean .02/3=1/150. Transfer: for a scalar hidden tanh feature with x1, w0, v.2, target.1, compute gradient−.04 and verify it numerically; matrix gradients must divide by all output elements.
+**Reasoning and transfer.** Absolute differences 0.1, 0, 0.1 sum to 0.2; mean 0.2/3 = 1/15. Squared differences sum to 0.02; mean 0.02/3 = 1/150. Transfer: for a scalar hidden tanh feature with x = 1, w = 0, v = 0.2, target = 0.1, compute gradient −0.04 and verify it numerically; matrix gradients must divide by all output elements.
 
 ### 14.3.3 Range, Clipping, and Color
 
@@ -129,6 +135,8 @@ Few model parameters do not imply low memory use for the complete system. Fixed 
 
 ![Figure 14-3 Residual and loss](../figures-en/ch14/model-loss.svg)
 
+*Figure 14-3 Residual and loss.*
+
 The original L14 descriptions below refer to its fixed-feature hybrid and closed-form solver. The separate assigned L14-RAW route below trains both matrices from packed RAW, selects by validation and uses fixed teacher-ISP targets. Keep their data, model, target and optimizer records separate.
 
 ## 14.4 Training, Data Splits, and Reproducibility
@@ -139,7 +147,7 @@ Consecutive frames, crops, and augmentations from the same scene are highly corr
 
 **Worked example 14-9: Leaky grouping.** Scene A contains A 1/A 2/A 3, and scene B contains B1/B2. Splitting A 1 for training, A 2 for validation, and A 3 for testing lets the same scene cross splits. If the goal is generalization to new scenes, all of A should be in one split, with different scenes used for validation/testing; two scenes are not enough to organize three complete splits, so collect more data rather than inventing independence.
 
-All A variants share an original scene and must stay together. With only A/B groups, three disjoint nonempty splits are impossible. Transfer: count original groups after exposure augmentation rather than reporting doubled independent scenes.
+**Reasoning and transfer.** All A variants share an original scene and must stay together. With only A/B groups, three disjoint nonempty splits are impossible. Transfer: count original groups after exposure augmentation rather than reporting doubled independent scenes.
 
 ### 14.4.2 Roles of Training, Validation, and Testing
 
@@ -161,6 +169,8 @@ When the light source, sensor, or color target changes, first check the data con
 
 ![Figure 14-4 Scene splits and variants](../figures-en/ch14/splits.svg)
 
+*Figure 14-4 Scene splits and variants.*
+
 ## 14.5 Traditional/Learned Comparisons and Failure Diagnosis
 
 ### 14.5.1 Same Input and Same Target
@@ -175,7 +185,7 @@ For the no-edge-term ablation, set only η=0, leaving the rest of the data and f
 
 **Worked example 14-11: Ablation attribution.** Base error 0.01 and no-edge error 0.012 may support the conclusion that the edge term contributes in this configuration; if the model is also doubled, the data changed, and training increased to 0.008, the result cannot be attributed solely to the edge term. Retain another ablation even if it shows no improvement, indicating that the effect depends on the task rather than being guaranteed.
 
-Changing one edge term changes one factor; changing data/model/budget simultaneously confounds the result. Advanced packed-RAW ablations freeze W1 or replace exposure(.4) with a second 1 exposure, preserving group/patch count. Transfer: retain their actual early-stop steps and do not describe equal maximum budgets as equal observed work.
+**Reasoning and transfer.** Changing one edge term changes one factor; changing data/model/budget simultaneously confounds the result. Advanced packed-RAW ablations freeze W1 or replace exposure (0.4) with a second exposure of 1, preserving group/patch count. Transfer: retain their actual early-stop steps and do not describe equal maximum budgets as equal observed work.
 
 ### 14.5.3 Diagnosing Color, Layout, and Registration
 
@@ -189,7 +199,7 @@ The new illumination factor in this experiment is [1.6, 0.8, 0.6]; both sides re
 
 **Worked example 14-12: Error sources when metadata is missing.** If the red response 0.6 in RAW comes from scene red 0.3 multiplied by illumination 2, outputting 0.6 without dividing out the illumination will cause an input-scale mismatch to be mistaken for a model color cast. Real devices need to obtain or estimate the corresponding parameters; a known teaching light source is not equivalent to measured ground truth for a real light source.
 
-Response.6 equals scene .3 times illumination 2; known normalization divides by 2. Missing illumination is extra uncertainty, not a trainable-model diagnosis by itself. Transfer: test a changed light with both methods receiving identical metadata, then separately test deliberately incorrect metadata.
+**Reasoning and transfer.** Response 0.6 equals scene 0.3 times illumination 2; known normalization divides by 2. Missing illumination is extra uncertainty, not a trainable-model diagnosis by itself. Transfer: test a changed light with both methods receiving identical metadata, then separately test deliberately incorrect metadata.
 
 ## 14.6 Hybrid Modules, Cross-Domain Transfer, and On-Device Constraints
 
@@ -198,6 +208,8 @@ Response.6 equals scene .3 times illumination 2; known normalization divides by 
 Retaining black-level subtraction, color, and layout while using local learning for the residual is an auditable hybrid approach. Each time a module is replaced, the training domain still needs to be checked: a model trained on WB-processed RGB must not be given un-WB-processed RGB at deployment. Adding a traditional module may improve controllability, but does not automatically guarantee generalization.
 
 ![Figure 14-5 Transfer and deployment boundaries](../figures-en/ch14/transfer.svg)
+
+*Figure 14-5 Transfer and deployment boundaries.*
 
 ### 14.6.2 Adaptation Requires Additional Evidence
 
@@ -251,7 +263,7 @@ L14-RAW-V1 uses 24×24 uint16 codes, black 64/white 1023 and even-origin RGGB. S
 
 W1 is 37×24, h=tanh(XW1), W2 is 25×12 after hidden bias. The base repeats center R, mean of two greens and B for each phase; residual outputs 00RGB/01RGB/10RGB/11RGB assemble back to 24×24×3. All 1188 weight values train. MSE averages N×12 outputs; G=2(prediction−target)/(12N), dW2=FᵀG and dW1=Xᵀ[(G W2_without_biasᵀ)⊙(1−h²)]. The center base is fixed metadata-normalized observation, not a full teacher ISP or target.
 
-Adam uses .003 learning rate, .9/.999 moments, bias correction, epsilon 1e−8, batch 288, max 160 epochs, patience 25 and improvement 1e−7. Original scene groups 1400–1411 train, 1500–1502 validate, 1600–1604 test; exposure variants stay together. Main training uses exposures 1/.4; validation/test use .7. Select only by validation, preserve selected checkpoint/hash and curves. Two independent ablations freeze W1 or replace exposures(1, .4) with(1, 1), retaining group/patch counts and maximum budget. Actual stopping steps may differ.
+Adam uses 0.003 learning rate, 0.9/0.999 moments, bias correction, epsilon 1e−8, batch 288, max 160 epochs, patience 25 and improvement 1e−7. Original scene groups 1400–1411 train, 1500–1502 validate, 1600–1604 test; exposure variants stay together. Main training uses exposures 1 / 0.4; validation/test use 0.7. Select only by validation, preserve selected checkpoint/hash and curves. Two independent ablations freeze W1 or replace exposures (1, 0.4) with (1, 1), retaining group/patch counts and maximum budget. Actual stopping steps may differ.
 
 Matched/new-light tests compare the same noisy RAW against interpretable CH03 demosaicing, fitted 37-feature linear head and trainable model. Changed light[1.6, .8, .6] remains known metadata, so it does not demonstrate unknown-light adaptation. Deliberate GRBG-as-RGGB and black 0-as-black 64 tests retain wrong-contract failures; correctly labeled unsupported CFA is rejected by the model. A new phase needs an explicit conversion/model, not relabeling. Numerical evaluation uses unclipped linear RGB on fixed 2-pixel interior, records RGB bias/range, and uses a common sRGB encoding only for viewing.
 

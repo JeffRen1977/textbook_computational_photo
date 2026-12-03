@@ -104,7 +104,7 @@ A point-spread function (PSF) describes how a point contributes to nearby sensor
 
 This discrete PSF is illustrative, not an Airy-disk model or measured lens MTF. Pixel integration and color-filter sampling add further filtering. Periodic wrap is used in this example, while the L02 RAW crop is a finite sensor region. A change of boundary policy changes the operator and must be recorded.
 
-**Derivation and transfer for example 2-3.** At integer n, a whole extra cycle changes cosine by a multiple of2π; the.75-cycle signal aliases to−.25, whose cosine equals+.25. This ambiguity continues across the integer grid. Transfer: would repeating identical sample locations resolve it, or must filtering/acquisition change?
+**Derivation and transfer for example 2-3.** At integer n, a whole extra cycle changes cosine by a multiple of 2π; the 0.75-cycle signal aliases to −0.25, whose cosine equals +0.25. This ambiguity continues across the integer grid. Transfer: would repeating identical sample locations resolve it, or must filtering/acquisition change?
 
 For a Bayer sensor, red and blue are sampled only every other pixel in each direction, while green is sampled slightly more densely. Thus, different colors have different sampling frequencies and are prone to color moiré, which must be handled through demosaicing and post-processing in Chapter 3.
 
@@ -155,7 +155,7 @@ flowchart TB
 
 *Figure 2-2 Pixel “bucket” illustration: the two limits of dynamic range.*
 
-**Worked example 2-4: Gain and saturation point.** Take white level 4095 and black level 64; the available ADC range is then 4031 DN. Let $`\mathrm{FWC} = 10{,}000 \mathrm{e^-}`$ and base gain $`K = 0.4\,\mathrm{DN}/\mathrm{e^-}`$; then the ADC saturates at $`4031/0.4 \approx 10{,}077 \mathrm{e^-}`$, close to the FWC, so the upper limit is about 10, 000 e⁻. If analog gain is increased by a factor of 4, $`K = 1.6\,\mathrm{DN}/\mathrm{e^-}`$, and the ADC saturation point falls to $`4031/1.6 \approx 2519 \mathrm{e^-}`$. Therefore, increasing gain makes the image brighter, but the pixel reaches the code-value ceiling with fewer photoelectrons.
+**Worked example 2-4: Gain and saturation point.** Take white level 4095 and black level 64; the available ADC range is then 4031 DN. Let $`\mathrm{FWC} = 10{,}000 \mathrm{e^-}`$ and base gain $`K = 0.4\,\mathrm{DN}/\mathrm{e^-}`$; then the ADC saturates at $`4031/0.4 \approx 10{,}077 \mathrm{e^-}`$, close to the FWC, so the upper limit is about 10,000 e⁻. If analog gain is increased by a factor of 4, $`K = 1.6\,\mathrm{DN}/\mathrm{e^-}`$, and the ADC saturation point falls to $`4031/1.6 \approx 2519 \mathrm{e^-}`$. Therefore, increasing gain makes the image brighter, but the pixel reaches the code-value ceiling with fewer photoelectrons.
 
 The main difference between CCD and CMOS lies in their readout architectures: a CCD transfers charge step by step to a shared output node, whereas in CMOS each pixel or group of pixels has an amplifier and can be read out in parallel. This makes CMOS more suitable for high-speed, low-power phone sensors, and is related to the rolling shutter in Section 2.6. A back-illuminated sensor places the wiring on the opposite side of the photosensitive layer, reducing obstruction along the path of light into the photodiode and typically increasing effective light collection; the specific benefit depends on pixel structure and wavelength and cannot be given as a universal value. Implementation details of readout and conversion gain are part of sensor design and are not covered in this chapter.
 
@@ -165,7 +165,7 @@ The main difference between CCD and CMOS lies in their readout architectures: a 
 
 Most phone sensors place red, green, and blue filters in front of the pixels, and each pixel records only one color. The most common arrangement is the Bayer array, with a period of 2×2, containing 1 red, 2 green, and 1 blue filters. Table 2-1 gives a 4×4 example with RGGB phase.
 
-| Row＼Column | 1 | 2 | 3 | 4 |
+| Row / Column | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | 1 | R | G | R | G |
 | 2 | G | B | G | B |
@@ -188,13 +188,13 @@ Modern phone sensors have very small pixel pitches, so each individual pixel cap
 
 Therefore, “combining 4 pixels increases SNR by a factor of 2” holds only when read noise is small or when combining occurs in the digital domain; charge-domain combining can do better when read noise is significant. The tradeoff is that the number of output samples becomes one quarter of the original. This conclusion assumes that the scene is approximately uniform within the combined region. Otherwise, combining mixes different scene content, just as in the averaged-edge problem in Chapter 1.
 
-**Derivation and transfer for example 2-5.** Independent variances add even when signals add coherently. One combined readout contributes25e⁻²; four contribute100e⁻². This explains the denominators instead of treating SNR gain as a mode-name property. Transfer: use read variance4e⁻² and compare the two combined SNRs; what happens as read noise tends to zero?
+**Derivation and transfer for example 2-5.** Independent variances add even when signals add coherently. One combined readout contributes 25 e⁻²; four contribute 100 e⁻². This explains the denominators instead of treating SNR gain as a mode-name property. Transfer: use read variance 4 e⁻² and compare the two combined SNRs; what happens as read noise tends to zero?
 
 ### 2.3.3 Remosaic: Rearranging the Array Layout
 
 Some high-resolution sensors group 2×2 or more same-color pixels together (often called a four-in-one array), as shown in Table 2-2. This layout is convenient for binning, but at full-resolution output, the sampling positions of different colors differ from those of a standard Bayer array, so subsequent processing must handle them under the standard Bayer assumption. **Remosaic** rearranges the samples from this array into a standard Bayer pattern, requiring neighborhood interpolation to estimate values at some positions. Therefore, the full-resolution rearranged output is not equivalent to that of a native Bayer sensor with the same pixel pitch, and may exhibit artifacts and color errors.
 
-| Row＼Column | 1 | 2 | 3 | 4 |
+| Row / Column | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | 1 | R | R | G | G |
 | 2 | R | R | G | G |
@@ -241,11 +241,11 @@ Here, $`v`$ is the code value, $`b`$ is the black level, and $`w`$ is the white 
 
 When a code value is below the black level, its normalized value is negative; for example, $`v = 50`$ gives $`-14/4031 \approx -0.0035`$. Do not immediately clip negative values to 0. In the absence of light, when the noise mean is 0, retaining negative values yields a mean close to 0. If values are first clipped to 0 and then averaged, the mean will be biased upward. For zero-mean Gaussian noise with standard deviation $`\sigma`$, the mean after clipping is $`\sigma /\sqrt{2\pi } \approx 0.40\sigma`$, which is about 0.80 DN for $`\sigma = 2\,\mathrm{DN}`$. This will cause bias in subsequent noise-parameter estimation and shadow processing. Values near the white level may be clipped and should be flagged rather than treated as reliable linear measurements.
 
-**Derivation and transfer for example 2-6.** Subtracting b sets the zero; w−b scales usable signal. Keeping code 50 yields−14/4031. For the observed BGGR contract, code 320 gives 256/959. Transfer: which quantities must be matched before comparing these normalized values across exposures or sensors?
+**Derivation and transfer for example 2-6.** Subtracting b sets the zero; w−b scales usable signal. Keeping code 50 yields −14/4031. For the observed BGGR contract, code 320 gives 256/959. Transfer: which quantities must be matched before comparing these normalized values across exposures or sensors?
 
 ### 2.4.3 Storage Layout
 
-RAW storage formats in memory or in a file vary, as does the amount of data. For $`4000 \times 3000`$, 12-bit RAW, tightly packed storage uses 12 bits per pixel. One frame is $`12{,}000,000 \times 1.5 = 18{,}000,000\,\mathrm{byte}`$, approximately 18 MB (decimal) or 17.2 MiB; if each pixel is stored in a 16-bit container, it uses 24, 000, 000 bytes. Row alignment, metadata, and temporary buffers are not included.
+RAW storage formats in memory or in a file vary, as does the amount of data. For $`4000 \times 3000`$, 12-bit RAW, tightly packed storage uses 12 bits per pixel. One frame is $`12{,}000,000 \times 1.5 = 18{,}000,000\,\mathrm{byte}`$, approximately 18 MB (decimal) or 17.2 MiB; if each pixel is stored in a 16-bit container, it uses 24,000,000 bytes. Row alignment, metadata, and temporary buffers are not included.
 
 There is no single tightly packed format. The following is this book's teaching convention: store two 12-bit pixels, $`P_0`$ and $`P_1`$, in 3 bytes; $`B_0`$ is the upper 8 bits of $`P_0`$, and $`B_1`$ is the upper 8 bits of $`P_1`$. The lower 4 bits of $`B_2`$ are the lower 4 bits of $`P_0`$, and the upper 4 bits are the lower 4 bits of $`P_1`$. For byte `0x14 0x2A 0x8F`:
 
@@ -281,7 +281,7 @@ Note that ISO is a standardized sensitivity scale [4]; it does not directly spec
 
 ### 2.4.5 A measured RAW contract and crop phase
 
-The [RAW crop card](../data/teaching/raw-v1/DATA-CARD.md) describes 101 observed 32×32 center crops from local Vienna/P26 dark/flat captures. Source dimensions are 4096×3072, unsigned 16-bit storage, BGGR, black 64DN and white 1023DN. The usable denominator is959DN, not 65535. Code 320 normalizes to 256/959≈.26694. The 12-bit RGGB examples elsewhere remain a separate synthetic contract.
+The [RAW crop card](../data/teaching/raw-v1/DATA-CARD.md) describes 101 observed 32×32 center crops from local Vienna/P26 dark/flat captures. Source dimensions are 4096×3072, unsigned 16-bit storage, BGGR, black 64 DN and white 1023 DN. The usable denominator is 959 DN, not 65,535. Code 320 normalizes to 256/959 ≈ 0.26694. The 12-bit RGGB examples elsewhere remain a separate synthetic contract.
 
 Each crop records source hash, requested/returned settings, timestamp and active-array origin. For BGGR, even/even x/y offsets retain BGGR; odd/even gives GBRG, even/odd gives GRBG and odd/odd gives RGGB. Shift the black-level 2×2 pattern too. The actual pack has equal black levels, but an unfamiliar exercise uses unequal values to expose indexing mistakes.
 
@@ -322,7 +322,7 @@ Here, SNR is the ratio of the signal mean to the total noise standard deviation,
 
 The signal increases by a factor of 4. Considering only shot noise, the SNR increases by a factor of 2; with read noise included, it increases by a factor of $`19.40/8.94 \approx 2.17`$, which is closer to linear because read noise accounts for a relatively large share in the shadows.
 
-**Derivation and transfer for example 2-7.** Standard deviation, not variance, forms the denominator. Read variance contributes 25/125=20% of total at100electrons and 25/425≈5.9% at 400. Transfer: estimate the mean where shot and read variances are equal, then explain why the SNR ratio is not exactly two.
+**Derivation and transfer for example 2-7.** Standard deviation, not variance, forms the denominator. Read variance contributes 25/125=20% of total at 100 electrons and 25/425≈5.9% at 400. Transfer: estimate the mean where shot and read variances are equal, then explain why the SNR ratio is not exactly two.
 
 ### 2.5.2 Mean–Variance Relationship in the Code-Value Domain
 
@@ -384,11 +384,11 @@ The noise discussed earlier differs from one capture to the next. Fixed-pattern 
 
 **Worked example 2-12: Multi-frame averaging cannot remove fixed-pattern noise.** Let the mean pixel value be 400 e⁻, random read noise $`\sigma_r = 5\,\mathrm{e^-}`$, and nonuniform response 2% of the mean, so that the spatial standard deviation in the frame means is $`0.02 \times 400 = 8\,\mathrm{e^-}`$. Considering the read-noise component separately from shot noise, averaging the same region over $`N`$ frames reduces the random read-noise standard deviation to $`5/\sqrt{N}`$: it is 2.5 e⁻ when $`N = 4`$ and 1.25 e⁻ when $`N = 16`$, while the fixed-pattern component remains 8 e⁻ throughout. Thus, the spatial standard deviation of the frame means gradually approaches 8 e⁻ and does not decrease further. Conclusion: averaging can reduce random noise but cannot remove fixed-pattern noise; to determine the contribution of each, separately measure temporal variance and spatial differences using the repeated-capture method in this section.
 
-**Derivation and transfer for example 2-12.** Independent fixed-spatial and residual random components add in variance. For the read-only illustration, after 4/16 averages the spatial standard deviations are√(8²+2.5²)≈8.382 and√(8²+1.25²)≈8.097electrons. Shot noise is deliberately omitted. Transfer: add shot variance 400/N and determine whether the same floor remains.
+**Derivation and transfer for example 2-12.** Independent fixed-spatial and residual random components add in variance. For the read-only illustration, after 4/16 averages the spatial standard deviations are √(8² + 2.5²) ≈ 8.382 and √(8² + 1.25²) ≈ 8.097 electrons. Shot noise is deliberately omitted. Transfer: add shot variance 400/N and determine whether the same floor remains.
 
 For two stationary equal-setting captures A=s+n_A and B=s+n_B, subtraction cancels fixed scene texture. Independent equal-variance noise gives Var(A−B)=2σ², so half the difference variance estimates temporal noise. With covariance c it estimates σ²−c instead. Mean drift, changing illumination, unequal noise and clipping can invalidate the estimate.
 
-The measured pack contains 124 phase-specific pair rows. The reference selects equal-setting pairs with absolute mean difference below2DN; that is an illustrative declared filter, not calibration certification. Fit R, B and both G offsets separately; retain rejected rows and their reasons. Spatial variance alone mixes noise, scene gradients and fixed response.
+The measured pack contains 124 phase-specific pair rows. The reference selects equal-setting pairs with absolute mean difference below 2 DN; that is an illustrative declared filter, not calibration certification. Fit R, B and both G offsets separately; retain rejected rows and their reasons. Spatial variance alone mixes noise, scene gradients and fixed response.
 
 ### 2.5.6 When the model fails
 
@@ -420,7 +420,7 @@ The brightness of an image is jointly determined by the amount of light, exposur
 
 | Setting | Exposure time | Total gain K | Mean electrons | Mean after black-level subtraction | SNR | Relative motion-blur length | Electron count at code-value saturation |
 |---|---|---|---|---|---|---|---|
-| A | 1/30 s | 0.4 | 400 | 160 DN | 19.40 | 1 | about 10, 000 (FWC) |
+| A | 1/30 s | 0.4 | 400 | 160 DN | 19.40 | 1 | about 10,000 (FWC) |
 | B | 1/120 s | 1.6 (gain 4×) | 100 | 160 DN | 8.94 | 1/4 | about 2519 (ADC) |
 
 *Table 2-8 Two capture combinations produce the same displayed brightness, but differ in signal quantity, noise, blur, and saturation point.*
@@ -431,7 +431,7 @@ The two settings have the same mean code value, but B's SNR is about half that o
 
 When the electron count exceeds the saturation point (FWC or the ADC limit), the code value is clamped at the white level. After that, all brighter inputs produce the same output value, and their differences have already been lost in that frame. Subsequent processing can darken the display, but cannot recover the original signal from that value; it can only rely on data from other exposures (Chapter 8). The proportion of pixels clipped in a frame is a basic statistic for checking exposure and is also used in L02.
 
-**Worked example 2-11: Clipping proportion.** A uniform highlight region has a mean of 2560 photoelectrons and is captured using setting B from Worked example 2-4 ($`K = 1.6\,\mathrm{DN}/\mathrm{e^-}`$, with the code-value limit corresponding to about 2519 e⁻). The shot-noise standard deviation is $`\sqrt{2560} \approx 50.6\,\mathrm{e^-}`$, and the saturation point is $`(2560 - 2519)/50.6 \approx 0.81`$ standard deviations below the mean; under a normal approximation, about 79% of the samples exceed this below-mean threshold and are clipped. The complementary 21% remain below the threshold. If the same region is captured using setting A from Worked example 2-4 (limit about 10, 000 e⁻), clipping is virtually absent. This estimate depends on the two assumptions of a uniform region and a normal approximation, and does not apply to structured highlight boundaries.
+**Worked example 2-11: Clipping proportion.** A uniform highlight region has a mean of 2560 photoelectrons and is captured using setting B from Worked example 2-4 ($`K = 1.6\,\mathrm{DN}/\mathrm{e^-}`$, with the code-value limit corresponding to about 2519 e⁻). The shot-noise standard deviation is $`\sqrt{2560} \approx 50.6\,\mathrm{e^-}`$, and the saturation point is $`(2560 - 2519)/50.6 \approx 0.81`$ standard deviations below the mean; under a normal approximation, about 79% of the samples exceed this below-mean threshold and are clipped. The complementary 21% remain below the threshold. If the same region is captured using setting A from Worked example 2-4 (limit about 10,000 e⁻), clipping is virtually absent. This estimate depends on the two assumptions of a uniform region and a normal approximation, and does not apply to structured highlight boundaries.
 
 ### 2.6.3 Rolling shutter
 
@@ -456,7 +456,7 @@ Rolling-shutter distortion correction and gyroscope synchronization are discusse
 
 Chapter 8 addresses multi-frame HDR. Some sensors achieve a similar effect within a single frame, using roughly two approaches: assigning different exposure times to different pixels or rows in the same frame, or switching pixels between high- and low-conversion-gain readout modes. These methods share the benefit of reducing inter-frame motion, but different exposures within the same frame may be offset in time, and the noise structure after merging also differs from that of an ordinary frame; corresponding metadata is needed to interpret it. Specific schemes vary by manufacturer and model, and this book does not compare specific implementations.
 
-**Worked example 2-13: Device example—exposure and gain in a Camera2 RAW scenario.** For a device selected after querying its capabilities, first verify that RAW output and manual sensor control are supported, then select the `RAW_SENSOR` output format and configure a manual capture. `RAW_SENSOR` is a format name, not the manual-control capability. Capture results report the settings used for each frame; `SENSOR_EXPOSURE_TIME` gives the actual exposure time in nanoseconds, and `SENSOR_SENSITIVITY` gives the actual sensitivity [Public documentation]. Suppose one result returns an exposure of 33, 333, 333 ns (i.e., 1/30 s) and sensitivity 800; another returns 8, 333, 333 ns (1/120 s) and sensitivity 3200. Using the teaching values from Worked example 2-9, with the scene unchanged, the first has a mean of 400 e⁻ and the second 100 e⁻; taking $`\sigma_r = 5\,\mathrm{e^-}`$, their SNRs are approximately 19.4 and 8.9, respectively [Teaching example values]. The metadata fields themselves have only API semantics; $`\mu`$ and $`\sigma_r`$ in the model in this chapter remain teaching assumptions. The actual noise parameters of R1 need to be measured on the T1/T2 device using the recording methods in Chapters 15–17 and their labs. Classroom question: If the difference in sensitivity between the two captures comes only from digital gain, does the SNR calculation still hold?
+**Worked example 2-13: Device example—exposure and gain in a Camera2 RAW scenario.** For a device selected after querying its capabilities, first verify that RAW output and manual sensor control are supported, then select the `RAW_SENSOR` output format and configure a manual capture. `RAW_SENSOR` is a format name, not the manual-control capability. Capture results report the settings used for each frame; `SENSOR_EXPOSURE_TIME` gives the actual exposure time in nanoseconds, and `SENSOR_SENSITIVITY` gives the actual sensitivity [Public documentation]. Suppose one result returns an exposure of 33,333,333 ns (i.e., 1/30 s) and sensitivity 800; another returns 8,333,333 ns (1/120 s) and sensitivity 3200. Using the teaching values from Worked example 2-9, with the scene unchanged, the first has a mean of 400 e⁻ and the second 100 e⁻; taking $`\sigma_r = 5\,\mathrm{e^-}`$, their SNRs are approximately 19.4 and 8.9, respectively [Teaching example values]. The metadata fields themselves have only API semantics; $`\mu`$ and $`\sigma_r`$ in the model in this chapter remain teaching assumptions. The actual noise parameters of R1 need to be measured on the T1/T2 device using the recording methods in Chapters 15–17 and their labs. Classroom question: If the difference in sensitivity between the two captures comes only from digital gain, does the SNR calculation still hold?
 
 ## Chapter Summary and Comprehension Check
 
@@ -478,7 +478,7 @@ Undergraduate students complete H01—H06; graduate students complete the basic 
 
 **H03 Concept: Gain and exposure.** Distinguish exposure time, analog gain, digital gain, and display brightness. For each, give a scenario in which only that quantity changes, and explain its effects on noise, saturation, and motion.
 
-**H04 Calculation: Dynamic range.** A sensor has a full-well capacity of 12, 000 e⁻ and read noise of 4 e⁻. Calculate its dynamic range as a ratio, in dB, and in stops; explain which factor limits visible detail in the shadows and state the definition you used.
+**H04 Calculation: Dynamic range.** A sensor has a full-well capacity of 12,000 e⁻ and read noise of 4 e⁻. Calculate its dynamic range as a ratio, in dB, and in stops; explain which factor limits visible detail in the shadows and state the definition you used.
 
 **H05 Concept: Two outputs.** A sensor provides both 48 MP full-resolution output and 12 MP binning output. Describe the data characteristics of each output, explain why the latter might be selected in low light and what the tradeoff is, and identify the conditions your conclusion depends on (combining domain, read noise, and scene uniformity).
 
@@ -504,7 +504,7 @@ Data ID: `CH02-L02-V1`.
 
 **Part A: One 4×4 RAW image.** 12 bits, RGGB layout (Table 2-1), black level 64, white level 4095, row-major order, no row alignment.
 
-| Row\Column | 1 | 2 | 3 | 4 |
+| Row / Column | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | 1 | 320 | 512 | 336 | 520 |
 | 2 | 508 | 190 | 516 | 196 |

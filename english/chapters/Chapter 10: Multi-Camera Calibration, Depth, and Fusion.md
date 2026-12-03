@@ -85,7 +85,7 @@ f_x and f_y are measured in pixels, and c_x and c_y are the principal point. A p
 
 **Worked example 10-2: Projection units.** f_x=f_y=800, principal point (320, 240), camera point (0.1, 0, 2) m. u=800×0.1/2+320=360, v=240. If X=100 mm and Z=2 m are directly divided in the same formula, the horizontal coordinate will be completely wrong. The scale in the homogeneous equation does not automatically unify length units for us.
 
-The horizontal offset is 800×0.1/2=40 pixels, added to principal point 320. World translation and coordinates must share meters before projection. Transfer: back-project the output pixel with known Z and verify the original 3D point.
+**Reasoning and transfer.** The horizontal offset is 800×0.1/2=40 pixels, added to principal point 320. World translation and coordinates must share meters before projection. Transfer: back-project the output pixel with known Z and verify the original 3D point.
 
 ### 10.2.3 Extrinsics and Distortion
 
@@ -103,7 +103,7 @@ Calibration estimates parameters from known geometry and image correspondences, 
 
 **Worked example 10-3: Scaling and cropping.** Using the continuous-coordinate convention u'=s(u−a), v'=s(v−b), we obtain f'_x=sf_x and c'_x=s(c_x−a), with the analogous expressions vertically. For f_x=800, c_x=320, first crop 20 pixels from the left and then halve the size, yielding f'_x=400 and c'_x=150. If the software uses a half-pixel mapping based on pixel centers, update according to the actual mapping rather than mixing it with this simplified formula. If the focal length changes but disparity is not transformed in the same coordinate system, depth will no longer be consistent.
 
-The image mapping first subtracts crop origin 20, then multiplies by 0.5; f becomes 400 and cx=(320−20)/2=150. Disparity must use the same scale. Transfer: verify depth remains unchanged when both f and d are halved.
+**Reasoning and transfer.** The image mapping first subtracts crop origin 20, then multiplies by 0.5; f becomes 400 and cx=(320−20)/2=150. Disparity must use the same scale. Transfer: verify depth remains unchanged when both f and d are halved.
 
 ### 10.2.5 Complete Checks for Coordinate Transformations
 
@@ -148,7 +148,7 @@ Under these conditions, a point in front of the cameras has positive standard di
 
 **Worked example 10-4: Direction.** The left point is u_l=100 and the right point is u_r=94, giving a disparity of +6. With the left image as the target, for candidate d=6, read the right image at x−6; for reverse matching, read the left image from the right image at x+6. Left-right consistency checks use these two different directions. Writing the reverse direction as x−d as well would produce “inconsistency everywhere” under correct geometry.
 
-Forward left-view matching samples right at x−6; reverse right-view matching samples left at x+6. These signs follow d=uL−uR, not a generic translation label. Transfer: use an impulse and asymmetric texture to expose a swapped source direction.
+**Reasoning and transfer.** Forward left-view matching samples right at x−6; reverse right-view matching samples left at x+6. These signs follow d=uL−uR, not a generic translation label. Transfer: use an impulse and asymmetric texture to expose a swapped source direction.
 
 ### 10.3.3 Fixed Block Matching
 
@@ -156,7 +156,7 @@ The fundamentals use 3×3 RGB SAD: at each candidate location, average the per-c
 
 **Worked example 10-5: Cost and ambiguity.** The three candidate costs are 0.08, 0.02, and 0.021. Although the minimum candidate is clear, it is only 0.001 below the runner-up. If all costs for a flat patch are 0, the tie-breaking rule will still output a disparity, but it has no geometric evidence. The [cost curve](../figures-en/ch10/matching-cost.svg) in Figure 10-3 distinguishes an isolated low minimum from several similar low minima; a low cost is not automatically a probability of correctness.
 
-The uniqueness gap is 0.021−0.02=0.001, below the 0.01 L10 threshold. A deterministic minimum exists, but its acceptance is false. Transfer: make all candidate costs equal and explain why a tie break cannot create depth evidence.
+**Reasoning and transfer.** The uniqueness gap is 0.021−0.02=0.001, below the 0.01 L10 threshold. A deterministic minimum exists, but its acceptance is false. Transfer: make all candidate costs equal and explain why a tie break cannot create depth evidence.
 
 ![Cost curve](../figures-en/ch10/matching-cost.svg)
 
@@ -212,7 +212,7 @@ The [disparity and distance](../figures-en/ch10/depth-disparity.svg) plot in Fig
 
 **Worked example 10-7: Asymmetric error.** d=23 gives 48/23≈2.0869565 m, while d=25 gives 1.92 m. Relative to 2 m at d=24, the errors are +0.0869565/−0.08 m; the first-order estimate of ±1 gives approximately ∓0.083333 m, and the two sides are only approximately symmetric.
 
-Depth changes are 48/23−2=2/23≈0.0869565 and 48/25−2=−0.08 m. Linearization uses −48/24² per pixel, giving −0.083333 for +1. Transfer: compare exact interval bounds when disparity uncertainty is no longer small.
+**Reasoning and transfer.** Depth changes are 48/23−2=2/23≈0.0869565 and 48/25−2=−0.08 m. Linearization uses −48/24² per pixel, giving −0.083333 for +1. Transfer: compare exact interval bounds when disparity uncertainty is no longer small.
 
 **Worked example 10-8: Long range.** At d=8, Z=6 m; the first-order error for δd=+1 is −0.75 m. The exact value at d=9 is 5.333333 m, giving an error of −0.666667 m.
 
@@ -222,7 +222,7 @@ Depth evaluation should report at least the size of the fixed reference region, 
 
 **Worked example 10-9: Accuracy and coverage.** A region has 100 reference points. Method A accepts 90, with a visible-point MAE of 0.1 m; B accepts only 10, with an MAE of 0.01 m. The latter number alone is not enough to say that B is more suitable for complete portrait depth. A task can specify minimum coverage and maximum error, allowing both methods to fail. At occlusions, there are no correspondences visible in both the left and right views, and false acceptance should also be reported separately.
 
-Acceptance fractions are 0.9 and 0.1. An application requiring ≥0.8 coverage and ≤0.05 m MAE rejects both. Transfer: keep the fixed reference denominator when reporting low-error accepted points.
+**Reasoning and transfer.** Acceptance fractions are 0.9 and 0.1. An application requiring ≥0.8 coverage and ≤0.05 m MAE rejects both. Transfer: keep the fixed reference denominator when reporting low-error accepted points.
 
 ### 10.4.4 Occlusion and Low-Texture Fallbacks
 
@@ -301,7 +301,7 @@ L10 is evaluated on a fixed interior rectangle and reported by low-texture, near
 
 **Worked example 10-12: Focal-length error propagation.** Holding the correct d and B fixed, increasing f by 3% also increases Z by 3%. The 2 m at d=24 becomes 2.06 m, and the 6 m at d=8 becomes 6.18 m. If the perturbed parameter is the generated geometry or a rectification parameter, the matched d may also change, so this ratio alone can no longer explain the result. The basic ablation in L10 perturbs only f in the depth conversion, clearly isolating scale error.
 
-Since Z=fB/d with d and B unchanged, f×1.03 multiplies Z by 1.03. Distances 2 and 6 become 2.06 and 6.18. Transfer: if wrong rectification also changes d, why is a pure three-percent interpretation incomplete?
+**Reasoning and transfer.** Since Z=fB/d with d and B unchanged, f×1.03 multiplies Z by 1.03. Distances 2 and 6 become 2.06 and 6.18. Transfer: if wrong rectification also changes d, why is a pure three-percent interpretation incomplete?
 
 A research group can also perturb the baseline, vertical rectification, color, and timing offset separately. Each time, keep the other inputs fixed to distinguish “the calibration supplied to the method was wrong” from “the generated scene actually changed.” Perturbation values are simulation settings, not device measurements. Trust in real calibration also requires data at different distances, focus settings, and operating conditions; success on one synthetic case does not establish usability on all devices.
 

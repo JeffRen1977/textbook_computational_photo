@@ -24,9 +24,9 @@ Camera2 lets applications organize devices, output sessions, requests, and resul
 
 Callbacks can occur after capture and be delayed by scheduling, copying, and saving. An application monotonic clock records arrival and processing; sensor time identifies exposure-related information. Subtracting them requires known time sources. Storing both in ns does not guarantee a shared timebase.
 
-**Worked example 16-2: An earlier frame arriving later.** Image A has sensor time 1, 000, 000, 000 ns and B has 1, 033, 333, 333 ns, but B's callback arrives first. Callback order cannot redefine capture order. Queues may reorder or discard frames; logs must retain capture and arrival fields instead of one generic “timestamp.”
+**Worked example 16-2: An earlier frame arriving later.** Image A has sensor time 1,000,000,000 ns and B has 1,033,333,333 ns, but B's callback arrives first. Callback order cannot redefine capture order. Queues may reorder or discard frames; logs must retain capture and arrival fields instead of one generic “timestamp.”
 
-Sort capture order by sensor timestamps 1, 000, 000, 000 then 1, 033, 333, 333 ns; retain B-first callback order as a separate field. Transfer: declare SENSOR_INFO_TIMESTAMP_SOURCE UNKNOWN and explain why arrival-minus-sensor cannot be called measured latency.
+**Reasoning and transfer.** Sort capture order by sensor timestamps 1,000,000,000 then 1,033,333,333 ns; retain B-first callback order as a separate field. Transfer: declare SENSOR_INFO_TIMESTAMP_SOURCE UNKNOWN and explain why arrival-minus-sensor cannot be called measured latency.
 
 ### 16.1.3 Baseline and extensions
 
@@ -39,6 +39,8 @@ The new reference project is separate from the existing CamLab capture tool: Cam
 Every saved frame associates at least the camera/session, request tag, complete-result frame number, sensor/image times, actual settings, files, format, dimensions, and layout. Retain missing-image or missing-result states. Deleting failures and showing only successful images changes success rates and the time sequence.
 
 ![Figure 16-1: Requests, results, and images](../figures-en/ch16/objects.svg)
+
+*Figure 16-1: Requests, results, and images.*
 
 ## 16.2 Capabilities, Formats, Sizes, and Camera Selection
 
@@ -74,9 +76,11 @@ Obtain permission and a usable Surface before opening and configuring the device
 
 **Worked example 16-5: A stale asynchronous open callback.** If an old onOpened arrives after the app enters the background, close that old device rather than restarting preview. The reference uses session generation and active checks to prevent old callbacks affecting new sessions. Replay epochs similarly prevent cross-session timestamp association.
 
-Opening captures a generation token. After onPause advances generation, a callback with the old token must close its own device and return. Transfer: reopen and reuse the same numerical timestamp; the new session key must not match an old image/result.
+**Reasoning and transfer.** Opening captures a generation token. After onPause advances generation, a callback with the old token must close its own device and return. Transfer: reopen and reuse the same numerical timestamp; the new session key must not match an old image/result.
 
 ![Figure 16-2: Lifecycle and recovery](../figures-en/ch16/lifecycle.svg)
+
+*Figure 16-2: Lifecycle and recovery.*
 
 ### 16.3.2 Repeating and single captures
 
@@ -90,7 +94,7 @@ Partial metadata may arrive in batches; a complete result provides the complete 
 
 **Worked example 16-6: Multiple callbacks are not multiple frames.** Two partial results followed by a complete result for one frame should produce one final frame record. Incrementing saved-image numbers on every callback invents frames and mismatches. The reference uses complete results; partial results do not participate in pairing.
 
-Partial callbacks enrich one frame; TotalCaptureResult completes that capture. Count frame number once, not callbacks. Transfer: remove a normally available result key and retain a missing value/reason rather than substituting zero.
+**Reasoning and transfer.** Partial callbacks enrich one frame; TotalCaptureResult completes that capture. Count frame number once, not callbacks. Transfer: remove a normally available result key and retain a missing value/reason rather than substituting zero.
 
 ### 16.3.4 Failures belong to the sequence
 
@@ -104,11 +108,13 @@ Keep actual frame numbers and request tags separate from application sequence nu
 
 The baseline limits association to verified image/result timestamp semantics for the same camera and session. Replay keys are (epoch, sensor timestamp), with equal declared timebases. Cross-camera, repackaged multimedia, and other output paths cannot automatically use exact equality; check their APIs.
 
-**Worked example 16-7: Unordered association.** Results 101/102 have times 1, 000, 000, 000/1, 033, 333, 333 ns. The later image arrives first, then the earlier, so pairing order is 102, 101. The sensor interval is 33, 333, 333 ns, nominally about 30 fps; callback intervals are not substitutes. An UNKNOWN time source cannot directly support precise differences against other subsystems.
+**Worked example 16-7: Unordered association.** Results 101/102 have times 1,000,000,000/1,033,333,333 ns. The later image arrives first, then the earlier, so pairing order is 102, 101. The sensor interval is 33,333,333 ns, nominally about 30 fps; callback intervals are not substitutes. An UNKNOWN time source cannot directly support precise differences against other subsystems.
 
-Key images by verified sensor/image timestamp and session; frame 102 matches 1, 033, 333, 333 even if its callback precedes 101. Interval 33, 333, 333 ns corresponds nominally30 fps. Transfer: inject an unmatched image and expire by application arrival clock, not subtraction across unknown clocks.
+**Reasoning and transfer.** Key images by verified sensor/image timestamp and session; frame 102 matches 1,033,333,333 even if its callback precedes 101. Interval 33,333,333 ns corresponds nominally to 30 fps. Transfer: inject an unmatched image and expire by application arrival clock, not subtraction across unknown clocks.
 
 ![Figure 16-3: Unordered pairing and missing items](../figures-en/ch16/pairing.svg)
+
+*Figure 16-3: Unordered pairing and missing items.*
 
 ### 16.4.2 YUV planes and strides
 
@@ -116,7 +122,7 @@ Read YUV_420_888 planes using the Image's rowStride and pixelStride; do not assu
 
 **Worked example 16-8: Plane addressing.** A 2×2 plane with rowStride 4, pixelStride 2, and bytes [32, 0, 64, 0, 96, 0, 128, 0] contains valid values [[32, 64], [96, 128]]. Copying the first four bytes contiguously reads padding zeros. Addressing is origin + y×rowStride + x×pixelStride; the last valid location must lie within buffer.limit.
 
-Offsets 0, 2, 4, 6 read 32, 64, 96, 128. With nonzero ByteBuffer.position, add that origin before checking the last byte against limit. Transfer: origin 1 gives offsets 1, 3, 5, 7; a limit 7 excludes the last sample and must be rejected.
+**Reasoning and transfer.** Offsets 0, 2, 4, 6 read 32, 64, 96, 128. With nonzero ByteBuffer.position, add that origin before checking the last byte against limit. Transfer: origin 1 gives offsets 1, 3, 5, 7; a limit 7 excludes the last sample and must be rejected.
 
 ### 16.4.3 Closing and copying lifetimes
 
@@ -133,7 +139,7 @@ try {
 
 **Worked example 16-9: Buffer exhaustion.** With maxImages=3, acquiring another Image while holding three unclosed Images may fail. Increasing maxImages raises memory use without solving persistent leaks. Acquiring the latest image also needs sufficient headroom to discard old images; the API name does not automatically eliminate all backpressure.
 
-Holding three acquired Images with maxImages 3 exhausts acquisition capacity. Latest-image discard needs two spare acquired slots: maxImages−held≥2. Transfer: with max 3/held 2, latest acquisition has only one slot and cannot discard as intended; closing is still necessary.
+**Reasoning and transfer.** Holding three acquired Images with maxImages 3 exhausts acquisition capacity. Latest-image discard needs two spare acquired slots: maxImages−held≥2. Transfer: with max 3/held 2, latest acquisition has only one slot and cannot discard as intended; closing is still necessary.
 
 ### 16.4.4 Bounded work queues and dropped frames
 
@@ -141,7 +147,7 @@ Do not accumulate heavy processing and large file writes without bounds in captu
 
 **Worked example 16-10: Service slower than input.** At 30 fps input and 45 ms single-thread service per frame, service capacity is about 22.22 fps, a deficit of 7.78 fps. A continuous approximation gives 23.33 frames of net backlog in three seconds. Finite sequences also depend on the first frame and draining; L15's events can simulate this exactly. A larger queue increases delay, not stability.
 
-Capacity 1000/45=22.222 fps, deficit 30−22.222=7.778 fps; continuous three-second backlog 23.333 frames. Transfer: run finite events with a chosen capacity/drop policy; do not round this approximation into an exact drop count.
+**Reasoning and transfer.** Capacity 1000/45=22.222 fps, deficit 30−22.222=7.778 fps; continuous three-second backlog 23.333 frames. Transfer: run finite events with a chosen capacity/drop policy; do not round this approximation into an exact drop count.
 
 ## 16.5 3A Behavior, RAW/YUV, and Offline Processing
 
@@ -183,6 +189,8 @@ T0 includes unordered events, duplicates, images without results, results withou
 
 ![Figure 16-4: Plane copying and work queues](../figures-en/ch16/buffers.svg)
 
+*Figure 16-4: Plane copying and work queues.*
+
 ### 16.6.3 Reproducible logs
 
 Logs distinguish event, epoch, request tag, frame number, sensor time, arrival clock, actual settings, image layout, pairing, saving, and error. State units and sources for different timebases, and do not fill missing fields with zeros. Real-time drops require reasons and totals; failed frames stay in denominators.
@@ -195,7 +203,9 @@ P03 first completes a stable capture–result–file chain, then adds fixed proc
 
 ![Figure 16-5: Logs and evidence](../figures-en/ch16/logging.svg)
 
-**Worked example 16-13: Device example—pairing requested and actual exposure on R1.** R1 is a publicly sold Snapdragon 8 Gen 3 phone. Its application submits a Camera2 CaptureRequest for 10, 000, 000 ns exposure. [Public documentation] API semantics specify actual exposure from CaptureResult's `SENSOR_EXPOSURE_TIME` in ns, actual sensitivity from `SENSOR_SENSITIVITY`, and association with requests by frame number. Suppose frame 102 returns 8, 000, 000 ns and sensitivity 200 [Teaching example values], following this chapter's replay. If that frame's `SENSOR_FRAME_DURATION` is 33, 333, 333 ns, nominal frame rate is approximately 1000/33.333≈30 fps. If the next unchanged request returns 10, 000, 000 ns, the exposure change alone does not identify its cause. Check AE mode, request association, control latency, and device constraints; requested values cannot substitute for actual results. Measurement boundaries: these combine public semantics with teaching values; real R1 measurements require T1 capture using L16 and CH17. Classroom question: what key associates an Image and CaptureResult for the same frame?
+*Figure 16-5: Logs and evidence.*
+
+**Worked example 16-13: Device example—pairing requested and actual exposure on R1.** R1 is a publicly sold Snapdragon 8 Gen 3 phone. Its application submits a Camera2 CaptureRequest for 10,000,000 ns exposure. [Public documentation] API semantics specify actual exposure from CaptureResult's `SENSOR_EXPOSURE_TIME` in ns, actual sensitivity from `SENSOR_SENSITIVITY`, and association with requests by frame number. Suppose frame 102 returns 8,000,000 ns and sensitivity 200 [Teaching example values], following this chapter's replay. If that frame's `SENSOR_FRAME_DURATION` is 33,333,333 ns, nominal frame rate is approximately 1000/33.333≈30 fps. If the next unchanged request returns 10,000,000 ns, the exposure change alone does not identify its cause. Check AE mode, request association, control latency, and device constraints; requested values cannot substitute for actual results. Measurement boundaries: these combine public semantics with teaching values; real R1 measurements require T1 capture using L16 and CH17. Classroom question: what key associates an Image and CaptureResult for the same frame?
 
 ## 16.7 Classroom Exercises and Homework
 

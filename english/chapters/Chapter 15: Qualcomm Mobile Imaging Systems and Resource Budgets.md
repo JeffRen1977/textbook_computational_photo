@@ -28,6 +28,8 @@ Application experiments use public Camera2; system extensions require resources 
 
 ![Figure 15-1 Layers and Data Control](../figures-en/ch15/layers.svg)
 
+*Figure 15-1 Layers and Data Control.*
+
 ### 15.1.3 Images, Metadata, and Ownership
 
 Label image-flow arrows with format, domain, dimensions, valid region, stride, and buffer lifetime; label request/feedback arrows with settings and status. Images and results arrive asynchronously, so arrow order should not be treated as callback order. Buffer ownership and synchronization determine when a buffer can be read, reused, or released.
@@ -81,27 +83,29 @@ $$
 
 W/H are the pixel width and height, b is the total number of bits per pixel, S is the row stride in bytes, and B is in bytes. For multi-plane formats, sum the planes individually; do not apply the single-plane formula and then ignore the UV stride. Keep bytes, decimal MB, and MiB separate; one MiB is 2²⁰ bytes.
 
-**Worked example 15-4: RAW12 and a 16-bit container.** At 4000×3000, tightly packed 12-bit storage is 18, 000, 000 bytes=17.1661 MiB; a 16-bit container is 24, 000, 000 bytes=22.8882 MiB. The same effective sensor bit depth does not mean the same allocated space, and the container’s high bits cannot be directly interpreted as new signal precision.
+**Worked example 15-4: RAW12 and a 16-bit container.** At 4000×3000, tightly packed 12-bit storage is 18,000,000 bytes=17.1661 MiB; a 16-bit container is 24,000,000 bytes=22.8882 MiB. The same effective sensor bit depth does not mean the same allocated space, and the container’s high bits cannot be directly interpreted as new signal precision.
 
-RAW12 stores12bits/pixel:12, 000, 000×12/8=18, 000, 000 bytes. A 16-bit container stores 24, 000, 000 bytes regardless of effective signal precision. Transfer: use the actual 4096×3072 uint16 RAW-v1 frame and avoid claiming packed RAW12 storage.
+**Reasoning and transfer.** RAW12 stores 12 bits/pixel: 12,000,000 × 12/8 = 18,000,000 bytes. A 16-bit container stores 24,000,000 bytes regardless of effective signal precision. Transfer: use the actual 4096×3072 uint16 RAW-v1 frame and avoid claiming packed RAW12 storage.
 
 ### 15.3.2 Row Alignment and Multiple Planes
 
 The row stride may exceed the valid row payload, and cropping does not necessarily reallocate memory. The number of rows, pixel stride, and sampling layout of the UV plane also affect addressing. A format name alone is insufficient to determine the number of contiguous bytes that can be copied per row; CH16 reads the metadata for each plane.
 
-**Worked example 15-5: Stride increases storage.** A RAW12 row has 6000 valid bytes; the teaching example specifies a stride of 6144. For 3000 rows, this is 18, 432, 000 bytes, 432, 000 bytes more than the tightly packed representation. This is only a task-card value and does not infer the stride of a real phone. A row of 3 pixels × 12 bits requires rounding up to 5 bytes; 4.5 bytes cannot be treated as the allocated amount.
+**Worked example 15-5: Stride increases storage.** A RAW12 row has 6000 valid bytes; the teaching example specifies a stride of 6144. For 3000 rows, this is 18,432,000 bytes, 432,000 bytes more than the tightly packed representation. This is only a task-card value and does not infer the stride of a real phone. A row of 3 pixels × 12 bits requires rounding up to 5 bytes; 4.5 bytes cannot be treated as the allocated amount.
 
-Stride overhead is(6144−6000)×3000=432000 bytes. For a multi-plane buffer, sum each plane with its row count/stride; the readable last byte can be less than stride×height. Transfer: compute last offset of a 3×2 byte plane with row 8/pixel 2:12, requiring 13 readable bytes.
+**Reasoning and transfer.** Stride overhead is (6144 − 6000) × 3000 = 432,000 bytes. For a multi-plane buffer, sum each plane with its row count/stride; the readable last byte can be less than stride×height. Transfer: compute last offset of a 3×2 byte plane with row stride 8 / pixel stride 2: offset 12, requiring 13 readable bytes.
 
 ![Figure 15-2 Packed, Container, and Stride](../figures-en/ch15/layout.svg)
+
+*Figure 15-2 Packed, Container, and Stride.*
 
 ### 15.3.3 Simultaneously Live Objects and Peak Memory
 
 The peak is the sum of objects live at the same moment, not the sum of every allocation made over the entire program history. Input queues, workspaces, outputs, model features, and display objects may overlap; reclamation and synchronization change the peak. Reusing a buffer also requires confirming that its users have finished; it must not be released early merely to reduce the apparent memory usage.
 
-**Worked example 15-6: Eight frames and RGB.** Eight tightly packed RAW12 frames occupy 144, 000, 000 bytes=137.3291 MiB; eight 16-bit RAW frames occupy 192, 000, 000 bytes=183.1055 MiB. One 4000×3000 RGB float32 frame also occupies 144, 000, 000 bytes. If eight RAW frames and one RGB frame are live at the same time, the payload alone is at least 288 MB, plus temporary storage; reporting only the RAW buffer is insufficient.
+**Worked example 15-6: Eight frames and RGB.** Eight tightly packed RAW12 frames occupy 144,000,000 bytes=137.3291 MiB; eight 16-bit RAW frames occupy 192,000,000 bytes=183.1055 MiB. One 4000×3000 RGB float32 frame also occupies 144,000,000 bytes. If eight RAW frames and one RGB frame are live at the same time, the payload alone is at least 288 MB, plus temporary storage; reporting only the RAW buffer is insufficient.
 
-Peak depends on simultaneous ownership. Eight RAW12 payloads plus RGB float32 require144 MB+144 MB=288 MB before temporaries. Transfer: draw acquisition→owned→copied/processed→released and place each object on that lifetime timeline.
+**Reasoning and transfer.** Peak depends on simultaneous ownership. Eight RAW12 payloads plus RGB float32 require 144 MB + 144 MB = 288 MB before temporaries. Transfer: draw acquisition→owned→copied/processed→released and place each object on that lifetime timeline.
 
 ### 15.3.4 Copies and Traffic
 
@@ -109,7 +113,7 @@ A single copy reads the input and writes the output; the model’s ledger typica
 
 **Worked example 15-7: Copying at 30 fps.** Copying 18 MB of RAW12 per frame at 30 fps reads 540 MB/s and writes 540 MB/s, for total effective payload traffic of 1.08 GB/s. This excludes ISP accesses, encoding, cache, and contention, and cannot be used to infer device energy consumption. If one copy is removed, preserve evidence that the input and output are equivalent and that the lifetimes are valid.
 
-A copy reads18 MB and writes18 MB. At30 fps, each direction is540 MB/s; total 1.08 GB/s. Transfer: replace a copy with shared ownership and prove completion/release before buffer reuse.
+**Reasoning and transfer.** A copy reads 18 MB and writes 18 MB. At 30 fps, each direction is 540 MB/s; total 1.08 GB/s. Transfer: replace a copy with shared ownership and prove completion/release before buffer reuse.
 
 ## 15.4 Serial Processing and Pipelines, Throughput, and Latency
 
@@ -128,7 +132,7 @@ T and C are in ms, and R is in fps. The second and third terms require steady-st
 
 **Worked example 15-8: Three stages.** A 10/20/15 ms path takes 45 ms; the ideal bottleneck cycle is 20 ms, for a capacity limit of 50 fps; the first frame still takes 45 ms. With a 30 fps input, the output rate is only 30 fps because there are no more inputs; the capacity of 50 fps must not be reported as the measured completion rate.
 
-First-frame completion is 10+20+15=45 ms. With independent resources and sufficient buffers, later capacity is 1000/20=50 fps, while30 fps inputs produce30 fps. Transfer: make stages 1/3 share a CPU and compute25 ms per-frame demand before inspecting FIFO events.
+**Reasoning and transfer.** First-frame completion is 10+20+15=45 ms. With independent resources and sufficient buffers, later capacity is 1000/20=50 fps, while 30 fps inputs produce 30 fps. Transfer: make stages 1 and 3 share a CPU and compute 25 ms per-frame demand before inspecting FIFO events.
 
 ### 15.4.2 Arrival Rate and Queues
 
@@ -142,9 +146,11 @@ In L15, capacity is the total number of frames received but not yet completed, i
 
 **Worked example 15-10: Same-time priority.** A single stage takes 1 ms, a frame arrives every 1 ms, and capacity is 1. If the old frame completes at time 1 before the new frame arrives, no frame is dropped; if the system first determines that the new frame has arrived while the queue is full, it may incorrectly drop a frame. Event priority is a testable contract, not an irrelevant implementation detail. The simulation tests this boundary explicitly.
 
-At time1 ms process completion first, release capacity, then admit the next arrival. Reverse priority drops a frame despite a sustainable service rate. Transfer: add TTL expiration at the same instant as a result arrival and explicitly choose which event wins.
+**Reasoning and transfer.** At time 1 ms, process completion first, release capacity, then admit the next arrival. Reverse priority drops a frame despite a sustainable service rate. Transfer: add TTL expiration at the same instant as a result arrival and explicitly choose which event wins.
 
 ![Figure 15-3 Serial Processing and Ideal Pipelining](../figures-en/ch15/timing.svg)
+
+*Figure 15-3 Serial Processing and Ideal Pipelining.*
 
 ### 15.4.4 Shared Resources Require Event Scheduling
 
@@ -152,7 +158,7 @@ Stages 1 and 3 share the CPU and cannot run simultaneously; even if each stage h
 
 **Worked example 15-11: Upper bound from shared-resource demand.** Stages 1 and 3 share a CPU and take 10 and 15 ms, respectively. Each frame requires 25 ms of CPU time, and B requires 20 ms. From resource demand alone, the throughput upper bound is no more than 40 fps. Actual FIFO scheduling, startup, and drain may reduce this, or make the completion-interval metric differ for a short sequence. Inspect the events rather than continuing to cite 50 fps.
 
-Shared CPU demand 10+15=25 ms/frame bounds steady capacity at40 fps. Short-sequence completion intervals can differ because startup/drain are excluded. Transfer: retain full arrivals/completions and compare response percentiles instead of treating one observed rate as a device guarantee.
+**Reasoning and transfer.** Shared CPU demand 10+15=25 ms/frame bounds steady capacity at 40 fps. Short-sequence completion intervals can differ because startup/drain are excluded. Transfer: retain full arrivals/completions and compare response percentiles instead of treating one observed rate as a device guarantee.
 
 ## 15.5 CamX/CHI Concepts and Resource Requirements
 
@@ -204,12 +210,16 @@ Theoretical GB/s also cannot be converted directly from advertised bandwidth int
 
 The model can predict which resource will become a bottleneck; measurements are used to calibrate stages, scheduling, and sharing relationships. First compare the model with the event differences, then adjust one assumption at a time. Do not change all stages simultaneously to match the results and then claim the prediction succeeded; fitted data and independent calibration tests must also be kept separate.
 
-**Worked example 15-13: Device example—query budget on R1.** On reference device R1 (a publicly available retail phone with Snapdragon 8 Gen 3), Camera2 capability queries are performed per device [Public documentation]: after the session issues a capture request, retrieve the actual values by pairing with CaptureResult. `SENSOR_EXPOSURE_TIME` returns the actual exposure in nanoseconds, and `SENSOR_FRAME_DURATION` returns the actual frame duration. Suppose that for an R1 RAW stream, the requested frame period is 33, 333, 333 nanoseconds (30 fps), and the result returns 33, 000, 000 nanoseconds [Teaching example values]. The reciprocal, 1 ÷ 0.033 ≈ 30.3 fps, describes the nominal sensor cadence if that frame duration persists. Record both requested and returned durations, then use capture and completion timestamps, including dropped frames, to measure sustained application throughput. If the frame is tightly packed 4096×3072 RAW12, its payload is 4096×3072×12÷8=18, 874, 368 bytes=18 MiB [Teaching example values]; the live payload for an eight-frame buffer is therefore 144 MiB and can be included in this chapter’s resource budget. These values are constructed teaching examples. Actual frame duration, stride, and buffer count must be measured on T1/T2 devices using the event metrics defined in CH15 and L15.
+**Worked example 15-13: Device example—query budget on R1.** On reference device R1 (a publicly available retail phone with Snapdragon 8 Gen 3), Camera2 capability queries are performed per device [Public documentation]: after the session issues a capture request, retrieve the actual values by pairing with CaptureResult. `SENSOR_EXPOSURE_TIME` returns the actual exposure in nanoseconds, and `SENSOR_FRAME_DURATION` returns the actual frame duration. Suppose that for an R1 RAW stream, the requested frame period is 33,333,333 nanoseconds (30 fps), and the result returns 33,000,000 nanoseconds [Teaching example values]. The reciprocal, 1 ÷ 0.033 ≈ 30.3 fps, describes the nominal sensor cadence if that frame duration persists. Record both requested and returned durations, then use capture and completion timestamps, including dropped frames, to measure sustained application throughput. If the frame is tightly packed 4096×3072 RAW12, its payload is 4096×3072×12÷8=18,874,368 bytes=18 MiB [Teaching example values]; the live payload for an eight-frame buffer is therefore 144 MiB and can be included in this chapter’s resource budget. These values are constructed teaching examples. Actual frame duration, stride, and buffer count must be measured on T1/T2 devices using the event metrics defined in CH15 and L15.
 
 
 ![Figure 15-4 Finite Capacity and Shared Resources](../figures-en/ch15/queue.svg)
 
+*Figure 15-4 Finite Capacity and Shared Resources.*
+
 ![Figure 15-5 Quality, Resources, and Evidence](../figures-en/ch15/budget.svg)
+
+*Figure 15-5 Quality, Resources, and Evidence.*
 
 ## 15.7 Classroom Exercises and Homework
 

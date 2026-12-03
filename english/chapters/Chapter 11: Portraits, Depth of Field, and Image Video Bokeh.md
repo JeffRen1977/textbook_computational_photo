@@ -71,7 +71,7 @@ F and B are the foreground and background colors, and alpha represents coverage 
 
 **Worked example 11-2: Linear compositing.** F=(0.8, 0.2, 0.1), B=(0.1, 0.3, 0.9), alpha=0.25, giving I=(0.275, 0.275, 0.7). When alpha=0, the result is B; when alpha=1, it is F. This calculation can be checked channel by channel, but it does not tell us how to uniquely recover three unknowns from I. Actual estimation requires known regions, priors, additional frames, or other information.
 
-Compute red .25×.8+.75×.1=.275, green .25×.2+.75×.3=.275 and blue .25×.1+.75×.9=.7. The blend belongs to a linear domain. Transfer: construct a different valid F/B pair for the same known alpha and observation.
+**Reasoning and transfer.** Compute red .25×.8+.75×.1=.275, green .25×.2+.75×.3=.275 and blue .25×.1+.75×.9=.7. The blend belongs to a linear domain. Transfer: construct a different valid F/B pair for the same known alpha and observation.
 
 ### 11.2.3 Stereo, Monocular, and Given Depth
 
@@ -114,7 +114,7 @@ z and z_f are in m, κ is in pixel·m, so r is in pixels. The absolute value ind
 
 **Worked example 11-4: 1/2/4 m.** z_f=2 m, κ=12 pixel·m, and r_max=8 pixels. At z=1, r=6; at z=2, 0; and at z=4, 3. The same linear distance difference does not produce the same radius: 1 and 2 differ by 1 m, while 2 and 4 differ by 2 m, but under this rule they correspond to 6 and 3 pixels. The [depth–radius curve](../figures-en/ch11/depth-radius.svg) in Figure 11-2 marks the focus and the cap.
 
-Inverse-depth differences are |1−.5|=.5, zero and |.25−.5|=.25 m⁻¹. Multiplication by 12 px·m gives 6, 0, 3 px. Transfer: move focus to 4 m and check which layer changes role without claiming a calibrated optical PSF.
+**Reasoning and transfer.** Inverse-depth differences are |1−.5|=.5, zero and |.25−.5|=.25 m⁻¹. Multiplication by 12 px·m gives 6, 0, 3 px. Transfer: move focus to 4 m and check which layer changes role without claiming a calibrated optical PSF.
 
 ![Depth–radius curve](../figures-en/ch11/depth-radius.svg)
 
@@ -122,7 +122,7 @@ Inverse-depth differences are |1−.5|=.5, zero and |.25−.5|=.25 m⁻¹. Multi
 
 **Worked example 11-5: Capping.** At z=0.5 m, the uncapped value is 12×1.5=18, and the actual value is 8. Capping reduces the support and cost of strong blur, and also changes the appearance; it is not a lossless representation of the physically true radius. Keep κ, the upper limit, and image size the same when comparing methods; otherwise, differences between methods also include changes in strength.
 
-Before the cap, |2−.5|×12=18 px; applying min(8, 18) gives 8. A large-radius cap can hide depth sensitivity while changing blur appearance. Transfer: report uncapped radius and bucket support as separate quantities.
+**Reasoning and transfer.** Before the cap, |2−.5|×12=18 px; applying min(8, 18) gives 8. A large-radius cap can hide depth sensitivity while changing blur appearance. Transfer: report uncapped radius and bucket support as separate quantities.
 
 ### 11.3.3 Capping and Kernel Selection
 
@@ -152,7 +152,7 @@ A simple baseline first blurs the observed image I, then composites the original
 
 **Worked example 11-7: Foreground color leakage.** One red foreground pixel and two blue background pixels in a one-dimensional, equally weighted three-point window produce an average of (1/3, 0, 2/3) on the background side. If alpha=0 at that background location, this purple value is used in full; protecting the subject on the other side again cannot correct it. The [two-layer processing order](../figures-en/ch11/layer-order.svg) in Figure 11-3 marks where color is first mixed in.
 
-The blur mixes red into a location whose output alpha is zero, so later subject protection cannot remove the red third. Background-only support instead gives pure blue for this hard-edge example. Transfer: replace the red source alpha with a soft value and explain why its observed mixture still contaminates the estimate.
+**Reasoning and transfer.** The blur mixes red into a location whose output alpha is zero, so later subject protection cannot remove the red third. Background-only support instead gives pure blue for this hard-edge example. Transfer: replace the red source alpha with a soft value and explain why its observed mixture still contaminates the estimate.
 
 ![Two-layer processing order](../figures-en/ch11/layer-order.svg)
 
@@ -171,15 +171,19 @@ $$
 
 The kernel K is nonnegative, and its support and boundary handling are fixed. With a hard alpha, foreground samples are excluded, so the background filtering no longer directly mixes them in. With a soft alpha, I(q) is already a mixture of F and B; multiplying it by the background weight still does not yield pure B. This equation is a teaching estimate for mask processing, not a complete matting decomposition or an optical rendering for arbitrary continuous depth.
 
-L11 then uses the given alpha to composite the observed image and the estimated background. The hard foreground interior is protected, but residuals may remain at soft boundaries. If the denominator is empty, fall back to the observed value and record the empty support count. **Worked example 11-8: No background evidence.** In a 7×7 window completely covered by the subject, all background weights are zero; Equation (11-3) has no background estimate. Adding ε to the denominator and outputting zero amounts to inventing a black background, not recovering missing information.
+L11 then uses the given alpha to composite the observed image and the estimated background. The hard foreground interior is protected, but residuals may remain at soft boundaries. If the denominator is empty, fall back to the observed value and record the empty support count.
 
-Background weights sum to zero; the numerator also vanishes. A black output from zero divided by epsilon invents a color. Transfer: preserve an unavailable-support flag even if final foreground alpha one makes the displayed output sharp and complete.
+**Worked example 11-8: No background evidence.** In a 7×7 window completely covered by the subject, all background weights are zero; Equation (11-3) has no background estimate. Adding ε to the denominator and outputting zero amounts to inventing a black background, not recovering missing information.
+
+**Reasoning and transfer.** Background weights sum to zero; the numerator also vanishes. A black output from zero divided by epsilon invents a color. Transfer: preserve an unavailable-support flag even if final foreground alpha one makes the displayed output sharp and complete.
 
 ### 11.4.3 Hidden Background and the Complete-Layer Upper Bound
 
 The background behind an object may be entirely absent from a single observed image. Local extrapolation, inpainting, or a generative model can provide a candidate, but its content comes from assumptions or learned priors and cannot automatically be called recovered observation. If a complete background layer is provided by a synthetic generator, it can serve as an ideal reference or an explicit oracle; it contains more information than the basic input.
 
-The [hidden region and reference](../figures-en/ch11/hidden-background.svg) in Figure 11-4 distinguishes the visible background, occluded region, and complete layer. **Worked example 11-9: Same observation, different hidden content.** Two scenes are identical outside the visible outline of a person, but behind the person one has a red wall and the other a blue wall. The observed images can be identical, yet the ideal result differs when background blur crosses the boundary. A single observed image is insufficient to guarantee which complete layer to choose, and an accurate mask cannot supply this missing information.
+The [hidden region and reference](../figures-en/ch11/hidden-background.svg) in Figure 11-4 distinguishes the visible background, occluded region, and complete layer.
+
+**Worked example 11-9: Same observation, different hidden content.** Two scenes are identical outside the visible outline of a person, but behind the person one has a red wall and the other a blue wall. The observed images can be identical, yet the ideal result differs when background blur crosses the boundary. A single observed image is insufficient to guarantee which complete layer to choose, and an accurate mask cannot supply this missing information.
 
 ![Hidden region and reference](../figures-en/ch11/hidden-background.svg)
 
@@ -236,7 +240,7 @@ Figure 11-5, [Stationary and Moving Timelines](../figures-en/ch11/temporal-bound
 
 **Worked example 11-11: Moving-centroid lag.** For an identical alpha shape shifting one pixel to the right in each frame, with β=0.5 and a correct initial state, the centroid errors are 0, −0.5, −0.75, and −0.875 in sequence, gradually approaching −1 pixel. There is no waiting for future frames, but there is a following lag of nearly one pixel. Recording only computation time would miss this quality cost.
 
-With beta .5, output centroid follows half the current step plus half the previous centroid. Error recurrence is e_k=.5(e_(k−1)−1), yielding 0, −.5, −.75, −.875. Transfer: compare current-edge error with static jitter rather than rewarding a frozen moving mask.
+**Reasoning and transfer.** With β = 0.5, the output centroid follows half the current step plus half the previous centroid. The error recurrence is e_k = 0.5(e_(k−1) − 1), yielding 0, −0.5, −0.75, −0.875. Transfer: compare current-edge error with static jitter rather than rewarding a frozen moving mask.
 
 **Classroom exercise E05:** Given label sequences for stationary jitter and motion, choose evaluation methods for temporal variation, current-contour error, lag, and local color. Retain all frames, including the initial state; do not delete frames with missing labels and thereby alter the sequence. If smoothing uses future labels, separately state the required look-ahead and waiting time; it cannot still be called “causal.”
 
@@ -256,7 +260,7 @@ Define the evaluation band in advance using the reference contour. L11 takes a t
 
 **Worked example 11-12: A small boundary proportion can still matter.** Only 5% of an image lies in the critical hair-strand band. A method keeps the error inside the subject at zero, but the band’s MAE reaches 0.1. The overall average may be only 0.005, yet local color intrusion remains conspicuous. If the task specifies a boundary limit of 0.02, the method fails. This example highlights that evaluation should match the task, rather than depend only on the area of the whole image.
 
-An area-weighted whole-image error can be .05×.1=.005 while the boundary exceeds its .02 task limit fivefold. Transfer: retain a reference-defined band so a candidate cannot improve by excluding the hair it missed.
+**Reasoning and transfer.** An area-weighted whole-image error can be .05×.1=.005 while the boundary exceeds its .02 task limit fivefold. Transfer: retain a reference-defined band so a candidate cannot improve by excluding the hair it missed.
 
 ### 11.6.2 Synthetic References and Real-Capture Observations
 

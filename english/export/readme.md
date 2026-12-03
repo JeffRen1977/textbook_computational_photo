@@ -1,21 +1,35 @@
-# Combined Microsoft Word and PDF export
+# Combined Microsoft Word and PDF Export
 
-Run from the English repository root:
+Run from the repository root (or any working directory):
 
 ```sh
-python book/exports/export.py
-python book/exports/export.py --check
-python book/exports/inspect_export.py
+python3 english/export/generate_figures.py
+python3 english/export/export.py
+python3 english/export/export.py --check
+python3 english/export/inspect_export.py
 ```
 
-The exporter reads the 18 canonical Markdown files in `book/chapters-en` and Appendix A directly from `book/projects`: the project overview, P01–P04 briefs, and evidence template. The [complete Markdown contents](../CONTENTS.md) links to these sources. It produces only `mobile-computational-photography.docx`, its LibreOffice-rendered `mobile-computational-photography.pdf`, and `manifest.json`. It creates no chapter-level DOCX files. `reference.docx` supplies editable shared styles, letter page dimensions, fonts, margins, headers and page numbering; it is created automatically if absent and retained on subsequent runs. Customize this template and rerun to change book formatting. Use `--template PATH`, `--output DIRECTORY`, `--libreoffice PATH`, or `--uno-python PATH` for another environment. The script works from any current directory.
+## What It Builds
 
-The DOCX includes a title page, a live two-level contents table with updated page numbers/hyperlinks, 18 ordered chapters, chapter page breaks, headings, styled tables with repeated headers, code with exact indentation, rendered Mermaid diagrams and embedded figures/equations with descriptions. Included chapter links use bookmarks; external references remain hyperlinks; references to separately distributed code/answers/data are labeled accordingly. Complete instructor programs are excluded. Equations retain the manuscript's rendered image representation; they are not editable Office Math objects.
+The exporter reads the 18 ordered English chapters in `english/chapters/` (`Chapter 01` through `Chapter 18`) and the four integrated project briefs in `english/projects/` (`P01` through `P04`, exported as **Appendix A: Integrated Project Briefs**). It produces:
 
-LibreOffice runs with a fresh temporary profile over local UNO IPC, updates the contents/fields and produces both the final DOCX and PDF. It requires local IPC permission; the restricted agent sandbox required an approved execution outside that sandbox. Normal local execution needs no network, Microsoft Word installation or existing merged DOCX. The PDF is rendered from the same Writer document saved as the combined DOCX. Different Word/LibreOffice versions or font installations can change pagination; a Microsoft Word application inspection was not performed.
+- `mobile-computational-photography.docx`: A styled Microsoft Word document with a title page, a live two-level Table of Contents field (`w:updateFields=true`), chapter page breaks, navy styled headings, shaded tables with repeating header rows, shaded monospace code blocks with exact indentation, independently restarted ordered lists, all 20 rendered Mermaid diagrams, all 50 chapter figures, and all display/inline equations.
+- `mobile-computational-photography.pdf`: A publication-grade PDF compiled via Pandoc and XeLaTeX (`Georgia` serif body, `Helvetica Neue` headings, `Menlo` monospace code) with real native AMS LaTeX math, a clickable two-level Table of Contents with exact page numbers, running headers, and all rendered figures and diagrams.
+- `manifest.json`: Checksums, tool versions, asset counts, and automated verification results.
+- `reference.docx`: Editable Word style template (auto-created if absent and retained on subsequent runs).
 
-Dependencies: Python 3.12, python-docx, Markdown, BeautifulSoup4, Pillow, Matplotlib, CairoSVG (for uncached SVGs), LibreOffice Writer with Python UNO bindings, Poppler `pdfinfo`/`pdftotext`, and Fontconfig `fc-match`. Install these in a coherent environment. Matching, checksum-verified SVG raster assets from the existing manuscript build are reused when available; changed/new SVGs are rendered afresh. This host has a mixed system/user CFFI installation, so uncached SVG conversion may require the coherent package selection documented in `book/publication/manuscript/README.md`. The manifest records actual package/converter versions and font paths.
+## Helper Scripts
 
-The script checks all 18 chapter identities/order, all 234 worked examples, embedded image counts/descriptions, tables, exact code text/indentation, native contents fields/rendered page numbers, student/instructor separation, PDF structure and text bounds. It saves final artifacts only after these checks succeed. `--check` also verifies current source/template/script and output hashes. Office conversion is not claimed to produce byte-identical ZIP/PDF files across runs.
+- `generate_figures.py`: Deterministically generates all 50 schematic, architectural, and data-plot figures referenced by Chapters 08–18 under `english/figures-en/` (SVG + 240-DPI PNG) and `english/models/l14-raw/learning-curve.png`.
+- `render_diagrams.py`: Renders all 20 Mermaid `flowchart` diagrams from Chapters 01–10 to high-DPI PNG images.
+- `inspect_export.py`: Renders a representative contact sheet (`inspection/contact.png`), five high-resolution detail proofs (`contents.png`, `diagram.png`, `equation.png`, `training_figure.png`, `java_code.png`), and `inspection/report.json`.
 
-The current local export manifest records a 339-page PDF including Appendix A, 530 embedded images/equations, 75 tables, 115 preserved code lines and 32 independently restarted ordered lists. `inspection/report.json` and the contact/detail images record sampled render inspection. Independent editorial review, Microsoft Word application inspection, physical proof and publication acceptance remain separate.
+## Dependencies
+
+- Python 3 with `python-docx`, `Pillow`, `matplotlib`, and `lxml`
+- `pandoc` and `xelatex` (TeX Live)
+- Poppler utilities (`pdfinfo`, `pdftotext`, `pdftoppm`)
+
+## Automated Checks
+
+`export.py` verifies both outputs before saving: DOCX archive integrity, all 18 ordered chapters and Appendix A sections, all 234 worked examples, exact code-block line/indentation preservation, embedded image counts and descriptions, table counts, ordered-list restarts, live TOC field, unresolved bookmark detection, PDF page count, populated TOC page numbers, and zero PDF text-bounds violations.

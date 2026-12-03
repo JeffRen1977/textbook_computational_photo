@@ -20,7 +20,7 @@ A language model can help describe scenes, suggest exposure or editing changes, 
 
 **Worked example 18-1: Verifying a suggestion.** “Increase exposure by one stop” must become an action with a checkable range. Record the actual result and a comparison in the same scene. If automatic control did not accept the request, the final brightness change cannot be attributed to the suggestion. CH05/CH16 provide the chain from requests and actual values to saturation and motion evaluation.
 
-One stop means doubling the exposure factor, subject to motion/clipping and supported controls. If the actual returned setting stays unchanged, the intended intervention did not occur. Transfer: distinguish tool acceptance, actual setting and observed image change in three artifacts.
+**Reasoning and transfer.** One stop means doubling the exposure factor, subject to motion/clipping and supported controls. If the actual returned setting stays unchanged, the intended intervention did not occur. Transfer: distinguish tool acceptance, actual setting and observed image change in three artifacts.
 
 ### 18.1.2 Suggestions, tools, and results
 
@@ -42,6 +42,8 @@ InstructPix2Pix is primary reading on instruction-based editing, illustrating ho
 
 ![Figure 18-1: Large-model tasks and verification](../figures-en/ch18/model-tasks.svg)
 
+*Figure 18-1: Large-model tasks and verification.*
+
 ## 18.2 Low-Light, HDR, and Temporal Requirements in Automotive Vision
 
 ### 18.2.1 From imaging to downstream tasks
@@ -50,7 +52,7 @@ Automotive images may contain tunnel exits, moving objects in darkness, reflecti
 
 **Worked example 18-4: Different evaluation levels.** A candidate improves PSNR by 1 dB, but recall for a particular target drops from 0.9 to 0.8. If the task emphasizes that target, an image-quality score cannot offset the task failure. Fix the inputs and annotations, then report image quality and downstream results separately. Without annotations, do not invent detection ground truth.
 
-Recall falls by.1 absolute, or about 11.1% relative to .9, despite higher PSNR. Neither number alone establishes a road-system outcome. Transfer: freeze task thresholds/annotations and keep failure at its evaluation level.
+**Reasoning and transfer.** Recall falls by 0.1 absolute, or about 11.1% relative to 0.9, despite higher PSNR. Neither number alone establishes a road-system outcome. Transfer: freeze task thresholds/annotations and keep failure at its evaluation level.
 
 ### 18.2.2 Motion and dynamic range
 
@@ -70,6 +72,8 @@ Write the scene, imaging target, downstream task, and timing budget into a probl
 
 ![Figure 18-2: Imaging and downstream evidence](../figures-en/ch18/driving.svg)
 
+*Figure 18-2: Imaging and downstream evidence.*
+
 ## 18.3 Multiple Cameras, Synchronization, Latency, and Energy in AR
 
 ### 18.3.1 Geometry and time
@@ -78,7 +82,7 @@ AR combines observations, pose, geometry, and display in an interactive task. Ac
 
 **Worked example 18-6: Misalignment from desynchronization.** If the start times of the left and right camera exposures differ by 5 ms and a teaching target moves through the image at 200 pixel/s, the nominal displacement difference is 1 pixel. This example illustrates only a fixed image-velocity model; real 3D projection, exposure integration, and rolling shutter require additional accounting. Small static reprojection error does not establish motion synchronization.
 
-Convert5 ms to .005s; 200px/s×.005s=1px. This displacement can matter even with accurate static calibration. Transfer: add a row-time offset and separate timing from optical geometry and exposure integration.
+**Reasoning and transfer.** Convert 5 ms to 0.005 s; 200 px/s × 0.005 s = 1 px. This displacement can matter even with accurate static calibration. Transfer: add a row-time offset and separate timing from optical geometry and exposure integration.
 
 ### 18.3.2 Timing budgets
 
@@ -86,7 +90,7 @@ Capture, processing, pose/geometry, and display all have events. Motion-to-photo
 
 **Worked example 18-7: 35 ms and the frame period.** Serial stages of 16 + 6 + 8 + 5 ms total 35 ms. The period at 30 fps is 33.333 ms, so the budget is exceeded by approximately 1.667 ms. This shows that the stated budget is unmet; it does not establish a measured 35 ms latency on an AR device. Frame rate, responsiveness, and future-frame dependence are also distinct quantities.
 
-The serial sum is35 ms; frame period 1000/30=33.333 ms, exceedance 1.667 ms. Transfer: allocate shared/independent resources and simulate overlap before interpreting that serial budget as throughput.
+**Reasoning and transfer.** The serial sum is 35 ms; frame period 1000/30=33.333 ms, exceedance 1.667 ms. Transfer: allocate shared/independent resources and simulate overlap before interpreting that serial budget as throughput.
 
 ### 18.3.3 Sustained resource use
 
@@ -100,6 +104,8 @@ Azuma's original AR survey provides research context for registration and real-t
 
 ![Figure 18-3: AR timing and budgets](../figures-en/ch18/ar-budget.svg)
 
+*Figure 18-3: AR timing and budgets.*
+
 ## 18.4 Reading Papers, Reproduction, and Source Verification
 
 ### 18.4.1 Start with the original problem
@@ -108,7 +114,7 @@ Extract the task, key assumptions, input/target domains, model, and experimental
 
 **Worked example 18-8: Reproduction differences.** The original paper uses linear RAW, scene-based grouping, and a fixed high-resolution reference; the actual implementation uses JPEG, random frame-level splits, and a target from another camera. Even if both metrics are called PSNR, the task has changed. Build a difference card first, then decide what an approximate reproduction can support. A lower score is not always an implementation error.
 
-RAW/JPEG differ in signal processing; frame split leaks original scenes; another-camera target adds registration/color changes. Three protocol differences cannot be explained solely by a new network. Transfer: construct a one-factor reproduction-difference experiment.
+**Reasoning and transfer.** RAW/JPEG differ in signal processing; frame split leaks original scenes; another-camera target adds registration/color changes. Three protocol differences cannot be explained solely by a new network. Transfer: construct a one-factor reproduction-difference experiment.
 
 ### 18.4.2 Baselines and single-factor changes
 
@@ -129,6 +135,8 @@ A minimal package includes the problem, protocol, sources, input/weight checksum
 L18 runs a fixed repository script rather than arbitrary commands in a manifest. The manifest records work; it does not authorize automation. Rerun known baselines and difficult cases, compare configurations and values, then audit conclusions. Successful reproduction and success at the algorithm's task are different results.
 
 ![Figure 18-4: The paper, actual reproduction, and changes](../figures-en/ch18/research.svg)
+
+*Figure 18-4: The paper, actual reproduction, and changes.*
 
 ## 18.5 Project Selection, Milestones, and Team Responsibilities
 
@@ -164,7 +172,7 @@ Organize the defense around the problem, protocol, baseline, single-factor chang
 
 **Worked example 18-11: A mean hiding failure.** Baseline errors for three scenes are [0.04, 0.02, 0.01], and candidate errors are [0.02, 0.03, 0.01]. The differences are [−0.02, 0.01, 0], averaging −0.003333. The mean improves, but if the criterion requires non-increasing error in every scene, the second scene fails. Do not hide it by changing averaging weights, or claim population-wide significance from three scenes.
 
-Paired differences are−.02, +.01, 0, mean−1/300. Scene 2 violates a per-scene nonincrease criterion. Transfer: select the independent unit first and retain both mean and every-scene decisions.
+**Reasoning and transfer.** Paired differences are −0.02, +0.01, 0, with mean −1/300. Scene 2 violates a per-scene nonincrease criterion. Transfer: select the independent unit first and retain both mean and every-scene decisions.
 
 <!-- equation-source
 $$
@@ -193,9 +201,11 @@ The final package includes a problem card, source card, authoritative manifest, 
 
 ![Figure 18-5: Per-scene and audit results](../figures-en/ch18/evidence.svg)
 
+*Figure 18-5: Per-scene and audit results.*
+
 **Worked example 18-13: Device example—freezing a reproducible experiment card on R1.** On reference device R1 (a publicly sold Snapdragon 8 Gen 3 phone), public Camera2 semantics support decomposing end-to-end timing into verifiable events [Public documentation]: read the start of first-row exposure from `SENSOR_TIMESTAMP` and verify its timebase, obtain exposure time and sensor readout interval from `SENSOR_EXPOSURE_TIME` (nanoseconds) and `SENSOR_FRAME_DURATION`, and associate requests with CaptureResult results. This decomposition is supported, but actual durations must be measured on the device with the CH16/CH17 and L18 tools; this book cites no measured durations. The teaching experiment card freezes three design elements [Teaching example values]: baseline = default request, variable = change one control only, ablation = rerun under the same protocol and report separately. Calculate sample size using scenes rather than frames as independent units. For four scenes with baseline-minus-candidate differences [−8, −6, −10, 0] ms (negative values mean the candidate is slower), the mean is $`(-8-6-10+0)/4=-6`$ ms. For a separate uncertainty illustration, assume a per-scene standard deviation of 5 ms; this is a teaching assumption, not the sample standard deviation calculated from the four differences above. With that assumption, the standard error of the mean is approximately $`5/\sqrt{4}=2.5`$ ms. The illustrative band −6±5 ms is the mean plus or minus two assumed standard errors; it is not a justified 95% confidence interval estimated from four scenes. Such an interval requires an explicit sampling model and treatment of the estimated variance. These selected teaching scenes do not establish population-wide performance. Treating 40 consecutive frames as 40 independent scene samples would understate uncertainty through pseudoreplication (18.6.1). Classroom question: which timing terms can still change during an ablation rerun, and which must be frozen?
 
-Baseline-minus-candidate mean is−6 ms, so this sign convention means the candidate is slower. Assumed standard deviation5 ms gives SE2.5 ms; it is separate from the actual sample SD≈4.3205 ms of the four values. Transfer: change from this illustrative two-assumed-SE band to a declared estimated-variance sampling model before claiming confidence coverage.
+**Reasoning and transfer.** Baseline-minus-candidate mean is −6 ms, so this sign convention means the candidate is slower. Assumed standard deviation 5 ms gives SE = 2.5 ms; it is separate from the actual sample SD≈4.3205 ms of the four values. Transfer: change from this illustrative two-assumed-SE band to a declared estimated-variance sampling model before claiming confidence coverage.
 
 ## 18.7 Classroom Exercises and Homework
 
@@ -228,7 +238,7 @@ Implement [the claim/artifact student audit](../student/research_audit.py). Vali
 
 Core L18 reruns the declared original L13 package and keeps its failed retrospective texture threshold. T18-A extends this to [completed P02](../projects/p02/REPORT.md) or [completed P03](../projects/p03/REPORT.md), using the specific repository module; T18-B investigates a retained failure; T18-C builds the implemented/local/independent/pending claim register and individual defense. Complete programs are distributed via instructor notes. Remove a checksum/artifact from a copy and prove that the audit rejects it rather than approving the same incomplete records on both sides.
 
-P02 uses development 1005 to freeze tau.06 and held-out 1105/1205 generated scene groups. It retains single/direct/aligned/reject-all/intervention trials; local motion trades accepted support against current-object fidelity. Input hashes/numerical rows are comparable across reruns; three unwarmed process-call timings vary and are not end-to-end device evidence.
+P02 uses development 1005 to freeze τ = 0.06 and held-out 1105/1205 generated scene groups. It retains single, direct, aligned, reject-all, and intervention trials; local motion trades accepted support against current-object fidelity. Input hashes/numerical rows are comparable across reruns; three unwarmed process-call timings vary and are not end-to-end device evidence.
 
 P03 uses padded generated scalar byte planes, bounded timestamp association and frozen T15/T17 quantized CPU inference. It retains injected inference failure 302, missing-result timeout 303, reset/recovery, and every buffer close_count1. It compares float and quantized inference on the same copied bytes, not physical YUV. Camera2 APK build and native CPU verification are separate completed artifacts; live capture/accelerators remain pending.
 

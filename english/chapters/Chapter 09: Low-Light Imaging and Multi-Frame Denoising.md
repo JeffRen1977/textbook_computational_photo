@@ -70,7 +70,7 @@ Spatial averaging assumes that neighbors provide useful information for the curr
 
 **Worked example 9-2: Texture is averaged.** For the one-dimensional ideal texture [0.2, 0.8, 0.2], the output at the center, averaged over the three samples, is 0.4, differing from the original center value 0.8 by −0.4, which produces a squared error of 0.16 even in the absence of any noise. In contrast, the equal-weight output for the ideal flat region [0.4, 0.4, 0.4] remains 0.4. The filter behaves differently on these two types of structure; the theoretical noise benefit in a flat patch cannot automatically be generalized to all content.
 
-The center estimate (0.2+0.8+0.2)/3 = 0.4 has error −0.4 and squared bias 0.16. Noise-free error locates the structural loss before random effects are added. Transfer: compare a fixed quadratic prior with the same flat and edge values.
+**Reasoning and transfer.** The center estimate (0.2+0.8+0.2)/3 = 0.4 has error −0.4 and squared bias 0.16. Noise-free error locates the structural loss before random effects are added. Transfer: compare a fixed quadratic prior with the same flat and edge values.
 
 ### Regularized single-frame estimation
 
@@ -130,7 +130,7 @@ The variance of the sum is Nσ², then divided by N². Independence is a stricte
 
 **Worked example 9-4: 1/4/9 frames.** When σ=0.06, the variances are 0.0036/0.0009/0.0004, and the standard deviations are 0.06/0.03/0.02. Reducing the standard deviation by a factor of three requires nine independent samples of the same signal, not just any nine photographs. The curves in Figure 9-2 are shown in [Frame Count and Variance](../figures-en/ch09/variance-frames.svg), with fixed bias and correlation terms represented by separate lines.
 
-Variance of a sum of N independent errors is N×0.0036; division by N² gives 0.0036/N. Square roots yield the stated standard deviations. Transfer: when only three of nine frames are retained, which N belongs in the ideal fixed-weight formula?
+**Reasoning and transfer.** Variance of a sum of N independent errors is N×0.0036; division by N² gives 0.0036/N. Square roots yield the stated standard deviations. Transfer: when only three of nine frames are retained, which N belongs in the ideal fixed-weight formula?
 
 ![Frame Count and Variance](../figures-en/ch09/variance-frames.svg)
 
@@ -149,7 +149,7 @@ $$
 
 **Worked example 9-5: Bias floor.** When b=0.02, the independent noise σ=0.06, and N=9, MSE=0.0004+0.0004=0.0008. Increasing the frame count further can only reduce the random term; if b remains unchanged, the limit is still 0.0004. The fact that noise in one particular sample happens to cancel the bias does not change the repeated expectation. This explains the phenomenon of a stable color cast in dark regions even as grain decreases more accurately than the vague claim that “denoising is insufficient.”
 
-The squared fixed offset is 0.02²=0.0004, added to 0.0036/9=0.0004. The limit as N increases is the offset term, not zero. Transfer: distinguish bias fixed in sensor coordinates from bias aligned to scene coordinates.
+**Reasoning and transfer.** The squared fixed offset is 0.02²=0.0004, added to 0.0036/9=0.0004. The limit as N increases is the offset term, not zero. Transfer: distinguish bias fixed in sensor coordinates from bias aligned to scene coordinates.
 
 For equal variance and a pairwise correlation coefficient of ρ_n between any two frames:
 
@@ -160,9 +160,11 @@ $$
 -->
 <img src="../figures/equations/ch09-9-4.png" width="326" height="59" alt="Equation (9-4): \mathrm{Var}(\overline x)=\frac{\sigma^2}{N}\left[1+(N-1)\rho_n\right].">
 
-An equicorrelation covariance matrix requires −1/(N−1)≤ρ_n≤1 (N>1). This chapter uses ρ_n to avoid confusion with the notation for color reflectance. **Worked example 9-6: Positive correlation.** When N=9 and ρ_n=0.25, the variance is 0.0012 and the standard deviation is approximately 0.034641; this is higher than 0.02 for nine independent frames. Without measuring correlation, one should not first attribute every deviation in real photographs to an error in the formula.
+An equicorrelation covariance matrix requires −1/(N−1)≤ρ_n≤1 (N>1). This chapter uses ρ_n to avoid confusion with the notation for color reflectance.
 
-Nine diagonal covariance terms contribute 9σ² and 72 cross terms contribute 72×0.25σ²; dividing by 81 gives σ²/3=0.0012. Transfer: check the covariance matrix is valid before using a negative correlation.
+**Worked example 9-6: Positive correlation.** When N=9 and ρ_n=0.25, the variance is 0.0012 and the standard deviation is approximately 0.034641; this is higher than 0.02 for nine independent frames. Without measuring correlation, one should not first attribute every deviation in real photographs to an error in the formula.
+
+**Reasoning and transfer.** Nine diagonal covariance terms contribute 9σ² and 72 cross terms contribute 72×0.25σ²; dividing by 81 gives σ²/3=0.0012. Transfer: check the covariance matrix is valid before using a negative correlation.
 
 ### 9.3.4 Checking Assumptions and Sample Units
 
@@ -188,7 +190,7 @@ Multi-frame output first selects the time of frame 0; the target is the scene at
 
 **Worked example 9-7: Structural Error from Misalignment.** Two noise-free steps are [0, 0, 1, 1] and [0, 0, 0, 1]; their direct average is [0, 0, 0.5, 1]. Relative to the first reference, the MSE is 0.0625. The error remains nonzero even with zero noise, showing that the problem arises from correspondence. After independent noise is added, increasing the frame count can reduce the random term while retaining or increasing structural bias; the overall change depends on both.
 
-The average differs from the target only at the third point by −0.5, giving 0.25/4=0.0625. No noise reduction can erase this deterministic correspondence error. Transfer: freeze oracle geometry, then compare estimated alignment without changing noise.
+**Reasoning and transfer.** The average differs from the target only at the third point by −0.5, giving 0.25/4=0.0625. No noise reduction can erase this deterministic correspondence error. Transfer: freeze oracle geometry, then compare estimated alignment without changing noise.
 
 ### 9.4.2 Checking Known Displacements
 
@@ -234,7 +236,7 @@ Binary rejection is a simple form of robust weighting. Continuous weights can gr
 
 **Worked example 9-9: The number retained determines the local benefit.** With nine nominal frames, nine frames are retained at one static location, while only the reference frame is retained at another, moving location; the latter cannot still be called “nine-frame independent denoising.” If the retention rule depends on noise, even the former case needs to be rechecked for bias. Recording only N=9 without saving local counts conceals the evidence the algorithm actually uses.
 
-Nominal nine-frame input can yield count one locally. With fixed independent equal weights the variance then remains σ²; residual-based selection additionally changes its distribution. Transfer: report accepted count and fixed-weight Neff separately.
+**Reasoning and transfer.** Nominal nine-frame input can yield count one locally. With fixed independent equal weights the variance then remains σ²; residual-based selection additionally changes its distribution. Transfer: report accepted count and fixed-weight Neff separately.
 
 For fixed nonnegative weights w, effective independent sample count is Neff=(Σw)²/Σw². Weights [1, 1, 0.5] give Neff=2.5²/2.25=25/9≈2.78; the integer accepted count is three, but equal-variance noise reduction is σ²/Neff. This formula assumes weights fixed independently of the noise. Reference-residual rejection makes weights observation-dependent and correlated; record the effective count as a descriptor and verify bias/variance through repetitions rather than treating it as a guaranteed variance formula.
 
@@ -291,9 +293,9 @@ Fix the overall, shadow, texture, motion-band, and highlight regions. Compute MS
 
 ### 9.6.3 Buffering, Capture Span, and Processing
 
-**Worked example 9-12: 640×480 RGB float32.** One frame is 640×480×3×4=3, 686, 400 bytes, or 3.515625 MiB; four frames are 14, 745, 600 bytes, or 14.0625 MiB; nine frames are 33, 177, 600 bytes, or 31.640625 MiB. A MiB is 2²⁰ bytes. In addition to input storage, space is needed for transforms, masks, accumulators, outputs, and temporary images; actual Python object memory is counted separately.
+**Worked example 9-12: 640×480 RGB float32.** One frame is 640×480×3×4=3,686,400 bytes, or 3.515625 MiB; four frames are 14,745,600 bytes, or 14.0625 MiB; nine frames are 33,177,600 bytes, or 31.640625 MiB. A MiB is 2²⁰ bytes. In addition to input storage, space is needed for transforms, masks, accumulators, outputs, and temporary images; actual Python object memory is counted separately.
 
-Multiply the frame payload by N: 3.515625 MiB gives 14.0625 for four and 31.640625 for nine. A 16 MiB input-only limit permits one/four. Transfer: if streaming is implemented, recompute reference, accumulator, alignment and output peaks rather than deleting the capture-span cost.
+**Reasoning and transfer.** Multiply the frame payload by N: 3.515625 MiB gives 14.0625 for four and 31.640625 for nine. A 16 MiB input-only limit permits one/four. Transfer: if streaming is implemented, recompute reference, accumulator, alignment and output peaks rather than deleting the capture-span cost.
 
 Streaming averaging can reduce the number of inputs held simultaneously, but alignment may require the reference or neighboring frames, and motion rules require state, so resources do not automatically shrink to a single frame. If the frame interval is 10 ms, the span between the first and ninth frame centers is 80 ms; this does not include the entire time from the first frame’s exposure start to display of the output. In L09, record the capture span and processing time separately; Chapter 15 later covers the complete pipeline, queues, and peak memory.
 
