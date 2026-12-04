@@ -1,0 +1,5 @@
+label,nr_mode,edge_mode,flat_std_luma,max_edge_grad,overshoot_dn,undershoot_dn,texture_std_luma,jpeg_kib
+3B_nr_off_edge_off,0,0,1.63,22.07,0.47,3.78,20.0,4683.2
+3B_nr_hq_edge_off,2,0,2.093,31.04,0.54,2.11,34.67,4220.2
+3B_nr_off_edge_hq,0,2,6.752,44.87,3.5,3.25,41.29,6683.4
+3B_nr_hq_edge_hq,2,2,4.56,49.01,3.15,3.03,41.31,6138.6

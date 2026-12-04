@@ -23,7 +23,12 @@ CHAPTER_MODULES: dict[str, list[str]] = {
         "chapter_02/analyze_ch02.py",
         "chapter_02/run_lab_l02.py",
     ],
-    "ch03": ["chapter_03/isp.py"],
+    "ch03": [
+        "chapter_03/isp.py",
+        "chapter_03/capture_ch03.py",
+        "chapter_03/analyze_ch03.py",
+        "chapter_03/run_lab_l03.py",
+    ],
     "ch04": ["chapter_04/control.py"],
     "ch05": ["chapter_04/control.py"],
     "ch06": ["chapter_06/color.py"],

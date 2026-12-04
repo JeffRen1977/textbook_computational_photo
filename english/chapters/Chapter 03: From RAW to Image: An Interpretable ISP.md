@@ -142,16 +142,9 @@ If the gain comes from inaccurate calibration, it will also introduce spatial or
 
 Demosaicing constructs complete RGB at every location: it retains the observed color and estimates the other two colors. This task is distinct from the remosaic in CH02: the latter rearranges the array layout, while the former fills in the color components at every location. The bilinear method independently estimates missing colors from nearby samples of the same color; see [3] for an introduction to and rules from the original paper.
 
-```text
-RGGB; rows and columns are indexed starting at 1:
-         column 1 column 2 column 3 column 4
-row 1       R   G   R   G
-row 2       G   B   G   B
-row 3       R   G   R   G
-row 4       G   B   G   B
-```
+![Figure 3-2 RGGB position layout and bilinear demosaicing stencils](../figures-en/ch03/ch03_rggb_layout.png)
 
-*Figure 3-2 RGGB position layout. The L03 program uses zero-based indices internally; the origin remains at the upper left.*
+*Figure 3-2 RGGB position layout (left) and bilinear demosaicing neighbor stencils (right). The L03 program uses zero-based indices internally; the origin remains at the upper left.*
 
 ### 3.3.2 Bilinear Rules for the Three Position Types
 
@@ -432,6 +425,39 @@ Building on CH01, Qualcomm practice first establishes an offline reference, then
 
 **Worked example 3-13: Device example—manually calculate one normalization step from RAW code values.** In an illustrative Camera2 RAW scenario, each RAW image must be associated with its capture result, which contains frame-level keys such as `SENSOR_EXPOSURE_TIME` and `SENSOR_SENSITIVITY` [Public documentation]; however, intermediate values for the ISP's internal stages between RAW code values and the final JPEG are not exposed through result metadata [Public documentation]. Therefore, following the data domain of 3.1, we can only manually calculate the same step externally for a known code value. Take a red sample with raw code value 1000 DN, black level 64 DN, and white level 4095 DN [Teaching example values]; subtracting black and normalizing gives (1000−64)/4031 ≈ 0.232200. Measurement boundary: 64 and 4095 are teaching settings; the actual black and white levels must be obtained from the applicable camera characteristics and available per-frame metadata, while the sample representation must be checked against the RAW format and layout. ISP internal values can only be checked on the target device using the device procedures in Chapters 15–17 and their labs. Classroom question: Why can't this 0.232200 be inferred from R1's final JPEG alone?
 
+### 3.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
+
+To test both our interpretable minimal teaching ISP (`english/companion/chapter_03/isp.py`) and real on-device ISP module toggles, we captured a 7-frame multi-stream dataset (`4096×3072` 10-bit `BGGR` `RAW_SENSOR` + `DNG` + `3840×2160` `JPEG` + `1280×720` `YUV_420_888`) on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) aimed at the stationary printed test target. The Camera2 capture ledger recorded locked white-balance gains `COLOR_CORRECTION_GAINS = (1.458, 1.000, 1.532)` and a row-normalized 3×3 `COLOR_CORRECTION_TRANSFORM` matrix whose rows sum to `1.000`, `1.000`, and `0.992` (with off-diagonal terms reaching `−1.281` and `−1.508`). All capture and analysis scripts live in [`english/companion/chapter_03/`](../companion/chapter_03/capture_ch03.py), and the complete multi-stream archive is backed up on Google Drive (`ch03_p26`).
+
+| Test Group / Condition | First Difference Stage / Hardware Modes | Key Stage / Image Metric | Empirical Finding on Real `p26` |
+|---|---|---|---|
+| Teaching ISP — `wrong_black_128` | Stage 1 (`normalized_mosaic`) | Norm. MAE = 0.0644 → Display MAE = 0.1847 | Dark squares crush to black; white paper shifts yellow-green |
+| Teaching ISP — `wrong_phase_RGGB` | Stage 2 (`camera_rgb`) | Stage 1 = 0.0; Cam. MAE = 0.0105 → Display = 0.0583 | R/B swap turns neutral chart cyan-blue |
+| Teaching ISP — `skip_wb_ccm` | Stage 3 (`balanced_rgb`) | Stages 1–2 = 0.0; Bal. MAE = 0.0262 → Display = 0.0414 | Uncorrected sensor green cast dominates |
+| Teaching ISP — `skip_srgb_gamma` | Stage 5 (`display_rgb`) | Stages 1–4 = 0.0; Display MAE = 0.2207 | Linear output renders severely dark on sRGB displays |
+| HW ISP — `NR=OFF, Edge=OFF` | `nr=0, edge=0` (`25 ms, ISO 200`) | Flat σ = 1.63 DN; Grad = 22.1 DN/px; Overshoot = 0.47 DN | Minimal/untoned HAL path (higher black floor, low contrast) |
+| HW ISP — `NR=HQ, Edge=OFF` | `nr=2, edge=0` (`25 ms, ISO 200`) | Flat σ = 2.09 DN; Grad = 31.0 DN/px; Overshoot = 0.54 DN | Full tone path active; clean edge with minimal overshoot |
+| HW ISP — `NR=OFF, Edge=HQ` | `nr=0, edge=2` (`25 ms, ISO 200`) | Flat σ = 6.75 DN; Grad = 44.9 DN/px; Overshoot = 3.50 DN | Sharpening doubles edge slope, spikes overshoot 6.5×, boosts noise 4.1× |
+| HW ISP — `NR=HQ, Edge=HQ` | `nr=2, edge=2` (`25 ms, ISO 200`) | Flat σ = 4.56 DN; Grad = 49.0 DN/px; Overshoot = 3.15 DN | Hardware NR cuts amplified flat noise while keeping crisp edges |
+| Over-range — `180 ms, ISO 200` | `RAW_SENSOR` → WB → CCM | RAW sat = 33.87%; CCM > 1 = 42.63% (**8.76% RAW-valid over-range**) | Nearly 9% of pixels are unsaturated in RAW yet clip after WB/CCM |
+
+*Table 3-4 Real-device Chapter 3 verification summary on T1 (`p26`, Camera 0). Top: exact first-stage fault localization across the minimal Python ISP on real `BGGR` RAW. Middle: Qualcomm hardware ISP `NOISE_REDUCTION_MODE` × `EDGE_MODE` ablations at locked `25 ms / ISO 200 / WB / CCM`. Bottom: separation of sensor RAW saturation from linear WB/CCM over-range.*
+
+![Figure 3-4 Chapter 03 Interpretable Minimal ISP Stages and Fault Diagnosis on Real p26 RAW](../figures-en/ch03/ch03_isp_stages_p26.png)
+
+*Figure 3-4 Stage-by-stage interpretable minimal ISP executed on a real `512×512` `p26` `RAW_SENSOR` crop (`25 ms, ISO 200`). Top row: (1) normalized `BGGR` mosaic, (2) bilinear demosaic exhibiting raw sensor green bias, (3) white balance using live `p26` Camera2 gains, and (4) 3×3 CCM + sRGB output matching the neutral tone of the Qualcomm hardware ISP. Bottom row: single-setting fault injections (`wrong_black_128`, `wrong_phase_RGGB`, `skip_srgb_gamma`) compared against the same-shot Qualcomm hardware ISP JPEG.*
+
+![Figure 3-5 Qualcomm Hardware ISP NR and Edge Sharpening Ablation on p26](../figures-en/ch03/ch03_hw_isp_ablation_p26.png)
+
+*Figure 3-5 Real Qualcomm `p26` hardware ISP `NR` × `Edge` ablation at identical manual exposure (`25 ms`), ISO (`200`), focus, WB gains, and CCM. Left: horizontal luminance profiles across the black-to-white target edge showing both the HAL's alternate low-contrast path when both `NR=OFF` and `Edge=OFF` and the unsharp-mask overshoot spike (`+3.5 DN`) when `Edge=HQ` is enabled. Right: flat white-patch noise σ versus maximum step-edge gradient and overshoot across all four hardware configurations.*
+
+Four practical ISP engineering lessons emerge directly from these `p26` measurements:
+
+1. **Stage-by-stage MAE forms a clean diagnostic staircase (Section 3.6.2):** Each injected fault produces `0.0000` MAE in every stage prior to its entry point (`Stage 1` for black level, `Stage 2` for Bayer phase, `Stage 3` for WB/CCM, `Stage 5` for sRGB gamma), confirming Figure 3-3's causal localization strategy on real hardware data.
+2. **RAW saturation and linear over-range are distinct masks (Section 3.4.3):** On the `180 ms / ISO 200` capture, `8.76%` of pixels remain strictly below white (`< 1023`) in RAW yet exceed `1.0` once multiplied by the `1.46×` red / `1.53×` blue WB gains and CCM. Conversely, even on the unsaturated `30 ms` frame, `0.21%` of dark-patch pixels become slightly negative (`< 0.0`) after the 3×3 CCM due to its large negative off-diagonal entries (`−1.28`, `−1.51`).
+3. **Sharpening trades edge slope against overshoot and flat noise (Section 3.5.2):** Turning `EDGE_MODE = HIGH_QUALITY` on without hardware NR doubles the step-edge gradient (`22.1 → 44.9 DN/px`) but introduces a `+3.50 DN` bright-side overshoot, raises flat-patch noise `4.1×` (`1.63 → 6.75 DN`), and inflates JPEG size by `+43%` (`4683 → 6683 KiB`).
+4. **Device ISP switches are coupled graph controls, not isolated teaching sliders (Section 3.6.4):** On `p26`, disabling both `NOISE_REDUCTION_MODE` and `EDGE_MODE` simultaneously alters the hardware tone curve (raising the black square plateau from ~43 to ~98 DN). Always inspect stage/profile plots rather than assuming a single Camera2 flag changes only one internal block.
+
 ## Chapter Summary and Comprehension Check
 
 An interpretable ISP starts with clearly specified inputs. Black subtraction and shadow correction modify existing samples; demosaicing estimates missing colors; fixed WB and CCM adjust channels in a clearly specified linear domain; filtering and sharpening modify local structure; tone, range limiting, encoding, and quantization determine the output representation. Stage data and parameters together support error localization; the final image is only part of the evidence.
@@ -448,7 +474,7 @@ Undergraduates complete H01—H06; graduate students complete the basic comprehe
 
 **H01 Concepts: Five representations.** For Bayer RAW, sensor-linear RGB, target-linear RGB, encoded RGB, and Y′CbCr, specify the meaning of each channel and the necessary conventions. Explain why identical numerical values do not guarantee identical color or brightness.
 
-**H02 Calculation: From Bayer to fixed WB.** Use Part A of L03, with RGGB, black level 64, and white level 4095, to manually calculate the bilinear linear RGB at (2, 2), then multiply by the WB gains <!-- inline-equation-source $`(1.5,1,2)`$ --><img src="../figures/equations/ch03-inline-f4711d95ddef1baa.png" width="68" height="23" alt="(1.5,1,2)">. Specify the coordinates, neighborhood, scale, and known and estimated components. You may use formulas from the main text, but complete the calculation independently.
+**H02 Calculation: From Bayer to fixed WB.** Consider a 4×4 12-bit RGGB crop (`black = 64`, `white = 4095`) with row 1 `[320, 512, 336, 520]`, row 2 `[508, 190, 516, 196]`, row 3 `[304, 504, 328, 524]`, and row 4 `[500, 184, 512, 190]` (1-based coordinates). Manually calculate the bilinear sensor-linear RGB at `(2, 2)`, then multiply by the WB gains <!-- inline-equation-source $`(1.5,1,2)`$ --><img src="../figures/equations/ch03-inline-f4711d95ddef1baa.png" width="68" height="23" alt="(1.5,1,2)">. Specify the coordinates, neighborhood, scale, and known and estimated components. You may use formulas from the main text, but complete the calculation independently.
 
 **H03 Calculation: Shadow gain and noise.** The signal at the corner after black subtraction is 100 DN, its noise standard deviation is 5 DN, and the shadow gain is 2. Ignoring quantization and clipping, calculate the output signal, standard deviation, variance, and SNR. Explain what conclusions can be supported by the increase in brightness.
 
@@ -462,148 +488,97 @@ Undergraduates complete H01—H06; graduate students complete the basic comprehe
 
 **H08 Research: Two quantization positions.** Compare “quantization after sensor-linear RGB” and “quantization after output encoding” in the same minimal ISP. Specify the 8-bit scale, range limiting, <!-- inline-equation-source $`\lfloor t+0.5\rfloor`$ --><img src="../figures/equations/ch03-inline-7270e39c0186823b.png" width="65" height="23" alt="\lfloor t+0.5\rfloor"> rounding, and any necessary inverse transform. Use shadows, color patches, and edges as fixed inputs, and evaluate errors in the linear target domain. Analyze whether the result transfers to another set of sensor parameters; do not directly subtract integers from two different data domains.
 
-## Lab L03: Minimal ISP and Stage-by-Stage Error Diagnosis
+## Lab L03: Minimal ISP and Stage-by-Stage Error Diagnosis on Real RAW
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 03: [`isp.py`](../companion/chapter_03/isp.py) (bilinear demosaicing, sRGB transfer encoding, and stage-inspectable minimal ISP) building on [`sensor.py`](../companion/chapter_02/sensor.py). Run: `PYTHONPATH=english python3 -m companion.chapter_03.isp --output /tmp/ch03-isp`.
+> **Companion code:** All Chapter 03 code lives in `english/companion/chapter_03/`: [`isp.py`](../companion/chapter_03/isp.py) (bilinear demosaicing, sRGB transfer encoding, and stage-inspectable minimal ISP), [`capture_ch03.py`](../companion/chapter_03/capture_ch03.py) (real Android Camera2 multi-stream RAW/DNG/JPEG/YUV capture), [`analyze_ch03.py`](../companion/chapter_03/analyze_ch03.py) (ISP stage visualization, fault ablation, and hardware NR/Edge analysis), and [`run_lab_l03.py`](../companion/chapter_03/run_lab_l03.py) (Lab L03 real-data diagnostic runner), reusing [`sensor.py`](../companion/chapter_02/sensor.py). Run: `PYTHONPATH=english python3 -m companion.chapter_03.isp --output /tmp/ch03-isp`.
 
-This experiment takes approximately 3 hours. Use pen and paper to check arrays, and run synthetic scenes on an ordinary computer. The program uses only the Python 3 standard library; no camera, SDK, image library, or downloaded data is needed. Predict first, then run the baseline, and finally change just one item. The reference program directly provides the rules; students must still check the sampling, interpret differences, and report failure cases.
+This lab takes approximately 3 hours and uses **real Android Camera2 multi-stream RAW + DNG + JPEG + YUV captures** rather than synthetic toy arrays. Predict first, run the baseline interpretable ISP on a real Bayer RAW frame using its logged Camera2 WB gains and CCM, inject one controlled fault at a time to locate the exact first stage where an error enters, and compare your teaching pipeline against the device's on-chip hardware ISP toggles (`NOISE_REDUCTION_MODE` and `EDGE_MODE`).
 
-### L03.1 Two Deterministic Teaching Inputs
+### L03.1 Acquiring the Real Multi-Stream ISP Dataset (Two Routes)
 
-**Part A: 4×4 array.** Data ID: `CH03-L03-A-V1`. 12-bit unpacked integers, RGGB, black level 64, white level 4095, row-major order, with row and column coordinates starting at 1.
+Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our Qualcomm `p26` test device (Route B).
 
-| Row / Column | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| 1 | 320 | 512 | 336 | 520 |
-| 2 | 508 | 190 | 516 | 196 |
-| 3 | 304 | 504 | 328 | 524 |
-| 4 | 500 | 184 | 512 | 190 |
+#### Route A: Capture Live Multi-Stream Data on an Android Camera2 Device (`adb`)
 
-*Table 3-4 L03 manual-calculation input; compared with CH02-L02-V1, only (3, 3) and (4, 4) are changed. First check unsaturated interior points.*
+Mount a Camera2 `RAW`-capable Android device facing a stationary high-contrast test target under steady lighting, connect via USB (`adb devices`), and run:
 
-For the stress comparison, restore (3, 3) to 4095 and (4, 4) to 58, retaining the two special samples of CH02. The former records original saturation; the latter records a value below the black level. These two labels alone do not automatically qualify a sample for the hot-pixel list. Students should recalculate the affected interior points and explain the limitations of the reference interpolation.
+```sh
+# 1. Capture 7 multi-stream frames (RAW_SENSOR + DNG + JPEG + YUV_420_888)
+python3 english/companion/chapter_03/capture_ch03.py --serial <DEVICE_SERIAL> --out english/data/captures/ch03_p26
 
-**Part B: 64×64 synthetic scene.** Data ID: `CH03-L03-B-V1`. The table uses coordinates starting at 0 and half-open ranges to define the ideal sensor-linear RGB <!-- inline-equation-source $`S(y,x)`$ --><img src="../figures/equations/ch03-inline-2ddf56848989b12c.png" width="52" height="23" alt="S(y, x)"> at each position. Sample RGGB starting from the upper left; the pixels are not photographs of people, but a test scene for separately examining shadows, color, edges, and high-frequency failure cases.
-
-| Region | Coordinate conditions | Ideal sensor RGB |
-|---|---|---|
-| Dark neutral | y < 24, x < 16 | (0.008,0.012,0.006) |
-| Midtone neutral | y < 24, 16 ≤ x < 32 | (0.08,0.12,0.06) |
-| Color patch | y < 24, 32 ≤ x < 48 | (0.20,0.06,0.025) |
-| Bright color patch | y < 24, 48 ≤ x < 64 | (0.50,0.15,0.075) |
-| Slanted edge | 24 ≤ y < 48 | If x < y, (0.04,0.06,0.03); otherwise, (0.4,0.6,0.3) |
-| One-pixel-wide stripes | y ≥ 48, x < 32 | Even columns (0.04,0.06,0.03), odd columns (0.4,0.6,0.3) |
-| High-gain color patch | y ≥ 48, x ≥ 32 | (0.8,0.15,0.05) |
-
-*Table 3-5 Reproducible scene definition. The stripes deliberately challenge the color-sampling assumption, while the high-gain patch is used to distinguish raw saturation from processing over-range.*
-
-Let the sampled color at this position be <!-- inline-equation-source $`c(y,x)`$ --><img src="../figures/equations/ch03-inline-60ac7e0f01e78316.png" width="48" height="23" alt="c(y, x)">, and construct the raw code value:
-
-<!-- equation-source
-$$
-\begin{aligned}
-\delta(y,x)&=((17y+13x)\bmod 5)-2\\
-v(y,x)&=\mathrm{clip}_{[0,4095]}\bigl(64+\lfloor 4031\,S_c(y,x)+0.5\rfloor+\delta\bigr)
-\end{aligned}\tag{3-15}
-$$
--->
-<img src="../figures/equations/ch03-3-15.png" width="498" height="67" alt="Equation (3-15): \begin{aligned} \delta(y, x)&amp;=((17y+13x)\bmod 5)-2\\ v(y, x)&amp;=\mathrm{clip}_{[0,4095]}\bigl(64+\lfloor 4031\, S_c(y, x)+0.5\rfloor+\delta\bigr) \end{aligned}">
-
-<!-- inline-equation-source $`\delta`$ --><img src="../figures/equations/ch03-inline-d203ba01eef4198c.png" width="12" height="20" alt="\delta"> is a fixed-period perturbation from −2 to 2 DN, **not a Poisson–Gaussian random sample**. L03 shares CH02’s black and white levels and normalization scale. Use this deterministic input to check processing and diagnosis; do not use it to estimate real noise parameters. There is no random seed; the reproduction record should state “deterministic coordinate formula.”
-
-The complete ideal RGB is known. The synthetic target reference is <!-- inline-equation-source $`z_{\mathrm{ref}}(y,x)=MD\,S(y,x)`$ --><img src="../figures/equations/ch03-inline-a88d2754117cff46.png" width="165" height="23" alt="z_{\mathrm{ref}}(y, x)=MD\, S(y, x)">, with no Bayer sampling or interpolation. It is used in the linear target domain for absolute-error comparison; the display reference is then passed through the exact same identity tone mapping, range limiting, sRGB encoding, and rounding as the output. This reference represents only the generative model used in this experiment and does not replace ground truth for real photographs.
-
-### L03.2 Fixed workflow and execution
-
-The baseline configuration is `b=64, w=4095, phase=RGGB, D=diag(1.5,1,2)`, and the CCM is given by Equation (3-7). Demosaicing uses Table 3-2 and the mirror boundary of 3.3.3. There is no intermediate clipping; after identity tone mapping, clipping to [0, 1] is applied only at the output. The program records raw DN, normalized Bayer, demosaiced RGB, WB, CCM, encoded RGB, and quantized output.
-
-These commands are an instructor demonstration of the preserved mirror-boundary program. Use new output directories. Students implement L03.5; they do not submit a complete supplied reference as their own work:
-
-```bash
-python3 book/instructor/legacy/ch03_l03.py baseline results/baseline
-python3 book/instructor/legacy/ch03_l03.py wrong_black results/wrong_black
-python3 book/instructor/legacy/ch03_l03.py wrong_phase results/wrong_phase
+# 2. Extract stage figures, isp-fault-ablation.csv, hw-isp-ablation.csv, and ch03_raw_crop_256.npz
+python3 english/companion/chapter_03/analyze_ch03.py
 ```
 
-Undergraduates should choose one erroneous setting as the main comparison; the other is optional. `wrong_black` changes only the processing black level to 80, leaving the white level at 4095; `wrong_phase` changes only the processing phase to BGGR. The generated input always remains RGGB data with black level 64, and the reference also remains unchanged. Do not regenerate a “matching reference” for the erroneous configuration.
+#### Route B: Download the Archived `p26` Dataset from Google Drive
 
-The complete mirror-boundary demonstration is distributed to instructors. Assessed functions and independent checks are specified in L03.5; executing a reference is preparation, not a completed student implementation.
+If you do not have an Android Camera2 device attached, download the verified 7-frame multi-stream `p26` archive (`ch03_p26_dataset.tar.gz`) from Google Drive:
 
-### L03.3 Predict first, then evaluate
+- **Chapter 03 Drive folder (`ch03_p26`):** <https://drive.google.com/drive/folders/1OlbfDwMdv0XwVZIZoncQ0QHjA0dj2x1S>
+- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx?usp=drive_link>
 
-Suggested time for each step: contract and prediction, 20 minutes; hand calculations and baseline run, 60 minutes; stage records, 25 minutes; single-setting error ablation, 35 minutes; evaluation and report, 40 minutes; 180 minutes total.
+Extract into `english/data/captures/` (or run directly on the lightweight real `p26` `256×256` RAW crop `ch03_raw_crop_256.npz` and CSVs already stored in `english/data/captures/ch03_p26/`):
 
-1. **Contract and prediction.** State the input, processing parameters, and stage domains. Choose one error, predict the dark-region, color, or edge behavior before seeing the results, and identify the stage where a difference is most likely to appear first.
-2. **Hand calculations and baseline.** Check the two interior points (2, 2) and (2, 3) from Part A; run Part B. Check that the observed channel is preserved, the mirror boundary preserves color, and the configuration agrees with the formulas.
-3. **Stage records.** Read `stages.csv` and the pixel CSV for the selected stage. The program sample coordinates `(y=2, x=2)` start from 0, that is, written as (3, 3); do not confuse these with the written (2, 2) in Part A. Per-channel values can be checked directly in the CSV for each stage.
-4. **Single-setting ablation.** Compare `config.json`, confirming that the input hash is identical, the generation parameters and reference are unchanged, and only one processing setting differs. Find the first stage at which a difference appears; restore the baseline configuration, rerun in a new directory, and verify the restoration.
-5. **Evaluation and failures.** Examine the five predefined ROIs, and report target-linear MAE and a same-crop display comparison. Check stripe failure and processing over-range in the high-gain patch, then use the stress test in Part A to explain raw saturation.
+```sh
+tar -xzf ch03_p26_dataset.tar.gz -C english/data/captures/
+python3 english/companion/chapter_03/run_lab_l03.py --data-dir english/data/captures/ch03_p26
+```
 
-Mean absolute error (MAE) in the target linear domain is defined as follows:
+### L03.2 Fixed Stage Contract and Evaluation Metric
+
+Use the device metadata logged in `capture_ledger.json` as the frozen baseline contract: `BGGR` phase, `black = [64, 64, 64, 64]`, `white = 1023`, `COLOR_CORRECTION_GAINS = (1.458, 1.000, 1.532)`, and the locked 3×3 `COLOR_CORRECTION_TRANSFORM` matrix. There is **no intermediate range clipping** between normalization, demosaicing, WB, and CCM; clipping to `[0, 1]` happens only at the final `encode_srgb` display stage.
+
+For every stage and fault condition, quantify the per-stage mean absolute error relative to the baseline output in the same domain and ROI $`\Omega`$:
 
 <!-- equation-source
 $$
-\mathrm{MAE}_\Omega=\frac{\sum_{p\in\Omega}\sum_{c=R,G,B}\lvert z_c(p)-z_{\mathrm{ref},c}(p)\rvert}{3\lvert\Omega\rvert}\tag{3-16}
+\mathrm{MAE}_\Omega=\frac{\sum_{p\in\Omega}\sum_{c=R,G,B}\lvert z_c(p)-z_{\mathrm{base},c}(p)\rvert}{3\lvert\Omega\rvert}\tag{3-15}
 $$
 -->
-<img src="../figures/equations/ch03-3-16.png" width="432" height="67" alt="Equation (3-16): \mathrm{MAE}_\Omega=\frac{\sum_{p\in\Omega}\sum_{c=R, G, B}\lvert z_c(p)-z_{\mathrm{ref}, c}(p)\rvert}{3\lvert\Omega\rvert}">
+<img src="../figures/equations/ch03-3-16.png" width="432" height="67" alt="Equation (3-15): \mathrm{MAE}_\Omega=\frac{\sum_{p\in\Omega}\sum_{c=R, G, B}\lvert z_c(p)-z_{\mathrm{base}, c}(p)\rvert}{3\lvert\Omega\rvert}">
 
-<!-- inline-equation-source $`\Omega`$ --><img src="../figures/equations/ch03-inline-d6aef031749de4a7.png" width="16" height="20" alt="\Omega"> denotes the ROI at the same coordinates. Both <!-- inline-equation-source $`z`$ --><img src="../figures/equations/ch03-inline-594e519ae499312b.png" width="12" height="15" alt="z"> and the reference are in the **target linear domain without output clipping**; the scale is dimensionless and is defined by Equation (3-1) and the teaching transformation. The program uses the ROIs in Table 3-6, which must not be changed temporarily depending on whether the results look good. Interpret the unclipped linear error and display loss for the high-gain patch separately.
+### L03.3 Procedure: Predict First, Then Diagnose
 
-| ROI | y range | x range | Main check |
-|---|---|---|---|
-| dark | [4,20) | [4,12) | Dark-region bias and fixed perturbation |
-| neutral | [4,20) | [20,28) | Channel relationships in the neutral patch |
-| edge | [28,44) | [28,44) | Interpolation error across the slanted edge |
-| texture | [52,60) | [4,28) | One-pixel stripes and failure of color sampling |
-| high_gain | [52,60) | [36,60) | Difference between raw non-saturation and output clipping |
+**Step 1 — Contract and Prediction (20 minutes).** Record the device RAW contract (`4096×3072`, 10-bit `BGGR`, `black = 64`, `white = 1023`), WB gains, and CCM row sums from `capture_ledger.json`. Before running code, choose two single-setting faults (`wrong_black_128`, `wrong_phase_RGGB`, `skip_wb_ccm`, or `skip_srgb_gamma`) and predict both their visual symptom and the **exact first ISP stage** where MAE becomes nonzero.
 
-*Table 3-6 Fixed ROIs; coordinates start from 0, and intervals are left-closed, right-open.*
+**Step 2 — Implement and Run the Minimal ISP (60 minutes).** Implement `demosaic(mosaic, pattern)`, `encode_srgb(linear)`, and `process(codes, black, white, cfa, gains, matrix)` in [`english/companion/chapter_03/isp.py`](../companion/chapter_03/isp.py) using normalized convolution (Section 3.3.5) and reusing `normalize` from Chapter 2. Run `run_lab_l03.py` on the real `p26` RAW crop and verify that observed Bayer samples are preserved exactly, constant-color inputs pass all 4 CFA phases with error `< 1e-12`, and `encode_srgb` is continuous at the `0.0031308` knee.
 
-The negative-value/over-range ratio in `stages.csv` is calculated by **number of components**; at the RAW stage, the denominator is the number of samples, and at the RGB stage, it is the total number across the three channels. The raw saturation mask is stored separately in `sensor_saturated.csv`. Thus, even a “ratio” requires specifying its denominator and the stage at which it occurs.
+**Step 3 — Single-Setting Fault Ablations and Restoration (40 minutes).** Execute the four fault injections in `run_lab_l03.py` (`wrong_black_128`, `wrong_phase_RGGB`, `skip_wb_ccm`, `skip_srgb_gamma`), build the stage-by-stage MAE table (`normalized_mosaic`, `camera_rgb`, `balanced_rgb`, `linear_output_rgb`, `display_rgb`), verify the diagonal staircase of first-difference stages, and confirm that restoring the baseline parameters returns MAE to exactly `0.0`.
 
-The PPM comparison uses the same viewer, the same scaling, and a display crop at the same coordinates; output color assumptions are given in the configuration. Errors must come from actual execution on the given input; fabricated, attractive comparisons cannot substitute for run records. Without an image viewer, pixel CSVs, ROI errors, and row profiles can support numerical diagnosis; if the images have not yet been viewed, clearly state that this evidence is incomplete.
+**Step 4 — Hardware ISP Ablation and Over-Range Audit (40 minutes).** Inspect `hw-isp-ablation.csv` (and the four `3B_*` JPEGs when the full archive is extracted) to compare Qualcomm's hardware `NOISE_REDUCTION_MODE` × `EDGE_MODE` trade-off across flat-patch noise σ, step-edge gradient, and overshoot. On `3C_iso200_30ms_clean` versus `3C_iso200_180ms_overrange`, separate sensor RAW saturation (`= 1023`) from linear WB/CCM processing over-range (`> 1.0`) and negative CCM values (`< 0.0`).
 
-### L03.4 Submission, differentiation, and grading
+**Step 5 — Report (20 minutes).** Compile your contract card, stage visual strips, fault-localization table, hardware NR/Edge findings, and limitations.
 
-Submit a 2—3-page Markdown report, with your assigned-stage implementation and reproduction commands, configuration, input hash, stage table, ROI errors, same-crop comparison or an explicit numerical alternative, one error and restoration test, and one failure/stress case. The paper-and-pencil route first completes Part A and the stage-record diagnosis; the program route completes image comparison for the synthetic scene.
+### L03.4 Submission, Differentiation, and Grading
+
+Submit a 2–3-page Markdown report containing your reproduction commands, session ID / Drive archive SHA-256, RAW + color contract, stage-by-stage MAE table, visual stage strips (or explicit numerical profiles), restoration verification, hardware ISP ablation analysis, and limitations.
 
 ```markdown
 # L03 Minimal ISP Diagnostic Report
 
 ## Problem and prediction
-Which error was selected, which regions are predicted to change, and at which stage will the first difference appear?
+Selected faults, predicted visual symptoms, and predicted first stage of divergence.
 
 ## Input and contract
-Data ID, input hash, coordinates, black and white levels, phase, domains, and parameter sources.
+Device, session ID / SHA-256, resolution, bit depth, CFA phase, black/white levels, WB gains, CCM row sums.
 
-## Baseline and single change
-Python and code versions, run command, full configuration, and hand-calculation checks.
+## Baseline and single-setting ablations
+Run commands, stage-by-stage MAE table, same-crop stage comparison, and exact restoration check (MAE = 0.0).
 
-## Evidence
-Stage records, fixed ROIs, linear MAE, same-crop comparison, and restoration test.
+## Hardware ISP and over-range audit
+Qualcomm NR x Edge trade-off (flat noise vs. edge slope & overshoot); RAW saturation vs. WB/CCM over-range and negative CCM pixels.
 
 ## Failures and limitations
-Stripes, output clipping, or stress sampling; which conclusions apply only to the generative model.
+Demosaic zippering on fine edges, HAL tone-path coupling when NR=OFF/Edge=OFF, and scope limits of bilinear interpolation.
 ```
 
-Grading: problem and prediction 15%; baseline and numerical correctness 25%; records and reproducibility 20%; ablation and evaluation evidence 25%; failures and limitations 15%. Interpolation error remains even after parameter restoration; do not treat “not reduced to zero” as direct evidence that the correction was ineffective. Compare the restored erroneous setting with the limitations inherent in the baseline.
+Grading: problem and prediction 15%; minimal ISP implementation and contract checks 25%; reproducibility and stage logging 20%; fault-localization and hardware ablation evidence 25%; failure/over-range analysis 15%.
 
-Undergraduates may choose one extension task: add a labeled red defective pixel in a smooth region and replace it using a same-color neighborhood; add one known spatial falloff to synthetic RAW, then correct it using Equation (3-2); or compare no filtering with one type of filtering or unsharp masking at a fixed linear RGB stage. For each task, provide the degradation rule, insertion stage, and an independent comparison, while keeping the reference definition consistent.
+Undergraduates may choose one extension on the real `p26` RAW crop: inject a labeled defective pixel and repair it using a same-color neighborhood; apply synthetic radial lens shading and invert it via Equation (3-2); or add 3×3 unsharp masking in linear RGB and measure edge overshoot directly. Graduate students may test module-order non-commutativity (`MD` vs. `DM` using `p26`'s real WB gains and CCM) or intermediate 8-bit linear vs. sRGB quantization error (H08) on the real `p26` crop.
 
-Graduate students may replace basic repeated operations with sequential or quantization experiments, but must still submit the shared contract and stage evidence. For H08, if quantization is applied in the middle of the workflow, convert the quantized values back to the original linear scale before continuing; if output quantization error is used, first invert the corresponding transfer function to map it back to the comparison domain. Additional research effort is arranged according to the project.
+### L03.5 Assessed Student Interface Contract
 
-### L03.5 Assessed stages and RAW transfer
-
-Implement demosaic(mosaic, pattern), encode_srgb(linear) and process(codes, black, white, cfa, gains, matrix) in [the student ISP interface](../companion/chapter_03/isp.py), reusing CH02 normalization. Return normalized mosaic, raw validity, camera RGB, balanced RGB, target-linear RGB and displayed RGB. Use normalized convolution from 3.3.5 and no intermediate range clipping. The matrix is M·rgb for column vectors, or row-array rgb·Mᵀ.
-
-Begin with Part A and reproduce its two interior points independently. Example 3-4 is a short demonstration. Test all four CFA phases on constant-color inputs, preserve measured samples, check M on basis vectors and encoding at 0.0031308. Keep raw saturation and processing over-range separate.
-
-Transfer one observed flat crop from the [RAW card](../data/teaching/raw-v1/DATA-CARD.md): BGGR, black 64, white 1023, 16-bit storage. Unit gains/identity matrix yield an uncalibrated preview, not physical color truth. For an unfamiliar case, change crop parity and unequal phase black levels, or clip one diagonal sample; state which estimates lose support.
-
-Submit implementation, configuration, hashes, stage samples, boundary tests, phase fault/recovery and fixed-region results. This supports T05-A/B/C/D. The preserved Part B scene uses mirror extension; compare it only under that declared boundary, or rerun the same input/reference under a newly declared variant. A silent boundary switch is a second intervention.
-
-Normalization, demosaicing, gains/matrix and encoding form the baseline. DPC, LSC, denoising and sharpening remain separately specified extensions; their discussion does not mean the baseline already executes them.
+Verify [`english/companion/chapter_03/isp.py`](../companion/chapter_03/isp.py) by running `PYTHONPATH=english python3 -m companion.chapter_03.isp --output /tmp/ch03-isp` (which exercises both exact synthetic 4-phase checks and real `p26` `ch03_raw_crop_256.npz` processing). Your implementation must return `normalized_mosaic`, `raw_valid`, `camera_rgb`, `balanced_rgb`, `linear_output_rgb`, and `display_rgb`, keep `raw_valid` separate from processing over-range, and handle an unfamiliar crop shifted by 1 column (updating `cfa` from `BGGR` to `GBRG`) with unequal 2×2 black levels cleanly. Normalization, demosaicing, fixed WB/CCM, and sRGB encoding form the assessed baseline; DPC, LSC, denoising, and sharpening remain separate declared extensions.
 
 ## Project Starting Point: Minimal ISP Data Contract and Diagnostic Card
 
