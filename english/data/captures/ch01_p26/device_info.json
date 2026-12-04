@@ -1,0 +1,11 @@
+{
+  "serial": "G0B68K0263540013",
+  "ro.product.model": "AEOTS",
+  "ro.product.device": "p26",
+  "ro.product.manufacturer": "Amazon",
+  "ro.hardware": "qcom",
+  "ro.board.platform": "vienna",
+  "ro.build.version.release": "16",
+  "ro.build.version.sdk": "36",
+  "ro.build.fingerprint": "Amazon/p26/p26:16/SLMAIN16/8812P:userdebug/amz-d,dev-keys"
+}

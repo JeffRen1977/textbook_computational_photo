@@ -1,0 +1,36 @@
+{
+  "chapter": "Chapter 01 (Recaptured Test Chart)",
+  "device": "AEOTS (p26 / Qualcomm vienna, serial G0B68K0263540013)",
+  "drive_parent_folder_id": "1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx",
+  "drive_chapter_folder_id": "1gYwpctOUONuYf9PrxxoJPai1jmPfJm4a",
+  "drive_chapter_folder_url": "https://drive.google.com/drive/folders/1gYwpctOUONuYf9PrxxoJPai1jmPfJm4a",
+  "files": {
+    "ch01_p26_dataset.tar.gz": {
+      "id": "1EWYvWOjnkaofZybSf9al066Nq15R-pqL",
+      "url": "https://drive.google.com/file/d/1EWYvWOjnkaofZybSf9al066Nq15R-pqL/view",
+      "size": "229.6 MB",
+      "sha256": "000c13954079e95f437753ad1c8108b2e4621399e0d93545509416b20635392e"
+    },
+    "CH01_REPORT.md": {
+      "id": "1bv5ly0pmgxH7JSus2nd-TbXR0hUH26He",
+      "url": "https://drive.google.com/file/d/1bv5ly0pmgxH7JSus2nd-TbXR0hUH26He/view"
+    },
+    "ch01_summary.json": {
+      "id": "14g_9b-Per5wuAJ4rcmI0-epgQ5tk6qZ7",
+      "url": "https://drive.google.com/file/d/14g_9b-Per5wuAJ4rcmI0-epgQ5tk6qZ7/view"
+    },
+    "manifest_sha256.json": {
+      "id": "1B40wc2pq6tSxNKy6WBcCHc4TT28ZgF26",
+      "url": "https://drive.google.com/file/d/1B40wc2pq6tSxNKy6WBcCHc4TT28ZgF26/view"
+    },
+    "ch01_comparison.png": {
+      "id": "1VdwUWJMQSjOgseGIVZc-m7ae574GCNIX",
+      "url": "https://drive.google.com/file/d/1VdwUWJMQSjOgseGIVZc-m7ae574GCNIX/view"
+    },
+    "ch01_exp_verification.png": {
+      "id": "1xfUiDQIBVCAckGQUbhTjGfZGNRTOr1U0",
+      "url": "https://drive.google.com/file/d/1xfUiDQIBVCAckGQUbhTjGfZGNRTOr1U0/view"
+    }
+  },
+  "local_cleanup": "Deleted local .raw16, .dng, .jpg, and .tar.gz files after verifying Drive update; lightweight reports, metadata ledgers, checksums, and PNG plots retained locally."
+}

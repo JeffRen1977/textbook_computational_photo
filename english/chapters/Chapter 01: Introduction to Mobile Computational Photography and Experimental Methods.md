@@ -10,9 +10,9 @@ By the end of this chapter, you should be able to:
 2. Draw a conceptual data flow from sensor to RAW, ISP, image processing, and output, and mark 3A control feedback separately.
 3. Formulate a hypothesis for an imaging problem, choose a baseline, fix the comparison conditions, and distinguish observations, explanations, and evidence.
 
-**Prerequisites and scope.** Use arithmetic, means and basic arrays; no camera or SDK is required. Core reading and discussion are estimated at 90 minutes, L01 at 60–90 minutes and independent reading/exercises at 1–2 hours. These are planning estimates, not observed student timings. Graduate extensions examine identifiability, correlated errors and unsupported reconstruction detail. The manuscript is an integrated teaching draft; independent answer/editorial review and student trials remain pending.
+**Prerequisites and scope.** Use arithmetic, means, basic arrays, and Python (NumPy/Pillow). Core reading and discussion are estimated at 90 minutes, Lab L01 at 60–90 minutes, and independent reading/exercises at 1–2 hours. These are planning estimates, not observed student timings. Lab L01 uses **real Android Camera2 RAW/JPEG data**—either captured directly from your own Android device via `adb` or downloaded from the book's Google Drive real-device dataset archive (`ch01_p26_dataset.tar.gz`). Graduate extensions examine identifiability, correlated errors, and unsupported reconstruction detail.
 
-Reading this chapter requires only basic knowledge of arrays and arithmetic. Passages marked “Graduate discussion” provide further analysis of assumptions and evaluation boundaries. The small arrays and scene diagrams in this chapter are teaching designs, not measurements from any particular phone.
+Reading this chapter requires only basic knowledge of arrays and arithmetic. Passages marked “Graduate discussion” provide further analysis of assumptions and evaluation boundaries. Small arithmetic examples inside Sections 1.1–1.5 illustrate concepts analytically, while Section 1.6.4 and Lab L01 use measured T1 captures from a Qualcomm `p26` (`AEOTS` / `vienna`) device.
 
 ## 1.1 Physical Constraints of Mobile Imaging
 
@@ -155,7 +155,7 @@ Learning-based methods also embed some priors in parameters learned from data. A
 
 Single-frame methods use an image and its metadata from a single acquisition. Demosaicing, color correction, denoising, sharpening, and tone processing can all operate on a single frame. They change the data representation or the estimation method, and the goals of these steps are not all the same.
 
-Consider local averaging: if the true signal is approximately constant within a neighborhood, averaging can reduce some fluctuations; if the neighborhood crosses a prominent edge, averaging also mixes the signals on either side. Thus, “smoother” may mean both less grain and a broadened boundary. Chapter 3 introduces processing pipelines, and Chapter 7 discusses how to evaluate these changes separately. In this chapter, L01 will use small arrays to directly examine this trade-off.
+Consider local averaging: if the true signal is approximately constant within a neighborhood, averaging can reduce some fluctuations; if the neighborhood crosses a prominent edge, averaging also mixes the signals on either side. Thus, “smoother” may mean both less grain and a broadened boundary. Chapter 3 introduces processing pipelines, and Chapter 7 discusses how to evaluate these changes separately. In this chapter, Lab L01 examines this trade-off directly on real Android Camera2 linear RAW scanlines.
 
 **Worked example 1-8: One-dimensional sharpening and overshoot.** Let the one-dimensional teaching signal be [10, 10, 14, 10], with out-of-bounds values copied from the endpoints. Apply rule $`o_i=2a_i-(a_{i-1}+a_{i+1})/2`$ at interior positions: position 2 gives $`2\times10-(10+14)/2=8`$, and position 3 gives $`2\times14-(10+10)/2=18`$. The values on either side of the step are lowered and raised, respectively, producing overshoot: contrast appears stronger, but neither 8 nor 18 remains an original sample value. Sharpening changes how contrast is represented and should be evaluated separately from “restoring true detail.”
 
@@ -383,6 +383,43 @@ An undergraduate project might ask, “How does smoothing strength affect flat r
 
 **Worked example 1-13: Device example—requested exposure and returned exposure are two different values.** In a Camera2 teaching scenario based on public API semantics, the request sent by the app and the returned result are paired asynchronously: results are matched to requests by frame number, and the exposure that actually took effect is read from `SENSOR_EXPOSURE_TIME` (nanoseconds) [Public documentation]. Suppose that, in the teaching scenario, the app requests an exposure of 10 ms [Teaching example values], while the result returns `SENSOR_EXPOSURE_TIME = 8000000` ns, or 8 ms [teaching values based on the semantics of public-source information]. Students can calculate immediately: the actual exposure is only $`8/10=0.8`$ times the requested value; to recover the same expected output level under a linear, unclipped gain model, gain would need to increase by a factor of $`10/8=1.25`$. This scales the recorded signal; it does not restore the photons lost to the shorter exposure or its signal-to-noise ratio. This difference illustrates the principle of fair comparison in Section 1.5: when reporting conditions, state the “actual value in effect, ” not “what I requested.” It also corresponds to the layered perspective in Section 1.6: in the T0 teaching simulation, the request takes effect according to the model, whereas on a T1 device, the returned capture metadata must be checked. This number is a teaching example, not a measurement from any device; measurements must be taken on T1/T2 devices. See Chapters 15–17 and their labs for the recording procedure. Class discussion question: If requests and results are not paired correctly, at which stage will a multi-frame algorithm first go wrong?
 
+### 1.6.4 T1 Real-Device Evidence: Measuring Exposure, Clamping, and Gain on Qualcomm `p26`
+
+To connect the T0 models in this chapter directly to T1 hardware behavior, we captured a controlled 12-frame dataset of a printed neutral-gray and color test chart on a Qualcomm `vienna` device (`AEOTS` / `p26`, Android 16, API 36) using the Android Camera2 API (`LEVEL_3`, rear Camera 0). Querying `CameraCharacteristics` establishes the exact input contract before processing: active array 4096 × 3072, Bayer `BGGR`, black level 64, white level 1023 (10-bit RAW), hardware exposure range 0.0340 ms (34,016 ns) to 278.53 ms (278,527,260 ns), and sensitivity range ISO 50–3100.
+
+Every shot recorded simultaneous `RAW_SENSOR` (`.raw16` and `.dng`) and `JPEG` frames together with its paired `CaptureRequest` and returned `TotalCaptureResult`. Focus (3.268 diopters) and white balance were locked to the auto-3A baseline across all manual shots so that only exposure time or ISO varied.
+
+| # | Shot (AE Mode) | Req Exp (ms) | Act Exp (ms) | Δ Exp (%) | Act ISO | RAW Mean | RAW Sat (%) | JPEG Luma |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 1A Auto baseline (AUTO) | AUTO | 10.000 | — | 50 | 0.0104 | 0.00% | 44.9 |
+| 2 | 1B Clamp low (OFF) | 0.010 | 0.034 | +240.08% | 200 | 0.0003 | 0.00% | 5.0 |
+| 3 | 1B 1 ms sweep (OFF) | 1.000 | 1.000 | +0.00% | 200 | 0.0040 | 0.00% | 30.3 |
+| 4 | 1B 5 ms sweep (OFF) | 5.000 | 5.000 | +0.00% | 200 | 0.0203 | 0.00% | 56.8 |
+| 5 | 1B 10 ms sweep (OFF) | 10.000 | 10.000 | +0.00% | 200 | 0.0407 | 0.00% | 79.6 |
+| 6 | 1B 20 ms sweep (OFF) | 20.000 | 20.000 | +0.00% | 200 | 0.0820 | 0.00% | 114.1 |
+| 7 | 1B 50 ms sweep (OFF) | 50.000 | 50.000 | +0.00% | 200 | 0.2059 | 0.00% | 164.7 |
+| 8 | 1B Clamp high (OFF) | 500.000 | 278.508 | −44.30% | 200 | 0.7006 | 49.75% | 237.3 |
+| 9 | 1C 0.5× exp, 1× ISO (OFF) | 5.000 | 5.000 | +0.00% | 50 | 0.0052 | 0.00% | 34.5 |
+| 10 | 1C 1.0× exp, 1× ISO (OFF) | 10.000 | 10.000 | +0.00% | 50 | 0.0104 | 0.00% | 45.0 |
+| 11 | 1C 2.0× exp, 1× ISO (OFF) | 20.000 | 20.000 | +0.00% | 50 | 0.0207 | 0.00% | 57.3 |
+| 12 | 1C 0.5× exp, 2× ISO (OFF) | 5.000 | 5.000 | +0.00% | 100 | 0.0102 | 0.00% | 44.4 |
+
+*Table 1-3 Measured Camera2 request-versus-result metadata and linear RAW statistics from the Chapter 01 T1 capture on Qualcomm `p26` (`AEOTS`, Android 16). Linear RAW mean is computed as (DN − 64) / 959 across the full 4096 × 3072 sensor array; RAW Sat (%) reports the fraction of pixels at white level 1023.*
+
+![Figure 1-6: Chapter 01 real-device test-chart captures on p26](../figures-en/ch01/p26-ch01-comparison.png)
+
+*Figure 1-6 Real-device test-chart comparison captured on Qualcomm `p26` (`AEOTS` / `vienna`). Top and middle rows show the Auto-3A baseline (1A) and manual exposure sweep at fixed ISO 200 (1B), illustrating how the neutral step wedge and color patches brighten smoothly from 1 ms to 50 ms before 49.75% highlight clipping washes out bright patches at 278.51 ms. Bottom row (1C) compares single-factor exposure scaling (5 / 10 / 20 ms at ISO 50) against an iso-brightness exposure/gain trade-off (5 ms at ISO 100).*
+
+![Figure 1-7: Measured requested-versus-actual exposure clamping and linear RAW response on p26](../figures-en/ch01/p26-ch01-exp-verification.png)
+
+*Figure 1-7 Quantitative T1 verification on `p26`. Left: requested versus returned `SENSOR_EXPOSURE_TIME` (Worked Example 1-13), confirming hardware clamping at 0.034 ms (+240.1%) and 278.51 ms (−44.3%). Right: normalized linear RAW mean versus actual exposure time at ISO 200, verifying the linear proportionality of Equation (1-1) across unsaturated captures (slope ≈ 0.0041 / ms) and sublinear rollover once nearly half of the pixels saturate.*
+
+Three textbook principles become directly observable in this real capture:
+
+1. **Always log returned metadata, not requested settings (Worked Example 1-13):** Requesting 0.010 ms or 500.0 ms does not fail the capture; instead, the HAL silently clamps exposure to 0.034 ms and 278.508 ms. Reporting only requested values would misstate the true light integration by −44.3% to +240.1%.
+2. **Linearity holds until clipping destroys highlight differences (Equation (1-1) and Section 1.1.2):** Between 1 ms and 50 ms at fixed ISO 200, doubling exposure doubles the normalized linear RAW mean (0.0040 → 0.0203 → 0.0407 → 0.0820 → 0.2059). Once exposure reaches 278.51 ms, 49.75% of sensor pixels clip at 1023, collapsing bright grayscale steps and yellow/orange patches into flat white.
+3. **Electronic gain matches output brightness without adding photons (Section 1.1.2):** Comparing Shot 10 (10 ms, ISO 50, RAW mean 0.0104, JPEG luma 45.0) with Shot 12 (5 ms, ISO 100, RAW mean 0.0102, JPEG luma 44.4) produces nearly identical brightness while halving motion-smear integration time—at the cost of collecting half as many incident photons. These T1 measurements characterize this specific `p26` device and lighting setup; Chapter 2 extends this protocol with dark frames and flat-field pairs to measure read noise and conversion gain quantitatively.
+
 ## Chapter Summary and Comprehension Check
 
 Computational photography connects capture, models, and processing. It can make use of time, exposure, viewpoint, and learned priors, but each benefit comes with corresponding conditions. Image representation describes what the data means; 3A feedback determines or adjusts the corresponding capture and processing, while platform resources affect how methods are executed. Evaluation should be built around a clearly specified task, hold necessary conditions constant, and report failures and costs.
@@ -413,51 +450,88 @@ Undergraduates complete H01–H06; graduate students complete the basic comprehe
 
 **H08 Research: Input evidence and learned priors.** Design an evaluation plan for recovering small text or repetitive textures that distinguishes details supported by the input, results chosen by the prior, and erroneous details. Explain how reference data would be obtained and what limited conclusions can be made in the absence of a true reference. You may refer to Worked example 1-1 and reference [9], but training a network is not required for this chapter.
 
-## Lab L01: Prepare an Interpretable Comparison Report
+## Lab L01: Prepare an Interpretable Comparison Report from Real Android Camera2 Data
 
-This experiment takes about one hour and can be completed with paper and pencil or a spreadsheet. All inputs and processing rules are provided below; no camera, external data package, or SDK is required. The purpose is not to rank real denoising algorithms, but to practice relating controlled conditions and region-by-region observations to conclusions.
+This lab takes about 60–90 minutes and operates entirely on **real Android Camera2 RAW and JPEG captures**—no synthetic toy arrays are required. You can complete it using **either** live captures from a connected Android device via `adb` (Route A) **or** the verified Qualcomm `p26` test-chart dataset archived on Google Drive (Route B). The goal is to practice freezing the input contract, auditing requested versus actual hardware metadata, and comparing local averaging and exposure/gain trade-offs region by region on real sensor data.
 
-### L01.1 Data and Task
+### L01.1 Obtaining the Real-Device Dataset (Android `adb` or Google Drive)
 
-The data ID is `CH01-L01-V1`. Use a teaching grayscale signal consisting of 8 positions, with a value range of 0–255. This is a unitless, linear teaching amplitude; it does not represent calibrated camera RAW values or sRGB encoding. The reference signal $`X`$ has a step between positions 4 and 5, and the input $`A`$ adds a manually specified alternating perturbation:
+#### Route A: Capture Live Data from an Android Device (`adb`)
 
-| Position $`i`$ | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| Reference $`X(i)`$ | 40 | 40 | 40 | 40 | 200 | 200 | 200 | 200 |
-| Input $`A(i)`$ | 48 | 32 | 48 | 32 | 208 | 192 | 208 | 192 |
-| Perturbation $`A(i)-X(i)`$ | 8 | −8 | 8 | −8 | 8 | −8 | 8 | −8 |
+Use any Android device that supports Camera2 `RAW_SENSOR` and `MANUAL_SENSOR` (such as Qualcomm `p26` / `AEOTS`, Android 16, `LEVEL_3`). Place a printed neutral-gray and color test chart (or a well-lit static textured scene with sharp dark-to-light boundaries) at a fixed distance in front of the rear camera.
 
-This is a reproducible deterministic toy example; the alternating perturbation was not sampled from a random noise distribution. Do not use it to estimate real sensor noise parameters or statistical denoising gains.
+**Step 1 — Verify `adb` connection and Camera2 capabilities:**
 
-The question to investigate is: “On a fixed input, how does local averaging affect flat regions and a step edge?” Compare the unprocessed $`A`$, the three-position average $`B`$, and the five-position average $`C`$. First write down your predictions, then calculate the results.
+```sh
+adb devices -l
+adb -s <DEVICE_SERIAL> shell dumpsys media.camera | grep -E "supportedHardwareLevel|availableCapabilities|exposureTimeRange|sensitivityRange"
+```
 
-### L01.2 Fixed Processing Rules
+**Step 2 — Build and install the lightweight Camera2 capture companion (`com.book.camcapture`):**
 
-Use endpoint replication for out-of-bounds access: when $`i<1`$, set $`A(i)=A(1)`$; when $`i>8`$, set $`A(i)=A(8)`$. Define:
+```sh
+bash english/capture/build_apk.sh
+adb -s <DEVICE_SERIAL> install -r -g english/capture/build/book-camcapture.apk
+```
+
+**Step 3 — Capture the 12-frame Chapter 01 suite and generate the summary report:**
+
+```sh
+python3 english/capture/capture_ch01.py --serial <DEVICE_SERIAL>
+python3 english/capture/analyze_ch01.py
+```
+
+The capture script records 12 simultaneous `RAW_SENSOR` (`.raw16` + `.dng`) and `JPEG` frames across Experiments 1A (Auto-3A baseline), 1B (requested vs. actual exposure sweep including low/high clamp tests), and 1C (single-factor exposure vs. ISO trade-offs), together with `capabilities.json`, `capture_ledger.json`, `dumpsys_media_camera.txt`, and `manifest_sha256.json` under `english/data/captures/ch01_p26/`.
+
+#### Route B: Use the Archived Real-Device Dataset from Google Drive
+
+If you do not have an Android `LEVEL_3` device connected locally, download the verified Qualcomm `p26` Chapter 01 dataset (`CH01-P26-20261203`, 12 frames, `4096 × 3072` `BGGR` 10-bit RAW + DNG + JPEG + full Camera2 ledgers) from Google Drive:
+
+- **Chapter 01 Drive Folder:** <https://drive.google.com/drive/folders/1gYwpctOUONuYf9PrxxoJPai1jmPfJm4a>
+- **Dataset Archive (`ch01_p26_dataset.tar.gz`, 229.6 MB):** <https://drive.google.com/file/d/1EWYvWOjnkaofZybSf9al066Nq15R-pqL/view>
+- **Expected SHA-256:** `000c13954079e95f437753ad1c8108b2e4621399e0d93545509416b20635392e`
+
+Verify the checksum and extract locally before running your analysis:
+
+```sh
+shasum -a 256 ch01_p26_dataset.tar.gz
+tar -xzf ch01_p26_dataset.tar.gz -C english/data/captures/
+```
+
+*(To save local disk space after completing the lab, you may remove the extracted `.raw16`, `.dng`, `.jpg`, and `.tar.gz` files while keeping the lightweight reports, JSON ledgers, and `DRIVE_BACKUP.json` index in `english/data/captures/ch01_p26/`.)*
+
+### L01.2 Fixed Processing Rules on Real Linear RAW Profiles
+
+Rather than operating on fabricated numbers, extract real linear sensor samples from the unpacked 16-bit `RAW_SENSOR` captures using the exact hardware contract recorded in `capabilities.json` (on `p26`: `4096 × 3072`, `BGGR`, black level `b = 64`, white level `w = 1023`):
+
+1. **Linearize one Bayer green sub-channel:** Select the `G1` channel (even rows, odd columns for `BGGR`) and normalize to linear dimensionless units `x = (v - b) / (w - b)` without intermediate clipping.
+2. **Freeze a real flat-and-edge 1D profile:** Choose a fixed horizontal scanline segment of length `N = 128` green pixels crossing a crisp dark-to-light neutral patch boundary on the test chart. Take the noisier short-exposure capture (`003_1B_req_1ms_iso200.raw16`, actual exposure `1.000 ms`, ISO 200) as input $`A`$, and take the **exact same pixel coordinates** from the well-exposed unsaturated capture (`007_1B_req_50ms_iso200.raw16`, actual exposure `50.000 ms`, ISO 200), scaled by the actual returned exposure ratio $`t_A / t_{\mathrm{ref}}`$ read from `capture_ledger.json`, as the high-SNR reference $`X`$.
+3. **Apply fixed local averaging filters:** Using endpoint replication for out-of-bounds indices (when $`i < 1`$, set $`A(i) = A(1)`$; when $`i > N`$, set $`A(i) = A(N)`$), compute the three-position average $`B`$ and five-position average $`C`$ directly on $`A`$:
 
 <!-- equation-source
 $$
-B(i)=\frac{A(i-1)+A(i)+A(i+1)}{3},\quad i=1,\dots,8 \tag{1-5}
+B(i)=\frac{A(i-1)+A(i)+A(i+1)}{3},\quad i=1,\dots,N \tag{1-5}
 $$
 -->
 ![Equation (1-5)](../figures/equations/ch01-1-5.svg)
 
 <!-- equation-source
 $$
-C(i)=\frac{A(i-2)+A(i-1)+A(i)+A(i+1)+A(i+2)}{5} \tag{1-6}
+C(i)=\frac{A(i-2)+A(i-1)+A(i)+A(i+1)+A(i+2)}{5},\quad i=1,\dots,N \tag{1-6}
 $$
 -->
 ![Equation (1-6)](../figures/equations/ch01-1-6.svg)
 
-Both averages act directly on the original input $`A`$. Do not first calculate $`B`$ and then generate $`C`$ from $`B`$; that would become a different method. Retain fractions or sufficient precision during computation; the table may display three decimal places. Do not round the results before calculating the error.
+Both averages act directly on the original linear input $`A`$. Do not filter $`B`$ a second time to produce $`C`$; that would become a cascaded triangular filter rather than a 5-sample box average.
 
-Check one position: $`B(1)=\frac{48+48+32}{3}=\frac{128}{3}`$. The reason 48 is reused here is endpoint replication. Complete the remaining positions on your own, and pay particular attention to $`B(4)`$, $`B(5)`$, $`C(4)`$, and $`C(5)`$ near the step edge.
+### L01.3 Unified Region-by-Region Evaluation and Metadata Audit
 
-### L01.3 Unified evaluation
+Before computing any filter outputs, freeze two disjoint index sets along the `N = 128` scanline:
 
-Define the flat evaluation set $`\Omega_f=\{1,2,7,8\}`$ and the edge evaluation set $`\Omega_e=\{3,4,5,6\}`$ in advance. Both remain fixed regardless of the method. Select positions for the flat set that are far enough from the step so that neither neighborhood crosses it; the edge set covers the region where mixing may occur.
+- **Flat interior set $`\Omega_f`$:** indices safely inside the uniform dark and bright neutral patch interiors (at least 4 samples away from any boundary).
+- **Boundary edge set $`\Omega_e`$:** indices spanning the dark-to-light step transition where 3-sample and 5-sample windows cross the boundary.
 
-For any output $`Z`$, calculate the mean absolute error over the specified set:
+For any output $`Z \in \{A, B, C\}`$, compute the mean absolute error relative to the exposure-scaled high-SNR reference $`X`$ over each fixed set:
 
 <!-- equation-source
 $$
@@ -466,61 +540,68 @@ $$
 -->
 ![Equation (1-7)](../figures/equations/ch01-1-7.svg)
 
-$`\lvert\Omega\rvert`$ is the number of positions in the set, and the error uses the same units as the teaching amplitudes. Report the errors for the flat set, the edge set, and all 8 positions. The reference is known here, so the true error against the teaching signal can be calculated; this conclusion cannot be directly applied to real photographs when no suitable reference is available.
+Here $`\lvert\Omega\rvert`$ is the number of samples in the set, and error is measured in normalized linear RAW units. Because $`X`$ is a real high-SNR measurement (not a noiseless oracle), explicitly record its actual exposure time, ISO, and saturation fraction alongside the error table:
 
-| Method | Flat-set MAE | Edge-set MAE | MAE over all positions | Main observation |
-|---|---|---|---|---|
-| Input $`A`$ | Student calculation | Student calculation | Student calculation | To be completed by the student |
-| Three-position average $`B`$ | Student calculation | Student calculation | Student calculation | To be completed by the student |
-| Five-position average $`C`$ | Student calculation | Student calculation | Student calculation | To be completed by the student |
+| Method | Flat-set MAE ($`\Omega_f`$) | Edge-set MAE ($`\Omega_e`$) | Full-scanline MAE | Flat-patch noise std | Main observation |
+|---|---|---|---|---|---|
+| Unfiltered RAW input $`A`$ | Measured from `p26` | Measured from `p26` | Measured from `p26` | Measured from `p26` | Baseline short-exposure noise |
+| Three-sample average $`B`$ | Measured from `p26` | Measured from `p26` | Measured from `p26` | Measured from `p26` | Compare flat gain vs. edge blur |
+| Five-sample average $`C`$ | Measured from `p26` | Measured from `p26` | Measured from `p26` | Measured from `p26` | Larger smoothing vs. wider edge smear |
 
-If using a color scale or line plot, use the same coordinate range, position order, and display scale for all results; do not rescale each one separately using its own minimum and maximum values. This experiment can also be completed using only a numerical table.
+In addition to the filtering comparison, complete two real-device audits directly from `capture_ledger.json`:
 
-### L01.4 Procedure, report, and research extension
+1. **Request-vs-result audit (Exp 1B):** Tabulate requested versus actual `SENSOR_EXPOSURE_TIME` and `SENSOR_SENSITIVITY` for all 12 frames, identify where the HAL clamped requests (`0.034 ms` low clamp and `278.508 ms` high clamp on `p26`), and report `RAW Sat (%)` for every shot.
+2. **Single-factor exposure vs. gain audit (Exp 1C):** Compare `009_1C_exp_0p5x_iso_1x`, `010_1C_exp_1p0x_iso_1x`, `011_1C_exp_2p0x_iso_1x`, and `012_1C_exp_0p5x_iso_2x` under identical crop and display scale, contrasting the matched brightness of `10 ms / ISO 50` and `5 ms / ISO 100` against their flat-patch noise standard deviations.
 
-Suggested sequence: spend 5 minutes writing the question and prediction; spend 20 minutes calculating $`B`$ and $`C`$; spend 15 minutes completing the region-by-region evaluation; spend 15 minutes explaining the differences between flat regions and edges; and finally spend 5 minutes checking whether the records can be reviewed.
+### L01.4 Procedure, Report Template, and Research Extension
 
-Submit a 1–2-page Markdown report containing at least the data ID, boundary rule, complete output arrays, evaluation sets, error table, observations, explanations, and limitations. Answer three questions:
+Suggested sequence: 15 minutes to capture via `adb` or download and verify the Google Drive archive; 15 minutes to inspect `capabilities.json` and `capture_ledger.json` and write down predictions; 25 minutes to run the linear RAW filtering and exposure/gain comparisons; 20 minutes to interpret flat-versus-edge trade-offs and clipping; and 10 minutes to verify all file hashes and figure labels.
 
-1. Does a reduction in error in flat regions show that the entire signal is more accurate?
-2. Why does averaging near an edge produce different results? Is a larger neighborhood more suitable at every position?
-3. What processing conditions can this experiment demonstrate, and why can you not use it to claim that a particular phone or real denoising algorithm would have the same effect?
+Submit a 1–2-page Markdown report containing the device/archive provenance (`manifest_sha256.json`), Camera2 contract, scanline coordinates and evaluation sets, numerical tables, plots using a shared axis scale, observations, explanations, and limitations. Answer three questions:
 
-Graduate students should also conduct one comparison: keeping the rules unchanged, replace the input with an undisturbed $`A=X`$ and reevaluate the edge. This can help distinguish bias caused by neighborhood mixing from disturbance in the original input. If the boundary rule is changed as well, record it as a separate comparison to avoid changing multiple factors at once.
+1. Does a reduction in flat-patch noise and $`\mathrm{MAE}_{\Omega_f}`$ prove that local averaging improved the entire scanline?
+2. Why does a 5-sample window hurt $`\mathrm{MAE}_{\Omega_e}`$ near the patch boundary even when it improves $`\Omega_f`$?
+3. Why is the exposure-scaled `50 ms` real capture a *high-SNR empirical reference* rather than an exact noiseless ground truth, and what errors remain if the camera shifts slightly or if highlights saturate?
 
-Suggested grading: question and prediction 15%; procedure and control of conditions 25%; records and reproducibility 20%; evaluation evidence 25%; failures and limitations 15%. A smoother result does not automatically earn a higher score; what matters is that the conclusion is supported by the records and calculations.
+**Graduate extension:** Repeat the filtering test on the **high-SNR `50 ms` frame itself** (`A = X`, zero exposure scaling) to isolate pure spatial edge-blur bias from shot/read noise, and separately compare the `10 ms / ISO 50` versus `5 ms / ISO 100` frames across all four Bayer color planes (`B, G1, G2, R`) to check whether gain scaling behaves identically across channels.
+
+Suggested grading: provenance and Camera2 contract 20%; procedure and frozen conditions 20%; request-vs-result and region-by-region calculations 25%; visual/quantitative evidence 20%; failures and limitations 15%.
 
 **Report template**
 
 ```markdown
-# L01 Image Comparison Report
+# L01 Real-Device Image Comparison Report
 
 ## Question and prediction
-Describe the task, the factor to be tested, and the expected change.
+Describe the capture/filtering factor tested and your pre-measurement predictions.
 
-## Input and conditions
-Data ID: CH01-L01-V1
-Signal domain: teaching linear amplitudes from 0 to 255
-Boundary rule: endpoint replication
-Record the method, evaluation sets, and display conditions.
+## Device contract and data provenance
+Source: Android adb capture (device serial) OR Google Drive archive ch01_p26_dataset.tar.gz
+Archive SHA-256: 000c13954079e95f437753ad1c8108b2e4621399e0d93545509416b20635392e
+Camera contract: 4096x3072 BGGR, black=64, white=1023, focus & WB locked
+Scanline row & columns, flat set Omega_f, edge set Omega_e, boundary rule: endpoint replication
 
 ## Outputs and evaluation
-Fill in the numerical tables for A, B, and C and the region-specific MAE.
+1. Request-vs-actual exposure & saturation table (Exp 1B)
+2. Flat vs. edge MAE and noise std table for A, B, and C (Equations 1-5 to 1-7)
+3. Exposure vs. ISO comparison table (Exp 1C: 10 ms/ISO 50 vs. 5 ms/ISO 100)
 
 ## Observations and explanation
-Describe the phenomenon, possible causes, and supporting evidence separately.
+Separate direct observations from physical/algorithmic causes and supporting evidence.
 
 ## Failures, limitations, and follow-up validation
-State the limits of the current conclusions and the next independent comparison.
+Document clamping, highlight clipping, reference-noise limits, and next controlled test.
 ```
 
-### L01.5 Individual implementation and unfamiliar input
+### L01.5 Implementation Check and Unfamiliar Scene Transfer
 
-Implement `mean_filter(values, radius)` with endpoint replication and `mae(output, reference, positions)` using zero-based position lists. A spreadsheet with explicit formulas is an equivalent submission. Validate equal lengths and a nonempty evaluation set; reject a negative radius. The short demonstration is B(1)=128/3 above; the complete reference belongs in [instructor notes](../teacher/ch01-notes.md).
+Implement `mean_filter` (endpoint replication, validating nonnegative radius) and `mae` (zero-based index sets, validating equal lengths and nonempty sets) in Python, or extend the companion lab harness `english/capture/run_lab_l01.py` against your extracted `ch01_p26` directory:
 
-Check that a constant array stays constant, radius zero returns the input, and changing the edge position does not silently change the evaluation positions. For the unfamiliar case, move the step one position while keeping the original evaluation sets, predict which neighborhoods mix values, then recompute. A second comparison may update the protocol, but must be reported as a separate experiment. Submit formulas/code, full arrays, fixed-region errors, your original prediction and an individual explanation of the changed conclusion.
+```sh
+python3 english/capture/run_lab_l01.py --data-dir english/data/captures/ch01_p26
+```
 
-This lab supports T01-A/B/C: alternative causes, a fixed comparison protocol and evidence classification. It prepares for the T02 data-contract task; it does not substitute for the periodic-boundary convolution used in the T04 inverse-problem exercise.
+Verify three sanity checks before trusting your numbers: (1) a constant array stays constant, (2) radius `0` returns the input unchanged, and (3) moving the evaluation window across a different color patch boundary (for example, red-to-orange or white-to-background) changes $`\Omega_e`$ error predictably without silently altering $`\Omega_f`$. Submit your code, exact CLI commands, fixed-region tables, plots, and an individual explanation of how real sensor noise and clamping compare with the idealized equations in Sections 1.1–1.2.
 
 ## Project Starting Point: Submit a Problem Card
 
