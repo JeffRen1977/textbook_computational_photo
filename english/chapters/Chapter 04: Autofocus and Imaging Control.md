@@ -207,7 +207,7 @@ A hybrid strategy can first use high-confidence phase information to propose a b
 
 **Classroom exercise E03: Phase adjustment direction.** Given a=−0.5 pixels per position step, b=1 pixels, and current d=3 pixels, find Δp. Explain why looking only at the positive sign of d can lead to a wrong move; if the reliable interval for a does not include the current position, what should be done next?
 
-### 4.3.3 Fit, validate and bound a hybrid decision
+### 4.3.5 Fit, validate and bound a hybrid decision
 
 Calibration requires paired, settled observations of one fixed target, with matching convention and ROI unchanged. As an illustrative fit, observe displacements [−1, 0, 1] pixels at positions [2, 4, 6]. Centering gives a = Σ(p−mean(p))(d−mean(d))/Σ(p−mean(p))² = 4/8 = 0.5 pixels per step. Setting p₀ = 4 gives b = mean(d) = 0 pixels. Equivalently, d = ap + c has c = −2, so b = c + ap₀. The pairs identify c; p₀ and b cannot both be independently fitted without an anchor.
 
@@ -369,6 +369,37 @@ Fix the static texture, weak texture, and foreground/background targets separate
 
 **Worked example 4-13: Device example—relate Camera2 state to a teaching CDAF search.** On the reference device R1 (a publicly sold retail phone on the Snapdragon 8 Gen 3 platform), the application can use Camera2 to read `CONTROL_AF_MODE`, `CONTROL_AF_STATE`, and `LENS_FOCUS_DISTANCE` [Public documentation]: capture results associate these values with a frame. When focus-distance calibration is available, `LENS_FOCUS_DISTANCE` is expressed in diopters (reciprocal meters), not meters; uncalibrated values must not be interpreted as metric distance. The search performed internally by the HAL is implementation-specific, so observing these fields does not reveal the autofocus algorithm. Using the CDAF curve in this chapter, do a hand calculation [Teaching example values]: fine search measures scores 16, 25, and 18 at position indices 3, 4, and 5. The vertex offset of the three-point parabola is (16−18)/(2×(16−2×25+18)) = −2/−32 = 0.0625; the vertex is at p = 4.06, and the rounded candidate remains 4. Measurement boundary: the scores and vertex are constructed for teaching; the actual motor travel, wait frames, and state timing on R1 need to be measured on T1/T2 devices according to L04 and CH15—CH17. Classroom question: if `CONTROL_AF_STATE` still reports a scanning state on frame 3, which position should the score read on frame 4 be attributed to (compare Worked example 4-9)?
 
+### 4.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
+
+To test contrast-detection curves, dual-depth ROI competition, weak-texture rejection, and real VCM actuator settling latency on live hardware, we captured a 37-frame `RAW_SENSOR` + `JPEG` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) using standard public Android Camera2 controls (`CONTROL_AF_MODE_OFF`, `LENS_FOCUS_DISTANCE` from `0.0 D` to `9.5 D`, `LENS_STATE`, and locked manual `20 ms / ISO 100 / WB / CCM`). The session recorded (1) an auto-AF baseline (`LENS_FOCUS_DISTANCE = 2.62 D`), (2) a 14-position diopter sweep (`count = 2` per position, allowing direct inspection of both the `LENS_STATE = MOVING` lag frame and the settled `LENS_STATE = STATIONARY` frame), and (3) abrupt `6.5 D` step jumps (`9.52 D → 3.00 D` and `3.00 D → 9.52 D`, 4 consecutive frames each). All scripts live in [`english/companion/chapter_04/`](../companion/chapter_04/capture_ch04.py), and the complete archive is backed up on Google Drive (`ch04_p26`).
+
+| ROI / Experiment | Strategy / Frame | Obs. / Returned `LENS_FOCUS_DISTANCE` | Peak / Vertex (D) or `LENS_STATE` | Score / Separability | Decision / Hardware Behavior |
+|---|---|---:|---:|---:|---|
+| Upper Target ROI (RAW) | Full scan | 14 settled | 2.02 D / **2.21 D** | 0.826 / 0.738 | `LOCKED` (farther chart plane) |
+| Upper Target ROI (RAW) | Coarse-to-fine | 10 settled | 2.02 D / **2.21 D** | 0.826 / 0.738 | `LOCKED` (29% fewer frames, identical peak) |
+| Mid-Frame Fabric ROI (RAW) | Full / Coarse | 14 / 10 | 2.48 D / **2.56 D** | 2.041 / 0.823 | `LOCKED` (closer plane; matches Auto-AF `2.62 D`) |
+| Uniform White ROI (RAW) | Full / Coarse | 14 / 10 | 2.02 D / 1.96 D | 0.296 / 0.492 | `INSUFFICIENT_EVIDENCE` (weak texture rejected) |
+| Upper Target ROI (JPEG) | Full scan | 14 settled | 2.02 D / 2.20 D | 26.90 / 0.832 | HW sharpening inflates raw scale `32×`, peak intact |
+| VCM Step `9.5 → 3.0 D` | F30 (1st after cmd) | `act = 9.52 D` | `LENS_STATE = 1` | Fabric = 1.319 | **1-frame command lag (`MOVING`, mid-flight)** |
+| VCM Step `9.5 → 3.0 D` | F31 → F32 → F33 | `act = 2.99 D` | `LENS_STATE = 0` | 1.506 → 1.593 → 1.625 | Optical settling continues ~1 frame after `STATIONARY` |
+
+*Table 4-3 Real-device Chapter 4 Autofocus and VCM verification summary on T1 (`p26`, Camera 0). Gradient-energy focus scores (Equation 4-2, scaled by $`10^4`$) are computed on linear `BGGR` green samples unless noted.*
+
+![Figure 4-6 Real p26 CDAF Curves and VCM Step-Response Settling](../figures-en/ch04/ch04_af_curves_p26.png)
+
+*Figure 4-6 Real `p26` Camera2 autofocus characterization. Left: normalized linear-RAW CDAF curves across 14 settled diopters (`0.29–9.52 D`) showing clean dual-depth separation between the farther upper target (`2.02 D`, vertex `2.21 D`) and the closer mid-frame fabric (`2.48 D`, vertex `2.56 D`, matching `p26` Auto-AF's `2.62 D` lock), plus the flat weak-texture white patch. Right: real VCM step jumps (`9.52 D → 2.99 D → 9.52 D`) capturing the 1-frame `LENS_STATE = MOVING (1)` lag on F30 and F34 and continued sharpness settling across F31–F32.*
+
+![Figure 4-7 Real p26 Linear RAW Focus Stack Crops](../figures-en/ch04/ch04_af_crops_p26.png)
+
+*Figure 4-7 Real `p26` linear RAW focus stack crops at `0.29 D`, `2.02 D`, `2.48 D`, and `7.04 D`. Top row (farther printed target plane) reaches peak crispness at `2.02 D`, whereas bottom row (closer mid-frame text and woven fabric plane) reaches peak crispness at `2.48 D`—visually confirming why ROI placement determines which plane AF locks onto.*
+
+Four empirical lessons from T1 directly validate this chapter's control and timing contracts:
+
+1. **Every manual focus command exhibits at least 1 full frame of VCM lag (Section 4.4.2):** Across all 14 `4B` steps and both `4C` step jumps, the first frame after a new `LENS_FOCUS_DISTANCE` request consistently reports `LENS_STATE = 1 (MOVING)` and the *previous* diopter position. Gating observations on `LENS_STATE == 0` is mandatory before updating any CDAF cache.
+2. **`LENS_STATE = STATIONARY` is necessary, not always sufficient after large jumps (Section 4.4.2):** On the abrupt `6.5 D` jump (`F29 → F33`), Frame 31 already reports `LENS_STATE = 0` (`2.99 D`), yet fabric sharpness continues rising from `1.506 → 1.593 → 1.625` across Frames 31–33—justifying an explicit settling margin after large actuator moves.
+3. **ROI placement directly selects the depth plane (Section 4.5.2):** Because the closer woven fabric produces `2.5×` higher gradient energy (`2.041` vs. `0.826`) than the farther printed target, `p26`'s center-weighted Auto-AF locked onto `2.62 D` (fabric) rather than `2.21 D` (upper target).
+4. **Coarse-to-fine + parabolic interpolation saves 29% of frames while separability prevents false locks (Sections 4.2.3 & 4.5.3):** Coarse-to-fine visited `10` positions instead of `14` and recovered the exact same peak and parabolic vertex (`2.21 D` / `2.56 D`), while the `0.55` separability threshold rejected the flat white patch (`0.492`) as `INSUFFICIENT_EVIDENCE`.
+
 ## Comprehension Check and Homework
 
 Comprehension check: What observations do CDAF and PDAF each provide? Which position and which subject does the current score correspond to? What assumptions does locking depend on? Which records can distinguish motion, defocus, noise, and timing errors?
@@ -391,52 +422,57 @@ Undergraduates must complete H01—H06; graduate students complete the basic com
 
 **H08 Research: curve shape and uncertainty.** Compare full scan, coarse-to-fine, and one fallback on unimodal, plateau, and bimodal curves. Declare in advance the valid position set, low-evidence state, repetition rules, and evaluation units. Deterministic inputs cannot yield probabilistic conclusions; if random perturbations are added, fix the seed set, number of repetitions, and shared perturbations, and report success and failure by scenario rather than only aggregating mean position error.
 
-## Lab L04: Search and failure diagnosis on an offline focus-position stack
+## Lab L04: Real-Device CDAF Search, Dual-Depth ROI, and VCM Timing Diagnosis
 
-**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 04: [`control.py`](../companion/chapter_04/control.py) (closed-loop update rules and delayed feedback simulation). Run: `PYTHONPATH=english python3 -m companion.chapter_04.control --output /tmp/ch04-control`.
+> **Companion code:** All Chapter 04 code lives in `english/companion/chapter_04/`: [`autofocus.py`](../companion/chapter_04/autofocus.py) (Equation 4-2 gradient-energy metric, parabolic vertex interpolation, full-scan and coarse-to-fine controllers, and `LENS_STATE` settling gate), [`control.py`](../companion/chapter_04/control.py) (delayed closed-loop update simulation), [`capture_ch04.py`](../companion/chapter_04/capture_ch04.py) (real Android Camera2 focus-sweep and VCM step harness), [`analyze_ch04.py`](../companion/chapter_04/analyze_ch04.py), and [`run_lab_l04.py`](../companion/chapter_04/run_lab_l04.py) (Lab L04 real-data runner). Run: `PYTHONPATH=english python3 -m companion.chapter_04.autofocus --output /tmp/ch04-af`.
 
-### L04.1 Inputs and contract
+This lab takes approximately 2 hours and uses **real Android Camera2 manual focus-sweep and VCM step-response captures** rather than synthetic checkerboard stacks. You will extract Equation (4-2) gradient-energy curves from real linear RAW frames, compare full-scan versus coarse-to-fine CDAF search with parabolic peak fitting, diagnose dual-depth ROI competition and weak-texture rejection, and audit real `LENS_STATE = MOVING` actuator lag.
 
-Data ID is `CH04-L04-V1`. Part A consists of the three discrete curves in Figure 4-2; Part B consists of 24×48 linear grayscale images generated by the reference program, one per position, with p=0—8. The experiment retains the agenda’s name “focal-length stack, ” but the actual change is the focus setting; the lens focal length is not changed.
+### L04.1 Acquiring the Real Focus-Stack Dataset (Two Routes)
 
-Part B has one 24×24 teaching texture patch on each side, not representing real faces or buildings. Each patch is generated by first creating a checkerboard texture and then blurring it with an independent separable Gaussian kernel; boundaries are extended using the nearest sample. The blur standard deviation is 0.45|p−p₀| image pixels; when p=p₀, the original image is retained directly. Blur is a generation rule and does not simulate all real-lens aberrations or motion.
+Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our Qualcomm `p26` test device (Route B).
 
-| Scene | Left patch p₀ / amplitude | Right patch p₀ / amplitude | Default task | Valid position set |
-|---|---|---|---|---|
-| single | 4 / 0.10 | 4 / 0.10 | Left patch subject | {4} |
-| weak | 4 / 0 | 4 / 0 | No discernible texture | {0, 1, …, 8}, also mark insufficient evidence |
-| double | 3 / 0.08 | 6 / 0.20 | Left patch subject | {3} |
+#### Route A: Capture a Live Focus Sweep & VCM Step Sequence on Android (`adb`)
 
-*Table 4-3. Generated labels and task sets. The weak-texture images are identical at all positions; a set distance of zero still cannot count as an identified focus.*
+Mount a Camera2 `LEVEL_3` (or manual-focus-capable) Android device facing a stationary multi-depth scene containing a sharp high-contrast target, a secondary textured surface at a different distance, and a uniform white patch, connect via USB (`adb devices`), and run:
 
-The fixed ROI is `face=(y:[4,20), x:[4,20))`, `window=(y:[4,20), x:[28,44))`, `whole=(y:[4,20), x:[4,44))`. `whole` includes both patches and their seam; calculate it according to Equation (4-2), and do not substitute a simple average of the two patch scores. Even if `whole` is used instead, the label for the dual-depth task remains the left subject {3}; this isolated change is used to diagnose target errors.
+```sh
+# 1. Capture 37 frames (Auto-AF baseline, 14x2 diopter sweep 0.0-9.5 D, and 2x4 VCM step jumps)
+python3 english/companion/chapter_04/capture_ch04.py --serial <DEVICE_SERIAL> --out english/data/captures/ch04_p26
 
-The baseline has no noise or displacement and uses a fixed scene. The reference implementation uses a teaching separability threshold of 0.05, a near-zero score threshold of 10⁻⁶, a confirmation relative-change threshold of 0.05, a measurement budget of 12, and a frame budget of 40; the thresholds apply only to the scale of this dataset. `--delay 2` introduces a two-frame wait by itself; `--fallback` makes the coarse-to-fine method continue scanning unmeasured positions. Other noise, motion, and phase extensions require separate contracts; the baseline results do not claim to measure them.
-
-### L04.2 Procedure and reference implementation
-
-1. **Prediction and contract (15 minutes).** First complete the search trajectory for H02, and declare the region, generated labels, confidence, and fallback. Predict failures on a plateau and with a missed peak.
-2. **Baseline and trajectories (35 minutes).** Run full scan and coarse-to-fine on the same curves and image stack, and save the cache and candidates. Do not inspect the results before changing the valid set.
-3. **Measurement and waiting (25 minutes).** Compare delays 0 and 2, separating search, confirmation, distinct positions, waits, and total frames. Check the synthetic actual position for every valid observation.
-4. **Failure and fallback (25 minutes).** Continue scanning unmeasured positions for the bimodal curve; change only the ROI for the dual-depth images; check why the weak-texture case cannot be forced to lock.
-5. **Report (20 minutes).** Prepare 1–2 pages of Markdown, per-scene tables, trajectories, and failure evidence. Mark unrun configurations as pending measurement.
-
-Implement the functions in [the AF student interface](../student/autofocus.py): an ROI statistic, deterministic search order, fitted phase calibration, bounded phase proposal and observation validation. Keep the [input generator](../tools/labs/af_inputs.py) separate from the controller. The complete [instructor reference](../instructor/legacy/ch04_l04.py) remains in the instructor distribution.
-
-Core students implement the statistic, full/coarse search and valid-frame rule; advanced students also fit calibration and implement recovery. Produce a trace with command, actual position, frame, validity and cache version. Count confirmation separately. Compare against the nine-position scan. For transfer, change the ROI version or exhaust the frame budget: stale observations must not update the cache, and incomplete search must not become a lock. A short demonstration scores a constant 3×3 image (zero) and [0, 0, 1] repeated across three rows (0.25: three unit horizontal differences divided by twelve total pairs).
-
-```bash
-python book/instructor/legacy/ch04_l04.py --out /tmp/l04-baseline
-python book/instructor/legacy/ch04_l04.py --delay 2 --out /tmp/l04-delay2
-python book/instructor/legacy/ch04_l04.py --fallback --out /tmp/l04-fallback
-python book/instructor/legacy/ch04_l04.py --roi whole --out /tmp/l04-whole
+# 2. Extract af-sweep.csv, vcm-step-response.csv, and verification figures
+python3 english/companion/chapter_04/analyze_ch04.py
 ```
 
+#### Route B: Download the Archived `p26` Dataset from Google Drive
 
+If you do not have a manual-focus Android device attached, download the verified 37-frame `p26` archive (`ch04_p26_dataset.tar.gz`) from Google Drive:
 
-### L04.3 Evaluation and interpretation of results
+- **Chapter 04 Drive folder (`ch04_p26`):** <https://drive.google.com/drive/folders/1_smNEBoFP_8A9ZtL7O3wGjcmerwVuPqC>
+- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx?usp=drive_link>
 
-The best-score reference is the maximum from a full-interval scan of the same input and the same ROI; subject validity is evaluated separately using the labels in Table 4-3 or the predeclared set in Figure 4-2. For candidate p and valid set S, the position distance used in this chapter is:
+Extract into `english/data/captures/` (or run directly on the lightweight measured `af-sweep.csv` and `vcm-step-response.csv` committed in `english/data/captures/ch04_p26/`):
+
+```sh
+tar -xzf ch04_p26_dataset.tar.gz -C english/data/captures/
+python3 english/companion/chapter_04/run_lab_l04.py --data-dir english/data/captures/ch04_p26
+```
+
+### L04.2 Procedure
+
+**Step 1 — Prediction and Contract (15 minutes).** Inspect `capabilities.json` (`LENS_INFO_MINIMUM_FOCUS_DISTANCE`, calibration mode) and `capture_ledger.json`. Record the three fixed ROIs (`crosshair_raw`, `fabric_raw`, `white_raw`), the separability threshold (`0.55`), and the `LENS_STATE == 0` validity rule. Before running search code, predict (a) how many fewer observations coarse-to-fine needs compared with a 14-point full scan, (b) which ROI will match `p26`'s hardware Auto-AF lock (`2.62 D`), and (c) what happens if `LENS_STATE == 1` frames are mistakenly attributed to the newly requested diopter.
+
+**Step 2 — Implement AF Primitives and Run Search Baseline (35 minutes).** Implement `focus_score(patch)`, `parabolic_vertex(...)`, `full_scan(...)`, `coarse_to_fine(...)`, and `filter_settled_frames(...)` in [`english/companion/chapter_04/autofocus.py`](../companion/chapter_04/autofocus.py). Verify the unit checks (`focus_score` returns `0.0` on a constant 3×3 patch and `0.25` on `[0, 0, 1]` repeated across 3 rows), then run `run_lab_l04.py` on `af-sweep.csv`.
+
+**Step 3 — Dual-Depth Competition, Weak Texture, and JPEG Confounding (30 minutes).** Compare the full-scan and coarse-to-fine outputs across `crosshair_raw` (`2.02 D`, vertex `2.21 D`), `fabric_raw` (`2.48 D`, vertex `2.56 D`), `white_raw` (`INSUFFICIENT_EVIDENCE`, separability `0.492`), and `crosshair_jpeg` (hardware-sharpened JPEG). Report search observations, confirmation observations, distinct positions, peak diopters, and parabolic vertices separately.
+
+**Step 4 — VCM Settling Delay and Attribution Audit (25 minutes).** Inspect `vcm-step-response.csv` across all 28 `4B` frames and the `9.52 D → 3.00 D` step jump (`F29`–`F33`). Count how many `LENS_STATE = 1 (MOVING)` frames `filter_settled_frames` rejects, compare the curve when `LENS_STATE = 1` frames are erroneously attributed to `requested_diopters`, and quantify the extra optical settling from `F31` to `F32` after `LENS_STATE` first returns `0`.
+
+**Step 5 — Report (15 minutes).** Prepare a 1–2-page Markdown report containing your contract, search comparison table, CDAF/VCM plots, and failure/fallback analysis.
+
+### L04.3 Evaluation Metric and Interpretation
+
+For candidate focus diopter $`p`$ and predeclared valid target interval $`S`$ (for example, within one depth-of-field half-step of the settled peak on the target ROI), evaluate focus error as:
 
 <!-- equation-source
 $$
@@ -445,38 +481,32 @@ $$
 -->
 ![Equation (4-7)](../figures/equations/ch04-4-7.svg)
 
-If there is no candidate, record a null value, not zero error. The report must also include the state and sufficiency of evidence; a position distance of zero on a plateau does not mean AF succeeded. In the dual-depth case, the maximum-score position and the valid subject position may differ; do not redefine the labels to conceal an incorrect ROI.
+Record a null value (never zero error) when the controller returns `INSUFFICIENT_EVIDENCE`. Always report the AF decision state alongside diopter error: on a flat weak-texture patch (`white_raw`), a low numerical distance by chance does not constitute a valid focus lock.
 
-`summary.csv` Record search measurements, confirmation measurements, total measurements, distinct positions, wait frames, total frames, candidate, score reference, subject-set distance, and state separately. `traces.csv` saves commands, waits, measurements, and cache reads. Save the image stack as CSV with floating-point data; PGM is a viewing copy with a fixed mapping. Always calculate scores from floating-point input to avoid changing comparisons through quantization.
+### L04.4 Submission, Differentiation, and Grading
 
-For the unimodal curve in Figure 4-2, the search should read 9 and 7 positions, respectively; add one final confirmation to each. In the bimodal counterexample, the coarse-to-fine candidate is 4, while full scan and continued-scan fallback yield 1; the plateau should return insufficient evidence. Verify the complete numerical values for Part B by running the actual program; the instructor materials list the results separately. These are synthetic algorithm outputs and cannot be interpreted as phone position accuracy or AF speed.
-
-By default, the program assumes the initial actual position is unknown, and the first capture also waits the specified number of frames; every position change is followed by a wait. If the initial position is changed to a stable state, or if movement distance is incorporated into the wait model, revise the contract before comparing. The image-input hash is recorded in `config.json`; when only delay, ROI, or search strategy changes on the same image stack, the hash should remain the same.
-
-### L04.4 Submission, levels, and grading
-
-Submit the report, code version, reproduction command, data ID and input hash, fixed configuration, per-scene evaluation, and at least one failure case. The report’s stop/fallback table must explain what happens after failure, how many observations are added, and whether the old cache can still be used.
+Submit your Markdown report, reproduction command, session ID / Drive archive SHA-256, fixed ROI/threshold contract, per-ROI search table, VCM settling trace, and at least one failure + fallback experiment.
 
 ```markdown
 # L04 AF Search and Failure Diagnosis Report
 
 ## Problem and predictions
-Subject, observation domain, curve assumptions, valid set, and predicted failures.
+Target ROIs, observation domain (linear RAW vs. JPEG), separability threshold, and predicted failures.
 
 ## Inputs and control contract
-Data ID, hash, ROI, position units, budget, delay, and fixed processing.
+Device, session ID / SHA-256, diopter range, LENS_STATE settling rule, and fixed exposure/ISO/WB.
 
 ## Trajectories and counts
-Full scan, coarse-to-fine, confirmation, cache, waiting, and valid frame pairing.
+Full scan vs. coarse-to-fine observations, confirmation count, parabolic vertices, and rejected MOVING frames.
 
-## Per-scene evidence
-Best-score reference, subject-set distance, state, image, or profile.
+## Per-ROI evidence
+Dual-depth separation (crosshair vs. fabric vs. hardware Auto-AF) and weak-texture rejection (white patch).
 
-## Fallback and limitations
-One isolated fallback, its cost, what cannot be determined, and the next check.
+## VCM delay and limitations
+F29-F33 step-response settling, attribution-bug impact, fallback cost, and next validation step.
 ```
 
-Suggested grading: problem and predictions 15%, baseline and decisions 25%, records and reproducibility 20%, evaluation evidence 25%, failures and limitations 15%. The undergraduate advanced group compares `face` and `whole` while retaining the same subject label; graduate students replace some basic operations with delay, repetition, or synthetic phase confidence, while still submitting the shared contract. Device logs are not required to meet the basic objectives.
+Suggested grading: problem and predictions 15%, AF primitives and baseline decisions 25%, records and reproducibility 20%, dual-depth/weak-texture/VCM evidence 25%, failure and fallback analysis 15%. Graduate students should additionally compare `coarse_to_fine(..., fallback=True)` on a synthetic bimodal curve from Figure 4-2 and run the delayed feedback loop in [`control.py`](../companion/chapter_04/control.py) (`PYTHONPATH=english python3 -m companion.chapter_04.control --output /tmp/ch04-control`) to contrast damped (`k = 0.35`) versus aggressive (`k = 1.0`) control under `delay = 2`.
 
 ## Project Starting Point: AF Decision and Timing Card
 
