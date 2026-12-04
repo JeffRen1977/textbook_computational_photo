@@ -324,7 +324,35 @@ Deterministic reproduction and performance repetitions are different. The same i
 
 Also check that output frame numbers correspond one-to-one with input frames. Waiting for future frames in a centered window does not mean deleting the current frame, and causal fallback does not mean reusing the previous time label. If frames are omitted or mislabeled in a same-time comparison, both trajectory metrics and visual inspection may be misleading. Preserve frame numbers, reference times, compensation, and failure status so readers can verify the input conditions for every output and avoid having a smooth curve conceal errors on the timeline.
 
-**Worked example 12-13: Device example—frame duration and inter-frame displacement.** In a Camera2 session on reference device R1 (a public retail phone with Snapdragon 8 Gen 3), `SENSOR_FRAME_DURATION` reports the interval between sensor readouts in nanoseconds [Public documentation], and 30 fps corresponds to approximately 33,333,333 ns. Assume evenly spaced capture times and let the cumulative horizontal background positions be [Teaching example values] q=[0, 3, 0, 3, 0] pixels: the peak displacement between adjacent frames, 3 pixels, divided by 33.333 ms, is about 90 pixels/second; according to Equation (12-6), the second differences are [−6, 6, −6], and J=(36+36+36)/3=36 pixels², consistent with the hand calculation for 12.6.1. The API defines the field and its units; both the assumed 33.333 ms period and the displacement array are teaching values, not R1 measurements. Use measured capture timestamps to check actual frame spacing. Real inter-frame displacement must be measured on T1/T2 devices using the procedure in Chapters 15–17 or the L12 workflow. Classroom question: If the frame rate changes to 60 fps, how does the pixel-per-second velocity corresponding to the same pixel displacement change?
+**Worked example 12-13: Device example—frame duration, rolling shutter, and hardware OIS/EIS on Pixel 11 Pro XL (`kodiak`).** In Android Camera2, `SENSOR_FRAME_DURATION` and `SENSOR_TIMESTAMP` report sensor readout spacing in nanoseconds, and `SENSOR_ROLLING_SHUTTER_SKEW` reports the first-to-last row readout span. First check the nominal teaching case: at 30 fps (`33.333 ms` period) with horizontal background positions `q = [0, 3, 0, 3, 0]` pixels, the peak inter-frame displacement of `3` pixels corresponds to `3 / 0.033333 ≈ 90 px/s`, and Equation (12-6) yields second differences `[−6, 6, −6]` and `J = (36 + 36 + 36) / 3 = 36 px²`, matching Section 12.6.1. Now compare against a real Camera2 `[30, 30]` fps capture on **Google Pixel 11 Pro XL (`kodiak`, Camera 0, `640×480` lossless `I420`, `SENSOR_INFO_TIMESTAMP_SOURCE = REALTIME`)**: across 120 frames (`0` dropped) in handheld static take `12A_static_off` (`OIS OFF`, `EIS OFF`), measured `SENSOR_TIMESTAMP` spacing is **`33.3409 ± 0.00001 ms`** (`29.993 fps`), `SENSOR_ROLLING_SHUTTER_SKEW` is **`3.845 ms`** across `480` rows (**`8.03 µs/row`** over `479` intervals — `2.5×` faster than the `20 µs/row` teaching assumption in Worked Example 12-12), and raw handheld acceleration jitter is **`J_2d = 0.5208 px²`**. Enabling Camera2 hardware `LENS_OPTICAL_STABILIZATION_MODE = ON (1)` and `CONTROL_VIDEO_STABILIZATION_MODE = PREVIEW_STABILIZATION (2)` in take `12C_static_ois_eis` cuts `J_2d` by **`142.7×`** to **`0.0037 px²`** and attenuates gyro-to-image transfer gain by **`66.9%`** (`548 → 181 px/rad`), at a measured pipeline cost of **`+23.98 ms`** extra callback arrival latency (`56.37 → 80.35 ms` after `SENSOR_TIMESTAMP`). Classroom question: If the frame rate doubles to 60 fps (`16.667 ms`), how do the pixel-per-second velocity for the same pixel displacement and the nominal one-frame lookahead time change?
+
+### 12.6.6 Real-Device Empirical Study: Google Pixel 11 Pro XL (`kodiak`)
+
+To test every Chapter 12 mechanism end-to-end on real mobile hardware using 100% public Android APIs (`Camera2` + `SensorManager.TYPE_GYROSCOPE`), we recorded four 4-second (`120`-frame, `640×480` lossless `I420`) handheld clips at locked `[30, 30]` fps on **Google Pixel 11 Pro XL (`kodiak`, Camera 0, `f_px = 445.1 px` at `640×480`)** with concurrent **`396.1 Hz`** hardware gyroscope logging on the shared `REALTIME` (`CLOCK_BOOTTIME`) clock:
+
+| Clip | Camera2 OIS / EIS | Measured FPS (`Δt` ms) | Exposure (ms) / ISO | RS Skew (ms) | Callback − Sensor TS (ms) | Raw `J_2d` (`px²`) | Gyro–Optical `r_y` |
+|---|---|---|---|---|---|---|---|
+| `12A_static_off` | `OFF (0)` / `OFF (0)` | `29.993` (`33.341`) | `6.64` / `324` | `3.845` (`8.03 µs/row`) | `56.37` | **`0.5208`** | **`+0.9784`** |
+| `12B_pan_off` | `OFF (0)` / `OFF (0)` | `29.993` (`33.341`) | `9.96` / `126` | `3.845` (`8.03 µs/row`) | `58.31` | **`0.2023`** | **`+0.9951`** |
+| `12C_static_ois_eis` | `ON (1)` / `PREVIEW (2)` | `29.993` (`33.341`) | `33.25` / `57` | `3.845` (`8.03 µs/row`) | `80.35` | **`0.0037`** | `+0.6035` |
+| `12D_fg_motion_off` | `OFF (0)` / `OFF (0)` | `30.014` (`33.318`) | `11.10` / `181` | `3.845` (`8.03 µs/row`) | `60.26` | `186.24`* | `+0.2162`* |
+
+*\*In `12D_fg_motion_off`, an independently moving foreground hand occupies >40% of the frame, pulling global optical estimation away from the true camera trajectory (`396.1 Hz` gyroscope `J_2d = 0.264 px²`).*
+
+![Real-device handheld trajectories, pan intent vs. causal lag, FoV Pareto, and scenes](../figures-en/ch12/ch12_real_kodiak_trajectories_and_smoothing.png)
+
+*Figure 12-6 Real-device video stabilization on Google Pixel 11 Pro XL (`kodiak`, `640×480` @ `29.993 fps`). (a) Static handheld aim (`12A` OIS/EIS OFF vs. software causal/centered smoothing vs. `12C` hardware OIS+EIS ON, cutting `J_2d` by 143× at +24.0 ms latency). (b) Smooth handheld pan (`12B`, `110.2 px`): centered 5-pt (`L=2`, `66.7 ms` lookahead) preserves pan intent with `98.9%` FoV, causal `a=0.10` (`0 ms`) incurs `32.3 px` peak lag (`90.7%` FoV), and false freezing (`s=0`) hits `J=0` while discarding `26.4%` FoV (`87.6 px` intent RMSE). (c) Stabilization–FoV–lookahead Pareto curve on `12B`. (d) Representative upright frames from `12A`–`12D` (yellow dashed box marks `12B` causal `a=0.10` common crop).*
+
+Four quantitative lessons emerge directly from Figures 12-6 and 12-7:
+
+1. **Pan intent vs. causal lag and false freezing (`12B_pan_off`, Worked Example 12-8):** Across the `110.2 px` (`7.44°`) handheld pan, a centered 5-point filter (`L = 2`, `66.7 ms` lookahead) cuts `J_2d` by **`77.6%`** (`0.2023 → 0.0453 px²`) while retaining **`98.9%`** of the `640×480` frame (`638×476`, max compensation `2.6 px`). A zero-lookahead causal filter with `a = 0.10` cuts `J_2d` by **`94.0%`**, but builds **`32.3 px`** of steady pan lag, shrinks the common crop to **`90.7%`** (`633×440`), and doubles pan intent RMSE (`14.45 px` vs. `6.88 px`). Freezing the output (`s_k = 0`) achieves `J = 0` yet destroys the pan (`87.60 px` RMSE) and discards **`26.4%`** of the image (`613×369`, `73.6%` FoV).
+2. **Camera–IMU clock synchronization and wrist-pivot parallax (Sections 12.1.4 & 12.5.3–12.5.5):** Integrating the `396.1 Hz` gyroscope between `SENSOR_TIMESTAMP + exp/2 + skew/2` mid-exposure times achieves Pearson correlation **`r = +0.9784`** on `12A` and **`r = +0.9951`** on `12B`, peaking sharply at **`Δt = 0 ms`** (Figure 12-7b). Substituting software `callback_arrival_elapsed_ns` (`+50.6 ms` late from mid-exposure) drops `12A` correlation to **`r = +0.7284`**. Moreover, the empirical optical-to-gyro slope (`548 px/rad` in `12A`, `686 px/rad` in `12B`) exceeds pure focal-length rotation `f_px = 445.1 px/rad` because handheld wrist pivoting adds real 3D camera translation over close desk targets.
+3. **Foreground majority pull and robust-estimator breakdown (`12D_fg_motion_off`, Worked Example 12-3):** When the moving hand covers >40% of the frame, both full-frame L1 (`r = −0.392`, cumulative drift `−493 px`) and 70%-trimmed L1 (`r = −0.411`, `−486 px`) fail simultaneously because trimming only the worst 30% of pixels cannot reject a >40% moving foreground—compounded by continuous AF focus breathing (`2.96 → 7.69 D`) blurring the background chart. Throughout the clip, the synchronized gyroscope remains completely immune (`±12 px` equivalent camera tremor, `J_2d = 0.264 px²`).
+4. **Hardware OIS+EIS trade-offs and companion `video.py` verification:** Enabling `OIS ON + PREVIEW_STABILIZATION` (`12C`) reduces `J_2d` by `142.7×` and allows AE to lengthen exposure (`6.64 → 33.25 ms`) and lower ISO (`324 → 57`) for cleaner video, while adding `+23.98 ms` to callback arrival latency (`56.37 → 80.35 ms`). Running `companion.chapter_12.video.stabilize()` directly on an 18-frame `40×40` real `12A` checkerboard crop succeeds with `J: 0.875 → 0.028` (causal `k = 0.25`) and `0.027` (`lookahead = 2`) over common crop `(1, 1, 39, 39)` (`90.25%` FoV), while `registration.estimate()` cleanly rejects `12A`'s blank cubicle trim (`texture = 0.00965 < 0.01`, `success = False`).
+
+![Gyroscope synchronization, clock-offset audit, 12D foreground mismatch, and Camera2 timing budget](../figures-en/ch12/ch12_gyro_sync_clock_and_fg_mismatch.png)
+
+*Figure 12-7 Gyroscope synchronization, clock-offset audit, foreground mismatch, and real Camera2 timing on Pixel 11 Pro XL (`kodiak`). (a) Inter-frame optical displacement vs. synchronized `396.1 Hz` gyroscope rotation (`r = 0.9784` in `12A`, `0.9951` in `12B`; slope above `f_px = 445.1 px/rad` reveals wrist-pivot translation). (b) Clock-offset sweep confirming peak alignment at `Δt = 0 ms` on `SENSOR_TIMESTAMP` vs. sharp correlation loss (`r = 0.728`) when using `callback_arrival_elapsed_ns`. (c) `12D` moving foreground hand breaking both full-frame and 70%-trimmed L1 matching alongside AF focus breathing (`2.96 → 7.69 D`), while the gyroscope tracks true camera motion. (d) Measured `3.845 ms` rolling-shutter readout (`8.03 µs/row`, `0.49 / 0.42 px` max skew in `12A`/`12B`), exposure, `33.341 ms` frame period, and OIS+EIS latency cost.*
 
 ## Conceptual Check and Homework
 
@@ -363,33 +391,46 @@ A failed T13 match needs an explicit segmentation/recovery policy before continu
 
 ## Lab L12: Trajectories, Remapping, and Field of View/Latency
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 12: [`video.py`](../companion/chapter_12/video.py) (T13 translation trajectories, causal/noncausal path smoothing, common valid crop, and stabilization), [`registration.py`](../companion/chapter_08/registration.py), and [`motion.py`](../companion/chapter_08/motion.py). Run: `PYTHONPATH=english python3 -m companion.chapter_12.video --output /tmp/ch12-video`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 12:
+- [`video.py`](../companion/chapter_12/video.py) — T13 translation trajectories, causal/noncausal path smoothing (`smooth_path`), largest valid common crop (`common_crop`), and image-only stabilization (`stabilize`), built on [`registration.py`](../companion/chapter_08/registration.py) and [`motion.py`](../companion/chapter_08/motion.py).
+- [`capture_ch12.py`](../companion/chapter_12/capture_ch12.py) + [`Ch12VideoRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch12VideoRunner.java) — live Android Camera2 + `SensorManager.TYPE_GYROSCOPE` 30 fps capture harness (`12A` static OFF, `12B` pan OFF, `12C` OIS+EIS ON, `12D` moving foreground OFF) using 100% standard public Android APIs.
+- [`analyze_ch12.py`](../companion/chapter_12/analyze_ch12.py) — full real-device trajectory, smoothing/crop Pareto, gyro clock-offset audit, foreground-pull breakdown, and figure generator (produces Figures 12-6 and 12-7).
+- [`run_lab_l12.py`](../companion/chapter_12/run_lab_l12.py) — offline & real-device 8-check Lab L12 verification runner (executes directly on the lightweight repository CSVs/JSONs and compact `ch12_kodiak_compact.npz` crop pack without requiring the raw `I420` video binaries).
+
+**Real-device dataset (`ch12_kodiak`, Google Pixel 11 Pro XL):** The complete 4-take lossless `640×480` `I420` + `396.1 Hz` gyroscope archive (`ch12_kodiak_dataset.tar.gz`, `121 MB`) plus summary CSVs, report, and figures is hosted on Google Drive: [Chapter 12 Dataset Folder (`ch12_kodiak`)](https://drive.google.com/drive/folders/108xfJjkhSF82JUrI-zpdCAW68ku9iSyB). Lightweight trajectory CSVs, ablation tables, JSON summaries, and `ch12_kodiak_compact.npz` (`636 KB`) are checked directly into `english/data/captures/ch12_kodiak/`.
 
 ### L12.1 Inputs and Fixed Rules
 
-The complete L12 program and shared implementation are linked from [instructor notes](../teacher/ch12-notes.md). `CH12-L12-V1` is 24×40, 30 fps, and 11 frames; it includes jitter against a static background, panning at 0.35 pixels per frame plus jitter, an independent person, and a single weak-texture frame. Development seed: 12; validation seed: 112. Ground-truth q and intended motion are placed in separate reference files; the baseline method reads only images, coverage, and frame rate.
-
-The comparisons are the original video, a three-point centered window using the same estimate, causal smoothing with a=0.5, and a centered window using known q as an upper bound. The last explicitly includes additional information. When global-translation estimation fails, δ=0, and the cumulative trajectory and frame are retained; bilinear remapping propagates input validity; the common target crop is [5,35)×[4,20). There is no IMU, dense optical flow, or complete row-level model.
+Lab L12 combines two complementary tracks:
+1. **Deterministic T13 baseline (`video.py`):** 18-frame synthetic translation sequence (`24×32`, 30 fps) with known ground-truth trajectory, causal (`k = 0.25`, `0 ms` lookahead) vs. centered (`lookahead = 2`, `66.67 ms`) smoothing, strict valid-mask propagation, and largest valid common crop.
+2. **Real-device `ch12_kodiak` verification (`run_lab_l12.py` & `analyze_ch12.py`):** Four 120-frame (`4.0 s` @ `29.993 fps`) handheld clips on Pixel 11 Pro XL (`12A` static OFF, `12B` pan OFF, `12C` OIS+EIS ON, `12D` moving foreground OFF) with synchronized `396.1 Hz` gyroscope logs on the `REALTIME` clock. Ground-truth optical motion is unavailable in real video; instead, synchronized hardware gyroscope rotation serves as an independent physical camera-motion proxy while explicitly documenting wrist-pivot translation and near-scene parallax.
 
 ### L12.2 Three-Hour Procedure
 
-1. Protocol and hand calculation 20 minutes: check q/s/c and frame ranges, and record target intent and cropping.
-2. Estimate cumulative motion 40 minutes: run image estimation, compare with independent ground truth, and retain failures and drift.
-3. Smooth and remap 45 minutes: compare centered/causal approaches and the known upper bound; check signs and valid support.
-4. Evaluate and validate 45 minutes: separate jitter, panning, foreground, and weak texture; check fixed cropping, single-variable parameters, and new inputs.
-5. Report 30 minutes: submit same-time frame sequences, trajectories, failures, field of view, and definitions for look-ahead/processing/memory.
+1. **Protocol and hand calculation (20 min):** Verify Equations (12-1)–(12-6), two-point sign convention (`+3` shift → forward `−3` / inverse lookup `+3` in `registration.remap`), and `640×480` intersection cropping (`616×464`, `93.04%`).
+2. **Capture or download real handheld clips (35 min):** Either record your own 4 takes on an attached Android device with `capture_ch12.py`, or download `ch12_kodiak_dataset.tar.gz` from Google Drive (or run directly on the checked-in offline bundle in `english/data/captures/ch12_kodiak/`):
+   ```sh
+   # Optional live Android capture (4 takes, ~4 s each @ 30 fps + 396 Hz gyro)
+   PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12A --install-apk
+   PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12B
+   PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12C
+   PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12D
+   ```
+3. **Run T13 baseline and offline real-device Lab L12 verification (45 min):**
+   ```sh
+   # T13 synthetic translation stabilization baseline
+   PYTHONPATH=english python3 -m companion.chapter_12.video --output /tmp/ch12-video
 
-```sh
-python book/tools/labs/l12_stabilization.py --output /tmp/ch12-l12-v1
-```
-
-Output 32 rows of sequence metrics, per-frame regional metrics for fixed-background/foreground bands in 704 rows, the input and independent reference, stage/configuration/resource JSON, and same-time PPM frame sequences. Stages include estimated increments, cumulative motion, target, compensation, output, and validity map. Look-ahead waiting is 33.333 ms for the centered approach and 0 frames for the causal approach; this is not total end-to-end time.
+   # Full 8-check offline + real kodiak Lab L12 verification
+   PYTHONPATH=english python3 -m companion.chapter_12.run_lab_l12 --data-dir english/data/captures/ch12_kodiak
+   ```
+   *(If you downloaded or captured the raw `*_frames_i420.bin` clips, regenerate all CSVs, reports, and Figures 12-6 / 12-7 with `PYTHONPATH=english python3 -m companion.chapter_12.analyze_ch12`.)*
+4. **Evaluate trade-offs and failure modes (50 min):** Compare causal (`a = 0.50, 0.25, 0.10`) vs. centered (`L = 1, 2, 4, 7`) vs. false freeze (`s = 0`) on `12A` and `12B`, audit hardware `OIS+EIS` (`12C`) jitter reduction vs. `+24.0 ms` latency cost, reproduce the camera–IMU clock-offset sweep (`Δt = 0 ms` vs. `callback_arrival_elapsed_ns`), and inspect the `12D` foreground majority-pull breakdown and `12A` weak-texture rejection.
+5. **Report (30 min):** Submit the motion/timing card, trajectory and FoV-Pareto plots, clock-offset audit, failure logs, and reproduction commands.
 
 ### L12.3 Submission and Evaluation
 
-Submit 2–3 pages of Markdown, a motion/timing card, estimation and target curves, same-time comparisons, coverage/cropping, failures, quality and look-ahead/processing tables, one ablation, and the command used. Problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%. Research groups may replace some procedures with parameter sweeps or synchronized models, but may not omit failures or task intent.
-
-See [Instructor materials](../teacher/ch12-notes.md) for actual offline results. Real handheld video, IMU calibration, rolling shutter compensation, online queues, and device EIS have not yet been performed.
+Submit 2–3 pages of Markdown, a motion/timing card, estimation and target curves, same-time comparisons, coverage/cropping tables, clock-offset and foreground-mismatch failure audits, lookahead/processing latency accounting, one single-variable ablation, and the exact commands used. Grading rubric: Problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%. Research groups may extend `analyze_ch12.py` to row-level rolling-shutter compensation (`8.03 µs/row`) or gyro-fused homography stabilization, but may not omit failures, common-crop FoV cost, or shooting intent.
 
 ## Project Starting Points and Key Terms
 

@@ -117,6 +117,11 @@ public class CaptureActivity extends Activity {
                     JSONObject report = Ch10MultiCamRunner.run(cm, spec, outDir);
                     writeText(new File(outDir, "ch10_multicam.json"), report.toString(2));
                     status.put("mode", "ch10_multicam");
+                } else if ("ch12_video".equals(mode)) {
+                    JSONObject report = Ch12VideoRunner.run(CaptureActivity.this, cm, spec, outDir);
+                    writeText(new File(outDir, "ch12_video.json"), report.toString(2));
+                    status.put("mode", "ch12_video");
+                    status.put("saved_frames", report.optInt("saved_frames", 0));
                 }
 
                 status.put("ok", true);
