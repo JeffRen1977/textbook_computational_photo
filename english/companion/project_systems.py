@@ -7,8 +7,9 @@ from .deployment import load,infer_quantized
 from .learning import forward
 from .sr import scene,degrade,patches,assemble
 
-def run(output):
- output.mkdir(parents=True,exist_ok=True);model=load('book/models/t15/checkpoint.json');q=json.loads(Path('book/models/t17/quantized-model.json').read_text());results=[];buffers=[]
+def run(output, t15_path=None, t17_path=None):
+ eng_dir=Path(__file__).resolve().parents[1]
+ output.mkdir(parents=True,exist_ok=True);model=load(t15_path or (eng_dir/'models/t15/checkpoint.json'));q=json.loads(Path(t17_path or (eng_dir/'models/t17/quantized-model.json')).read_text());results=[];buffers=[]
  def process(frame,payload):
   if frame==302:raise RuntimeError('injected inference failure')
   before=time.perf_counter_ns();low=np.frombuffer(payload,np.uint8).reshape(12,12)/255.;x=patches(low);pred,clips=infer_quantized(x,q);elapsed=(time.perf_counter_ns()-before)/1e6;ref=forward(x,model)[0];high=scene(frame);image=assemble(pred,low.shape)

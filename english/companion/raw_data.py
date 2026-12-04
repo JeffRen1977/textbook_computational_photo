@@ -149,4 +149,4 @@ def run(root,output,crop_size=32):
 
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=Path('book/data/device-captures'));p.add_argument('--output',type=Path,required=True);args=p.parse_args();run(args.root,args.output)
+    p=argparse.ArgumentParser();p.add_argument('--root',type=Path,default=Path(__file__).resolve().parents[1]/'data/captures');p.add_argument('--output',type=Path,required=True);args=p.parse_args();run(args.root,args.output)

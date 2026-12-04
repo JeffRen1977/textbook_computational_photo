@@ -34,7 +34,8 @@ def experiment(output):
     mosaic=np.array([rgb[r,c,'RGB'.index(pattern[(r%2)*2+c%2])] for r in range(h) for c in range(w)]).reshape(h,w)
     codes=mosaic*959+64;good=process(codes,[64]*4,1023,pattern);fault=process(codes,[64]*4,1023,'RGGB')
     assert np.max(abs(good['camera_rgb']-rgb))<1e-12
-    pack=json.loads(Path('book/data/teaching/raw-v1/raw-crops.json').read_text());r=next(r for r in pack['frames'] if 'flat-iso100' in r['dataset'])
+    eng_dir=Path(__file__).resolve().parents[1]
+    pack=json.loads((eng_dir/'data/teaching/raw-v1/raw-crops.json').read_text());r=next(r for r in pack['frames'] if 'flat-iso100' in r['dataset'])
     transfer=process(r['codes'],r['black'],r['white'],r['cfa'])
     output.mkdir(parents=True,exist_ok=True);np.savez(output/'stages.npz',**good)
     for name,result in [('correct',good),('wrong-phase',fault),('observed-uncalibrated',transfer)]:Image.fromarray(np.uint8(result['display_rgb']*255)).save(output/f'{name}.png')

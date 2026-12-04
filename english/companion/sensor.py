@@ -20,9 +20,10 @@ def fit_noise(mean,variance):
     a,b=min(candidates,key=lambda v:np.sum((A@v-y)**2))
     return {'shot_dn':a,'read_variance_dn2':b,'residual_rmse_dn2':float(np.sqrt(np.mean((A@[a,b]-y)**2)))}
 
-def experiment(output):
+def experiment(output, pairs_csv=None):
     import csv
-    rows=list(csv.DictReader(open('book/data/teaching/raw-v1/temporal-pairs.csv')));fits=[]
+    eng_dir=Path(__file__).resolve().parents[1]
+    rows=list(csv.DictReader(open(pairs_csv or (eng_dir/'data/teaching/raw-v1/temporal-pairs.csv'))));fits=[]
     for iso in (100,800):
         for phase in range(4):
             selected=[r for r in rows if int(r['iso'])==iso and int(r['phase'])==phase and abs(float(r['pair_mean_difference_dn']))<2]

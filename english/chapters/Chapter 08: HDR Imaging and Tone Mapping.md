@@ -314,6 +314,8 @@ Undergraduates must complete H01–H06; graduate students should also complete H
 
 ## Lab L08: Complementary Exposures, Fusion, and Motion Failures
 
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 08: [`hdr.py`](../companion/hdr.py) (T09 linear radiance fusion, invalid-sample masks, and reference fallback), [`registration.py`](../companion/registration.py) (`estimate`, `remap`), and [`motion.py`](../companion/motion.py) (bidirectional and tile motion confidence). Run: `PYTHONPATH=english python3 -m companion.hdr --output /tmp/ch08-hdr`.
+
 ### L08.1 Inputs and Fixed Protocol
 
 The complete L08 reference and its shared functions are linked from [instructor notes](../teacher/ch08-notes.md); students implement the assigned interface below. Input version `CH08-L08-V1`, 24×40 linear RGB, time 2/8 ms, total gain 1, black level 0, upper limit 1. Development seed 8 and validation seed 108 each include static scenes, global translation, and local motion. The target is the first frame; the center times of the second frame are separated by 12 ms. Generated scenes include dark regions, texture, a person-shaped block, and highlights, as well as small patches that are below the lower limit in both frames and saturated in both. Additive independent Gaussian noise with σ=0.006 is applied in the response domain, followed by clipping; this differs from the conditions of the noiseless hand calculations above.
@@ -322,7 +324,7 @@ The fixed validity condition is that all three channels lie within (0.02, 0.99);
 
 ### Assigned implementation and route correspondence
 
-Implement [the student fusion interface](../student/hdr.py): range/mask validation, normalization, inverse remapping, valid weights and motion/reference fallback. The short component demonstration uses two one-pixel RGB observations 0.1/0.4 at 2/8 ms: output 0.05/ms and count two. Replace the long observation with 1: retain only the valid short estimate. Replace both with 1: return invalid recovery while retaining a separately labeled display fallback. Implementations must not read truth motion labels or displacement.
+Implement [the student fusion interface](../companion/hdr.py): range/mask validation, normalization, inverse remapping, valid weights and motion/reference fallback. The short component demonstration uses two one-pixel RGB observations 0.1/0.4 at 2/8 ms: output 0.05/ms and count two. Replace the long observation with 1: retain only the valid short estimate. Replace both with 1: return invalid recovery while retaining a separately labeled display fallback. Implementations must not read truth motion labels or displacement.
 
 L08's standard-library reference uses range (0.02, 0.99), inconsistency 0.025/ms and a teaching power encoding 1/2.2. [T09](../units/t09-hdr.md) uses range (0.005, 0.99), inconsistency 0.02/ms and fixed tone L/(L+0.05) followed by sRGB. Its registration passes original validity masks to the matcher; L08's trimmed matcher is an earlier teaching baseline with weaker confidence checks. These routes are separate protocol versions, and their metric numbers must not share one unlabeled table.
 

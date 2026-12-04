@@ -496,6 +496,8 @@ Use Equation (2-11) to perform a linear fit and estimate $`K`$ and $`\sigma_r`$.
 
 ## Lab L02: From RAW Code Values to a Noise Curve
 
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 02: [`sensor.py`](../companion/sensor.py) (RAW black/white normalization and nonnegative shot/read-noise fitting), [`raw_data.py`](../companion/raw_data.py) (16-bit CFA TIFF/DNG decoding and metadata validation), and [`foundations.py`](../companion/foundations.py) (Bayer phase crops). Run: `PYTHONPATH=english python3 -m companion.sensor --output /tmp/ch02-sensor`.
+
 This lab takes approximately 2 hours and can be completed with pen and paper or a spreadsheet. The data are deterministic teaching data provided below; they do not come from a particular device, and no camera, external data package, or SDK is needed. The purpose of the lab is to practice interpreting RAW code values as physical quantities and estimating model parameters using the mean–variance relationship.
 
 ### L02.1 Data and Tasks
@@ -563,7 +565,7 @@ Effect of exposure 6; conditions under which the model does not hold; next valid
 
 ### L02.4 Measured transfer and student interfaces
 
-Implement normalize(codes, black, white) and fit_noise(mean, variance) in [the student sensor interface](../student/sensor.py). Black supplies a 2×2 phase pattern at the crop origin. Return signed normalized samples with finite/unsaturated validity; below-black is not automatically invalid. Fit variance=a×mean+b with nonnegative a, b and report residual error. Compare this policy with the unconstrained arithmetic fit if its intercept becomes negative.
+Implement normalize(codes, black, white) and fit_noise(mean, variance) in [the student sensor interface](../companion/sensor.py). Black supplies a 2×2 phase pattern at the crop origin. Return signed normalized samples with finite/unsaturated validity; below-black is not automatically invalid. Fit variance=a×mean+b with nonnegative a, b and report residual error. Compare this policy with the unconstrained arithmetic fit if its intercept becomes negative.
 
 Use raw-crops.json, frame-statistics.csv and temporal-pairs.csv for one flat pair and one dark pair. Record input hashes, settings, phase, mean drift and saturation before fitting. Compare half the pair-difference variance with spatial variance; preserve exclusions. The short normalization demonstration is above; full reference source is distributed separately to instructors.
 

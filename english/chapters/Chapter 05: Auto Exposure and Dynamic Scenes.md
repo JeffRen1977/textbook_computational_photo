@@ -365,6 +365,8 @@ Undergraduates must complete H01—H06; graduate students additionally complete 
 
 ## Lab L05: Constrained Offline AE Control
 
+**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 05: [`control.py`](../companion/control.py) (T06 delayed log-exposure AE controller and constrained scene simulation). Run: `PYTHONPATH=english python3 -m companion.control --output /tmp/ch05-ae`.
+
 ### L05.1 Input, Control, and Evaluation Contract
 
 Data ID `CH05-L05-V1`, version `CH05-L05-REF-V1`. 40 frames, numbered 0—39, step frame 8, target 0.40, initial t=4 ms, g=1. The subject and background each have four linear samples, with spatial coefficients [0.8, 1, 1.2, 1]. The raw normalized value is L×t×g×spatial coefficient; the clipped mean and raw out-of-range mask are retained. There is no real photoelectron/full-well model.
@@ -390,7 +392,7 @@ Each extension changes one item: `--gmax 1.2` tightens the gain limit; `--highli
 4. **Constraint failure, 25 minutes.** Tighten the gain limit or add a highlight limit separately; research groups may substitute a delay and an erroneous baseline.
 5. **Report, 20 minutes.** Report by scene, without using a single “convergence frame count” to conceal the backlighting cost or lack of observation in a black scene.
 
-Implement [the student controller](../student/control.py) using actual exposure as its baseline. Add the L05 allocation and validity components below. Use the [input-only generator](../tools/labs/ae_inputs.py) for scene constants and window averages; it supplies no control solution. The complete [L05 instructor reference](../instructor/legacy/ch05_l05.py) is separate. Its standard-library demonstration commands are instructor checks, not a substitute for the submitted components.
+Implement [the student controller](../companion/control.py) using actual exposure as its baseline. Add the L05 allocation and validity components below. Use the [input-only generator](../tools/labs/ae_inputs.py) for scene constants and window averages; it supplies no control solution. The complete [L05 instructor reference](../instructor/legacy/ch05_l05.py) is separate. Its standard-library demonstration commands are instructor checks, not a substitute for the submitted components.
 
 The generic T06 interface defaults to target 0.18, coefficient 0.35 and limits [0.25, 8]; for this L05 route explicitly set target 0.40, coefficient β and product bounds [1, tmax×gmax], then allocate time/gain. T06's older simulation advances from its current command and demonstrates delayed feedback; L05 advances from the actual setting associated with this measurement. Do not transfer oscillation or convergence counts between these recurrences.
 

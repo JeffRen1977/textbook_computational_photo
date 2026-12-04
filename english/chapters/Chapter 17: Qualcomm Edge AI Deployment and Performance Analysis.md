@@ -245,11 +245,11 @@ H01–H06 are core homework; H07–H08 are research extensions. Graduate student
 
 ### Assigned fidelity and measured CPU deployment
 
-Implement [the deployment student functions](../student/deployment.py), then compare the trained T15 artifact on identical saved patches. Original L17 serializes the 40-parameter linear L13 head and uses Python integer emulation/ties away from zero. T17 deploys book-tanh-sr-v1 with 10→16 (tanh)→4 residual phases; it uses uint8 input, per-output symmetric int8 weights, float bias/tanh/residual/dequantization and int32 dots. It is a mixed arithmetic path, not entirely integer inference. CH14's 1188-parameter packed-RAW model is a separate artifact and has no conversion here.
+Implement [the deployment student functions](../companion/deployment.py), then compare the trained T15 artifact on identical saved patches. Original L17 serializes the 40-parameter linear L13 head and uses Python integer emulation/ties away from zero. T17 deploys book-tanh-sr-v1 with 10→16 (tanh)→4 residual phases; it uses uint8 input, per-output symmetric int8 weights, float bias/tanh/residual/dequantization and int32 dots. It is a mixed arithmetic path, not entirely integer inference. CH14's 1188-parameter packed-RAW model is a separate artifact and has no conversion here.
 
 T17 calibrates groups 400–404, evaluates 300–304 and uses nearest ties-to-even via NumPy rint. W1 weights 9×16, W2 weights 16×4 exclude bias rows; per-output scales divide maximum absolute weight by 127. Input scale is maximum calibration scalar/255; hidden scale 1/127. Saturation follows rounding. Native C++ nearbyint reproduces default ties-to-even. Dot-product bounds are 291465 and 258064, below int32, for these reduction dimensions only.
 
-Run `python -m book.companion.deployment --output /tmp/t17-deployment` and optionally `python -m book.companion.native_conversion --output /tmp/t17-native`. The [reference](../companion/deployment.py) executes actual quantized matrices on NumPy CPU; [native converter](../companion/native_conversion.py) writes validated header constants, compiles g++ C++17/O2 and executes the same graph. Schema/shape/finite/range validation precedes conversion. Model/input/source/compiler hashes and actual backend accompany results; the source must be compared at the same patch/output boundary.
+Run `PYTHONPATH=english python3 -m companion.deployment --output /tmp/t17-deployment` and optionally `PYTHONPATH=english python3 -m companion.native_conversion --output /tmp/t17-native`. The [reference](../companion/deployment.py) executes actual quantized matrices on NumPy CPU; [native converter](../companion/native_conversion.py) writes validated header constants, compiles g++ C++17/O2 and executes the same graph. Schema/shape/finite/range validation precedes conversion. Model/input/source/compiler hashes and actual backend accompany results; the source must be compared at the same patch/output boundary.
 
 Committed T17 calibrated maximum difference is below 0.0048 versus float; native differences are below 1e−10 versus quantized NumPy. Dark calibration clips valid bright test patches and worsens error. NumPy quantized calls were slower than float in the recorded run; a new host timing can change and cannot prove mobile acceleration. Numerical fidelity and task MSE remain separate.
 
@@ -258,6 +258,8 @@ Timing: original L17 first-call, 10 warmups / 100 samples and nearest-rank P90; 
 Submit quantizer/fidelity checks, calibration grouping, phase/reload rejection, clipping transfer and measured float/quantized CPU comparison with limits. Optional native conversion retains actual executable logs; QNN/AIHub requires a new versioned conversion/execution record rather than passing the book JSON to a vendor SDK.
 
 ## 17.8 Lab L17: Calibration, Integer Emulation, and Timing
+
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 17: [`deployment.py`](../companion/deployment.py) (T17 post-training quantization, integer-emulated inference, and warmed timing), [`native_conversion.py`](../companion/native_conversion.py), and [`native_backend.cpp`](../companion/native_backend.cpp) (C++17 native CPU validation). Run: `PYTHONPATH=english python3 -m companion.deployment --output /tmp/ch17-deploy`.
 
 Approximately 4 hours, with 30/45/60/65/40 minutes for the task, artifact, quantization, execution/timing, and integration protocol.
 

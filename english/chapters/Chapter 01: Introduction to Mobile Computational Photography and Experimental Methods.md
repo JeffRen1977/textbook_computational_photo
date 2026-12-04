@@ -452,6 +452,8 @@ Undergraduates complete H01–H06; graduate students complete the basic comprehe
 
 ## Lab L01: Prepare an Interpretable Comparison Report from Real Android Camera2 Data
 
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 01: [`foundations.py`](../companion/foundations.py) (explicit linear operators, contract validation, convolution, and DFT), paired with the real-device capture harness in `english/capture/` (`capture_ch01.py`, `run_lab_l01.py`). Run: `PYTHONPATH=english python3 -m companion.foundations --output /tmp/ch01-foundations`.
+
 This lab takes about 60–90 minutes and operates entirely on **real Android Camera2 RAW and JPEG captures**—no synthetic toy arrays are required. You can complete it using **either** live captures from a connected Android device via `adb` (Route A) **or** the verified Qualcomm `p26` test-chart dataset archived on Google Drive (Route B). The goal is to practice freezing the input contract, auditing requested versus actual hardware metadata, and comparing local averaging and exposure/gain trade-offs region by region on real sensor data.
 
 ### L01.1 Obtaining the Real-Device Dataset (Android `adb` or Google Drive)

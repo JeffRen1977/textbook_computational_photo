@@ -31,3 +31,5 @@ Each student must defend one key assumption, one domain/formula, one failure, an
 ## Grading and defense
 
 Problem/sources 15%; baselines/reproduction 20%; ablation/generalization 30%; evidence/failures/reproduction package 20%; individual defense/contribution 15%.
+
+**Companion code (`english/companion/`):** [`sr.py`](../companion/sr.py), [`learning.py`](../companion/learning.py), [`evaluation.py`](../companion/evaluation.py), and [`data_pack.py`](../companion/data_pack.py) (`PYTHONPATH=english python3 -m companion.data_pack --output /tmp/p04-data`).

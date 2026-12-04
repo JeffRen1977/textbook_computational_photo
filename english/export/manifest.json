@@ -7,126 +7,126 @@
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
       "title": "Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods",
       "level": 1,
-      "sha256": "0db1ec78f121bad00867a10eaf528dea0438ef05c92b8a172ce5a931c9640566"
+      "sha256": "943e3b948c8dc4223ad7e2ebe34693b38a1198d25e2ba44b73c3ae2dff7af859"
     },
     {
       "chapter": 2,
       "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
       "title": "Chapter 02: Optics, Image Sensors, and RAW",
       "level": 1,
-      "sha256": "a9d69b02d977f4a86f90e06bb542642aff0bf01fe6c6b353c18d4631e1961033"
+      "sha256": "139d951cb319ecf69ef7a097f158e64cadfa421abdd2b60ec2340031c29ad663"
     },
     {
       "chapter": 3,
       "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
       "title": "Chapter 03: From RAW to Image: An Interpretable ISP",
       "level": 1,
-      "sha256": "59c13b05c1b36d0b6478003f6c3399b8babb9b7e65d8db9eea1487dbd845a1de"
+      "sha256": "03f07a8ba252c4ce6f3dfbe1ea0d8f4af8514d7c1758ddafa2f844561d9b4760"
     },
     {
       "chapter": 4,
       "source": "english/chapters/Chapter 04: Autofocus and Imaging Control.md",
       "title": "Chapter 04: Autofocus and Imaging Control",
       "level": 1,
-      "sha256": "3a5f4842dc860527c6f29ea35f4340fdaaed768dec9962916fcbf60b5b895a30"
+      "sha256": "ad0fa1d6395ad7b7ea3b1aea1719a6bad02c5989bb143b131d7211b8b0b79810"
     },
     {
       "chapter": 5,
       "source": "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md",
       "title": "Chapter 05: Auto Exposure and Dynamic Scenes",
       "level": 1,
-      "sha256": "d6c2914271b446f94b01b218d63aa55779f39e222cc9db4748d4aa9fc4d36632"
+      "sha256": "05aee32b59e2ce6296089fd3e3332699167839cc0916256fada9cfe0eb5265cf"
     },
     {
       "chapter": 6,
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
       "title": "Chapter 06: Automatic White Balance and Color Science",
       "level": 1,
-      "sha256": "ba43886c069302dd6cff75e8cfcde707a4285e393529fb364941d19c74281bf0"
+      "sha256": "6329cc71113001056423737da3b982805b40d1d1c00caf6c39a6759a7fe0a62f"
     },
     {
       "chapter": 7,
       "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
       "title": "Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning",
       "level": 1,
-      "sha256": "3cf29ff14bcc6065fbd5b9dd107f37721b200dc34a48c6f6ca176039d93c3c44"
+      "sha256": "cff0625aa9bbfd8b75b4faa37642911a8fcf225c78a418a4f05888957bfff4dc"
     },
     {
       "chapter": 8,
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
       "title": "Chapter 08: HDR Imaging and Tone Mapping",
       "level": 1,
-      "sha256": "788d6198fdee9e2cfb3e03157f7ba42094bcf64ab0ed08f0abc1c6a4cafd11f9"
+      "sha256": "7b087f1ec4bd39a78b7b38e7f11ae239fb1b0e5ec56ad24cd30e03130d63b948"
     },
     {
       "chapter": 9,
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
       "title": "Chapter 09: Low-Light Imaging and Multi-Frame Denoising",
       "level": 1,
-      "sha256": "668b67a4bdd9849470ab5f8ff966e22503d151d3068f9923fc70675aa1e2800a"
+      "sha256": "a433e5a6f6f4e097dd7302fa58bbe3a41d2b46afb7bf8e7ff13a4c892c688b6f"
     },
     {
       "chapter": 10,
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
       "title": "Chapter 10: Multi-Camera Calibration, Depth, and Fusion",
       "level": 1,
-      "sha256": "80704832dd8e0c19023e2c6e22a25db9bfc8677a9dfae32ef55baa617d10ed0e"
+      "sha256": "21bf657d131a6f2fba14ef375dbadca6da883d29ec39a8ad64d7fc3985547e7b"
     },
     {
       "chapter": 11,
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
       "title": "Chapter 11: Portraits, Depth of Field, and Image Video Bokeh",
       "level": 1,
-      "sha256": "edc73c4626c5199b965c26094452d696d2d0c7397dfd9b298be7e406fbfbfce0"
+      "sha256": "8040b2402f230cb80cfda167bcb0a495129f7b558096e58045a5640115941c94"
     },
     {
       "chapter": 12,
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
       "title": "Chapter 12: Video Stabilization and Temporal Consistency",
       "level": 1,
-      "sha256": "028e1d79892997766552235fe99956655022305edf3fa7393848477a275a9e60"
+      "sha256": "b677af5804dd80aa6ec4f2d8dd42b46626c1f597b23d7d67e31d41b162df803c"
     },
     {
       "chapter": 13,
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
       "title": "Chapter 13: Image and Video Super-Resolution",
       "level": 1,
-      "sha256": "a4c95545f76105c3f933096aa63fbf5fa64e29efc28c70a3bc2c930a1dd00496"
+      "sha256": "3970caa5becd0fafec2b689d993e994f4cb18573dbe2fe04c691744a3bb969e0"
     },
     {
       "chapter": 14,
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
       "title": "Chapter 14: Learning-Based ISP and Neural Imaging",
       "level": 1,
-      "sha256": "419420714f87589bae54c13db333ec5ee49df9f692d9e2289daaed31c4b78270"
+      "sha256": "254986517a5bee5f27df8dbc12d13ff185bf3533f1dc0e01cf96bdb971d0fb09"
     },
     {
       "chapter": 15,
       "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
       "title": "Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets",
       "level": 1,
-      "sha256": "2d525e3f19624b34d25a1a07f2c04edf80f5f5e55b981101f7ec3ed51376abb8"
+      "sha256": "c31c85feb7c0f306255bd18957dc43adf6b5b6469c814a028057f7c94fca2401"
     },
     {
       "chapter": 16,
       "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
       "title": "Chapter 16: Android Camera Applications and Qualcomm Practice",
       "level": 1,
-      "sha256": "f15f0d3fabf711b15b6800bbae8e2a5213601d78c4e87e847d9451a7bc01ca8d"
+      "sha256": "ebbb52fdbd1c3dbd684661c888ddcbc4caf060af586fedc204b724afd310fac2"
     },
     {
       "chapter": 17,
       "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
       "title": "Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis",
       "level": 1,
-      "sha256": "31f58373508b43ba06a3622fb5b862b7287a2799e10f3c408b70f8b6d71ac176"
+      "sha256": "fa121c7d8a3a05f7e0779cbae1cf6474aa5d9bd94b603a6d202d378b6f3a567a"
     },
     {
       "chapter": 18,
       "source": "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md",
       "title": "Chapter 18: Emerging Topics, Research Methods, and Integrated Design",
       "level": 1,
-      "sha256": "9b6e91d5d42b89ff50c616a07c89206ea9e66b297d787e148f7746f55bed368e"
+      "sha256": "8a40aec41534a2f1058e1aa0a2aaf020fb59be485df6f15bb18288bac6294619"
     },
     {
       "appendix": "A",
@@ -139,108 +139,108 @@
       "source": "english/projects/P01: Explainable Teaching Camera.md",
       "title": "P01: Explainable Teaching Camera",
       "level": 2,
-      "sha256": "46c07cdb886e8be99bd641dacffa2cb4c53f8231e885133c52cf81f3e34b03fe"
+      "sha256": "7fddc667cec77e85dc4c2fe37edae81ebc2dc1ea3133ffccb880bc79647aa3ab"
     },
     {
       "appendix": "A",
       "source": "english/projects/P02: HDR or Night-Burst Fusion.md",
       "title": "P02: HDR or Night-Burst Fusion",
       "level": 2,
-      "sha256": "b93f932b27df07bb9f8b36123966f5b9724050f3d317272d785a4fa7adc9dcc7"
+      "sha256": "97243dacbce8b0eb22ec8545c58052e8424bf47934a2b880464837dad6fa964e"
     },
     {
       "appendix": "A",
       "source": "english/projects/P03: Camera Application and Edge Inference.md",
       "title": "P03: Camera Application and Edge Inference",
       "level": 2,
-      "sha256": "db4b3fce06367657f4b03955fe316c134f12b62bce127b444d7301289d5e396f"
+      "sha256": "6f9ae35d40f06f4fd827d24ffb49fe6a9fdf7666c52510e845c9de5f11a0a206"
     },
     {
       "appendix": "A",
       "source": "english/projects/P04: Research Reproduction and Testable Improvement.md",
       "title": "P04: Research Reproduction and Testable Improvement",
       "level": 2,
-      "sha256": "6812fe25349ae5473a874f4e9cc11c8f791ef683e8eb55e0010124f625fb06a4"
+      "sha256": "2c8ace36c8042494d3e16c0570f170625e7ff312e982205d78a31312e9eabc65"
     }
   ],
   "inputs": {
-    "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md": "0db1ec78f121bad00867a10eaf528dea0438ef05c92b8a172ce5a931c9640566",
+    "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md": "943e3b948c8dc4223ad7e2ebe34693b38a1198d25e2ba44b73c3ae2dff7af859",
     "english/figures-en/ch01/p26-ch01-comparison.png": "f356581ef559fdf3e73cb54554fd347110d7dcd778f9fdc18c18e9ead02324b2",
     "english/figures-en/ch01/p26-ch01-exp-verification.png": "7657035876b6ca6d064915be50383f7622a84bca14f653171015f55690ed248c",
-    "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md": "a9d69b02d977f4a86f90e06bb542642aff0bf01fe6c6b353c18d4631e1961033",
-    "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md": "59c13b05c1b36d0b6478003f6c3399b8babb9b7e65d8db9eea1487dbd845a1de",
-    "english/chapters/Chapter 04: Autofocus and Imaging Control.md": "3a5f4842dc860527c6f29ea35f4340fdaaed768dec9962916fcbf60b5b895a30",
-    "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md": "d6c2914271b446f94b01b218d63aa55779f39e222cc9db4748d4aa9fc4d36632",
-    "english/chapters/Chapter 06: Automatic White Balance and Color Science.md": "ba43886c069302dd6cff75e8cfcde707a4285e393529fb364941d19c74281bf0",
-    "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md": "3cf29ff14bcc6065fbd5b9dd107f37721b200dc34a48c6f6ca176039d93c3c44",
-    "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md": "788d6198fdee9e2cfb3e03157f7ba42094bcf64ab0ed08f0abc1c6a4cafd11f9",
+    "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md": "139d951cb319ecf69ef7a097f158e64cadfa421abdd2b60ec2340031c29ad663",
+    "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md": "03f07a8ba252c4ce6f3dfbe1ea0d8f4af8514d7c1758ddafa2f844561d9b4760",
+    "english/chapters/Chapter 04: Autofocus and Imaging Control.md": "ad0fa1d6395ad7b7ea3b1aea1719a6bad02c5989bb143b131d7211b8b0b79810",
+    "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md": "05aee32b59e2ce6296089fd3e3332699167839cc0916256fada9cfe0eb5265cf",
+    "english/chapters/Chapter 06: Automatic White Balance and Color Science.md": "6329cc71113001056423737da3b982805b40d1d1c00caf6c39a6759a7fe0a62f",
+    "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md": "cff0625aa9bbfd8b75b4faa37642911a8fcf225c78a418a4f05888957bfff4dc",
+    "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md": "7b087f1ec4bd39a78b7b38e7f11ae239fb1b0e5ec56ad24cd30e03130d63b948",
     "english/figures-en/ch08/tone-curve.png": "963312c2f2e43a1a13e06318cea6358042c3ae4e26c52ca501529c04e5190316",
-    "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md": "668b67a4bdd9849470ab5f8ff966e22503d151d3068f9923fc70675aa1e2800a",
+    "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md": "a433e5a6f6f4e097dd7302fa58bbe3a41d2b46afb7bf8e7ff13a4c892c688b6f",
     "english/figures-en/ch09/variance-frames.png": "46c9f8e558c8375db49aac2b369b8a81dce1292bd11083e5b5254f609feb1bf2",
     "english/figures-en/ch09/motion-edge.png": "a60b6194eb0f1bf211a1bf0794d5d7c81ad85dcc98c7f15839a71f1e1b1acac1",
     "english/figures-en/ch09/frame-budget.png": "df6ab8c2053ca25de2cd6d6eaeab0fa952f1bdc87ca8991bb76763d8b21bff8f",
-    "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md": "80704832dd8e0c19023e2c6e22a25db9bfc8677a9dfae32ef55baa617d10ed0e",
+    "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md": "21bf657d131a6f2fba14ef375dbadca6da883d29ec39a8ad64d7fc3985547e7b",
     "english/figures-en/ch10/stereo-geometry.png": "4971e96ea768d61f58ac6c672b1e9e79fd3f0af1c20de10924e2ff0595d7ad9f",
     "english/figures-en/ch10/rectification.png": "e60fd68e95dd66dcd649b5bc1b8cd2688e33a20ea76aa510e115571b61acbcf1",
     "english/figures-en/ch10/matching-cost.png": "da5f045abb7711f4a2d44cba52121996f99db8d3c98d06e6371617d80fb0373c",
     "english/figures-en/ch10/depth-disparity.png": "69f3ab7eff7b4694226280d9943c3361aba4ad99b5115e6fb639ec2f4f516707",
     "english/figures-en/ch10/two-layer-fusion.png": "0106ca5c23834dec95d77b1e6da11356231d63393f27b31225fa98211dec8948",
-    "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md": "edc73c4626c5199b965c26094452d696d2d0c7397dfd9b298be7e406fbfbfce0",
+    "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md": "8040b2402f230cb80cfda167bcb0a495129f7b558096e58045a5640115941c94",
     "english/figures-en/ch11/label-information.png": "9e5a169314b0b4227b4a14293bf101bcbb4910335da7e64476e800cdf68394ad",
     "english/figures-en/ch11/depth-radius.png": "6dbd8a5415f9ab953625fc3b16fbe25808b089c23db96d73b9ba8e9117ca6d70",
     "english/figures-en/ch11/layer-order.png": "917d08a33fee95d491aada641481d6fbe771543364b70912ccf49ef2c0ca5bdc",
     "english/figures-en/ch11/hidden-background.png": "c01424dd35e3f39aefdb019d3d05894da31bb1150b4f397fe84ee60f46eeddef",
     "english/figures-en/ch11/temporal-boundary.png": "7e301f331f87d57e45dbf30d3b82e63440e5e59026cd9d2606ef67b6f2b6fcef",
-    "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md": "028e1d79892997766552235fe99956655022305edf3fa7393848477a275a9e60",
+    "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md": "b677af5804dd80aa6ec4f2d8dd42b46626c1f597b23d7d67e31d41b162df803c",
     "english/figures-en/ch12/motion-sources.png": "3f75b84acac8c9820200252e80a6f049910d0d08a4001013d6452503a3e7d9aa",
     "english/figures-en/ch12/trajectory.png": "41d54d77345978eb753ea00caa10e7b37b17cb17fab5e4abab3de78ca7ad7d43",
     "english/figures-en/ch12/lookahead.png": "45f21f78ed937d7ef162d627d6db330b39b8a872a0e1c31ab56c453e511aae23",
     "english/figures-en/ch12/common-crop.png": "ebede1dc844394e7b4482561f8110838159dd126df43008116eea56a96722adb",
     "english/figures-en/ch12/row-time.png": "80557a1ab2b67712dc9425093083deecbd5f5265925b358f4492a3532b50e885",
-    "english/chapters/Chapter 13: Image and Video Super-Resolution.md": "a4c95545f76105c3f933096aa63fbf5fa64e29efc28c70a3bc2c930a1dd00496",
+    "english/chapters/Chapter 13: Image and Video Super-Resolution.md": "3970caa5becd0fafec2b689d993e994f4cb18573dbe2fe04c691744a3bb969e0",
     "english/figures-en/ch13/nonunique.png": "61e8817afc7b771378cec6eeda45a878bd695f6e2d90772ba6815aec32716c74",
     "english/figures-en/ch13/sampling.png": "464aa655d3a42179960c868db1ee307deaceaa6293a33c15ee7644d47495066a",
     "english/figures-en/ch13/learning.png": "4058c02bcb89c89c203b87ff76d4ad982c8141eb13f5e2176c674ba58d4809ad",
     "english/figures-en/ch13/time.png": "79e935e71287b30ca4dcc50defda49d4c6365de0f57a7533e6598ea6e8fe14fc",
     "english/figures-en/ch13/evidence.png": "5946b1cf1b08cfef4bbdad0a5d0d5c045a5abfa3b31269ac70a8a68ee9569c85",
-    "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md": "419420714f87589bae54c13db333ec5ee49df9f692d9e2289daaed31c4b78270",
+    "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md": "254986517a5bee5f27df8dbc12d13ff185bf3533f1dc0e01cf96bdb971d0fb09",
     "english/figures-en/ch14/pipelines.png": "1f48c68a28bb6011d780296c4979473adce864ec8331841cff2c8c7cd9c3d912",
     "english/figures-en/ch14/raw-contract.png": "22866f6a007f33f23865a39b85e5d2f94c6366a7a36b6effb745d22cc7c0c5f7",
     "english/figures-en/ch14/model-loss.png": "ab921284c62f7baeb489cf87f0c47a38e39e4244e3f76ca79a315b8974d0affd",
     "english/figures-en/ch14/splits.png": "b429e64a463da48a52d651c2053713bee10da4635801468b087ad5689005ba3d",
     "english/figures-en/ch14/transfer.png": "719ca831f3c311ae7ea2a8be9472a555d30951947cb3f290362c0faa98597631",
     "english/models/l14-raw/learning-curve.png": "1af54050f4b3536fe0a35660f48a93f9e1958413f19485c49826f13036e861fa",
-    "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md": "2d525e3f19624b34d25a1a07f2c04edf80f5f5e55b981101f7ec3ed51376abb8",
+    "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md": "c31c85feb7c0f306255bd18957dc43adf6b5b6469c814a028057f7c94fca2401",
     "english/figures-en/ch15/layers.png": "94956862c98be3c215d18071d559d39c1f60d8c5e9083edba0d7ea9ccf6fd67e",
     "english/figures-en/ch15/layout.png": "901af4428e75333f7f5e406ccf635111f290c3c4680d52526e2559fff7e942cf",
     "english/figures-en/ch15/timing.png": "0260b59ceb26e29f030f32650b615f301df2d1475f3bceec42b5ce2f2a0cbf3a",
     "english/figures-en/ch15/queue.png": "405f53241aeec765b147f20d13133a90120615f116365b0d2d5426a71a9911e6",
     "english/figures-en/ch15/budget.png": "31859a6604f1d92866aaaf27d038feb2e558ace7cbbb78a191387dc46426797e",
-    "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md": "f15f0d3fabf711b15b6800bbae8e2a5213601d78c4e87e847d9451a7bc01ca8d",
+    "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md": "ebbb52fdbd1c3dbd684661c888ddcbc4caf060af586fedc204b724afd310fac2",
     "english/figures-en/ch16/objects.png": "d4c4faeb8821d3813cb7fa8b001981f3532dc2f68f452cc2a058a89bba93eebf",
     "english/figures-en/ch16/lifecycle.png": "bee095bfea22bfce1144b9efb7992ed976e15a3c20d720f330678136f70cd025",
     "english/figures-en/ch16/pairing.png": "2fb6413ab4155b4228064227b4dd3b45db1607340ba52fd324ccadb1371e45c9",
     "english/figures-en/ch16/buffers.png": "8f67c3a92b563e3baf0b7c169200d5500a1538fa4c7af0532f03aa0b8edf44d7",
     "english/figures-en/ch16/logging.png": "9adbce4daca339cf42e8627e5666c27d81eb185c44c297e4b4b3e805b26bb23e",
-    "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md": "31f58373508b43ba06a3622fb5b862b7287a2799e10f3c408b70f8b6d71ac176",
+    "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md": "fa121c7d8a3a05f7e0779cbae1cf6474aa5d9bd94b603a6d202d378b6f3a567a",
     "english/figures-en/ch17/reference.png": "f86aa2aa9b23f9d1f83400058d9685c47d500ca855f9db5af03ffeb96a13daf6",
     "english/figures-en/ch17/quantization.png": "9b90d9270e5a63ab1f31d364fd9190e44fc591f67ac012fd637cc00d13683d3f",
     "english/figures-en/ch17/calibration.png": "fbda2dfdefe3f75454c2a46b29aeee5b3e726f88217f55c6a2c0ed3319e6fcd0",
     "english/figures-en/ch17/latency.png": "f1b72b70e8c6298c452abff068e8542b04c2dd3c1a385d3c981d99429383231e",
     "english/figures-en/ch17/timing.png": "22e93e11ceeeece307c06a23925d6ab63283ac5c655776a7faf4d019fb23eadc",
-    "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md": "9b6e91d5d42b89ff50c616a07c89206ea9e66b297d787e148f7746f55bed368e",
+    "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md": "8a40aec41534a2f1058e1aa0a2aaf020fb59be485df6f15bb18288bac6294619",
     "english/figures-en/ch18/model-tasks.png": "8f322a7848854ade29c4a6b2b8f1974d6173003edd0c385aabbc1ffbfd2f5948",
     "english/figures-en/ch18/driving.png": "c373e213143821c85987e0b5b501fc072218005172a3a8222a96063e47d3bd0a",
     "english/figures-en/ch18/ar-budget.png": "199fdfb5bea52339c87d5e45e9a2ace8e17fb0a88f07c233cc35effbbc45ad8d",
     "english/figures-en/ch18/research.png": "8c35c5c5b4c4f80acaed6759e7095690f6efaa62c1b4c7c1b8b931da62e9aa90",
     "english/figures-en/ch18/evidence.png": "cb73688dddc57e1fb4d36ce6cfce8af848d1edd04144771eb592ea48c9afb29e",
-    "english/projects/P01: Explainable Teaching Camera.md": "46c07cdb886e8be99bd641dacffa2cb4c53f8231e885133c52cf81f3e34b03fe",
-    "english/projects/P02: HDR or Night-Burst Fusion.md": "b93f932b27df07bb9f8b36123966f5b9724050f3d317272d785a4fa7adc9dcc7",
-    "english/projects/P03: Camera Application and Edge Inference.md": "db4b3fce06367657f4b03955fe316c134f12b62bce127b444d7301289d5e396f",
-    "english/projects/P04: Research Reproduction and Testable Improvement.md": "6812fe25349ae5473a874f4e9cc11c8f791ef683e8eb55e0010124f625fb06a4"
+    "english/projects/P01: Explainable Teaching Camera.md": "7fddc667cec77e85dc4c2fe37edae81ebc2dc1ea3133ffccb880bc79647aa3ab",
+    "english/projects/P02: HDR or Night-Burst Fusion.md": "97243dacbce8b0eb22ec8545c58052e8424bf47934a2b880464837dad6fa964e",
+    "english/projects/P03: Camera Application and Edge Inference.md": "6f9ae35d40f06f4fd827d24ffb49fe6a9fdf7666c52510e845c9de5f11a0a206",
+    "english/projects/P04: Research Reproduction and Testable Improvement.md": "2c8ace36c8042494d3e16c0570f170625e7ff312e982205d78a31312e9eabc65"
   },
   "scripts": {
-    "english/export/export.py": "9c0e3f1d9724dcc6db7448ddecf5fa0e92b066a26eb7e29877132ad4af0bf881",
+    "english/export/export.py": "0add1f16e9c5dfadea4f2298bc24e263948364c35937fcc39864f16838a8523c",
     "english/export/render_diagrams.py": "71d445ceb649e7bca99c7753d9ae5ff637e1e6bc6dafa3739267cbb1d3c79950",
     "english/export/generate_figures.py": "9e257bf2fb2676633536e2c0e7bb3bba9d1bc26a04550fad32279399e10f15de"
   },
@@ -3478,6 +3478,16 @@
     },
     {
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
+      "href": "../companion/foundations.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
       "href": "https://drive.google.com/drive/folders/1gYwpctOUONuYf9PrxxoJPai1jmPfJm4a",
       "disposition": "external"
     },
@@ -3543,8 +3553,28 @@
     },
     {
       "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
-      "href": "../student/sensor.py",
-      "disposition": "separate companion material"
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
+      "href": "../companion/sensor.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
+      "href": "../companion/raw_data.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
+      "href": "../companion/foundations.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
+      "href": "../companion/sensor.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
@@ -3563,8 +3593,23 @@
     },
     {
       "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
-      "href": "../student/isp.py",
-      "disposition": "separate companion material"
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
+      "href": "../companion/isp.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
+      "href": "../companion/sensor.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
+      "href": "../companion/isp.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
@@ -3590,6 +3635,16 @@
       "source": "english/chapters/Chapter 04: Autofocus and Imaging Control.md",
       "href": "../tools/camlab/README.md",
       "disposition": "separate companion material"
+    },
+    {
+      "source": "english/chapters/Chapter 04: Autofocus and Imaging Control.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 04: Autofocus and Imaging Control.md",
+      "href": "../companion/control.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 04: Autofocus and Imaging Control.md",
@@ -3623,8 +3678,18 @@
     },
     {
       "source": "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md",
-      "href": "../student/control.py",
-      "disposition": "separate companion material"
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md",
+      "href": "../companion/control.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md",
+      "href": "../companion/control.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md",
@@ -3658,6 +3723,21 @@
     },
     {
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
+      "href": "../companion/color.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
+      "href": "../companion/isp.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
       "href": "../student/awb.py",
       "disposition": "separate companion material"
     },
@@ -3673,8 +3753,8 @@
     },
     {
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
-      "href": "../student/color.py",
-      "disposition": "separate companion material"
+      "href": "../companion/color.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
@@ -3693,8 +3773,18 @@
     },
     {
       "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
-      "href": "../student/evaluation.py",
-      "disposition": "separate companion material"
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
+      "href": "../companion/evaluation.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
+      "href": "../companion/evaluation.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
@@ -3723,13 +3813,33 @@
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
+      "href": "../companion/hdr.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
+      "href": "../companion/registration.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
+      "href": "../companion/motion.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
       "href": "../teacher/ch08-notes.md",
       "disposition": "separate instructor material"
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
-      "href": "../student/hdr.py",
-      "disposition": "separate companion material"
+      "href": "../companion/hdr.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
@@ -3763,18 +3873,38 @@
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
+      "href": "../companion/burst.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
+      "href": "../companion/registration.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
+      "href": "../companion/motion.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
       "href": "../teacher/ch09-notes.md",
       "disposition": "separate instructor material"
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
-      "href": "../student/burst.py",
-      "disposition": "separate companion material"
+      "href": "../companion/burst.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
-      "href": "../student/motion.py",
-      "disposition": "separate companion material"
+      "href": "../companion/motion.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
@@ -3818,13 +3948,33 @@
     },
     {
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
+      "href": "../companion/depth.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
+      "href": "../companion/registration.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
+      "href": "../companion/data_pack.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
       "href": "../teacher/ch10-notes.md",
       "disposition": "separate instructor material"
     },
     {
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
-      "href": "../student/depth.py",
-      "disposition": "separate companion material"
+      "href": "../companion/depth.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
@@ -3868,13 +4018,28 @@
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
+      "href": "../companion/portrait.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
+      "href": "../companion/isp.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
       "href": "../teacher/ch11-notes.md",
       "disposition": "separate instructor material"
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
-      "href": "../student/portrait.py",
-      "disposition": "separate companion material"
+      "href": "../companion/portrait.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
@@ -3913,8 +4078,28 @@
     },
     {
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
-      "href": "../student/video.py",
-      "disposition": "separate companion material"
+      "href": "../companion/video.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
+      "href": "../companion/video.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
+      "href": "../companion/registration.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
+      "href": "../companion/motion.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
@@ -3933,13 +4118,13 @@
     },
     {
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
-      "href": "../student/sr.py",
-      "disposition": "separate companion material"
+      "href": "../companion/sr.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
-      "href": "../student/learning.py",
-      "disposition": "separate companion material"
+      "href": "../companion/learning.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
@@ -3950,6 +4135,26 @@
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
       "href": "../models/t15/training.json",
       "disposition": "separate companion material"
+    },
+    {
+      "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
+      "href": "../companion/sr.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
+      "href": "../companion/learning.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
+      "href": "../companion/data_pack.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
@@ -3978,18 +4183,53 @@
     },
     {
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
+      "href": "../companion/learning.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
+      "href": "../companion/isp.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
+      "href": "../companion/raw_data.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
       "href": "../editorial/ch14-source-card.md",
       "disposition": "separate instructor material"
     },
     {
       "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
-      "href": "../student/replay.py",
-      "disposition": "separate companion material"
+      "href": "../companion/replay.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
       "href": "../companion/project_systems.py",
-      "disposition": "separate companion material"
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "href": "../companion/replay.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "href": "../companion/project_systems.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
@@ -3998,13 +4238,23 @@
     },
     {
       "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
-      "href": "../student/replay.py",
-      "disposition": "separate companion material"
+      "href": "../companion/replay.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
       "href": "../tools/camera2-l16/README.md",
       "disposition": "separate companion material"
+    },
+    {
+      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "href": "../companion/replay.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
@@ -4018,18 +4268,38 @@
     },
     {
       "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
-      "href": "../student/deployment.py",
-      "disposition": "separate companion material"
+      "href": "../companion/deployment.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
       "href": "../companion/deployment.py",
-      "disposition": "separate companion material"
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
       "href": "../companion/native_conversion.py",
-      "disposition": "separate companion material"
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "href": "../companion/deployment.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "href": "../companion/native_conversion.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "href": "../companion/native_backend.cpp",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
@@ -4063,6 +4333,31 @@
     },
     {
       "source": "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md",
+      "href": "../companion/project_core.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md",
+      "href": "../companion/project_systems.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md",
+      "href": "../companion/evaluation.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md",
+      "href": "../companion/data_pack.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md",
       "href": "../projects/evidence-template.md",
       "disposition": "separate companion material"
     },
@@ -4077,9 +4372,64 @@
       "disposition": "chapter bookmark"
     },
     {
+      "source": "english/projects/P01: Explainable Teaching Camera.md",
+      "href": "../companion/raw_data.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P01: Explainable Teaching Camera.md",
+      "href": "../companion/sensor.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P01: Explainable Teaching Camera.md",
+      "href": "../companion/isp.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P01: Explainable Teaching Camera.md",
+      "href": "../companion/color.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P01: Explainable Teaching Camera.md",
+      "href": "../companion/evaluation.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P01: Explainable Teaching Camera.md",
+      "href": "../companion/README.md",
+      "disposition": "repository companion code"
+    },
+    {
       "source": "english/projects/P02: HDR or Night-Burst Fusion.md",
       "href": "../chapters/Chapter%2018%3A%20Emerging%20Topics%2C%20Research%20Methods%2C%20and%20Integrated%20Design.md",
       "disposition": "chapter bookmark"
+    },
+    {
+      "source": "english/projects/P02: HDR or Night-Burst Fusion.md",
+      "href": "../companion/hdr.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P02: HDR or Night-Burst Fusion.md",
+      "href": "../companion/burst.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P02: HDR or Night-Burst Fusion.md",
+      "href": "../companion/registration.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P02: HDR or Night-Burst Fusion.md",
+      "href": "../companion/motion.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P02: HDR or Night-Burst Fusion.md",
+      "href": "../companion/project_core.py",
+      "disposition": "repository companion code"
     },
     {
       "source": "english/projects/P03: Camera Application and Edge Inference.md",
@@ -4087,19 +4437,64 @@
       "disposition": "chapter bookmark"
     },
     {
+      "source": "english/projects/P03: Camera Application and Edge Inference.md",
+      "href": "../companion/replay.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P03: Camera Application and Edge Inference.md",
+      "href": "../companion/deployment.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P03: Camera Application and Edge Inference.md",
+      "href": "../companion/native_conversion.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P03: Camera Application and Edge Inference.md",
+      "href": "../companion/native_backend.cpp",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P03: Camera Application and Edge Inference.md",
+      "href": "../companion/project_systems.py",
+      "disposition": "repository companion code"
+    },
+    {
       "source": "english/projects/P04: Research Reproduction and Testable Improvement.md",
       "href": "../chapters/Chapter%2018%3A%20Emerging%20Topics%2C%20Research%20Methods%2C%20and%20Integrated%20Design.md",
       "disposition": "chapter bookmark"
+    },
+    {
+      "source": "english/projects/P04: Research Reproduction and Testable Improvement.md",
+      "href": "../companion/sr.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P04: Research Reproduction and Testable Improvement.md",
+      "href": "../companion/learning.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P04: Research Reproduction and Testable Improvement.md",
+      "href": "../companion/evaluation.py",
+      "disposition": "repository companion code"
+    },
+    {
+      "source": "english/projects/P04: Research Reproduction and Testable Improvement.md",
+      "href": "../companion/data_pack.py",
+      "disposition": "repository companion code"
     }
   ],
   "outputs": {
     "mobile-computational-photography.docx": {
-      "sha256": "7ba067c868664fa4b64fe1530d6067f20878ff7fe941cee9e44855d46cccfd8c",
-      "bytes": 10079909
+      "sha256": "f15f1f05d5b71d0a21181a3b9fd587bfcd5bff113fab449c723f5f07643e482e",
+      "bytes": 10083349
     },
     "mobile-computational-photography.pdf": {
-      "sha256": "8276f3fda2a063e6183174a5497878023cffb347cbdcc0daf828f9862f3c5b62",
-      "bytes": 9460310
+      "sha256": "ef3b7f98720a03c444ae9cc2b67ba69de63160bc0c3189e32f01b75315a6b87b",
+      "bytes": 9469697
     }
   }
 }

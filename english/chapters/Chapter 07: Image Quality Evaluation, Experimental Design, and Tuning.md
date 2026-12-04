@@ -368,6 +368,8 @@ Undergraduates must complete H01—H06; graduate students additionally complete 
 
 ## Lab L07: Six-Configuration Parameter Sweep and Reproducible Trade-Offs
 
+**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 07: [`evaluation.py`](../companion/evaluation.py) (T07 box filtering, common-mask MSE, and paired scene bootstrap intervals). Run: `PYTHONPATH=english python3 -m companion.evaluation --output /tmp/ch07-eval`.
+
 ### L07.1 Inputs and Frozen Settings
 
 Dataset ID `CH07-L07-V1`, reference version `CH07-L07-REF-V1`. A 32×48 three-channel image: upper-left flat shadow region 0.06, upper-right slanted edge 0.2/0.8, lower-left checkerboard texture 0.35±0.12, lower-right red/green blocks (0.6, 0.15, 0.15)/(0.15, 0.6, 0.15). Independent RGB Gaussian noise is added to the ideal target linear reference, without clipping during generation; this is a known additive degradation and does not simulate complete sensor noise or a RAW pipeline.
@@ -391,7 +393,7 @@ ROIs use half-open coordinates: dark y:[4,12), x:[4,20); edge y:[4,12), x:[28,44
 | Selection and validation | 25 minutes | Development feasible set and validation failures |
 | Report | 20 minutes | 2—3 pages of tuning records and reproduction commands |
 
-Implement [the student evaluation interface](../student/evaluation.py): common-mask MSE, metadata contract enforcement and, for the advanced route, paired scene bootstrap. The [input generator](../tools/labs/evaluation_inputs.py) supplies development/validation references and observations without processing or selection solutions. The complete [L07 reference](../instructor/legacy/ch07_l07.py) is instructor material; its standard-library commands check the fixed six-setting route.
+Implement [the student evaluation interface](../companion/evaluation.py): common-mask MSE, metadata contract enforcement and, for the advanced route, paired scene bootstrap. The [input generator](../tools/labs/evaluation_inputs.py) supplies development/validation references and observations without processing or selection solutions. The complete [L07 reference](../instructor/legacy/ch07_l07.py) is instructor material; its standard-library commands check the fixed six-setting route.
 
 Core students submit one metric/contract component, the six-setting baseline table and an unfamiliar comparison fault. A short demonstration gives MSE 0.01 for both arrays in example 7-5, then rejects an otherwise equal-shaped candidate whose domain metadata says encoded RGB while the reference says linear RGB. Transfer adds a wrong crop or empty mask: report failure rather than silently resizing or dropping the bad case. Advanced students bootstrap declared scene groups and retain per-group differences. The first run includes all development and validation metrics; students should first read the development results to determine the rule, then inspect the validation results, without changing the selection based on validation values. For a formal blind design, the teacher may hold the validation inputs and run them only after the selection is frozen.
 

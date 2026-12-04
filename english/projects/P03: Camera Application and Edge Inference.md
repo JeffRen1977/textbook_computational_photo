@@ -31,3 +31,5 @@ Each student must defend one key assumption, one domain/formula, one failure, an
 ## Grading and defense
 
 Capabilities/interface design 15%; data flow and numerical verification 25%; end-to-end evaluation 25%; reproduction/recovery/resources 20%; individual defense/contribution 15%.
+
+**Companion code (`english/companion/`):** [`replay.py`](../companion/replay.py), [`deployment.py`](../companion/deployment.py), [`native_conversion.py`](../companion/native_conversion.py), [`native_backend.cpp`](../companion/native_backend.cpp), and [`project_systems.py`](../companion/project_systems.py) (`PYTHONPATH=english python3 -m companion.project_systems --output /tmp/p03`).

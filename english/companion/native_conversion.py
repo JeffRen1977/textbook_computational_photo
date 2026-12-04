@@ -18,9 +18,10 @@ def header(q):
   lines.append(f'constexpr {kind} {name}'+''.join(f'[{n}]' for n in shape)+'='+brace(a)+';')
  return '\n'.join(lines)+'\n'
 
-def run(output):
+def run(output, model_path=None):
  if not shutil.which('g++'):raise RuntimeError('g++ unavailable')
- output.mkdir(parents=True,exist_ok=True);model_path=Path('book/models/t17/quantized-model.json');q=json.loads(model_path.read_text());(output/'model.h').write_text(header(q));source=Path('book/companion/native_backend.cpp').resolve();exe=(output/'native-sr').resolve()
+ comp_dir=Path(__file__).resolve().parent;eng_dir=comp_dir.parent
+ output.mkdir(parents=True,exist_ok=True);model_path=Path(model_path) if model_path else (eng_dir/'models/t17/quantized-model.json');q=json.loads(model_path.read_text());(output/'model.h').write_text(header(q));source=(comp_dir/'native_backend.cpp').resolve();exe=(output/'native-sr').resolve()
  command=['g++','-std=c++17','-O2','-I',str(output.resolve()),str(source),'-o',str(exe)];r=subprocess.run(command,capture_output=True,text=True);assert r.returncode==0,r.stderr
  rows=[]
  for seed in range(300,305):

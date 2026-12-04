@@ -263,7 +263,7 @@ Homework H01—H06 consists of basic tasks, while H07—H08 are research extensi
 
 ### Assigned classical and trainable routes
 
-Implement [SR sampling/assembly/fitting](../student/sr.py) for the core route and [forward, gradients and optimizer](../student/learning.py) for advanced T15. Core T14 uses replicated 3×3 blur followed by even-phase point samples; original L13 uses 2×2 block averaging and half-pixel bicubic interpolation. Freeze one contract when ranking methods; the two reports are separate.
+Implement [SR sampling/assembly/fitting](../companion/sr.py) for the core route and [forward, gradients and optimizer](../companion/learning.py) for advanced T15. Core T14 uses replicated 3×3 blur followed by even-phase point samples; original L13 uses 2×2 block averaging and half-pixel bicubic interpolation. Freeze one contract when ranking methods; the two reports are separate.
 
 T15 uses ten inputs: row-major 3×3 scalar patch plus bias 1, with center at index 4. Hidden h=tanh(XW1), W1 shape 10×16; append bias to h and use W2 shape 17×4. Output repeats the observed center as a residual base plus four learned phases. MSE averages all N×4 outputs. If G=2(prediction−target)/(4N), then dW2=FᵀG and dW1=Xᵀ[(G W2_without_biasᵀ)⊙(1−h²)]. Both matrices update; the fixed-feature ablation freezes W1 only.
 
@@ -274,6 +274,8 @@ The retained run selects epoch 97, validation MSE 0.00057745097 and W1 change no
 Submit finite-difference evidence for feature/bias/head gradients, curves and selected checkpoint, frozen/augmentation ablations, grouped test rows, a phase or blur transfer, and retained text/support failures. Predictions reload within 1e−8 on declared CPU; timing is measured separately. This scalar low-resolution model supplies optimization pedagogy for CH14, but is not a RAW-to-RGB ISP.
 
 ## 13.8 Lab L13: Fixed Degradation, Training, and Mismatch
+
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 13: [`sr.py`](../companion/sr.py) (T14 2× forward degradation, patch assembly, and linear phase fitting), [`learning.py`](../companion/learning.py) (T15 explicit NumPy backprop and Adam), and [`data_pack.py`](../companion/data_pack.py). Run: `PYTHONPATH=english python3 -m companion.sr --output /tmp/ch13-sr` and `PYTHONPATH=english python3 -m companion.learning --output /tmp/ch13-learning`.
 
 Core route about 4 hours: protocol 25, input/interpolation 45, model 65, evaluation/mismatch 70, report 35 minutes. T0 The standard library is sufficient to run this; larger networks or video training can be covered in a research project.
 

@@ -31,3 +31,5 @@ Each student must defend one key assumption, one domain/formula, one failure, an
 ## Grading and defense
 
 Problem/protocol 15%; baseline and fusion implementation 25%; quality/failure/ablation evaluation 30%; reproduction/resources 15%; individual defense/contribution 15%.
+
+**Companion code (`english/companion/`):** [`hdr.py`](../companion/hdr.py), [`burst.py`](../companion/burst.py), [`registration.py`](../companion/registration.py), [`motion.py`](../companion/motion.py), and [`project_core.py`](../companion/project_core.py) (`PYTHONPATH=english python3 -m companion.project_core --output /tmp/p02`).

@@ -524,6 +524,11 @@ class DocxExporter:
                 paragraph.add_run(text)
                 self.links.append({"source": str(source.relative_to(REPO_ROOT)), "href": href, "disposition": "inline figure reference"})
                 return
+            elif "companion/" in target and path.is_file():
+                # Companion code file present in english/companion/ -> render cleanly without 'separate' suffix
+                paragraph.add_run(text)
+                self.links.append({"source": str(source.relative_to(REPO_ROOT)), "href": href, "disposition": "repository companion code"})
+                return
             else:
                 kind = (
                     "separate instructor material"
@@ -785,6 +790,8 @@ def prepare_latex_markdown(chapters: list[Path], projects: list[Path], work: Pat
             if href.startswith(("http://", "https://", "mailto:", "#")):
                 return m.group(0)
             if "figures-en/" in href:
+                return label
+            if "companion/" in href and (source.parent / unquote(href)).resolve().is_file():
                 return label
             if "Chapter" in unquote(href) and "18" in unquote(href):
                 return f"{label} (Chapter 18)"

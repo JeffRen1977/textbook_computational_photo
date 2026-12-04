@@ -37,8 +37,9 @@ def timing(fn,warmup=10,repeats=100):
         start=time.perf_counter_ns();fn();values.append((time.perf_counter_ns()-start)/1e6)
     return {'warmup':warmup,'repeats':repeats,'median_ms':float(np.median(values)),'p90_ms':float(np.quantile(values,.9)),'max_ms':float(max(values))}
 
-def experiment(output):
-    model=load('book/models/t15/checkpoint.json');cal=np.concatenate([patches(degrade(scene(s))) for s in range(400,405)])
+def experiment(output, model_path=None):
+    eng_dir=Path(__file__).resolve().parents[1]
+    model=load(model_path or (eng_dir/'models/t15/checkpoint.json'));cal=np.concatenate([patches(degrade(scene(s))) for s in range(400,405)])
     normal=quantize_model(model,cal);dark=quantize_model(model,cal*.3);rows=[]
     for seed in range(300,305):
         high=scene(seed);low=degrade(high);x=patches(low);ref=forward(x,model)[0]

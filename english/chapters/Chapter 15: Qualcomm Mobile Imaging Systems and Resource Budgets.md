@@ -248,7 +248,7 @@ H01–H06 are foundational homework tasks, and H07–H08 are research extensions
 
 ### Assigned ownership and bounded replay
 
-Implement [the T16 student ledger](../student/replay.py), then connect its lifecycle trace to the L15 resource ledger. A frame contract contains format/domain, width/height, row/pixel strides, valid area, capture timestamp, request/session identity and current owner. T16's actual byte-plane fixture is 3×2, row stride 8, pixel stride 2; offsets 0, 2, 4, 8, 10, 12 yield six owned bytes. It is an offline plane exercise, not a complete YUV camera conversion.
+Implement [the T16 student ledger](../companion/replay.py), then connect its lifecycle trace to the L15 resource ledger. A frame contract contains format/domain, width/height, row/pixel strides, valid area, capture timestamp, request/session identity and current owner. T16's actual byte-plane fixture is 3×2, row stride 8, pixel stride 2; offsets 0, 2, 4, 8, 10, 12 yield six owned bytes. It is an offline plane exercise, not a complete YUV camera conversion.
 
 Acquire ownership before reading, copy only validated offsets, then close the original exactly once after copying or synchronous processing. On paired processing, use try/finally so exceptions also release; expiry, overflow and reset release unmatched images. The reference stores at most two pending images and two unmatched results, bounds diagnostic trace 256 and finished timestamp history 128. TTL 5 is simulated arrival-clock units. At1 ms/image, a 5 ms TTL can accumulate up to five unmatched arrivals, so capacity 2 must still overflow/drop; TTL alone does not bound memory under faster inputs.
 
@@ -257,6 +257,8 @@ Use separate evidence for normal association, out-of-order callbacks, duplicate 
 L15's total in-flight frame capacity and T16's per-store association bounds are different definitions. Record both and do not replace simulation times with native CPU or device times. P03 [systems reference](../companion/project_systems.py) composes bounded replay and CPU inference; it supports the actual host path only. The new CH14 RAW model has its own complete preprocessing/weights/resource record; T17's frozen scalar SR backend is a separate model.
 
 ## 15.8 Lab L15: Buffers and Discrete Events
+
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 15: [`replay.py`](../companion/replay.py) (owned-buffer lifetime `Buffer` and bounded-queue `Ledger`) and [`project_systems.py`](../companion/project_systems.py) (end-to-end replay and resource telemetry). Run: `PYTHONPATH=english python3 -m companion.replay --output /tmp/ch15-replay`.
 
 About 2 hours: 20/25/35/25/15 minutes to complete the protocol, byte table, pipeline, single-variable revision, and report.
 

@@ -279,6 +279,8 @@ Measured selected epoch 122 gives validation MSE .00007689636 and feature change
 
 ## 14.8 Lab L14: Residual Models, Ablations, and New Lighting
 
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 14: [`learning.py`](../companion/learning.py) (learned residual feature training), [`isp.py`](../companion/isp.py) (interpretable baseline ISP), and [`raw_data.py`](../companion/raw_data.py) (16-bit CFA RAW parsing). Run: `PYTHONPATH=english python3 -m companion.learning --output /tmp/ch14-learning`.
+
 Approximately 6 hours; complete the contract, baseline, training, two ablations, transfer, and report in 40/50/100/90/50/30 minutes. The standard library can run the entire basic workflow; large networks or real paired data are separate research extensions.
 
 ```sh
