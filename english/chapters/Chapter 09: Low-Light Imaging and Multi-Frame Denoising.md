@@ -319,7 +319,37 @@ The report can also include a budget counterexample: with an input limit of 16 M
 
 The report should also make a failure prediction: if motion regions retain only the reference, output noise should be close to that of a single frame, not the theoretical nine-frame result; if many static-region samples are rejected, first check reference noise and thresholds. Comparing the prediction against the actual retained counts and regional MSE is more reliable than, after the fact, selecting only crops that fit the conclusion. If a limited set of scenes does not meet expectations, retain the discrepancies and examine the assumptions; do not eliminate failure by renaming the method or deleting regions.
 
-**Worked example 9-13: Device example—R1 hand-calculating SNR for multi-frame low-light imaging.** In a Camera2 session on reference device R1 (a publicly available retail phone on the Snapdragon 8 Gen 3 platform), result metadata returns the reported ISO sensitivity (`SENSOR_SENSITIVITY`) and actual exposure in nanoseconds (`SENSOR_EXPOSURE_TIME`) according to the semantics of the public API; requests and results are paired using CaptureResult [Public documentation]. Suppose a flat region in a low-light scene on R1 has single-frame signal s=0.1 and σ=0.3, giving an SNR of 1/3 [Teaching example values]; after independent averaging of a nine-frame, equal-exposure burst, σ/√9=0.1, and SNR rises to 1, which can still be calculated by hand. If the result metadata shows that ISO or exposure actually changed between frames, the same-signal and equal-variance conditions no longer hold; each frame must be checked again using Eq. (9-1), and σ²/N must not still be written. Here σ is a constructed value, not a measurement from R1; real low-light noise must be captured as RAW on T1/T2 devices and calibrated using L09 and the methods in Chapters 15—17. Classroom question: If ISO doubles in three of the nine frames and gain is linear, how should the variance of the equal-weight average be rewritten?
+**Worked example 9-13: Device example—real multi-frame low-light SNR and bias floor (`Pixel 11 Pro XL`, `kodiak`).** In a locked Camera2 session on an attached `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37), fix `CONTROL_AE_MODE_OFF`, `SENSOR_EXPOSURE_TIME = 5,760,000 ns`, `SENSOR_SENSITIVITY = ISO 3200`, `LENS_FOCUS_DISTANCE = 0.2555`, `COLOR_CORRECTION_GAINS = [2.035, 1, 1, 1.536]`, and `NR = Edge = 0`, and capture 16 consecutive equal-exposure 12-bit `GBRG` RAW frames (`ch09_kodiak`, `0.00%` saturation). In the flat dark-navy shadow ROI (`mean = 0.0112`), single-frame temporal noise variance is `σ² = 2.988×10⁻⁵` (`σ = 0.00547`, single-frame `SNR = 2.05`). Measuring disjoint burst averages gives `1.498×10⁻⁵` (`N = 2`, `1.99×` reduction), `7.508×10⁻⁶` (`N = 4`, `3.98×`), and `3.738×10⁻⁶` (`N = 8`, `7.99×`, `σ = 0.00193`, `SNR = 5.80` — `2.83×` gain, matching Equation 9-2 within `0.5%`). However, comparing against a 4-frame `ISO 50 / 368.97 ms` empirical reference exposes an irreducible fixed floor **`b² = 1.924×10⁻⁶` (`b = 0.00139`, Equation 9-3)** — including a `+0.00118` high-ISO dark-current offset in the red channel — which averaging cannot remove. Moreover, `8.27%` of black-level-subtracted red-channel shadow samples are negative (`< 0.0`); clipping early to `≥ 0` shifts the mean up by `+2.61%` (Section 9.1.1). Classroom question: If ISO doubles in three of nine frames while exposure stays fixed, why does the simple `σ²/N` formula no longer hold?
+
+### 9.6.6 Real-Device Low-Light Burst Scaling, Equal-Integration Trade-Off, and Fallback (`Pixel 11 Pro XL`, `kodiak`)
+
+To test Chapter 09's averaging law, bias floor, unclipped estimation rule, read-noise trade-off, and device buffer budgets on real dim-light sensor hardware, we captured a 23-frame locked dataset (`ch09_kodiak`, 12-bit `GBRG` RAW `4080×3064`, `row_stride = 8192 B`, `black = 256`, `white = 4095`, `0.00%` saturation) of a dimly lit woven-fabric + blue-boundary scene (`Auto-AE` probe `58.0 ms / ISO 318`) on **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37)** via [`capture_ch09.py`](../companion/chapter_09/capture_ch09.py) and analyzed it with [`analyze_ch09.py`](../companion/chapter_09/analyze_ch09.py). The complete 451 MB raw+JPEG archive is backed up in [Google Drive `ch09_kodiak`](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv), with compact crops and CSVs retained in `english/data/captures/ch09_kodiak/`.
+
+- **Pure `σ²/N` law vs. real `b²` bias floor (`Eqs. 9-2 & 9-3`):** On the dark shadow ROI, disjoint temporal variance scales **`1.00× → 1.99× → 3.98× → 7.99×`** for `N = 1, 2, 4, 8` (within `0.5%` of ideal `1/N`). Against the 4-frame `ISO 50 / 368.97 ms` reference, total dark PSNR improves from **`44.99 dB` (`N=1`) → `50.23 dB` (`N=4`) → `52.74 dB` (`N=9`) → `54.21 dB` (`N=16`)**, bending smoothly onto the fixed dark-current/FPN bias floor `b² = 1.92×10⁻⁶` (`b = 0.00139`).
+- **4 short frames vs. 1 long frame at equal integration (`Sec. 9.1.5`):** Comparing `4 × 5.76 ms` (`ISO 3200`) against `1 × 23.06 ms` (`ISO 800`, identical total exposure `23.06 ms` and identical brightness) directly exposes the readout-noise penalty: in the bright fabric weave (shot-noise dominated), `N = 4` (`41.16 dB`) and `1×` long (`40.99 dB`) tie within `0.17 dB`, whereas in deep shadows (read-noise dominated), **`1×` long (`52.32 dB`) beats `N = 4` short frames (`50.23 dB`) by `+2.09 dB`** (`1.61×` lower MSE) because four short frames pay four sensor readouts instead of one — at the cost of `4×` longer per-frame motion-blur integration.
+- **Unclipped negative noise (`Sec. 9.1.1`):** In the deep dark-navy red channel, **`8.27%`** of black-level-subtracted linear RAW values are `< 0.0`; zero-clipping before averaging introduces a **`+2.61%`** positive mean bias.
+- **Motion fallback & effective frame count `N_eff` (`Sec. 9.5`, `Ex. 9-9`):** On the real `kodiak` 9-frame `ISO 3200` color-edge burst with a foreground object entering frames `k ≥ 1`, unscreened averaging drops static MSE `8.44×` (`1.14×10⁻⁴ → 1.35×10⁻⁵`) while exploding moving-object MSE `301×` (`3.31×10⁻²`). Per-pixel robust rejection (`τ = 0.06`) preserves static averaging (**`N_eff = 8.99`**, `1.35×10⁻⁵` — with rare isolated noise rejections visible as `N_eff = 7–8` speckles per Sec. 9.5.1) while cleanly falling back to **`N_eff = 1.00`** on the moving object (`1.10×10⁻⁴`, `301×` ghost reduction).
+- **Measured capture span & RAW16 buffer budget (`Sec. 9.6.3`):** At `4080×3064` `RAW16` (`23.84 MiB/frame`), `N = 4` spans **`699.9 ms`** (`95.4 MiB`), `N = 9` spans **`1833.1 ms`** (`214.6 MiB`), and `N = 16` spans **`3366.3 ms`** (`381.4 MiB`) — showing steep latency/memory cost for only `+1.47 dB` dark gain past `N = 9`.
+
+| Method (`kodiak` Camera 0, `ISO 3200 / 5.76 ms` unless noted) | Frames `N` | Measured Span (ms) | Packed `RAW16` (MiB) | Weave PSNR (dB) | Edge PSNR (dB) | Dark PSNR (dB) | Key Diagnostic Finding |
+|---|---:|---:|---:|---:|---:|---:|---|
+| Single `N=1` RAW baseline | `1` | `0.0` | `23.8` | `35.41` | `38.92` | `44.99` | Heavy grain; `8.27%` neg. dark-red px |
+| Single `N=1` + `3×3` spatial box | `1` | `0.0` | `23.8` | `44.29` | `47.82` | `53.07` | Lowers flat noise but blurs weave/edges |
+| Nested Burst `N=2` | `2` | `233.3` | `47.7` | `38.34` | `41.87` | `47.70` | `+2.93 dB` weave (`1.99×` temporal var) |
+| Nested Burst `N=4` (`23.0 ms` total) | `4` | `699.9` | `95.4` | `41.16` | `44.68` | `50.23` | `3.98×` temporal var; pays 4 readouts |
+| **Matched `1×` Long (`23.06 ms / ISO 800`)** | `1` | `0.0` | `23.8` | `40.99` | `44.98` | **`52.32`** | **`+2.09 dB` over `N=4` in dark (1 readout!)** |
+| Nested Burst `N=9` | `9` | `1833.1` | `214.6` | `44.21` | `47.78` | `52.74` | Sweet spot before `b²` floor & span blow-up |
+| Nested Burst `N=16` | `16` | `3366.3` | `381.4` | **`46.08`** | **`49.70`** | **`54.21`** | Diminishing returns (`+1.47 dB` over `N=9`) |
+
+*Table 9-1 Real-device low-light nested burst sweep, equal-integration `4× short vs. 1× long` readout test, and measured capture span / `RAW16` buffer budget on `Google Pixel 11 Pro XL` (`kodiak`, `ch09_kodiak`).*
+
+![Figure 9-6 Real-device low-light burst on Pixel 11 Pro XL (kodiak): (a1)-(a4) same-display crops of woven fabric and gray-blue boundary for N=1 ISO 3200, N=1+3x3 box, N=9 burst, and 4x ISO 50 reference, (b) dark-ROI pure temporal variance matching 1/N (1.00x to 7.99x) vs. total MSE bending onto Eq. 9-3 bias floor b^2 and Eq. 9-4 rho=0.25 curve, (c) 4 short frames vs. 1 long frame tied in shot-dominated weave (+0.17 dB) but +2.09 dB long-frame win in read-dominated shadows, and (d) dark-navy red-channel histogram showing 8.27% negative samples and +2.61% zero-clipping bias.](../figures-en/ch09/ch09_real_kodiak_burst_scaling.png)
+
+*Figure 9-6 Real `Pixel 11 Pro XL` (`kodiak`) low-light burst crops, `σ²/N` vs. bias-floor verification, equal-integration readout test, and negative-sample clipping bias.*
+
+![Figure 9-7 Chapter 09 burst reconstruction evaluation: (a) N=9 shift and motion fallback ablation on synthetic T10 and real kodiak ISO 3200 RAW, (b) per-pixel effective frame count N_eff map on real kodiak RAW (static 8.99 with isolated noise rejections vs. moving object 1.00), and (c) dark PSNR vs. measured SENSOR_TIMESTAMP capture span and packed RAW16 input buffer size across N=1..16.](../figures-en/ch09/ch09_burst_motion_fallback_and_budget.png)
+
+*Figure 9-7 Motion-fallback ablation, real-RAW effective frame count `N_eff` map, and measured quality–span–buffer trade-off.*
 
 ## Comprehension Check and Homework
 
@@ -341,11 +371,11 @@ Undergraduate: H01—H06; for graduate students, add H07—H08.
 
 ## Lab L09: Benefits and Failure Conditions of Multi-Frame Averaging
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 09: [`burst.py`](../companion/chapter_09/burst.py) (T10 same-exposure burst reconstruction and correlation-limited noise trials), [`registration.py`](../companion/chapter_08/registration.py), and [`motion.py`](../companion/chapter_08/motion.py). Run: `PYTHONPATH=english python3 -m companion.chapter_09.burst --output /tmp/ch09-burst`.
+**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 09: [`burst.py`](../companion/chapter_09/burst.py) (same-exposure burst reconstruction and 4000-trial correlation-limited noise tests), [`capture_ch09.py`](../companion/chapter_09/capture_ch09.py) (auto-probed Android Camera2 low-light burst capture), [`analyze_ch09.py`](../companion/chapter_09/analyze_ch09.py) (real-RAW `1/N` vs. bias-floor analysis, equal-integration test, `N_eff` map, and Figures 9-6/9-7), and [`run_lab_l09.py`](../companion/chapter_09/run_lab_l09.py) (end-to-end offline verification), reusing [`registration.py`](../companion/chapter_08/registration.py) and [`motion.py`](../companion/chapter_08/motion.py). Full 23-frame `Pixel 11 Pro XL` (`kodiak`) dataset (`451 MB`): [Google Drive `ch09_kodiak`](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv).
 
 ### L09.1 Inputs and Methods
 
-The complete original program and shared functions are linked from [instructor notes](../teacher/ch09-notes.md). Students implement the assigned burst route below. `CH09-L09-V1` is 24×40, with 9 frames, fixed linear RGB, and additive independent noise, σ=0.06, without clipping before estimation. Development seed 9 and validation seed 109 each have static, camera-translation, and person-motion scenes. The reference is frame 0, with an interval of 10 ms.
+The complete companion implementation lives in [`english/companion/chapter_09/`](../companion/README.md). Students implement and audit the assigned burst route below. `CH09-L09-V1` is 24×40, with 9 frames, fixed linear RGB, and additive independent noise, σ=0.06, without clipping before estimation. Development seed 9 and validation seed 109 each have static, camera-translation, and person-motion scenes. The reference is frame 0, with an interval of 10 ms.
 
 The five methods are the original single frame, 3×3 single-frame smoothing, direct averaging, estimated-alignment averaging, and fixed rejection after alignment/reference fallback. The three multi-frame methods scan N=1/4/9. Methods may read only the input images and specified metadata; ground-truth displacement is in a separate reference file. The motion threshold 0.12 is a frozen teaching configuration; the locally retained count is not fixed at N.
 
@@ -353,29 +383,37 @@ The five methods are the original single frame, 3×3 single-frame smoothing, dir
 
 Implement [burst reconstruction and noise trials](../companion/chapter_09/burst.py); use [motion interfaces](../companion/chapter_08/motion.py) for the advanced local-confidence extension. The core submission normalizes one equal-exposure contract, remaps samples, propagates masks, accumulates weights/counts and preserves reference fallback with invalid status. A short demonstration averages RGB values 0.1 and 0.3 to 0.2; an invalid second frame leaves count one and output 0.1.
 
-The assigned T10 reference uses 24×32 generated RGB, response noise 0.015, trial noise 0.03 and threshold 0.06. The original L09 route uses 24×40, noise 0.06 and threshold 0.12. Keep these versioned scales separate when quoting results. The measured CH02 sensor collection is sequential dark/flat evidence; it is not a moving low-light scene burst and must not be relabeled as one.
+The assigned `burst.py` reference uses 24×32 generated RGB, response noise 0.015, trial noise 0.03 and threshold 0.06. The original L09 classroom specification uses 24×40, noise 0.06 and threshold 0.12. Keep these versioned scales separate when quoting results. The measured CH02 sensor collection is sequential dark/flat evidence; it is not a moving low-light scene burst and must not be relabeled as one.
 
-For reduced [P02](../projects/p02), compare single, direct, aligned and robust reconstruction on the same nested burst. Freeze reference time and crop, vary one alignment/rejection choice and retain an unsuccessful trial. For transfer, move a local object or invalidate a correspondence; report static/motion error, coverage and local accepted counts. Submit code/configuration, theoretical/repeated variance, stage maps, same-display views and a two-page decision/failure report. New motion labels are evaluation data, never method inputs.
+For reduced Project P02 (see [`english/companion/projects/project_core.py`](../companion/projects/project_core.py)), compare single, direct, aligned and robust reconstruction on the same nested burst. Freeze reference time and crop, vary one alignment/rejection choice and retain an unsuccessful trial. For transfer, move a local object or invalidate a correspondence; report static/motion error, coverage and local accepted counts. Submit code/configuration, theoretical/repeated variance, stage maps, same-display views and a two-page decision/failure report. New motion labels are evaluation data, never method inputs.
 
 ### L09.2 Three-Hour Procedure
 
 1. Protocol and predictions, 20 minutes: list the conditions of Eq. (9-2), and freeze the time, display, ROI, and resources.
 2. Static-scene check, 40 minutes: compare tables from repeated noise trials with theory, and check smoothing’s loss of fine texture.
 3. Alignment/motion, 45 minutes: inspect estimated displacement, masks, and person boundaries; compare direct and aligned averaging.
-4. Evaluation/budget, 45 minutes: review the five regions, retained counts, and frame-count scan; change one thing only, then validate on new inputs.
+4. Evaluation/budget, 45 minutes: review the five regions, retained counts, and frame-count scan; change one thing only, then validate on real `ch09_kodiak` low-light RAW crops.
 5. Report, 30 minutes: submit the theoretical discrepancy, failure, and definitions of input buffering, capture span, and kernel.
 
 ```sh
-python book/tools/labs/l09_burst.py --output /tmp/ch09-l09-v1
+# 1. Run end-to-end offline Lab L09 checks (Worked Examples 9-2..9-9, correlated noise trials & real kodiak burst):
+PYTHONPATH=english python3 -m companion.chapter_09.run_lab_l09 --data english/data/captures/ch09_kodiak --output /tmp/ch09-l09
+
+# 2. Run standalone T10 burst reconstruction & 4000-trial correlation test:
+PYTHONPATH=english python3 -m companion.chapter_09.burst --output /tmp/ch09-burst
+
+# 3. Optional live Android Camera2 low-light burst capture (auto-probed EV) & full analysis:
+PYTHONPATH=english python3 -m companion.chapter_09.capture_ch09 --serial <DEVICE_SERIAL> --out english/data/captures/ch09_live
+PYTHONPATH=english python3 -m companion.chapter_09.analyze_ch09 --data english/data/captures/ch09_live --figures english/figures-en/ch09
 ```
 
-Outputs include 330 rows of regional quality metrics, 9 rows of independent repeat statistics, input/reference/stage/configuration JSON, resource records, and PPMs. The 600 generated groups in the repeat statistics separately test independence, ρ_n=0.25, and b=0.02. Running the same seed again is for reproducing the hash and does not increase the number of repetitions.
+The companion scripts write `burst.json`, `ch09-burst-sweep.csv`, `ch09_summary.json`, `CH09_REPORT.md`, and Figures 9-6 and 9-7. The 4000 generated bursts in `noise_trials` independently verify `ρ_n = 0` and `ρ_n = 0.25` across `N = 1, 4, 9`. Running the same seed again reproduces the hash and does not increase independent repetitions.
 
 ### L09.3 Submission and Assessment
 
 Submit a 2—3-page report, at least four methods, an N scan, fixed regions and crops with the same display, an effective-count map, theoretical-versus-measured differences, one ablation, and a failure case. Assessment follows the 15%/25%/20%/25%/15% breakdown for problem/method/reproducibility/evaluation/limitations. Research groups may replace some basic operations with correlation terms or robust weighting, but must not skip explaining the same-signal and same-time conditions.
 
-Actual offline results are in [Instructor materials](../teacher/ch09-notes.md). The report should qualify its conclusions with “under this synthetic input and configuration, ” and not call a single overall improvement proof of validation on real phone night scenes. Real captures, on-device memory, video timing, and a three-hour student teaching trial have not yet been carried out.
+Complete real-device tables and reproduction logs are archived in [`CH09_REPORT.md`](../data/captures/ch09_kodiak/CH09_REPORT.md) and [Google Drive `ch09_kodiak`](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv). Reports should still distinguish synthetic variance validation from single-scene real-device measurements rather than claiming universal night-mode generalization.
 
 ## Project Starting Point and Key Terms
 
@@ -387,4 +425,4 @@ Burst: a set of captures taken over a short period; fixed bias: a systematic err
 
 [R09-1] Hasinoff et al., *Burst Photography for High Dynamic Range and Low-Light Imaging on Mobile Cameras*, ACM TOG, 2016. An introduction to RAW burst, alignment, fusion, and post-processing tasks; the basic experiment does not reproduce the complete HDR+ pipeline.
 
-See the [Source card](../editorial/ch09-source-card.md) for the English base text EN20, an independent derivation of the noise formula, the scope of the paper reading, and implementation boundaries.
+See the [Companion Code Index](../companion/README.md), the [Chapter 09 Real-Device Low-Light Report](../data/captures/ch09_kodiak/CH09_REPORT.md), and the [Chapter 09 Google Drive Dataset Archive (`ch09_kodiak`)](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv) for complete reproduction logs and raw captures.
