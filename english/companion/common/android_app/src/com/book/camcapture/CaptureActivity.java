@@ -113,6 +113,10 @@ public class CaptureActivity extends Activity {
                     JSONObject report = Ch16BenchRunner.run(cm, spec, outDir);
                     writeText(new File(outDir, "ch16_bench.json"), report.toString(2));
                     status.put("mode", "ch16_bench");
+                } else if ("ch10_multicam".equals(mode)) {
+                    JSONObject report = Ch10MultiCamRunner.run(cm, spec, outDir);
+                    writeText(new File(outDir, "ch10_multicam.json"), report.toString(2));
+                    status.put("mode", "ch10_multicam");
                 }
 
                 status.put("ok", true);
