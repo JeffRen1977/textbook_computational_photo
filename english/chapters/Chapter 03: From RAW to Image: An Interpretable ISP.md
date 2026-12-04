@@ -464,7 +464,7 @@ Undergraduates complete H01—H06; graduate students complete the basic comprehe
 
 ## Lab L03: Minimal ISP and Stage-by-Stage Error Diagnosis
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 03: [`isp.py`](../companion/isp.py) (bilinear demosaicing, sRGB transfer encoding, and stage-inspectable minimal ISP) building on [`sensor.py`](../companion/sensor.py). Run: `PYTHONPATH=english python3 -m companion.isp --output /tmp/ch03-isp`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 03: [`isp.py`](../companion/chapter_03/isp.py) (bilinear demosaicing, sRGB transfer encoding, and stage-inspectable minimal ISP) building on [`sensor.py`](../companion/chapter_02/sensor.py). Run: `PYTHONPATH=english python3 -m companion.chapter_03.isp --output /tmp/ch03-isp`.
 
 This experiment takes approximately 3 hours. Use pen and paper to check arrays, and run synthetic scenes on an ordinary computer. The program uses only the Python 3 standard library; no camera, SDK, image library, or downloaded data is needed. Predict first, then run the baseline, and finally change just one item. The reference program directly provides the rules; students must still check the sampling, interpret differences, and report failure cases.
 
@@ -595,7 +595,7 @@ Graduate students may replace basic repeated operations with sequential or quant
 
 ### L03.5 Assessed stages and RAW transfer
 
-Implement demosaic(mosaic, pattern), encode_srgb(linear) and process(codes, black, white, cfa, gains, matrix) in [the student ISP interface](../companion/isp.py), reusing CH02 normalization. Return normalized mosaic, raw validity, camera RGB, balanced RGB, target-linear RGB and displayed RGB. Use normalized convolution from 3.3.5 and no intermediate range clipping. The matrix is M·rgb for column vectors, or row-array rgb·Mᵀ.
+Implement demosaic(mosaic, pattern), encode_srgb(linear) and process(codes, black, white, cfa, gains, matrix) in [the student ISP interface](../companion/chapter_03/isp.py), reusing CH02 normalization. Return normalized mosaic, raw validity, camera RGB, balanced RGB, target-linear RGB and displayed RGB. Use normalized convolution from 3.3.5 and no intermediate range clipping. The matrix is M·rgb for column vectors, or row-array rgb·Mᵀ.
 
 Begin with Part A and reproduce its two interior points independently. Example 3-4 is a short demonstration. Test all four CFA phases on constant-color inputs, preserve measured samples, check M on basis vectors and encoding at 0.0031308. Keep raw saturation and processing over-range separate.
 

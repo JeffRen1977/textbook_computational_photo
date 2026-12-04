@@ -348,7 +348,7 @@ Undergraduates must complete H01—H06; graduate students additionally complete 
 
 ## Lab L06: Linear-domain white-balance estimation and counterexamples
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 06: [`color.py`](../companion/color.py) (linear 3×3 CCM least-squares fit and illuminant transfer) and [`isp.py`](../companion/isp.py) (`encode_srgb`). Run: `PYTHONPATH=english python3 -m companion.color --output /tmp/ch06-color`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 06: [`color.py`](../companion/chapter_06/color.py) (linear 3×3 CCM least-squares fit and illuminant transfer) and [`isp.py`](../companion/chapter_03/isp.py) (`encode_srgb`). Run: `PYTHONPATH=english python3 -m companion.chapter_06.color --output /tmp/ch06-color`.
 
 ### L06.1 Data, masks, and reference
 
@@ -375,7 +375,7 @@ The reference is always Mρ, with illumination green equal to 1. The angle is ca
 4. **Failures, 25 minutes.** Retain the red wall, clipping, and mixed illumination; for local or crosstalk cases, change only one factor.
 5. **Report, 20 minutes.** Explain what information each method depends on and which conclusions cannot be supported without ground truth.
 
-Implement [AWB student interfaces](../student/awb.py): a common valid mask, green-normalized estimation and log-domain smoothing with invalid-estimate hold. The [input-only generator](../tools/labs/awb_inputs.py) supplies pixels, original clipping and neutral/region labels; it does not estimate gains. The complete [L06 reference](../instructor/legacy/ch06_l06.py) is instructor material. The advanced route also implements [CCM fitting](../companion/color.py) using the declared separate calibration patches.
+Implement [AWB student interfaces](../student/awb.py): a common valid mask, green-normalized estimation and log-domain smoothing with invalid-estimate hold. The [input-only generator](../tools/labs/awb_inputs.py) supplies pixels, original clipping and neutral/region labels; it does not estimate gains. The complete [L06 reference](../instructor/legacy/ch06_l06.py) is instructor material. The advanced route also implements [CCM fitting](../companion/chapter_06/color.py) using the declared separate calibration patches.
 
 For a short estimation demonstration, one known neutral sample (0.48, 0.30, 0.21) gives (0.625, 1, 10/7). Unit-gain output is the baseline; estimation from the given neutral ROI is distinct from automatically detecting one. For transfer, withhold neutral samples in one region or supply a clipped pixel: preserve invalid status and original masks. For temporal recovery, remove the estimate on frames 9–11 after the illumination step, hold previous gains and retain all elapsed frames in the adaptation metric.
 

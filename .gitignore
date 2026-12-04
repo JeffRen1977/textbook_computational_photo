@@ -1,8 +1,9 @@
 .DS_Store
+~$*.docx
 __pycache__/
 *.pyc
-english/capture/build/
-english/capture/debug.keystore
+english/companion/common/build/
+english/companion/common/debug.keystore
 english/data/captures/**/*.raw16
 english/data/captures/**/*.dng
 english/data/captures/**/*.yuv

@@ -1,45 +1,52 @@
 # Companion Code Package (`english/companion/`)
 
-This directory contains all 23 companion source files (22 Python modules and 1 C++17 native inference backend) for *Mobile Computational Photography: Principles, Algorithms, and Mobile Imaging Practice*, organized and classified by textbook chapter and project.
+This directory contains all companion source code for *Mobile Computational Photography: Principles, Algorithms, and Mobile Imaging Practice* — theory/algorithm modules, real-device Android Camera2 capture & analysis scripts, lab harnesses, and integrated project runners — organized into per-chapter folders.
 
-Run any module from the repository root with `PYTHONPATH=english`:
+Run any chapter module from the repository root:
 
 ```sh
-PYTHONPATH=english python3 -m companion.<module> --output /tmp/out
+PYTHONPATH=english python3 -m companion.chapter_01.foundations --output /tmp/out
 ```
+
+Or run standalone chapter capture/lab scripts directly:
+
+```sh
+python3 english/companion/chapter_01/capture_ch01.py --serial <DEVICE_SERIAL>
+python3 english/companion/chapter_01/run_lab_l01.py --data-dir english/data/captures/ch01_p26
+```
+
+## Directory Layout
+
+- `common/` — Shared Android Camera2 capture APK (`android_app/`), build script (`build_apk.sh`), and `adb` host utilities (`capture_common.py`) reused across all device-capture chapters.
+- `chapter_01/` .. `chapter_18/` — Per-chapter companion code, real-device capture scripts, and lab runners.
+- `projects/` — End-to-end Appendix A project runners (`project_core.py`, `project_systems.py`).
 
 ## Classification by Chapter
 
-| Chapter | Companion File(s) | Core Functions & Purpose |
+| Chapter | Folder & Companion File(s) | Core Functions & Purpose |
 |---|---|---|
-| **Ch 01** — Introduction & Experimental Methods | `foundations.py` *(+ `../capture/capture_ch01.py`, `../capture/run_lab_l01.py`)* | Explicit linear operators (`convolve`, `forward`, `solve`, `reconstruct`, `dft`), contract validation (`validate_contract`, `crop_phase`) |
-| **Ch 02** — Optics, Image Sensors, and RAW | `sensor.py`, `raw_data.py` | RAW black/white normalization (`normalize`), nonnegative shot/read-noise fit (`fit_noise`), 16-bit CFA TIFF/DNG decoder & metadata validator (`decode`, `metadata`) |
-| **Ch 03** — From RAW to Image: An Interpretable ISP | `isp.py` | Bilinear CFA demosaicing (`demosaic`), sRGB transfer encoding (`encode_srgb`), stage-inspectable minimal ISP (`process`) |
-| **Ch 04** — Autofocus and Imaging Control | `control.py` | Closed-loop control update and delayed-response simulation (`update`, `simulate`) |
-| **Ch 05** — Auto Exposure and Dynamic Scenes | `control.py` | Delayed log-exposure AE controller with step/backlight constraints (`update`, `simulate`, `experiment`) |
-| **Ch 06** — Automatic White Balance and Color Science | `color.py` | Linear 3×3 CCM least-squares fitting (`fit_ccm`) and illuminant/scene color transfer |
-| **Ch 07** — Image Quality Evaluation & Tuning | `evaluation.py` | Box filtering (`box3`), `mse`, paired scene evaluation, and bootstrap confidence intervals (`paired_interval`) |
-| **Ch 08** — HDR Imaging and Tone Mapping | `hdr.py`, `registration.py`, `motion.py` | Linear radiance fusion (`fuse`), invalid-sample masks, reference fallback, tone display (`display`), and shared alignment (`estimate`, `remap`) |
-| **Ch 09** — Low-Light Imaging & Multi-Frame Denoising | `burst.py`, `registration.py`, `motion.py` | Same-exposure burst reconstruction (`reconstruct`), correlation-limited noise trials (`noise_trials`), bidirectional/tile motion (`bidirectional`, `tile_motion`) |
-| **Ch 10** — Multi-Camera Calibration, Depth & Fusion | `depth.py`, `registration.py`, `data_pack.py` | Rectified stereo matching (`match`, `stereo`), left-right consistency, and disparity-to-depth uncertainty (`depth_from_disparity`) |
-| **Ch 11** — Portraits, Depth of Field & Bokeh | `portrait.py` | Two-layer alpha-masked background blur (`masked_blur`, `render`), depth-to-radius mapping (`radius_from_depth`, `render_depth`), temporal alpha smoothing (`smooth_alpha`) |
-| **Ch 12** — Video Stabilization & Temporal Consistency | `video.py`, `registration.py`, `motion.py` | Translation trajectories, causal/noncausal path smoothing (`smooth_path`), largest valid common crop (`common_crop`), and stabilization (`stabilize`) |
-| **Ch 13** — Image and Video Super-Resolution | `sr.py`, `learning.py`, `data_pack.py` | 2× forward degradation (`degrade`), patch extraction/assembly (`patches`, `assemble`), linear phase fit (`fit_linear`), and NumPy MLP backprop + Adam (`forward`, `loss_grad`, `train`) |
-| **Ch 14** — Learning-Based ISP & Neural Imaging | `learning.py`, `isp.py`, `raw_data.py` | Learned nonlinear residual features paired with interpretable baseline ISP stages and verified RAW input contracts |
-| **Ch 15** — Qualcomm Imaging Systems & Budgets | `replay.py`, `project_systems.py` | Bounded owned-buffer lifecycle (`Buffer`), bounded-queue ledger (`Ledger`), and systems replay timing/memory budgets |
-| **Ch 16** — Android Camera2 & Qualcomm Practice | `replay.py` *(+ `../capture/android_app/`)* | Out-of-order `CaptureResult`/Image timestamp association (`Ledger.image`, `Ledger.result`, `expire`, `reset`) and explicit plane-copying ownership |
-| **Ch 17** — Qualcomm Edge AI Deployment | `deployment.py`, `native_conversion.py`, `native_backend.cpp` | Post-training quantization (`quantize_model`), integer-emulated inference (`infer_quantized`), warmed timing (`timing`), and C++17 native code generation & validation |
-| **Ch 18** — Emerging Topics, Research & Integrated Design | `project_core.py`, `project_systems.py`, `evaluation.py`, `data_pack.py` | End-to-end project runners, reproducible versioned data packs (`data_pack.py`), and paired statistical auditing |
+| **Ch 01** — Introduction & Experimental Methods | `chapter_01/foundations.py`, `chapter_01/capture_ch01.py`, `chapter_01/analyze_ch01.py`, `chapter_01/run_lab_l01.py` | Linear operators (`convolve`, `forward`, `solve`, `reconstruct`, `dft`), contract validation, real `p26` Camera2 capture & analysis, and Lab L01 real-RAW runner |
+| **Ch 02** — Optics, Image Sensors, and RAW | `chapter_02/sensor.py`, `chapter_02/raw_data.py` | RAW black/white normalization (`normalize`), nonnegative shot/read-noise fit (`fit_noise`), 16-bit CFA TIFF/DNG decoder & metadata validator |
+| **Ch 03** — From RAW to Image: An Interpretable ISP | `chapter_03/isp.py` | Bilinear CFA demosaicing (`demosaic`), sRGB transfer encoding (`encode_srgb`), stage-inspectable minimal ISP (`process`) |
+| **Ch 04** — Autofocus and Imaging Control | `chapter_04/control.py` | Closed-loop control update and delayed-response simulation (`update`, `simulate`) |
+| **Ch 05** — Auto Exposure and Dynamic Scenes | `chapter_04/control.py` | Delayed log-exposure AE controller with step/backlight constraints (`update`, `simulate`, `experiment`) |
+| **Ch 06** — Automatic White Balance and Color Science | `chapter_06/color.py` | Linear 3×3 CCM least-squares fitting (`fit_ccm`) and illuminant/scene color transfer |
+| **Ch 07** — Image Quality Evaluation & Tuning | `chapter_07/evaluation.py` | Box filtering (`box3`), `mse`, paired scene evaluation, and bootstrap confidence intervals (`paired_interval`) |
+| **Ch 08** — HDR Imaging and Tone Mapping | `chapter_08/hdr.py`, `chapter_08/registration.py`, `chapter_08/motion.py` | Linear radiance fusion (`fuse`), invalid-sample masks, reference fallback, tone display (`display`), and shared alignment (`estimate`, `remap`) |
+| **Ch 09** — Low-Light Imaging & Multi-Frame Denoising | `chapter_09/burst.py` *(+ `chapter_08/registration.py`, `chapter_08/motion.py`)* | Same-exposure burst reconstruction (`reconstruct`), correlation-limited noise trials (`noise_trials`), bidirectional/tile motion |
+| **Ch 10** — Multi-Camera Calibration, Depth & Fusion | `chapter_10/depth.py` *(+ `chapter_08/registration.py`, `chapter_18/data_pack.py`)* | Rectified stereo matching (`match`, `stereo`), left-right consistency, and disparity-to-depth uncertainty (`depth_from_disparity`) |
+| **Ch 11** — Portraits, Depth of Field & Bokeh | `chapter_11/portrait.py` | Two-layer alpha-masked background blur (`masked_blur`, `render`), depth-to-radius mapping (`radius_from_depth`), temporal alpha smoothing |
+| **Ch 12** — Video Stabilization & Temporal Consistency | `chapter_12/video.py` *(+ `chapter_08/registration.py`, `chapter_08/motion.py`)* | Translation trajectories, causal/noncausal path smoothing (`smooth_path`), largest valid common crop (`common_crop`), and stabilization |
+| **Ch 13** — Image and Video Super-Resolution | `chapter_13/sr.py` *(+ `chapter_14/learning.py`, `chapter_18/data_pack.py`)* | 2× forward degradation (`degrade`), patch extraction/assembly (`patches`, `assemble`), linear phase fit (`fit_linear`), and NumPy MLP backprop + Adam |
+| **Ch 14** — Learning-Based ISP & Neural Imaging | `chapter_14/learning.py` *(+ `chapter_03/isp.py`, `chapter_02/raw_data.py`)* | Learned nonlinear residual features paired with interpretable baseline ISP stages and verified RAW input contracts |
+| **Ch 15** — Qualcomm Imaging Systems & Budgets | `chapter_15/replay.py` *(+ `projects/project_systems.py`)* | Bounded owned-buffer lifecycle (`Buffer`), bounded-queue ledger (`Ledger`), and systems replay timing/memory budgets |
+| **Ch 16** — Android Camera2 & Qualcomm Practice | `chapter_15/replay.py`, `common/android_app/` | Out-of-order `CaptureResult`/Image timestamp association (`Ledger`) and the real-device Camera2 capture APK |
+| **Ch 17** — Qualcomm Edge AI Deployment | `chapter_17/deployment.py`, `chapter_17/native_conversion.py`, `chapter_17/native_backend.cpp` | Post-training quantization (`quantize_model`), integer-emulated inference (`infer_quantized`), warmed timing, and C++17 native code generation |
+| **Ch 18** — Emerging Topics, Research & Integrated Design | `chapter_18/data_pack.py` *(+ `chapter_07/evaluation.py`, `projects/`)* | Versioned reproducible data packs, paired statistical auditing, and end-to-end project runners |
 
 ## Classification by Integrated Project (Appendix A)
 
-- **P01 (Explainable Teaching Camera):** `raw_data.py`, `sensor.py`, `isp.py`, `color.py`, `evaluation.py`
-- **P02 (HDR or Night-Burst Fusion):** `hdr.py`, `burst.py`, `registration.py`, `motion.py`, `project_core.py`
-- **P03 (Camera Application & Edge Inference):** `replay.py`, `deployment.py`, `native_conversion.py`, `native_backend.cpp`, `project_systems.py`
-- **P04 (Research Reproduction & Improvement):** `sr.py`, `learning.py`, `evaluation.py`, `data_pack.py`
-
-## Filename Fixes Applied During Organization
-
-- Renamed `vidoe.py` → `video.py` (fixing broken `from .video import experiment` in `data_pack.py`).
-- Renamed `native_conversation.py` → `native_conversion.py` (matching Chapter 17 references).
-- Renamed `native_backend.py` → `native_backend.cpp` (it contains C++17 source compiled by `native_conversion.py`).
+- **P01 (Explainable Teaching Camera):** `chapter_02/raw_data.py`, `chapter_02/sensor.py`, `chapter_03/isp.py`, `chapter_06/color.py`, `chapter_07/evaluation.py`
+- **P02 (HDR or Night-Burst Fusion):** `chapter_08/hdr.py`, `chapter_09/burst.py`, `chapter_08/registration.py`, `chapter_08/motion.py`, `projects/project_core.py`
+- **P03 (Camera Application & Edge Inference):** `chapter_15/replay.py`, `chapter_17/deployment.py`, `chapter_17/native_conversion.py`, `chapter_17/native_backend.cpp`, `projects/project_systems.py`, `common/android_app/`
+- **P04 (Research Reproduction & Improvement):** `chapter_13/sr.py`, `chapter_14/learning.py`, `chapter_07/evaluation.py`, `chapter_18/data_pack.py`

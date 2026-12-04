@@ -349,7 +349,7 @@ Advanced undergraduates may choose H01–H06; graduate students add H07–H08. F
 
 ## Lab L10: Known Calibration, Disparity, and Depth
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 10: [`depth.py`](../companion/depth.py) (T11 rectified disparity matching, left-right consistency, and depth uncertainty), [`registration.py`](../companion/registration.py), and [`data_pack.py`](../companion/data_pack.py). Run: `PYTHONPATH=english python3 -m companion.depth --output /tmp/ch10-depth`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 10: [`depth.py`](../companion/chapter_10/depth.py) (T11 rectified disparity matching, left-right consistency, and depth uncertainty), [`registration.py`](../companion/chapter_08/registration.py), and [`data_pack.py`](../companion/chapter_18/data_pack.py). Run: `PYTHONPATH=english python3 -m companion.chapter_10.depth --output /tmp/ch10-depth`.
 
 ### L10.1 Input and Fixed Configuration
 
@@ -359,7 +359,7 @@ The generator uses depth ordering in the right viewpoint and saves the true visi
 
 ### Assigned depth and calibration transfer
 
-Implement [the stereo/depth interfaces](../companion/depth.py): positive-disparity matching, reverse consistency, invalid-depth propagation and first-order uncertainty. A short demonstration maps d = [4, 0, −1] with f = 120, B = 0.06 and valid flags to depth [1.8, invalid, invalid]. The zero/negative values must not become distant finite depths. For sigma_d = 0.25 pixels, the valid first-order sigma_Z is 0.1125 m.
+Implement [the stereo/depth interfaces](../companion/chapter_10/depth.py): positive-disparity matching, reverse consistency, invalid-depth propagation and first-order uncertainty. A short demonstration maps d = [4, 0, −1] with f = 120, B = 0.06 and valid flags to depth [1.8, invalid, invalid]. The zero/negative values must not become distant finite depths. For sigma_d = 0.25 pixels, the valid first-order sigma_Z is 0.1125 m.
 
 The assigned [T11 route](../units/t11-depth.md) uses 24×32 scalar images, f = 120, B = 0.06, d≤6 and a 0.5-pixel consistency threshold; original L10 uses RGB, d=1..8, f = 80 and a one-pixel threshold. Do not combine their result scales. For transfer, increase only the conversion focal length from 120 to 132: the same matched d = 4 yields 1.98 m. Keep truth and matching fixed to isolate calibration scale error.
 

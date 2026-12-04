@@ -6,8 +6,10 @@ Run from any directory:
     python3 english/export/export.py
     python3 english/export/export.py --check
 """
+from __future__ import annotations
 import argparse
 from collections import Counter
+import copy
 from datetime import datetime, timezone
 import hashlib
 from html import escape
@@ -320,6 +322,165 @@ def render_latex_png(raw_tex: str, dest: Path, display: bool = False, dpi: int =
         math_to_image(f"${norm}$", str(dest), dpi=200, format="png", color="#102A43")
 
 
+OMML_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math"
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+etree.register_namespace("m", OMML_NS)
+
+
+def ensure_math_settings(document: Document):
+    """Ensure word/settings.xml configures Cambria Math and display-math defaults."""
+    settings_el = document.settings.element
+    if settings_el.find(f"{{{OMML_NS}}}mathPr") is not None:
+        return
+    math_pr = etree.Element(f"{{{OMML_NS}}}mathPr")
+    for tag, val in [
+        ("mathFont", "Cambria Math"),
+        ("brkBin", "before"),
+        ("brkBinSub", "--"),
+        ("smallFrac", "0"),
+        ("dispDef", None),
+        ("lMargin", "0"),
+        ("rMargin", "0"),
+        ("defJc", "centerGroup"),
+        ("wrapIndent", "1440"),
+        ("intLim", "subSup"),
+        ("naryLim", "undOvr"),
+    ]:
+        el = etree.SubElement(math_pr, f"{{{OMML_NS}}}{tag}")
+        if val is not None:
+            el.set(f"{{{OMML_NS}}}val", val)
+    settings_el.append(math_pr)
+
+
+def normalize_tex_for_omml(raw_tex: str) -> str:
+    """Normalize LaTeX math for Pandoc texmath -> native Word OMML conversion."""
+    tex = raw_tex.strip()
+    tag = None
+    m = re.search(r"\\tag\{([^}]+)\}", tex)
+    if m:
+        tag = m.group(1)
+        tex = (tex[: m.start()] + tex[m.end() :]).strip()
+    subs = [
+        (r"\{\\rm\s+([^}]+)\}", r"\\mathrm{\1}"),
+        (r"\\rm\s+([A-Za-z0-9]+)", r"\\mathrm{\1}"),
+        (r"\\mathsf\s+([A-Za-z0-9])", r"\\mathsf{\1}"),
+        (r"\\frac([0-9A-Za-z])([0-9A-Za-z])", r"\\frac{\1}{\2}"),
+        (r"\\frac([0-9A-Za-z])\{", r"\\frac{\1}{"),
+        (r"\\sqrt\s+([A-Za-z0-9])", r"\\sqrt{\1}"),
+        ("′", "'"),
+        ("−", "-"),
+        ("×", r"\\times "),
+        ("·", r"\\cdot "),
+    ]
+    for old, new in subs:
+        tex = re.sub(old, new, tex)
+    # Fix \frac{...}3 single-token denominator
+    out, i = [], 0
+    while i < len(tex):
+        if tex.startswith(r"\frac{", i):
+            j, depth = i + 5, 0
+            while j < len(tex):
+                if tex[j] == "{":
+                    depth += 1
+                elif tex[j] == "}":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            if j < len(tex) and j + 1 < len(tex) and tex[j + 1].isalnum():
+                out.append(tex[i : j + 1] + "{" + tex[j + 1] + "}")
+                i = j + 2
+                continue
+        out.append(tex[i])
+        i += 1
+    tex = "".join(out)
+    if tag:
+        tex = tex + r" \qquad \text{(" + tag + r")}"
+    return tex
+
+
+def style_omml_runs(el, size_half_pt: int = 21, color_hex: str | None = None):
+    """Apply Cambria Math font, size (half-points), and optional text color to all m:r runs."""
+    for mr in el.iter(f"{{{OMML_NS}}}r"):
+        w_rpr = mr.find(f"{{{W_NS}}}rPr")
+        if w_rpr is None:
+            w_rpr = etree.Element(f"{{{W_NS}}}rPr")
+            m_rpr = mr.find(f"{{{OMML_NS}}}rPr")
+            insert_at = list(mr).index(m_rpr) + 1 if m_rpr is not None else 0
+            mr.insert(insert_at, w_rpr)
+        rfonts = w_rpr.find(f"{{{W_NS}}}rFonts")
+        if rfonts is None:
+            rfonts = etree.SubElement(w_rpr, f"{{{W_NS}}}rFonts")
+        rfonts.set(f"{{{W_NS}}}ascii", "Cambria Math")
+        rfonts.set(f"{{{W_NS}}}hAnsi", "Cambria Math")
+        for sz_tag in ("sz", "szCs"):
+            sz = w_rpr.find(f"{{{W_NS}}}{sz_tag}")
+            if sz is None:
+                sz = etree.SubElement(w_rpr, f"{{{W_NS}}}{sz_tag}")
+            sz.set(f"{{{W_NS}}}val", str(size_half_pt))
+        if color_hex:
+            col = w_rpr.find(f"{{{W_NS}}}color")
+            if col is None:
+                col = etree.SubElement(w_rpr, f"{{{W_NS}}}color")
+            col.set(f"{{{W_NS}}}val", color_hex)
+
+
+def latex_batch_to_omml(formulas: list[tuple[bool, str]], work: Path) -> list[etree._Element]:
+    """Convert a batch of (is_display, raw_tex) formulas to native Word OMML elements via Pandoc."""
+    if not formulas:
+        return []
+    md_blocks = []
+    for idx, (is_display, raw_tex) in enumerate(formulas):
+        tex = normalize_tex_for_omml(raw_tex)
+        if is_display:
+            md_blocks.append(f"OMMLMARKER_{idx}\n\n$$\n{tex}\n$$\n")
+        else:
+            md_blocks.append(f"OMMLMARKER_{idx} ${tex}$\n")
+    tmp_docx = work / f"omml-batch-{hashlib.sha256(''.join(md_blocks).encode()).hexdigest()[:12]}.docx"
+    proc = subprocess.run(
+        ["pandoc", "-f", "markdown+tex_math_dollars", "-t", "docx", "-o", str(tmp_docx)],
+        input="\n".join(md_blocks),
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    if proc.stderr.strip():
+        raise ValueError(f"Pandoc OMML conversion warning:\n{proc.stderr.strip()}")
+
+    with zipfile.ZipFile(tmp_docx) as z:
+        tree = etree.fromstring(z.read("word/document.xml"))
+    ns = {"w": W_NS, "m": OMML_NS}
+    paras = tree.xpath("//w:body/w:p", namespaces=ns)
+    results: list[etree._Element | None] = [None] * len(formulas)
+    i = 0
+    while i < len(paras):
+        p = paras[i]
+        txt = "".join(p.xpath("./w:r/w:t/text()", namespaces=ns)).strip()
+        m = re.match(r"OMMLMARKER_(\d+)\b", txt)
+        if m:
+            idx = int(m.group(1))
+            is_display = formulas[idx][0]
+            if is_display:
+                # Next paragraph holds the m:oMathPara
+                if i + 1 < len(paras):
+                    mp = paras[i + 1].find(f"{{{OMML_NS}}}oMathPara")
+                    if mp is not None:
+                        results[idx] = copy.deepcopy(mp)
+                        i += 2
+                        continue
+            else:
+                om = p.find(f"{{{OMML_NS}}}oMath")
+                if om is not None:
+                    results[idx] = copy.deepcopy(om)
+        i += 1
+
+    missing = [idx for idx, el in enumerate(results) if el is None]
+    if missing:
+        sample = formulas[missing[0]][1]
+        raise ValueError(f"Failed to convert {len(missing)} formulas to OMML (first: {sample!r})")
+    return results
+
+
 def markdown_to_html(md_text: str) -> str:
     proc = subprocess.run(
         ["pandoc", "-f", "gfm+raw_html", "-t", "html5", "--wrap=none"],
@@ -344,6 +505,8 @@ class DocxExporter:
         self.links = []
         self.expected = Counter()
         self.units = []
+        self.omml_elements = []
+        ensure_math_settings(document)
 
         self.numbering = document.part.numbering_part.element
         abstract_ids = [int(n.get(qn("w:abstractNumId"))) for n in self.numbering.findall(qn("w:abstractNum"))]
@@ -405,34 +568,30 @@ class DocxExporter:
             if m.group(1).strip() != "mermaid":
                 self.expected["code_lines"] += len(m.group(2).rstrip("\n").splitlines())
 
-        # 1. Replace display equation-source comments + following image tag with rendered PNG
-        def repl_display_eq(m):
-            raw_tex = m.group(1).strip()
-            dest = self.work / f"eq-disp-{hashlib.sha256(raw_tex.encode()).hexdigest()[:16]}.png"
-            render_latex_png(raw_tex, dest, display=True)
-            self.expected["display_equations"] += 1
-            tag_m = re.search(r"\\tag\{([^}]+)\}", raw_tex)
-            label = f"Equation ({tag_m.group(1)}): {raw_tex}" if tag_m else f"Equation: {raw_tex}"
-            return f'\n<img src="{dest}" alt="{escape(label, quote=True)}" class="display-equation" />\n'
+        chapter_formulas: list[tuple[bool, str]] = []
+        base_idx = len(self.omml_elements)
 
+        def register_formula(is_display: bool, raw_tex: str) -> str:
+            idx = base_idx + len(chapter_formulas)
+            chapter_formulas.append((is_display, raw_tex))
+            if is_display:
+                self.expected["display_equations"] += 1
+                return f'\n<span class="omml-display" data-idx="{idx}"></span>\n'
+            self.expected["inline_tex"] += 1
+            return f'<span class="omml-inline" data-idx="{idx}"></span>'
+
+        # 1. Replace display equation-source comments + following image tag with native Word OMML
         text = re.sub(
             r"<!--\s*equation-source\s*\$\$(.*?)\$\$\s*-->\s*(?:!\[[^\]]*\]\([^)]+\)|<img[^>]+>)",
-            repl_display_eq,
+            lambda m: register_formula(True, m.group(1).strip()),
             text,
             flags=re.S,
         )
 
-        # 2. Replace inline-equation-source comments + following <img> with rendered PNG
-        def repl_inline_comment_eq(m):
-            raw_tex = m.group(1).strip()
-            dest = self.work / f"eq-inl-{hashlib.sha256(raw_tex.encode()).hexdigest()[:16]}.png"
-            render_latex_png(raw_tex, dest, display=False)
-            self.expected["inline_tex"] += 1
-            return f'<img src="{dest}" alt="{escape(raw_tex, quote=True)}" class="inline-math" />'
-
+        # 2. Replace inline-equation-source comments + following <img> with native Word OMML
         text = re.sub(
             r"<!--\s*inline-equation-source\s*\$`([^`]+)`\$\s*-->\s*<img[^>]+>",
-            repl_inline_comment_eq,
+            lambda m: register_formula(False, m.group(1).strip()),
             text,
             flags=re.S,
         )
@@ -450,16 +609,30 @@ class DocxExporter:
 
         text = re.sub(r"```mermaid\n(.*?)```", repl_mermaid, text, flags=re.S)
 
-        # 4. Render $`...`$ inline math outside code fences
-        def repl_bt_math(m):
-            raw_tex = m.group(1).strip()
-            dest = self.work / f"eq-bt-{hashlib.sha256(raw_tex.encode()).hexdigest()[:16]}.png"
-            render_latex_png(raw_tex, dest, display=False)
-            self.expected["inline_tex"] += 1
-            return f'<img src="{dest}" alt="{escape(raw_tex, quote=True)}" class="inline-math" />'
-
+        # 4. Convert standalone $$...$$ and $`...`$ inline math outside code fences to native Word OMML
         parts = re.split(r"(```.*?```)", text, flags=re.S)
-        text = "".join(part if i % 2 else re.sub(r"\$`([^`\n]+)`\$", repl_bt_math, part) for i, part in enumerate(parts))
+        new_parts = []
+        for i, part in enumerate(parts):
+            if i % 2:
+                new_parts.append(part)
+            else:
+                part = re.sub(
+                    r"(?m)^\$\$\s*\n(.*?)\n\$\$\s*$",
+                    lambda m: register_formula(True, m.group(1).strip()),
+                    part,
+                    flags=re.S,
+                )
+                part = re.sub(
+                    r"\$`([^`\n]+)`\$",
+                    lambda m: register_formula(False, m.group(1).strip()),
+                    part,
+                )
+                new_parts.append(part)
+        text = "".join(new_parts)
+
+        # Batch-convert all chapter formulas to native Word OMML in one Pandoc invocation
+        if chapter_formulas:
+            self.omml_elements.extend(latex_batch_to_omml(chapter_formulas, self.work))
 
         html_str = markdown_to_html(text)
         fragment = lxml_html.fromstring(f"<div>{html_str}</div>")
@@ -524,8 +697,8 @@ class DocxExporter:
                 paragraph.add_run(text)
                 self.links.append({"source": str(source.relative_to(REPO_ROOT)), "href": href, "disposition": "inline figure reference"})
                 return
-            elif "companion/" in target and path.is_file():
-                # Companion code file present in english/companion/ -> render cleanly without 'separate' suffix
+            elif "companion/" in target and path.exists():
+                # Companion code file/dir present in english/companion/ -> render cleanly without 'separate' suffix
                 paragraph.add_run(text)
                 self.links.append({"source": str(source.relative_to(REPO_ROOT)), "href": href, "disposition": "repository companion code"})
                 return
@@ -552,6 +725,18 @@ class DocxExporter:
         paragraph._p.append(link)
         self.links.append({"source": str(source.relative_to(REPO_ROOT)), "href": href, "disposition": kind})
 
+    def add_omml(self, paragraph, elem, size_half_pt: int = 21, color_hex: str | None = None):
+        idx = int(elem.get("data-idx"))
+        classes = (elem.get("class") or "").split()
+        is_display = "omml-display" in classes
+        node = copy.deepcopy(self.omml_elements[idx])
+        style_omml_runs(node, size_half_pt=size_half_pt, color_hex=color_hex)
+        if is_display:
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            paragraph.paragraph_format.space_before = Pt(6)
+            paragraph.paragraph_format.space_after = Pt(6)
+        paragraph._p.append(node)
+
     def emit_inline(self, paragraph, elem, source: Path, bold=False, italic=False, code=False, max_width_pt=490.0):
         def add_text(val):
             if not val:
@@ -567,7 +752,10 @@ class DocxExporter:
             add_text(elem.text)
         for child in elem:
             tag = child.tag
-            if tag == "img":
+            classes = (child.get("class") or "").split() if isinstance(tag, str) else []
+            if tag == "span" and ("omml-inline" in classes or "omml-display" in classes):
+                self.add_omml(paragraph, child)
+            elif tag == "img":
                 self.add_picture(paragraph, child, source, max_width_pt)
             elif tag == "a":
                 self.add_hyperlink(paragraph, child, source)
@@ -643,7 +831,10 @@ class DocxExporter:
                         elif ctag == "p":
                             self.emit_inline(p, ch, source)
                         else:
-                            if ctag == "img":
+                            cclasses = (ch.get("class") or "").split() if isinstance(ch.tag, str) else []
+                            if ctag == "span" and ("omml-inline" in cclasses or "omml-display" in cclasses):
+                                self.add_omml(p, ch)
+                            elif ctag == "img":
                                 self.add_picture(p, ch, source)
                             elif ctag == "a":
                                 self.add_hyperlink(p, ch, source)
@@ -695,6 +886,11 @@ class DocxExporter:
                             run.font.size = Pt(8.8)
                             if is_header:
                                 run.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+                        style_omml_runs(
+                            p._p,
+                            size_half_pt=18,
+                            color_hex="FFFFFF" if is_header else None,
+                        )
                 spacer = container.add_paragraph()
                 spacer.paragraph_format.space_after = Pt(4)
             elif tag == "p":
@@ -718,6 +914,8 @@ class DocxExporter:
                 p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             elif tag == "img":
                 self.add_picture(container.add_paragraph(), elem, source)
+            elif tag == "span" and "omml-display" in (elem.get("class") or "").split():
+                self.add_omml(container.add_paragraph(), elem)
             elif tag in ("figure", "div", "section", "thead", "tbody"):
                 self.emit_blocks(container, list(elem), source, heading_shift, depth)
 
@@ -1077,9 +1275,15 @@ def verify(docx_path: Path, pdf_path: Path, units: list[dict], expected: dict) -
 
         words = " ".join(tree.xpath("//w:t/text()", namespaces=ns))
         for n in range(1, 19):
+            prev_pos = -1
             for i in range(1, 14):
-                if f"Worked example {n}-{i}:" not in words:
-                    raise ValueError(f"Missing Worked example {n}-{i} in DOCX")
+                marker = f"Worked example {n}-{i}:"
+                pos = words.find(marker)
+                if pos == -1:
+                    raise ValueError(f"Missing {marker} in DOCX")
+                if pos <= prev_pos:
+                    raise ValueError(f"Out-of-order {marker} in DOCX")
+                prev_pos = pos
 
         list_ids = set(
             tree.xpath(
@@ -1115,6 +1319,16 @@ def verify(docx_path: Path, pdf_path: Path, units: list[dict], expected: dict) -
         if anchors - bookmarks:
             raise ValueError("Unresolved Word bookmarks: " + str(anchors - bookmarks))
 
+        omml_ns = {"m": OMML_NS}
+        omml_all = tree.xpath("//m:oMath", namespaces=omml_ns)
+        omml_disp = tree.xpath("//m:oMathPara", namespaces=omml_ns)
+        expected_omml_total = expected["display_equations"] + expected["inline_tex"]
+        if len(omml_all) != expected_omml_total or len(omml_disp) != expected["display_equations"]:
+            raise ValueError(
+                f"OMML equation count mismatch: {len(omml_all)} total / {len(omml_disp)} display "
+                f"vs expected {expected_omml_total} / {expected['display_equations']}"
+            )
+
     # Verify PDF with Poppler
     info = subprocess.check_output(["pdfinfo", str(pdf_path)], text=True)
     pages = int(re.search(r"^Pages:\s+(\d+)", info, re.M).group(1))
@@ -1147,6 +1361,8 @@ def verify(docx_path: Path, pdf_path: Path, units: list[dict], expected: dict) -
         "appendices": [APPENDIX_TITLE],
         "appendix_sections": sum("appendix" in u and u.get("level") == 2 for u in units),
         "worked_examples": 234,
+        "omml_display_equations": len(omml_disp),
+        "omml_inline_formulas": len(omml_all) - len(omml_disp),
         "embedded_pictures": len(pictures),
         "tables": tables,
         "pdf_pages": pages,
@@ -1267,6 +1483,82 @@ def run(output: Path, reference: Path):
         print(f"Saved {output / final_docx.name} and {output / final_pdf.name}", flush=True)
 
 
+def run_single_chapter(chapter_num: int, output: Path, reference: Path) -> Path:
+    output = output.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    if not (ENGLISH_ROOT / "figures-en" / "ch08" / "tone-curve.png").is_file():
+        print("Generating chapter figures first...", flush=True)
+        subprocess.run([sys.executable, str(SCRIPT_DIR / "generate_figures.py")], check=True)
+
+    if not reference.exists():
+        create_template(reference)
+
+    chapters, projects = discover_sources()
+    if not (1 <= chapter_num <= len(chapters)):
+        raise ValueError(f"Chapter number must be between 1 and {len(chapters)}, got {chapter_num}")
+    source = chapters[chapter_num - 1]
+
+    with tempfile.TemporaryDirectory(prefix=f"chapter-{chapter_num:02}-export-") as tmp:
+        work = Path(tmp)
+        document = Document(reference)
+        for child in list(document.element.body):
+            if child.tag != qn("w:sectPr"):
+                document.element.body.remove(child)
+        # Single-chapter export starts directly on Page 1 without a leading page break.
+        document.styles["Heading 1"].paragraph_format.page_break_before = False
+
+        builder = DocxExporter(document, work, chapters, projects)
+        print(f"Preparing chapter {chapter_num:02}/{len(chapters)}: {source.name}", flush=True)
+        frag = builder.prepare_docx_html(source)
+        builder.emit_blocks(document, list(frag), source, heading_shift=0)
+
+        out_path = output / f"chapter-{chapter_num:02}.docx"
+        document.save(out_path)
+
+    # Verify sequential worked examples, native Word OMML equations, and embedded content
+    ns = {
+        "w": W_NS,
+        "wp": "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing",
+        "m": OMML_NS,
+    }
+    with zipfile.ZipFile(out_path) as z:
+        tree = etree.fromstring(z.read("word/document.xml"))
+        words = " ".join(tree.xpath("//w:t/text()", namespaces=ns))
+        prev_pos = -1
+        for i in range(1, 14):
+            marker = f"Worked example {chapter_num}-{i}:"
+            pos = words.find(marker)
+            if pos == -1:
+                raise ValueError(f"Missing {marker} in {out_path.name}")
+            if pos <= prev_pos:
+                raise ValueError(f"Out-of-order {marker} in {out_path.name}")
+            prev_pos = pos
+        pictures = tree.xpath("//wp:docPr", namespaces=ns)
+        tables = len(tree.find("w:body", ns).findall("w:tbl", ns))
+        omml_all = tree.xpath("//m:oMath", namespaces=ns)
+        omml_disp = tree.xpath("//m:oMathPara", namespaces=ns)
+        expected_total = builder.expected["display_equations"] + builder.expected["inline_tex"]
+        if len(omml_all) != expected_total or len(omml_disp) != builder.expected["display_equations"]:
+            raise ValueError(
+                f"OMML count mismatch: {len(omml_all)} total / {len(omml_disp)} display "
+                f"vs expected {expected_total} / {builder.expected['display_equations']}"
+            )
+
+    summary = {
+        "chapter": chapter_num,
+        "source": str(source.relative_to(REPO_ROOT)),
+        "output": str(out_path),
+        "bytes": out_path.stat().st_size,
+        "worked_examples": "13/13 sequential",
+        "omml_display_equations": len(omml_disp),
+        "omml_inline_formulas": len(omml_all) - len(omml_disp),
+        "embedded_figures_and_diagrams": len(pictures),
+        "tables": tables,
+    }
+    print(json.dumps(summary, indent=2), flush=True)
+    return out_path
+
+
 def check(output: Path):
     record = json.loads((output / "manifest.json").read_text())
     for name, digest in {**record["inputs"], **record["scripts"]}.items():
@@ -1292,6 +1584,12 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=SCRIPT_DIR)
     parser.add_argument("--template", type=Path, default=SCRIPT_DIR / "reference.docx")
     parser.add_argument(
+        "--chapter",
+        type=int,
+        default=None,
+        help="Export only a single chapter (1-18) to chapter-NN.docx without building the full book",
+    )
+    parser.add_argument(
         "--check",
         action="store_true",
         help="Verify existing outputs and current input hashes without rebuilding",
@@ -1299,5 +1597,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if args.check:
         check(args.output.resolve())
+    elif args.chapter is not None:
+        run_single_chapter(args.chapter, args.output, args.template.resolve())
     else:
         run(args.output, args.template.resolve())

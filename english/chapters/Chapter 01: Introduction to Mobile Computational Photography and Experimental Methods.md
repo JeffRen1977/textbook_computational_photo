@@ -37,7 +37,7 @@ flowchart LR
 
 When analyzing a photograph, first state clearly what you observe, then propose a cause. “The edge of the hand extends along the direction of motion” is an observation; “a long exposure caused motion blur” is an explanation. The explanation needs further verification, because defocus, misalignment across multiple frames, or subsequent processing could also make the edge unclear.
 
-**Worked example 1-4: Exposure time and motion smear.** Suppose that, in a teaching scenario, the projected edge of the hand moves at 200 pixels per second. With an exposure of 5 ms, the contribution of a point object is distributed over $`200\times0.005=1`$ pixels, producing a smear of about 1 pixel; with an exposure of 50 ms, the smear is about 10 pixels. Increasing the exposure by a factor of 10 also increases the motion spread by a factor of 10. Thus, “collect more light” and “reduce motion smear” compete under the same setting; when validating, observe brightness and edge width separately.
+**Worked example 1-1: Exposure time and motion smear.** Suppose that, in a teaching scenario, the projected edge of the hand moves at 200 pixels per second. With an exposure of 5 ms, the contribution of a point object is distributed over $`200\times0.005=1`$ pixels, producing a smear of about 1 pixel; with an exposure of 50 ms, the smear is about 10 pixels. Increasing the exposure by a factor of 10 also increases the motion spread by a factor of 10. Thus, “collect more light” and “reduce motion smear” compete under the same setting; when validating, observe brightness and edge width separately.
 
 **Reasoning and transfer.** Convert milliseconds to seconds before multiplying: 5 ms is 0.005 s, so pixels/s × s gives pixels. This assumes constant projected motion during exposure and ignores defocus and rolling shutter. With a two-pixel smear budget, the same speed limits exposure to 2/200 = 0.01 s, or 10 ms. Doubling electronic gain may brighten that capture but does not change its one-exposure motion spread. Transfer question: if the subject speed doubles, what exposure preserves the budget?
 
@@ -64,7 +64,7 @@ Spatial detail is also subject to constraints. Pixel count describes the samplin
 
 When comparing different cameras, specify the field of view, exposure, output size, and evaluation region. Sensor area or a single product specification cannot explain results in every scene. Whether a person’s background can be naturally blurred also needs to be analyzed in light of composition, focal length, aperture, distance, and the acceptable degree of blur, rather than judged solely by the labels “phone” or “large camera.”
 
-**Worked example 1-5: Photoelectron counts and relative fluctuations.** In the simplified model of Equation (1-1), suppose a pixel collects an average of $`\mu_e=100`$ photoelectrons. The scale of the random fluctuation in this count is about $`\sqrt{100}=10`$, and the relative fluctuation is about 10%. When a longer exposure increases the mean count to 10000, the relative fluctuation falls to about $`100/10000=1\%`$. The signal grows linearly with exposure, while the relative fluctuation decreases with its square root. This is one reason low-light photography requires longer exposures or multiple frames; see Chapter 2 for the full noise model.
+**Worked example 1-2: Photoelectron counts and relative fluctuations.** In the simplified model of Equation (1-1), suppose a pixel collects an average of $`\mu_e=100`$ photoelectrons. The scale of the random fluctuation in this count is about $`\sqrt{100}=10`$, and the relative fluctuation is about 10%. When a longer exposure increases the mean count to 10000, the relative fluctuation falls to about $`100/10000=1\%`$. The signal grows linearly with exposure, while the relative fluctuation decreases with its square root. This is one reason low-light photography requires longer exposures or multiple frames; see Chapter 2 for the full noise model.
 
 **Reasoning and transfer.** For a Poisson count N, variance equals its mean μ, so standard deviation is √μ and relative standard deviation is 1/√μ. Moving from 100 to 10000 electrons requires 100 times the signal under the assumed linear capture conditions, not ten times. This arithmetic omits read noise, clipping and motion. Transfer question: what is the relative fluctuation at 400 electrons, and which omitted effect could invalidate a longer-exposure strategy?
 
@@ -99,7 +99,7 @@ flowchart LR
 
 *Figure 1-2 Joint design of capture and computation. Dashed lines indicate that the design is adjusted based on evaluation results; they do not represent a real-time control interface on the device.*
 
-**Worked example 1-6: Two ways to use an exposure budget.** Suppose the scene requires a total exposure equivalent to 1 s to reach the target signal-to-noise level. Method A uses one long exposure of 1 s; Method B uses four frames of 0.25 s each and then fuses them. If the subject moves at 100 pixels per second, the smear for Method A is about $`100\times1=100`$ pixels, while each frame in Method B has about 25 pixels of smear. The two methods collect the same total amount of light, but trade “single-frame smear” for “multi-frame alignment and buffering.” Joint design means choosing a capture method among constraints of this kind.
+**Worked example 1-3: Two ways to use an exposure budget.** Suppose the scene requires a total exposure equivalent to 1 s to reach the target signal-to-noise level. Method A uses one long exposure of 1 s; Method B uses four frames of 0.25 s each and then fuses them. If the subject moves at 100 pixels per second, the smear for Method A is about $`100\times1=100`$ pixels, while each frame in Method B has about 25 pixels of smear. The two methods collect the same total amount of light, but trade “single-frame smear” for “multi-frame alignment and buffering.” Joint design means choosing a capture method among constraints of this kind.
 
 ### 1.2.2 Observations, Hypotheses, and Reconstruction
 
@@ -131,13 +131,13 @@ $`m_j`$ is metadata corresponding to the observations, such as exposure time and
 
 For example, averaging multiple observations depends on whether they describe the same signal; multi-exposure fusion needs to account for exposure relationships and clipping; stereo depth requires geometry and correspondence; and learning models include priors obtained from training data. A **prior** is additional knowledge or a constraint we have about an unknown signal, such as the assumption that neighboring regions usually have some degree of continuity. A prior can help with estimation, but it may also be inconsistent with a particular scene.
 
-**Worked example 1-1: The same observation does not necessarily correspond to a unique original signal.** Suppose a teaching sampler averages each pair of adjacent numbers. Both signal $`x_a=[0,2,0,2]`$ and signal $`x_b=[1,1,1,1]`$ produce observation $`y=[1,1]`$. From this observation alone, it is impossible to determine whether the original signal has an alternating texture. If a reconstruction algorithm outputs one of these results, it needs support from additional observations or a prior.
+**Worked example 1-4: The same observation does not necessarily correspond to a unique original signal.** Suppose a teaching sampler averages each pair of adjacent numbers. Both signal $`x_a=[0,2,0,2]`$ and signal $`x_b=[1,1,1,1]`$ produce observation $`y=[1,1]`$. From this observation alone, it is impossible to determine whether the original signal has an alternating texture. If a reconstruction algorithm outputs one of these results, it needs support from additional observations or a prior.
 
 **Reasoning and transfer.** Write H with rows [0.5, 0.5, 0, 0] and [0, 0, 0.5, 0.5]. The candidate difference x_a−x_b=[−1, 1, −1, 1] maps to zero. This unobserved difference is why both candidates fit exactly. A smoothness preference selects x_b, but cannot prove that the scene was flat. Transfer question: would repeating these two rows remove the ambiguity? Which extra sample could reveal the alternation?
 
 This also explains why “looking clearer” and “restoring the original detail” are not the same evaluation. A small area of text may be processed to have sharp strokes, but whether the strokes are correct requires a reference or additional evidence that supports that judgment. Perceptual quality and error relative to a reference may also involve trade-offs; graduate students may consult the literature [9].
 
-**Worked example 1-7: Can additional observations distinguish between candidates?** Continuing the teaching sampler from Worked example 1-1, consider two candidate signals: $`x_a=[0,2,0,2]`$ and $`x_c=[0,2,2,2]`$. If we observe only the average of the first two numbers, both produce $`y=[1]`$, so they cannot be distinguished. If we also observe the average of the last two numbers, $`x_a`$ produces $`[1,1]`$, while $`x_c`$ produces $`[1,2]`$, allowing them to be distinguished. Identifiability depends on whether the observations cover locations where the candidates differ, not on the number of observations itself.
+**Worked example 1-5: Can additional observations distinguish between candidates?** Continuing the teaching sampler from Worked example 1-4, consider two candidate signals: $`x_a=[0,2,0,2]`$ and $`x_c=[0,2,2,2]`$. If we observe only the average of the first two numbers, both produce $`y=[1]`$, so they cannot be distinguished. If we also observe the average of the last two numbers, $`x_a`$ produces $`[1,1]`$, while $`x_c`$ produces $`[1,2]`$, allowing them to be distinguished. Identifiability depends on whether the observations cover locations where the candidates differ, not on the number of observations itself.
 
 ### 1.2.3 From Digital Processing to Multi-Frame and Learning-Based Methods
 
@@ -147,7 +147,7 @@ A light-field review from 2006 discussed methods for acquiring light fields and 
 
 Learning-based methods also embed some priors in parameters learned from data. A learning-based method can serve as a module or be combined with traditional processing. When choosing a method, we still need to check its inputs, assumptions, outputs, and failure conditions. A newer algorithm name, a larger network, or a more striking result cannot replace these checks.
 
-**Graduate discussion:** For Worked example 1-1, under what conditions can adding a sample from a different location distinguish the two candidate signals? If we retain only the original observation, which result would a prior favoring signal smoothness favor? Clearly distinguish “excluding a candidate based on observations” from “selecting a candidate based on a prior.”
+**Graduate discussion:** For Worked example 1-4, under what conditions can adding a sample from a different location distinguish the two candidate signals? If we retain only the original observation, which result would a prior favoring signal smoothness favor? Clearly distinguish “excluding a candidate based on observations” from “selecting a candidate based on a prior.”
 
 ## 1.3 Single-Frame, Multi-Frame, Multi-Camera, and Learning-Based Methods
 
@@ -157,13 +157,13 @@ Single-frame methods use an image and its metadata from a single acquisition. De
 
 Consider local averaging: if the true signal is approximately constant within a neighborhood, averaging can reduce some fluctuations; if the neighborhood crosses a prominent edge, averaging also mixes the signals on either side. Thus, “smoother” may mean both less grain and a broadened boundary. Chapter 3 introduces processing pipelines, and Chapter 7 discusses how to evaluate these changes separately. In this chapter, Lab L01 examines this trade-off directly on real Android Camera2 linear RAW scanlines.
 
-**Worked example 1-8: One-dimensional sharpening and overshoot.** Let the one-dimensional teaching signal be [10, 10, 14, 10], with out-of-bounds values copied from the endpoints. Apply rule $`o_i=2a_i-(a_{i-1}+a_{i+1})/2`$ at interior positions: position 2 gives $`2\times10-(10+14)/2=8`$, and position 3 gives $`2\times14-(10+10)/2=18`$. The values on either side of the step are lowered and raised, respectively, producing overshoot: contrast appears stronger, but neither 8 nor 18 remains an original sample value. Sharpening changes how contrast is represented and should be evaluated separately from “restoring true detail.”
+**Worked example 1-6: One-dimensional sharpening and overshoot.** Let the one-dimensional teaching signal be [10, 10, 14, 10], with out-of-bounds values copied from the endpoints. Apply rule $`o_i=2a_i-(a_{i-1}+a_{i+1})/2`$ at interior positions: position 2 gives $`2\times10-(10+14)/2=8`$, and position 3 gives $`2\times14-(10+10)/2=18`$. The values on either side of the step are lowered and raised, respectively, producing overshoot: contrast appears stronger, but neither 8 nor 18 remains an original sample value. Sharpening changes how contrast is represented and should be evaluated separately from “restoring true detail.”
 
 ### 1.3.2 Complementarity Across Time and Exposure
 
 Multi-frame methods use several acquisitions. Frames may have different noise, exposure, or sampling positions, and therefore provide information beyond that in a single frame. To use this information, we first need to determine whether the observations correspond to the same location and the same target signal. Establishing relationships between corresponding locations in different images is called registration.
 
-**Worked example 1-2: Averaging and signal consistency.** Suppose four teaching readings at the same static location are 98, 102, 101, and 99. Their mean is:
+**Worked example 1-7: Averaging and signal consistency.** Suppose four teaching readings at the same static location are 98, 102, 101, and 99. Their mean is:
 
 <!-- equation-source
 $$
@@ -186,7 +186,7 @@ Multi-camera methods use multiple viewpoints or lens conditions. When two camera
 
 Before fusion, we need to answer: Which parts of the two images correspond to the same object? Were they captured at the same time? Are brightness and color comparable on both sides? Can a region occluded on one side be seen on the other? Directly averaging images from two cameras does not automatically produce a reasonable geometric or color result. Chapter 10 expands on calibration and fusion, and Chapter 11 connects depth with bokeh.
 
-**Worked example 1-9: Disparity and depth.** Suppose a teaching stereo system has a focal length of $`f=500`$ pixels, a distance between the two cameras (baseline) of $`B=10`$ cm, and a horizontal-coordinate difference of $`d=25`$ pixels for a point in the scene between the two images. From similar triangles, its depth is $`Z=fB/d=500\times10/25=200`$ cm, or 2 m. If the correspondence is off by one pixel, $`d=24`$, and the depth becomes approximately 208 cm. This shows that the depth result is sensitive to registration error; the farther away the point, the smaller the disparity, and the greater the depth error caused by the same one-pixel error.
+**Worked example 1-8: Disparity and depth.** Suppose a teaching stereo system has a focal length of $`f=500`$ pixels, a distance between the two cameras (baseline) of $`B=10`$ cm, and a horizontal-coordinate difference of $`d=25`$ pixels for a point in the scene between the two images. From similar triangles, its depth is $`Z=fB/d=500\times10/25=200`$ cm, or 2 m. If the correspondence is off by one pixel, $`d=24`$, and the depth becomes approximately 208 cm. This shows that the depth result is sensitive to registration error; the farther away the point, the smaller the disparity, and the greater the depth error caused by the same one-pixel error.
 
 ### 1.3.4 Learning Priors and Hybrid Methods
 
@@ -194,7 +194,7 @@ Learning-based methods obtain model parameters from training data to perform tas
 
 A model that works under particular noise or blur conditions may produce different errors when applied under other conditions. Mismatches in input dimensions, color encoding, or numerical range may also cause abnormal outputs. Therefore, using a learning model still requires a data contract and comparative experiments.
 
-**Worked example 1-10: Priors and out-of-domain inputs.** Suppose a teaching prior learns from training data that “the signal increases linearly” and predicts 4 as the next value given observation $`[1,2,3]`$. If the test signal comes from the slowly curving sequence $`[1,2,3,4.5]`$, the prior error is $`4.5-4=0.5`$; if it comes from the sequence $`[1,2,3,3.2]`$, which saturates early, the error is $`3.2-4=-0.8`$—not only larger, but also in the opposite direction. A prior is helpful within the training domain but may fail systematically outside it. This is why the training and test signal domains of a learning model need to be specified, as Chapters 13 and 14 will discuss in detail.
+**Worked example 1-9: Priors and out-of-domain inputs.** Suppose a teaching prior learns from training data that “the signal increases linearly” and predicts 4 as the next value given observation $`[1,2,3]`$. If the test signal comes from the slowly curving sequence $`[1,2,3,4.5]`$, the prior error is $`4.5-4=0.5`$; if it comes from the sequence $`[1,2,3,3.2]`$, which saturates early, the error is $`3.2-4=-0.8`$—not only larger, but also in the opposite direction. A prior is helpful within the training domain but may fail systematically outside it. This is why the training and test signal domains of a learning model need to be specified, as Chapters 13 and 14 will discuss in detail.
 
 Single-frame, multi-frame, and multi-camera primarily describe how observations are acquired, while learning-based methods primarily describe how models and priors are obtained. These are not mutually exclusive categories: a multi-frame algorithm can use a learning module, and a traditional ISP can also be combined with a neural model. Table 1-1 summarizes them using the examples in this chapter.
 
@@ -223,7 +223,7 @@ Taking a photograph involves multiple stages. The optical system forms a distrib
 
 These names describe different meanings of data, not simple “quality levels.” For example, to compare the size of an RGB output with that of a RAW file, you must know the number of channels, bit depth, packing, compression, and row alignment. Different file sizes do not directly show which contains more correct detail.
 
-**Worked example 1-3: Representations and data size.** A teaching image of size 2×2 has 4 sample locations. If it uses uncompressed RGB with three 8-bit channels per location, it requires $`4\times3\times8=96\ \text{bit}`$, or 12 bytes. If it uses tightly packed Bayer RAW with one 12-bit sample per location, it requires $`4\times12=48\ \text{bit}`$, or 6 bytes. Metadata, row alignment, and container overhead are ignored here. Their different sizes primarily reflect their different representations.
+**Worked example 1-10: Representations and data size.** A teaching image of size 2×2 has 4 sample locations. If it uses uncompressed RGB with three 8-bit channels per location, it requires $`4\times3\times8=96\ \text{bit}`$, or 12 bytes. If it uses tightly packed Bayer RAW with one 12-bit sample per location, it requires $`4\times12=48\ \text{bit}`$, or 6 bytes. Metadata, row alignment, and container overhead are ignored here. Their different sizes primarily reflect their different representations.
 
 **Reasoning and transfer.** The four RGB locations store twelve channel values, while Bayer stores four filtered samples. Their locations have different meanings despite the shared 2×2 dimensions. If RAW samples instead occupy 16-bit containers, the payload becomes 4×2 = 8 bytes; the valid sample range need not become 16 bits. Transfer question: with row padding, which additional contract is needed to calculate the allocated buffer size?
 
@@ -448,11 +448,11 @@ Undergraduates complete H01–H06; graduate students complete the basic comprehe
 
 **H07 Research: Examine a capability claim.** Select a computational-photography capability claim from this chapter or an accessible primary source listed below; if the local original EN01 is available, it is another permitted source. Record the section title or paragraph location. List its implicit conditions, design a way to verify it, and give a possible counterexample. If the original claim lacks measurement conditions, rewrite it as a testable statement.
 
-**H08 Research: Input evidence and learned priors.** Design an evaluation plan for recovering small text or repetitive textures that distinguishes details supported by the input, results chosen by the prior, and erroneous details. Explain how reference data would be obtained and what limited conclusions can be made in the absence of a true reference. You may refer to Worked example 1-1 and reference [9], but training a network is not required for this chapter.
+**H08 Research: Input evidence and learned priors.** Design an evaluation plan for recovering small text or repetitive textures that distinguishes details supported by the input, results chosen by the prior, and erroneous details. Explain how reference data would be obtained and what limited conclusions can be made in the absence of a true reference. You may refer to Worked example 1-4 and reference [9], but training a network is not required for this chapter.
 
 ## Lab L01: Prepare an Interpretable Comparison Report from Real Android Camera2 Data
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 01: [`foundations.py`](../companion/foundations.py) (explicit linear operators, contract validation, convolution, and DFT), paired with the real-device capture harness in `english/capture/` (`capture_ch01.py`, `run_lab_l01.py`). Run: `PYTHONPATH=english python3 -m companion.foundations --output /tmp/ch01-foundations`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 01: [`foundations.py`](../companion/chapter_01/foundations.py) (explicit linear operators, contract validation, convolution, and DFT), paired with the real-device capture harness in `english/companion/chapter_01/` (`capture_ch01.py`, `run_lab_l01.py`). Run: `PYTHONPATH=english python3 -m companion.chapter_01.foundations --output /tmp/ch01-foundations`.
 
 This lab takes about 60–90 minutes and operates entirely on **real Android Camera2 RAW and JPEG captures**—no synthetic toy arrays are required. You can complete it using **either** live captures from a connected Android device via `adb` (Route A) **or** the verified Qualcomm `p26` test-chart dataset archived on Google Drive (Route B). The goal is to practice freezing the input contract, auditing requested versus actual hardware metadata, and comparing local averaging and exposure/gain trade-offs region by region on real sensor data.
 
@@ -472,15 +472,15 @@ adb -s <DEVICE_SERIAL> shell dumpsys media.camera | grep -E "supportedHardwareLe
 **Step 2 — Build and install the lightweight Camera2 capture companion (`com.book.camcapture`):**
 
 ```sh
-bash english/capture/build_apk.sh
-adb -s <DEVICE_SERIAL> install -r -g english/capture/build/book-camcapture.apk
+bash english/companion/common/build_apk.sh
+adb -s <DEVICE_SERIAL> install -r -g english/companion/common/build/book-camcapture.apk
 ```
 
 **Step 3 — Capture the 12-frame Chapter 01 suite and generate the summary report:**
 
 ```sh
-python3 english/capture/capture_ch01.py --serial <DEVICE_SERIAL>
-python3 english/capture/analyze_ch01.py
+python3 english/companion/chapter_01/capture_ch01.py --serial <DEVICE_SERIAL>
+python3 english/companion/chapter_01/analyze_ch01.py
 ```
 
 The capture script records 12 simultaneous `RAW_SENSOR` (`.raw16` + `.dng`) and `JPEG` frames across Experiments 1A (Auto-3A baseline), 1B (requested vs. actual exposure sweep including low/high clamp tests), and 1C (single-factor exposure vs. ISO trade-offs), together with `capabilities.json`, `capture_ledger.json`, `dumpsys_media_camera.txt`, and `manifest_sha256.json` under `english/data/captures/ch01_p26/`.
@@ -597,10 +597,10 @@ Document clamping, highlight clipping, reference-noise limits, and next controll
 
 ### L01.5 Implementation Check and Unfamiliar Scene Transfer
 
-Implement `mean_filter` (endpoint replication, validating nonnegative radius) and `mae` (zero-based index sets, validating equal lengths and nonempty sets) in Python, or extend the companion lab harness `english/capture/run_lab_l01.py` against your extracted `ch01_p26` directory:
+Implement `mean_filter` (endpoint replication, validating nonnegative radius) and `mae` (zero-based index sets, validating equal lengths and nonempty sets) in Python, or extend the companion lab harness `english/companion/chapter_01/run_lab_l01.py` against your extracted `ch01_p26` directory:
 
 ```sh
-python3 english/capture/run_lab_l01.py --data-dir english/data/captures/ch01_p26
+python3 english/companion/chapter_01/run_lab_l01.py --data-dir english/data/captures/ch01_p26
 ```
 
 Verify three sanity checks before trusting your numbers: (1) a constant array stays constant, (2) radius `0` returns the input unchanged, and (3) moving the evaluation window across a different color patch boundary (for example, red-to-orange or white-to-background) changes $`\Omega_e`$ error predictably without silently altering $`\Omega_f`$. Submit your code, exact CLI commands, fixed-region tables, plots, and an individual explanation of how real sensor noise and clamping compare with the idealized equations in Sections 1.1–1.2.

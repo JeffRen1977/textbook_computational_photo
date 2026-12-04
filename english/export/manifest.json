@@ -7,14 +7,14 @@
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
       "title": "Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods",
       "level": 1,
-      "sha256": "943e3b948c8dc4223ad7e2ebe34693b38a1198d25e2ba44b73c3ae2dff7af859"
+      "sha256": "6681297078256732c43a33ea3bc68387584e2655227903eaf4e8e8d837e33d9a"
     },
     {
       "chapter": 2,
       "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
       "title": "Chapter 02: Optics, Image Sensors, and RAW",
       "level": 1,
-      "sha256": "139d951cb319ecf69ef7a097f158e64cadfa421abdd2b60ec2340031c29ad663"
+      "sha256": "ee2ff270b5896660391441b35cfcff9a5a2461a854a8ead31382ac7f4a4223f4"
     },
     {
       "chapter": 3,
@@ -164,10 +164,10 @@
     }
   ],
   "inputs": {
-    "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md": "943e3b948c8dc4223ad7e2ebe34693b38a1198d25e2ba44b73c3ae2dff7af859",
+    "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md": "6681297078256732c43a33ea3bc68387584e2655227903eaf4e8e8d837e33d9a",
     "english/figures-en/ch01/p26-ch01-comparison.png": "f356581ef559fdf3e73cb54554fd347110d7dcd778f9fdc18c18e9ead02324b2",
     "english/figures-en/ch01/p26-ch01-exp-verification.png": "7657035876b6ca6d064915be50383f7622a84bca14f653171015f55690ed248c",
-    "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md": "139d951cb319ecf69ef7a097f158e64cadfa421abdd2b60ec2340031c29ad663",
+    "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md": "ee2ff270b5896660391441b35cfcff9a5a2461a854a8ead31382ac7f4a4223f4",
     "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md": "03f07a8ba252c4ce6f3dfbe1ea0d8f4af8514d7c1758ddafa2f844561d9b4760",
     "english/chapters/Chapter 04: Autofocus and Imaging Control.md": "ad0fa1d6395ad7b7ea3b1aea1719a6bad02c5989bb143b131d7211b8b0b79810",
     "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md": "05aee32b59e2ce6296089fd3e3332699167839cc0916256fada9cfe0eb5265cf",
@@ -240,7 +240,7 @@
     "english/projects/P04: Research Reproduction and Testable Improvement.md": "2c8ace36c8042494d3e16c0570f170625e7ff312e982205d78a31312e9eabc65"
   },
   "scripts": {
-    "english/export/export.py": "0add1f16e9c5dfadea4f2298bc24e263948364c35937fcc39864f16838a8523c",
+    "english/export/export.py": "a7d212c040f4284b1438eebf9310053f3f828f6914a063d4d8bef15e823710ac",
     "english/export/render_diagrams.py": "71d445ceb649e7bca99c7753d9ae5ff637e1e6bc6dafa3739267cbb1d3c79950",
     "english/export/generate_figures.py": "9e257bf2fb2676633536e2c0e7bb3bba9d1bc26a04550fad32279399e10f15de"
   },
@@ -4489,12 +4489,12 @@
   ],
   "outputs": {
     "mobile-computational-photography.docx": {
-      "sha256": "f15f1f05d5b71d0a21181a3b9fd587bfcd5bff113fab449c723f5f07643e482e",
+      "sha256": "9d5a78e5b2020f70b6324113ce74b8facf86ccb8d7cbdd9cd551ff6ed1e1922d",
       "bytes": 10083349
     },
     "mobile-computational-photography.pdf": {
-      "sha256": "ef3b7f98720a03c444ae9cc2b67ba69de63160bc0c3189e32f01b75315a6b87b",
-      "bytes": 9469697
+      "sha256": "528344a7d28f960eef98b0ecec27e96c5db67a79693ff63360f0e563acc49a7c",
+      "bytes": 9469711
     }
   }
 }

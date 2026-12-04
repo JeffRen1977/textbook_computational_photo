@@ -311,7 +311,7 @@ For undergraduate enrichment, select H01—H06 according to the course; for grad
 
 ## Lab L11: Masks, Layering, and Boundary Temporal Behavior
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 11: [`portrait.py`](../companion/portrait.py) (T12 alpha-masked two-layer blur, depth-to-radius mapping, and temporal alpha smoothing) and [`isp.py`](../companion/isp.py). Run: `PYTHONPATH=english python3 -m companion.portrait --output /tmp/ch11-portrait`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 11: [`portrait.py`](../companion/chapter_11/portrait.py) (T12 alpha-masked two-layer blur, depth-to-radius mapping, and temporal alpha smoothing) and [`isp.py`](../companion/chapter_03/isp.py). Run: `PYTHONPATH=english python3 -m companion.chapter_11.portrait --output /tmp/ch11-portrait`.
 
 ### L11.1 Inputs and Basic Information
 
@@ -321,7 +321,7 @@ The development seed is 11 and the validation seed is 111. Each contains static 
 
 ### Assigned layered renderer and depth transfer
 
-Implement [the portrait student functions](../companion/portrait.py): normalized background support, alpha composition, causal smoothing, depth/radius validity and bucketed rendering. A short hard-edge demonstration excludes a red foreground sample before averaging two blue background samples; the background stays blue. An all-foreground support window produces no background estimate and retains the original image with its availability state.
+Implement [the portrait student functions](../companion/chapter_11/portrait.py): normalized background support, alpha composition, causal smoothing, depth/radius validity and bucketed rendering. A short hard-edge demonstration excludes a red foreground sample before averaging two blue background samples; the background stays blue. An all-foreground support window produces no background estimate and retains the original image with its availability state.
 
 The assigned T12 route uses zero support outside the image, with numerator and denominator padded together. L11 uses endpoint replication. Interior outputs can agree while borders differ: freeze the boundary policy. T12's depth rule defaults to focus 1 m, scale 8 px·m and cap 6 px; L11's hand rule uses 2 m, 12 px·m and cap 8. T12 rounds continuous radii with NumPy rint, ties to even, then renders each integer bucket. Invalid depths retain a sharp fallback and false depth validity, not a fabricated distant value.
 

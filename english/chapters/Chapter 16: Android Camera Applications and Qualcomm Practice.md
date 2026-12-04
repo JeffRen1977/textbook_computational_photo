@@ -234,7 +234,7 @@ H01–H06 are core homework; H07–H08 are research extensions. Graduate student
 
 ### Assigned offline core and actual platform build
 
-Implement [the bounded student replay](../companion/replay.py), and use [the minimal Camera2 project](../tools/camera2-l16/README.md) to trace equivalent Java/session logic. L16 replay uses(epoch, timestamp), capacity 4, TTL 100 ms; Java uses a session-owned ledger, capacity 4, TTL 2000 ms. T16's simpler Python companion uses timestamp only and requires external session isolation. Each contract must be named explicitly.
+Implement [the bounded student replay](../companion/chapter_15/replay.py), and use [the minimal Camera2 project](../tools/camera2-l16/README.md) to trace equivalent Java/session logic. L16 replay uses(epoch, timestamp), capacity 4, TTL 100 ms; Java uses a session-owned ledger, capacity 4, TTL 2000 ms. T16's simpler Python companion uses timestamp only and requires external session isolation. Each contract must be named explicitly.
 
 The actual app creates ImageReader maxImages 3, copies each plane using buffer.position, rowStride, pixelStride and limit, and closes Image in finally. It holds copied arrays for result pairing; writer has one worker and two queued tasks. Association bound 4, acquisition bound 3 and writer queue 2 count different objects. Image data is not converted to RGB or RAW. Complete results pair only single YUV capture requests; repeating preview results do not imply save records.
 
@@ -246,7 +246,7 @@ Submit Python/Java traces, plane-copy fixtures including nonzero origin/truncate
 
 ## 16.8 Lab L16: Minimal Camera2 and Replay
 
-**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 16: [`replay.py`](../companion/replay.py) (T16 out-of-order `CaptureResult`/Image timestamp association and buffer release), paired with the live Android Camera2 companion app in `english/capture/android_app/`. Run: `PYTHONPATH=english python3 -m companion.replay --output /tmp/ch16-replay`.
+**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 16: [`replay.py`](../companion/chapter_15/replay.py) (T16 out-of-order `CaptureResult`/Image timestamp association and buffer release), paired with the live Android Camera2 companion app in `english/companion/common/android_app/`. Run: `PYTHONPATH=english python3 -m companion.chapter_15.replay --output /tmp/ch16-replay`.
 
 Approximately 4 hours: 30/55/60/55/40 minutes for capabilities, sessions, pairing, processing resources, and recovery. The [minimal T1 project](../tools/camera2-l16/README.md) provides preview/YUV/complete results/plane saving/lifecycle. The shared core and actual API34 APK have compiled here; device installation/capture await testing. T0's complete logic runs as follows:
 

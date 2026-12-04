@@ -341,7 +341,7 @@ Undergraduate: H01—H06; for graduate students, add H07—H08.
 
 ## Lab L09: Benefits and Failure Conditions of Multi-Frame Averaging
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 09: [`burst.py`](../companion/burst.py) (T10 same-exposure burst reconstruction and correlation-limited noise trials), [`registration.py`](../companion/registration.py), and [`motion.py`](../companion/motion.py). Run: `PYTHONPATH=english python3 -m companion.burst --output /tmp/ch09-burst`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 09: [`burst.py`](../companion/chapter_09/burst.py) (T10 same-exposure burst reconstruction and correlation-limited noise trials), [`registration.py`](../companion/chapter_08/registration.py), and [`motion.py`](../companion/chapter_08/motion.py). Run: `PYTHONPATH=english python3 -m companion.chapter_09.burst --output /tmp/ch09-burst`.
 
 ### L09.1 Inputs and Methods
 
@@ -351,7 +351,7 @@ The five methods are the original single frame, 3×3 single-frame smoothing, dir
 
 ### Assigned components and reduced P02 project
 
-Implement [burst reconstruction and noise trials](../companion/burst.py); use [motion interfaces](../companion/motion.py) for the advanced local-confidence extension. The core submission normalizes one equal-exposure contract, remaps samples, propagates masks, accumulates weights/counts and preserves reference fallback with invalid status. A short demonstration averages RGB values 0.1 and 0.3 to 0.2; an invalid second frame leaves count one and output 0.1.
+Implement [burst reconstruction and noise trials](../companion/chapter_09/burst.py); use [motion interfaces](../companion/chapter_08/motion.py) for the advanced local-confidence extension. The core submission normalizes one equal-exposure contract, remaps samples, propagates masks, accumulates weights/counts and preserves reference fallback with invalid status. A short demonstration averages RGB values 0.1 and 0.3 to 0.2; an invalid second frame leaves count one and output 0.1.
 
 The assigned T10 reference uses 24×32 generated RGB, response noise 0.015, trial noise 0.03 and threshold 0.06. The original L09 route uses 24×40, noise 0.06 and threshold 0.12. Keep these versioned scales separate when quoting results. The measured CH02 sensor collection is sequential dark/flat evidence; it is not a moving low-light scene burst and must not be relabeled as one.
 

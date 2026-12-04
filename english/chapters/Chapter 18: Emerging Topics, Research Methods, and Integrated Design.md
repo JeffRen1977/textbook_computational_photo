@@ -248,7 +248,7 @@ A staged submission assigns a responsible person and concrete artifact:proposal/
 
 ## 18.8 Lab L18: Rerunning and Auditing Evidence
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 18: [`project_core.py`](../companion/project_core.py) (P02 burst/motion runner), [`project_systems.py`](../companion/project_systems.py) (P03 replay + quantized SR runner), [`evaluation.py`](../companion/evaluation.py) (paired statistical audit), and [`data_pack.py`](../companion/data_pack.py) (versioned dataset manifests).
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 18: [`project_core.py`](../companion/projects/project_core.py) (P02 burst/motion runner), [`project_systems.py`](../companion/projects/project_systems.py) (P03 replay + quantized SR runner), [`evaluation.py`](../companion/chapter_07/evaluation.py) (paired statistical audit), and [`data_pack.py`](../companion/chapter_18/data_pack.py) (versioned dataset manifests).
 
 Approximately 2 hours: 20/35/30/20/15 minutes for sources and protocol, baseline, failure, evidence, and defense. The project should already have a minimal baseline. Without a personal project, use this book's L13 reference package; a two-hour audit is not a complete P04 project.
 

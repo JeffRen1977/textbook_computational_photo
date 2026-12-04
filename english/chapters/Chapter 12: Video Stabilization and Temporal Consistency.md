@@ -355,7 +355,7 @@ For advanced undergraduate work, assign H01–H06 according to the course; for g
 
 ### Assigned trajectory and coverage functions
 
-Implement [the video student interface](../companion/video.py): causal/windowed path smoothing, largest supported common rectangle and image-only stabilization using CH08 registration. A two-point sign check precedes any sequence: content+3 needs forward−3 and inverse+3. Submit estimated/desired paths, compensation, failure status, masks, fixed-crop error and full-frame coverage. Add a moving foreground or weak-texture transfer and preserve its failure.
+Implement [the video student interface](../companion/chapter_12/video.py): causal/windowed path smoothing, largest supported common rectangle and image-only stabilization using CH08 registration. A two-point sign check precedes any sequence: content+3 needs forward−3 and inverse+3. Submit estimated/desired paths, compensation, failure status, masks, fixed-crop error and full-frame coverage. Add a moving foreground or weak-texture transfer and preserve its failure.
 
 L12 accumulates adjacent-frame estimates, holds the cumulative position on failed matching and keeps centered endpoints. T13 instead matches every frame to frame zero, raises on unreliable matching, defaults to causal coefficient .25, and uses shortened symmetric windows at endpoints for lookahead. Its lookahead 2 route waits two nominal frames, 66.667 ms; its largest rectangle is a descriptive output, not permission to compare each method on a different crop. For comparison, fix a common rectangle across both method mask stacks and retain full coverage. These different defaults must remain visible in reports.
 
@@ -363,7 +363,7 @@ A failed T13 match needs an explicit segmentation/recovery policy before continu
 
 ## Lab L12: Trajectories, Remapping, and Field of View/Latency
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 12: [`video.py`](../companion/video.py) (T13 translation trajectories, causal/noncausal path smoothing, common valid crop, and stabilization), [`registration.py`](../companion/registration.py), and [`motion.py`](../companion/motion.py). Run: `PYTHONPATH=english python3 -m companion.video --output /tmp/ch12-video`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 12: [`video.py`](../companion/chapter_12/video.py) (T13 translation trajectories, causal/noncausal path smoothing, common valid crop, and stabilization), [`registration.py`](../companion/chapter_08/registration.py), and [`motion.py`](../companion/chapter_08/motion.py). Run: `PYTHONPATH=english python3 -m companion.chapter_12.video --output /tmp/ch12-video`.
 
 ### L12.1 Inputs and Fixed Rules
 

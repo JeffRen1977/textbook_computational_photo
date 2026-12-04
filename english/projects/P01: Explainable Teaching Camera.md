@@ -32,4 +32,4 @@ Each student must defend one key assumption, one domain/formula, one failure, an
 
 Problem/contracts 15%; method and implementation 25%; stage diagnosis and evaluation 25%; reproduction/resources 20%; individual defense/contribution 15%.
 
-**Companion code (`english/companion/`):** [`raw_data.py`](../companion/raw_data.py), [`sensor.py`](../companion/sensor.py), [`isp.py`](../companion/isp.py), [`color.py`](../companion/color.py), and [`evaluation.py`](../companion/evaluation.py) (see [`english/companion/README.md`](../companion/README.md)).
+**Companion code (`english/companion/`):** [`raw_data.py`](../companion/chapter_02/raw_data.py), [`sensor.py`](../companion/chapter_02/sensor.py), [`isp.py`](../companion/chapter_03/isp.py), [`color.py`](../companion/chapter_06/color.py), and [`evaluation.py`](../companion/chapter_07/evaluation.py) (see [`english/companion/README.md`](../companion/README.md)).

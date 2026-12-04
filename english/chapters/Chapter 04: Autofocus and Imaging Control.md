@@ -393,7 +393,7 @@ Undergraduates must complete H01—H06; graduate students complete the basic com
 
 ## Lab L04: Search and failure diagnosis on an offline focus-position stack
 
-**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 04: [`control.py`](../companion/control.py) (closed-loop update rules and delayed feedback simulation). Run: `PYTHONPATH=english python3 -m companion.control --output /tmp/ch04-control`.
+**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 04: [`control.py`](../companion/chapter_04/control.py) (closed-loop update rules and delayed feedback simulation). Run: `PYTHONPATH=english python3 -m companion.chapter_04.control --output /tmp/ch04-control`.
 
 ### L04.1 Inputs and contract
 
