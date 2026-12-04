@@ -26,6 +26,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.SystemClock;
 import android.util.Log;
+import android.util.Pair;
 import android.util.Range;
 import android.util.Rational;
 import android.util.Size;
@@ -706,6 +707,26 @@ public class CaptureActivity extends Activity {
             JSONArray a = new JSONArray();
             for (float v : dbl) a.put(v);
             o.put("SENSOR_DYNAMIC_BLACK_LEVEL", a);
+        }
+        Integer dwl = r.get(CaptureResult.SENSOR_DYNAMIC_WHITE_LEVEL);
+        if (dwl != null) {
+            o.put("SENSOR_DYNAMIC_WHITE_LEVEL", dwl);
+        }
+        Integer boost = r.get(CaptureResult.CONTROL_POST_RAW_SENSITIVITY_BOOST);
+        if (boost != null) {
+            o.put("CONTROL_POST_RAW_SENSITIVITY_BOOST", boost);
+        }
+        @SuppressWarnings("unchecked")
+        Pair<Double, Double>[] np = r.get(CaptureResult.SENSOR_NOISE_PROFILE);
+        if (np != null) {
+            JSONArray a = new JSONArray();
+            for (Pair<Double, Double> p : np) {
+                JSONArray pairArr = new JSONArray();
+                pairArr.put(p.first);
+                pairArr.put(p.second);
+                a.put(pairArr);
+            }
+            o.put("SENSOR_NOISE_PROFILE", a);
         }
         RggbChannelVector wb = r.get(CaptureResult.COLOR_CORRECTION_GAINS);
         if (wb != null) {

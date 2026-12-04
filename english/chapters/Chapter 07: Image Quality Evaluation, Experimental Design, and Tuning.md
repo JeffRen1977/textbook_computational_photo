@@ -420,7 +420,7 @@ Key terms: full-reference assessment, proxy metric, mean squared error (MSE), pe
 
 ## References and Further Reading
 
-[1] REN Jianfeng, HAN Junwei. Local English-language manuscript, EN10 *Camera tuning*, EN11 *Image quality assessment*. Topic check; the original manuscript’s tools and commercial scoring were not run.
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
 
 [2] WANG Zhou, BOVIK Alan C, SHEIKH Hamid R, SIMONCELLI Eero P. Image quality assessment: From error visibility to structural similarity. *IEEE Transactions on Image Processing*, 2004, 13(4): 600–612. DOI 10.1109/TIP.2003.819861. Authors’ public paper: `https://www.cns.nyu.edu/pub/lcv/wang03-reprint.pdf`. This chapter’s fixed implementation uses its local form; averaging across linear RGB channels is a teaching extension.
 

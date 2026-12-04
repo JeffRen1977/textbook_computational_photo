@@ -628,7 +628,7 @@ For example, P01 could start with “the effect of local averaging on edges unde
 
 ## References and Further Reading
 
-[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*. Local English-language manuscript, Chapter 1, *Computational Photography for Mobile Cameras*. Historical source for the chapter scope; the current English teaching draft adds independently specified experiments and evidence conventions.
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
 
 [2] LEVOY M. Light Fields and Computational Imaging. *IEEE Computer*, 2006. Author page: <https://www-graphics.stanford.edu/papers/lfphoto/>. For understanding the connection between capture design and computational reconstruction.
 

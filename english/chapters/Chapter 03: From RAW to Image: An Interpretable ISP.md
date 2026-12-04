@@ -632,7 +632,7 @@ Use this card in P01 to establish the offline processing workflow for an interpr
 
 ## References and Further Reading
 
-[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*. Local English-language manuscript, Chapter 3, *Image Signal Processor ISP*. Historical topic source; the English draft adds staged implementation, checked examples and evidence conventions.
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
 
 [2] International Color Consortium. *sRGB — Three Component Color Encoding Registry*. Primaries, D65 white point, and piecewise transfer function; Equations (3-10) in this chapter are checked against it. See also the ICC’s *Specification of sRGB*.
 

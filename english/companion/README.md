@@ -26,7 +26,7 @@ python3 english/companion/chapter_01/run_lab_l01.py --data-dir english/data/capt
 | Chapter | Folder & Companion File(s) | Core Functions & Purpose |
 |---|---|---|
 | **Ch 01** — Introduction & Experimental Methods | `chapter_01/foundations.py`, `chapter_01/capture_ch01.py`, `chapter_01/analyze_ch01.py`, `chapter_01/run_lab_l01.py` | Linear operators (`convolve`, `forward`, `solve`, `reconstruct`, `dft`), contract validation, real `p26` Camera2 capture & analysis, and Lab L01 real-RAW runner |
-| **Ch 02** — Optics, Image Sensors, and RAW | `chapter_02/sensor.py`, `chapter_02/raw_data.py` | RAW black/white normalization (`normalize`), nonnegative shot/read-noise fit (`fit_noise`), 16-bit CFA TIFF/DNG decoder & metadata validator |
+| **Ch 02** — Optics, Image Sensors, and RAW | `chapter_02/sensor.py`, `chapter_02/raw_data.py`, `chapter_02/capture_ch02.py`, `chapter_02/analyze_ch02.py`, `chapter_02/run_lab_l02.py` | RAW black/white normalization (`normalize`), nonnegative shot/read-noise fit (`fit_noise`), 16-bit CFA TIFF/DNG decoder, real `p26` PTC/FPN capture & analysis, and Lab L02 runner |
 | **Ch 03** — From RAW to Image: An Interpretable ISP | `chapter_03/isp.py` | Bilinear CFA demosaicing (`demosaic`), sRGB transfer encoding (`encode_srgb`), stage-inspectable minimal ISP (`process`) |
 | **Ch 04** — Autofocus and Imaging Control | `chapter_04/control.py` | Closed-loop control update and delayed-response simulation (`update`, `simulate`) |
 | **Ch 05** — Auto Exposure and Dynamic Scenes | `chapter_04/control.py` | Delayed log-exposure AE controller with step/backlight constraints (`update`, `simulate`, `experiment`) |

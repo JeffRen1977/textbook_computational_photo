@@ -149,7 +149,7 @@ def main():
     parser.add_argument(
         "--out",
         type=Path,
-        default=SCRIPT_DIR.parent / "data" / "captures" / "ch01_p26",
+        default=SCRIPT_DIR.parents[1] / "data" / "captures" / "ch01_p26",
     )
     args = parser.parse_args()
 

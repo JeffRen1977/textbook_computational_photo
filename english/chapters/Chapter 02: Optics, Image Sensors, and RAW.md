@@ -458,6 +458,36 @@ Chapter 8 addresses multi-frame HDR. Some sensors achieve a similar effect withi
 
 **Worked example 2-13: Device example—exposure and gain in a Camera2 RAW scenario.** For a device selected after querying its capabilities, first verify that RAW output and manual sensor control are supported, then select the `RAW_SENSOR` output format and configure a manual capture. `RAW_SENSOR` is a format name, not the manual-control capability. Capture results report the settings used for each frame; `SENSOR_EXPOSURE_TIME` gives the actual exposure time in nanoseconds, and `SENSOR_SENSITIVITY` gives the actual sensitivity [Public documentation]. Suppose one result returns an exposure of 33,333,333 ns (i.e., 1/30 s) and sensitivity 800; another returns 8,333,333 ns (1/120 s) and sensitivity 3200. Using the teaching values from Worked example 2-10, with the scene unchanged, the first has a mean of 400 e⁻ and the second 100 e⁻; taking $`\sigma_r = 5\,\mathrm{e^-}`$, their SNRs are approximately 19.4 and 8.9, respectively [Teaching example values]. The metadata fields themselves have only API semantics; $`\mu`$ and $`\sigma_r`$ in the model in this chapter remain teaching assumptions. The actual noise parameters of R1 need to be measured on the T1/T2 device using the recording methods in Chapters 15–17 and their labs. Classroom question: If the difference in sensitivity between the two captures comes only from digital gain, does the SNR calculation still hold?
 
+### 2.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
+
+To test the Chapter 2 sensor, RAW contract, Photon Transfer Curve (PTC), saturation, and FPN models on live hardware, we captured a 33-frame full-resolution `4096×3072` `RAW_SENSOR` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Back Camera 0: `f = 3.98 mm`, `f/1.7`, 10-bit `BGGR`, `SENSOR_DYNAMIC_BLACK_LEVEL = [64, 64, 64, 64]`, `white = 1023`, usable span $`W = 959\,\mathrm{DN}`$, `SENSOR_ROLLING_SHUTTER_SKEW = 13.06 ms`, or $`4.25\,\mu\mathrm{s/row}`$ across 3072 active rows) aimed at a stationary printed test target. The session recorded (1) temporal frame pairs (`count = 2` per exposure) from $`0.034\,\mathrm{ms}`$ near-dark through mid-tones to highlight clipping at both **ISO 100** and **ISO 400**, (2) a same-brightness exposure/ISO triad (**ISO 100 @ 40 ms**, **ISO 400 @ 10 ms**, and **ISO 1600 @ 2.5 ms**), and (3) an $`N = 8`$ repeated-capture burst at **ISO 400 @ 10 ms** to separate fixed-pattern noise from random temporal noise. All capture/analysis code lives in [`english/companion/chapter_02/`](../companion/chapter_02/capture_ch02.py), and the complete 33-frame archive is stored on Google Drive (`ch02_p26`).
+
+| Experiment / ISO (Gb Phase) | Clean ROIs / Setting | Measured $`K`$ (DN/e⁻) | Read Noise $`\sigma_r`$ (DN / e⁻) | Measured $`S`$ / $`O`$ (Norm.) | HAL `SENSOR_NOISE_PROFILE` $`S`$ / $`O`$ | Key Observation |
+|---|---:|---:|---:|---|---|---|
+| PTC Fit — ISO 100 | 33 clean pairs | 0.1797 | 0.93 / 5.17 | $`1.87\times10^{-4}`$ / $`9.37\times10^{-7}`$ | $`5.59\times10^{-5}`$ / `0.0` | Est. FWC ≈ 5,337 e⁻, DR ≈ 60.3 dB; clipped rows bias $`K`$ to 0.077 |
+| PTC Fit — ISO 400 | 28 clean pairs | 0.6810 | 2.56 / 3.75 | $`7.10\times10^{-4}`$ / $`7.10\times10^{-6}`$ | $`1.14\times10^{-4}`$ / `0.0` | $`3.79\times`$ slope gain vs. ISO 100; lower input-referred $`\sigma_r`$ (e⁻) |
+| Same-Brightness 1 | 40.0 ms, ISO 100 | — | — | Mean = 167.9 DN, $`\sigma_t`$ = 5.36 DN | — | **SNR = 31.3 (29.9 dB)** baseline |
+| Same-Brightness 2 | 10.0 ms, ISO 400 | — | — | Mean = 168.9 DN, $`\sigma_t`$ = 10.99 DN | — | **SNR = 15.4 (23.7 dB)** (−6.2 dB vs. ISO 100) |
+| Same-Brightness 3 | 2.5 ms, ISO 1600 | — | — | Mean = 163.2 DN, $`\sigma_t`$ = 21.70 DN | — | **SNR = 7.5 (17.5 dB)** (−12.4 dB vs. ISO 100) |
+| FPN Burst ($`N=1\to8`$) | 10.0 ms, ISO 400 | — | — | Spatial var: 130.4 → 71.3 → 41.1 → 26.5 DN² | — | Random var decays as $`119.5/N`$; **FPN floor ≈ 11.3 DN²** ($`\sigma_{\mathrm{FPN}}\approx 3.36\,\mathrm{DN}`$) |
+
+*Table 2-10 Real-device Chapter 2 sensor characterization summary captured on T1 (`p26`, Camera 0, 10-bit `BGGR` `RAW_SENSOR`). Temporal pair variance cancels spatial non-uniformity; clean ROIs exclude pixels with ≥0.1% saturation or >2 DN inter-frame drift.*
+
+![Figure 2-3 Real p26 Photon Transfer Curve and FPN Floor](../figures-en/ch02/ch02_ptc_p26.png)
+
+*Figure 2-3 Real `p26` `RAW_SENSOR` noise characterization (Gb phase). Left: Photon Transfer Curves at ISO 100 ($`K = 0.180\,\mathrm{DN/e^-}`$) and ISO 400 ($`K = 0.681\,\mathrm{DN/e^-}`$) showing clean linear Poisson–Gaussian behavior across uniform patches and the abrupt variance collapse (`×` markers) at the 10-bit white limit ($`W = 959\,\mathrm{DN}`$). Right: averaging $`N = 1, 2, 4, 8`$ identical frames at ISO 400 / 10 ms reduces random temporal variance as $`1/N`$ while detrended spatial variance levels out onto a constant fixed-pattern noise floor ($`\sigma_{\mathrm{FPN}}^2 \approx 11.3\,\mathrm{DN}^2`$, confirming Worked example 2-9).*
+
+![Figure 2-4 Real p26 Same-Brightness Different-SNR Triad](../figures-en/ch02/ch02_same_brightness_p26.png)
+
+*Figure 2-4 Real `p26` same-brightness, different-capture experiment (Worked examples 2-10 and 2-13). Top: zoomed linear RAW crops (`Gb` phase) at ISO 100 / 40 ms, ISO 400 / 10 ms, and ISO 1600 / 2.5 ms share virtually identical mean brightness (~168 DN above black) while visible grain doubles with each 4× ISO step. Bottom: corresponding pixel-value histograms and measured SNR dropping by ≈6.2 dB per 4× reduction in exposure time.*
+
+Four empirical findings from T1 directly validate and sharpen this chapter's models:
+
+1. **Analog gain scales $`K`$ and lowers input-referred read noise (Section 2.5.3):** Raising sensitivity 4× from ISO 100 to ISO 400 increases the measured PTC slope by $`3.79\times`$ ($`0.180 \to 0.681\,\mathrm{DN/e^-}`$) while reducing input-referred read noise from $`5.17\,\mathrm{e^-}`$ to $`3.75\,\mathrm{e^-}`$ because higher pre-ADC analog gain suppresses downstream ADC quantization/readout noise—at the cost of shrinking the usable full-well headroom from ≈5,337 e⁻ to ≈1,408 e⁻ (a 8.8 dB drop in single-frame dynamic range).
+2. **Always exclude clipped samples before fitting (Section 2.5.6):** Including the saturated $`278\,\mathrm{ms}`$ (ISO 100) and $`80/180\,\mathrm{ms}`$ (ISO 400) patches collapses the fitted slope $`K`$ from 0.180 to 0.077 DN/e⁻ (ISO 100) and from 0.681 to 0.097 DN/e⁻ (ISO 400), inflating RMSE by 7–10×.
+3. **Verify vendor `SENSOR_NOISE_PROFILE` against temporal pairs (Section 2.4.4):** On `p26`, the HAL-reported `SENSOR_NOISE_PROFILE` lists smaller $`S`$ values and $`O = 0.0`$ across all gains. Real temporal-pair measurements recover both the true shot slope and the nonzero read-noise intercept $`O`$, demonstrating why algorithmic tuning and denoising must audit hardware metadata rather than assuming it is exact for every readout mode.
+4. **Temporal pairs separate FPN from random noise cleanly (Section 2.5.5):** Across $`N = 1, 2, 4, 8`$ averaged frames, subtracting $`\sigma_{\mathrm{temporal}}^2 / N`$ from detrended spatial variance yields a constant FPN floor of $`10.8\text{--}11.6\,\mathrm{DN}^2`$ ($`\sigma_{\mathrm{FPN}} \approx 3.36\,\mathrm{DN}`$), proving that multi-frame averaging cannot remove fixed spatial structure.
+
 ## Chapter Summary and Comprehension Check
 
 The lens determines the field of view, depth of field, and amount of light reaching the sensor; diffraction and sampling limit detail. The sensor converts photons into electrons and then into code values. RAW has physical meaning only with black and white levels, bit depth, phase, and exposure metadata. The Poisson–Gaussian model separates noise into shot noise, which varies with the signal, and read noise, which is independent of the signal; read noise makes up a larger proportion in the shadows. Exposure time, gain, and aperture jointly determine brightness, but the same brightness does not mean the same information.
@@ -494,56 +524,65 @@ Use Equation (2-11) to perform a linear fit and estimate $`K`$ and $`\sigma_r`$.
 
 **H08 Investigation: Testing the model.** For a real RAW dataset, design a set of tests to determine whether its noise conforms to the Poisson–Gaussian model. List two observations that would disprove the model, give an alternative explanation for each, and explain how to distinguish them.
 
-## Lab L02: From RAW Code Values to a Noise Curve
+## Lab L02: From Real RAW Code Values to a Photon Transfer Curve
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 02: [`sensor.py`](../companion/chapter_02/sensor.py) (RAW black/white normalization and nonnegative shot/read-noise fitting), [`raw_data.py`](../companion/chapter_02/raw_data.py) (16-bit CFA TIFF/DNG decoding and metadata validation), and [`foundations.py`](../companion/chapter_01/foundations.py) (Bayer phase crops). Run: `PYTHONPATH=english python3 -m companion.chapter_02.sensor --output /tmp/ch02-sensor`.
+> **Companion code:** All Chapter 02 code lives in `english/companion/chapter_02/`: [`sensor.py`](../companion/chapter_02/sensor.py) (RAW black/white normalization and nonnegative shot/read-noise fitting), [`raw_data.py`](../companion/chapter_02/raw_data.py) (16-bit CFA TIFF/DNG decoding and metadata validation), [`capture_ch02.py`](../companion/chapter_02/capture_ch02.py) (real Android Camera2 capture harness), [`analyze_ch02.py`](../companion/chapter_02/analyze_ch02.py) (PTC, same-brightness triad, and FPN analysis), and [`run_lab_l02.py`](../companion/chapter_02/run_lab_l02.py) (Lab L02 real-data runner). Run: `PYTHONPATH=english python3 -m companion.chapter_02.sensor --output /tmp/ch02-sensor`.
 
-This lab takes approximately 2 hours and can be completed with pen and paper or a spreadsheet. The data are deterministic teaching data provided below; they do not come from a particular device, and no camera, external data package, or SDK is needed. The purpose of the lab is to practice interpreting RAW code values as physical quantities and estimating model parameters using the mean–variance relationship.
+This lab takes approximately 2 hours and uses **real Android Camera2 `RAW_SENSOR` captures** rather than fabricated teaching tables. The purpose of the lab is to practice converting real Bayer RAW code values into signed physical quantities, extracting temporal-pair mean–variance statistics across exposures and gains, fitting the Poisson–Gaussian noise model, and diagnosing clipping bias and fixed-pattern noise on real sensor silicon.
 
-### L02.1 Data and Tasks
+### L02.1 Acquiring the Real RAW Dataset (Two Routes)
 
-Data ID: `CH02-L02-V1`.
+Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our Qualcomm `p26` test device (Route B). Both routes produce the exact same directory layout, `capture_ledger.json`, `temporal-pairs.csv`, and `frame-statistics.csv`.
 
-**Part A: One 4×4 RAW image.** 12 bits, RGGB layout (Table 2-1), black level 64, white level 4095, row-major order, no row alignment.
+#### Route A: Capture Live Data on an Android Camera2 Device (`adb`)
 
-| Row / Column | 1 | 2 | 3 | 4 |
-|---|---|---|---|---|
-| 1 | 320 | 512 | 336 | 520 |
-| 2 | 508 | 190 | 516 | 196 |
-| 3 | 304 | 504 | 4095 | 524 |
-| 4 | 500 | 184 | 512 | 58 |
+Mount a Camera2 `LEVEL_3` (or `RAW`-capable) Android phone facing a stationary printed test target with uniform white and black patches under steady lighting, connect via USB (`adb devices`), and run:
 
-Position (3, 3) reaches the white level, while position (4, 4) is below the black level; these are intentionally constructed teaching cases.
+```sh
+# 1. Build and install the shared Camera2 capture APK (first time only)
+bash english/companion/common/build_apk.sh
+adb -s <DEVICE_SERIAL> install -r english/companion/common/build/book-camcapture.apk
 
-**Part B: Mean–variance table.** A set of teaching statistics constructed from Equation (2-11) under the conditions $`K = 0.5\,\mathrm{DN}/\mathrm{e^-}`$ and $`\sigma_r = 4 \mathrm{e^-}`$, with small fixed perturbations added; these are not measurements. Each row gives statistics for a flat region at the same exposure.
+# 2. Capture 33 full-resolution RAW frames (ISO 100 & 400 PTC pairs, ISO 1600 triad, N=8 FPN burst)
+python3 english/companion/chapter_02/capture_ch02.py --serial <DEVICE_SERIAL> --out english/data/captures/ch02_p26
 
-| Condition | Mean code value | m after black-level subtraction (DN) | Code-value variance (DN²) |
-|---|---|---|---|
-| Dark frame | 64.0 | 0 | 4.1 |
-| Exposure 1 | 76.5 | 12.5 | 10.6 |
-| Exposure 2 | 114.0 | 50 | 28.4 |
-| Exposure 3 | 264.0 | 200 | 105.2 |
-| Exposure 4 | 864.0 | 800 | 401.9 |
-| Exposure 5 | 3264.0 | 3200 | 1608.5 |
-| Exposure 6 | 4095.0 | 4031 | 3.1 |
+# 3. Extract temporal-pairs.csv, frame-statistics.csv, and verification figures
+python3 english/companion/chapter_02/analyze_ch02.py
+```
 
-The mean for exposure 6 is exactly the white level; this row contains statistics for clipped data.
+#### Route B: Download the Archived `p26` Dataset from Google Drive
+
+If you do not have a `RAW_SENSOR`-capable Android device attached, download the verified 33-frame `p26` dataset archive (`ch02_p26_dataset.tar.gz`) from the textbook Google Drive folder (`ch02_p26`, inside the textbook archive root):
+
+- **Chapter 02 Drive folder (`ch02_p26`):** <https://drive.google.com/drive/folders/1YPYGoAM_I2UE_sb-fslUjiK2MhoxOzvN>
+- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx?usp=drive_link>
+
+Extract into `english/data/captures/` (or use the lightweight measured `temporal-pairs.csv` and `frame-statistics.csv` already stored in `english/data/captures/ch02_p26/` to run Part B without downloading the 454 MB raw archive):
+
+```sh
+tar -xzf ch02_p26_dataset.tar.gz -C english/data/captures/
+python3 english/companion/chapter_02/run_lab_l02.py --data-dir english/data/captures/ch02_p26
+```
 
 ### L02.2 Procedure
 
-1. **Reading and normalization (about 30 minutes).** For Part A, first write a metadata table (bit depth, layout, black level, white level, units). Use Equation (2-8) to calculate all 16 normalized values, retain negative values, and mark saturated positions. Give the mean normalized value for the R, G, and B samples separately; explain how saturated points and points below the black level affect the mean for each channel, and state the handling method you choose and why.
-2. **Prediction (about 10 minutes).** Before looking at the data, use Equation (2-11) to sketch the expected shapes of $`m`$ and $`\mathrm{Var}(v)`$, identify which end is determined by read noise and which by shot noise, and predict the position of exposure 6.
-3. **Fitting (about 40 minutes).** Use the dark frame and exposures 1–5 to perform a least-squares linear fit, find the slope $`K`$ and intercept, and derive $`\sigma_r`$ from the intercept (in e⁻). Use Equation (2-12) to convert these to $`S`$ and $`O`$ ($`W = 4031`$). Plot $`m`$ versus variance, marking the read-noise-dominated region, the shot-noise-dominated region, and the saturation point.
-4. **Residuals and limitations (about 25 minutes).** Calculate the residual for each point. Add exposure 6 to the fit and explain what changes and why; predict the new slope and intercept if $`K`$ doubles while $`\sigma_r`$ (in electrons) remains unchanged.
-5. **Report (about 15 minutes).** Compile the RAW specifications table, a curve with clearly specified units, parameter estimates, and residuals.
+**Step 1 — RAW Contract and Normalization (about 30 minutes).** Inspect `capabilities.json` and `capture_ledger.json` and build a RAW metadata contract table recording resolution (`4096×3072`), CFA phase (`BGGR`), bit depth (10-bit), `SENSOR_DYNAMIC_BLACK_LEVEL` (`[64, 64, 64, 64]`), `white = 1023`, usable span $`W = 959\,\mathrm{DN}`$, and `SENSOR_ROLLING_SHUTTER_SKEW` (`13.06 ms`). Implement `normalize(codes, black, white)` in [`sensor.py`](../companion/chapter_02/sensor.py) using Equation (2-8), apply it to an unsaturated frame (e.g. `2B_iso100_40ms_f01.raw16`) and a clipped frame (`2B_iso100_278ms_clip_f01.raw16`), retain signed below-black values, and report per-phase (`B, Gb, Gr, R`) means plus the fraction of saturated and below-black pixels.
+
+**Step 2 — Prediction Before Fitting (about 10 minutes).** Before inspecting the fitted curve, use Equation (2-11) to predict how the mean–variance slope $`K`$ and read-noise intercept change when sensitivity increases 4× from ISO 100 to ISO 400, where read noise versus shot noise dominates, and what happens to temporal variance once pixels hit $`m = W = 959\,\mathrm{DN}`$.
+
+**Step 3 — Nonnegative Photon Transfer Curve Fitting (about 40 minutes).** Implement `fit_noise(mean, variance)` in [`sensor.py`](../companion/chapter_02/sensor.py) and run `run_lab_l02.py` on `temporal-pairs.csv` for both ISO 100 and ISO 400 (filtering clean pairs with saturation `< 0.1%` and inter-frame mean drift `< 2 DN`). Report the slope $`K`$ (`DN/e⁻`), read variance (`DN²`), read noise $`\sigma_r`$ in both DN and e⁻, and normalized parameters $`(S, O)`$ via Equation (2-12) using $`W = 959`$. Compare your measured $`(S, O)`$ against the device's Camera2 `SENSOR_NOISE_PROFILE` logged in `capture_ledger.json`.
+
+**Step 4 — Clipping Bias, Same-Brightness SNR, and FPN Floor (about 25 minutes).** Re-run `fit_noise` **with** the saturated high-exposure ROIs included and quantify how clipping biases $`K`$ and inflates RMSE. Next, compare `2B_iso100_40ms`, `2B_iso400_10ms`, and `2C_iso1600_2p5ms` on the same uniform white patch (verify ≈6 dB SNR loss per 4× ISO step at equal brightness). Finally, compare half the pair-difference variance against detrended spatial variance across the $`N = 1, 2, 4, 8`$ burst (`2B_iso400_10ms` + `2D_fpn_iso400_10ms`) to verify the constant FPN floor.
+
+**Step 5 — Report (about 15 minutes).** Compile your RAW contract card, normalization summary, PTC plots with labeled units (`DN` vs. `DN²`), parameter table, clipping-bias ablation, and model limitations.
 
 ### L02.3 Submission and Grading
 
-Submit a 1–2-page Markdown report containing at least the data ID, RAW specifications table, normalization results, mean–variance curve (or a numerical table with units), parameter estimates, residuals, and model limitations. The curve axes must be labeled with units: the horizontal axis is DN (after black-level subtraction), and the vertical axis is DN².
+Submit a 1–2-page Markdown report containing the capture session ID (or Drive archive SHA-256), RAW specifications table, normalization results, mean–variance curves for ISO 100 and ISO 400 with units (`DN` on the horizontal axis, `DN²` on the vertical axis), parameter estimates ($`K`$, $`\sigma_r`$, $`S`$, $`O`$), comparison against HAL `SENSOR_NOISE_PROFILE`, clipping-bias residuals, and FPN findings.
 
-Suggested grading weights are 20% for reading and normalization, 25% for statistics and the curve, 25% for parameter estimates and residuals, 20% for limitations and model testing, and 10% for documentation and reproducibility. The appearance of the fitted curve is not the sole grading criterion; if a student chooses a different data-handling approach with sound justification, grade it according to the reasoning provided.
+Suggested grading weights are 20% for RAW contract and normalization, 25% for temporal-pair statistics and curves, 25% for parameter estimates and residuals, 20% for clipping-bias/FPN model testing, and 10% for reproducibility.
 
-Graduate students should complete an additional task: use leave-one-out fitting (remove one point at a time and refit) to report the ranges of variation in slope and intercept, and compare an unweighted fit with a fit weighted by the inverse of each observation's estimated variance. State which observation variance is used and how it is estimated. Explain why high-signal points dominate an unweighted fit.
+Graduate students should complete an additional task (automated in `run_lab_l02.py` for cross-checking): run leave-one-out fitting across all clean ROIs to report the variation ranges of $`K`$ and read variance, and compare the unweighted least-squares fit against an inverse-variance weighted fit (`w_i ∝ 1 / Var_i^2`). Explain why high-signal points dominate an unweighted PTC fit.
 
 **Report Template**
 
@@ -551,25 +590,25 @@ Graduate students should complete an additional task: use leave-one-out fitting 
 # L02 Noise Curve Report
 
 ## RAW Specifications and Metadata
-Bit depth, layout, black level, white level, units.
+Device, session ID / SHA-256, resolution, bit depth, CFA phase, black/white levels, rolling shutter skew.
 
 ## Part A: Normalization
-List the 16 normalized values, mark saturated and below-black-level positions, and explain the handling method.
+Per-phase (B, Gb, Gr, R) signed normalized means, saturated fraction, and below-black handling policy.
 
-## Part B: Mean–Variance
-Prediction, fit parameters (K, intercept, σr, S, O), residuals, curve.
+## Part B: Photon Transfer Curve (ISO 100 & ISO 400)
+Prediction, clean fit parameters (K, read variance, σr in DN and e-, S, O), comparison with HAL SENSOR_NOISE_PROFILE, residuals, and PTC plot.
 
 ## Model Testing and Limitations
-Effect of exposure 6; conditions under which the model does not hold; next validation step.
+Clipping-bias comparison; same-brightness SNR triad; FPN floor across N=1..8; next validation step.
 ```
 
-### L02.4 Measured transfer and student interfaces
+### L02.4 Student Interface Contract and Edge-Case Checks
 
-Implement normalize(codes, black, white) and fit_noise(mean, variance) in [the student sensor interface](../companion/chapter_02/sensor.py). Black supplies a 2×2 phase pattern at the crop origin. Return signed normalized samples with finite/unsaturated validity; below-black is not automatically invalid. Fit variance=a×mean+b with nonnegative a, b and report residual error. Compare this policy with the unconstrained arithmetic fit if its intercept becomes negative.
+Verify your implementations of `normalize(codes, black, white)` and `fit_noise(mean, variance)` in [`english/companion/chapter_02/sensor.py`](../companion/chapter_02/sensor.py) against both the real `p26` dataset (`PYTHONPATH=english python3 -m companion.chapter_02.sensor --output /tmp/ch02-sensor`) and strict contract edge cases:
 
-Use raw-crops.json, frame-statistics.csv and temporal-pairs.csv for one flat pair and one dark pair. Record input hashes, settings, phase, mean drift and saturation before fitting. Compare half the pair-difference variance with spatial variance; preserve exclusions. The short normalization demonstration is above; full reference source is distributed separately to instructors.
-
-Check constant/unequal black patterns, white≤black rejection, clipped samples, negative samples and recovery of synthetic variance=.2×mean+4. For the unfamiliar case, shift a crop by one column and use black[63, 65, 64, 66], white 511. State the new phase/origin before computing. These changed levels are not measured metadata of the pack. Submit code/configuration, diagnostics, estimates and a limitations paragraph. L02 supports T03-A/B and T02 data-contract diagnosis; it does not certify full-sensor characterization.
+- Constant and unequal 2×2 `black` patterns, `white <= black` rejection (`ValueError`), clipped samples marked invalid (`x >= white`), and negative below-black samples preserved as valid finite numbers.
+- Exact recovery of `variance = 0.2 * mean + 4` and nonnegative clamping when unconstrained OLS produces a negative intercept.
+- Unfamiliar shifted-origin test: shift a crop by one column with phase-specific black `[63, 65, 64, 66]` and `white = 511`, declaring the new Bayer phase origin before normalizing. L02 validates T03-A/B and T02 RAW data contracts on real device captures; it does not certify full EMVA-1288 dark-room calibration.
 
 ## Project Starting Point: A RAW Input Contract Card
 
@@ -599,7 +638,7 @@ For example, P01 can be used as the data contract for the input layer; P02 can u
 
 ## References and Further Reading
 
-[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*. English manuscript, Chapter 2, *Image sensors*. Historical topic source; the current English draft adds explicit data contracts and measured RAW transfer work.
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
 
 [2] EMVA. *EMVA 1288, Release 4.0 Linear*, 2021. <https://www.emva.org/wp-content/uploads/EMVA1288Linear_4.0Release.pdf>. Standardized definitions and measurement methods for linear signals, noise, and dynamic range; the teaching data in this chapter do not constitute standard measurements.
 

@@ -1,0 +1,224 @@
+{
+  "device": "p26 (AEOTS / Qualcomm vienna, Android 16 API 36)",
+  "camera_id": "0",
+  "raw_resolution": "4096x3072",
+  "cfa": "BGGR",
+  "bit_depth": 10,
+  "black_level": [
+    64,
+    64,
+    64,
+    64
+  ],
+  "white_level": 1023,
+  "focal_length_mm": 3.9800000190734863,
+  "aperture_f": 1.850000023841858,
+  "rolling_shutter_skew_ms": 13.06,
+  "row_period_us": 4.25,
+  "frames_captured": 33,
+  "ptc_fits": {
+    "iso_100": {
+      "B": {
+        "clean_points": 35,
+        "total_points": 36,
+        "K_dn_per_e": 0.18053,
+        "read_var_dn2": 0.5618,
+        "read_std_dn": 0.7495,
+        "read_std_e": 4.15,
+        "rmse_dn2": 1.39,
+        "S_norm": 0.00018825005326510806,
+        "O_norm": 6.108490316151037e-07,
+        "hal_S_norm": 5.5899669999999994e-05,
+        "hal_O_norm": 0.0,
+        "fwc_est_e": 5312.0,
+        "dr_db_est": 62.14,
+        "biased_K_with_clipped": 0.09714,
+        "biased_rmse_with_clipped": 20.25
+      },
+      "Gb": {
+        "clean_points": 33,
+        "total_points": 36,
+        "K_dn_per_e": 0.17969,
+        "read_var_dn2": 0.8618,
+        "read_std_dn": 0.9283,
+        "read_std_e": 5.17,
+        "rmse_dn2": 3.941,
+        "S_norm": 0.000187369720326515,
+        "O_norm": 9.370547913509352e-07,
+        "hal_S_norm": 5.5899669999999994e-05,
+        "hal_O_norm": 0.0,
+        "fwc_est_e": 5337.0,
+        "dr_db_est": 60.28,
+        "biased_K_with_clipped": 0.07735,
+        "biased_rmse_with_clipped": 28.0
+      },
+      "Gr": {
+        "clean_points": 33,
+        "total_points": 36,
+        "K_dn_per_e": 0.18018,
+        "read_var_dn2": 1.0159,
+        "read_std_dn": 1.0079,
+        "read_std_e": 5.59,
+        "rmse_dn2": 4.302,
+        "S_norm": 0.00018787958989179717,
+        "O_norm": 1.1046660104530889e-06,
+        "hal_S_norm": 5.5899669999999994e-05,
+        "hal_O_norm": 0.0,
+        "fwc_est_e": 5323.0,
+        "dr_db_est": 59.57,
+        "biased_K_with_clipped": 0.07887,
+        "biased_rmse_with_clipped": 28.52
+      },
+      "R": {
+        "clean_points": 34,
+        "total_points": 36,
+        "K_dn_per_e": 0.17165,
+        "read_var_dn2": 0.9166,
+        "read_std_dn": 0.9574,
+        "read_std_e": 5.58,
+        "rmse_dn2": 1.33,
+        "S_norm": 0.0001789936609902899,
+        "O_norm": 9.966350621481846e-07,
+        "hal_S_norm": 5.5899669999999994e-05,
+        "hal_O_norm": 0.0,
+        "fwc_est_e": 5587.0,
+        "dr_db_est": 60.01,
+        "biased_K_with_clipped": 0.10624,
+        "biased_rmse_with_clipped": 22.35
+      }
+    },
+    "iso_400": {
+      "B": {
+        "clean_points": 30,
+        "total_points": 36,
+        "K_dn_per_e": 0.69633,
+        "read_var_dn2": 4.5095,
+        "read_std_dn": 2.1236,
+        "read_std_e": 3.05,
+        "rmse_dn2": 5.312,
+        "S_norm": 0.0007260970024293943,
+        "O_norm": 4.903316704996257e-06,
+        "hal_S_norm": 0.00011404062999999999,
+        "hal_O_norm": 0.0,
+        "fwc_est_e": 1377.0,
+        "dr_db_est": 53.1,
+        "biased_K_with_clipped": 0.18746,
+        "biased_rmse_with_clipped": 133.61
+      },
+      "Gb": {
+        "clean_points": 28,
+        "total_points": 36,
+        "K_dn_per_e": 0.681,
+        "read_var_dn2": 6.5295,
+        "read_std_dn": 2.5553,
+        "read_std_e": 3.75,
+        "rmse_dn2": 14.714,
+        "S_norm": 0.0007101138258898054,
+        "O_norm": 7.0996978479860974e-06,
+        "hal_S_norm": 0.00011404062999999999,
+        "hal_O_norm": 0.0,
+        "fwc_est_e": 1408.0,
+        "dr_db_est": 51.49,
+        "biased_K_with_clipped": 0.09659,
+        "biased_rmse_with_clipped": 141.06
+      },
+      "Gr": {
+        "clean_points": 28,
+        "total_points": 36,
+        "K_dn_per_e": 0.70429,
+        "read_var_dn2": 6.7525,
+        "read_std_dn": 2.5985,
+        "read_std_e": 3.69,
+        "rmse_dn2": 16.524,
+        "S_norm": 0.0007343957646491487,
+        "O_norm": 7.34217657866573e-06,
+        "hal_S_norm": 0.00011404062999999999,
+        "hal_O_norm": 0.0,
+        "fwc_est_e": 1362.0,
+        "dr_db_est": 51.34,
+        "biased_K_with_clipped": 0.10428,
+        "biased_rmse_with_clipped": 147.53
+      },
+      "R": {
+        "clean_points": 29,
+        "total_points": 36,
+        "K_dn_per_e": 0.6802,
+        "read_var_dn2": 5.9768,
+        "read_std_dn": 2.4448,
+        "read_std_e": 3.59,
+        "rmse_dn2": 5.8,
+        "S_norm": 0.0007092829613733257,
+        "O_norm": 6.498820711681117e-06,
+        "hal_S_norm": 0.00011404062999999999,
+        "hal_O_norm": 0.0,
+        "fwc_est_e": 1410.0,
+        "dr_db_est": 51.87,
+        "biased_K_with_clipped": 0.16524,
+        "biased_rmse_with_clipped": 129.52
+      }
+    }
+  },
+  "same_brightness_triad": [
+    {
+      "label": "2B_iso100_40ms",
+      "exposure_ms": 40.0,
+      "iso": 100,
+      "mean_dn": 167.89,
+      "temporal_std_dn": 5.364,
+      "snr_linear": 31.3,
+      "snr_db": 29.91
+    },
+    {
+      "label": "2B_iso400_10ms",
+      "exposure_ms": 10.0,
+      "iso": 400,
+      "mean_dn": 168.92,
+      "temporal_std_dn": 10.987,
+      "snr_linear": 15.38,
+      "snr_db": 23.74
+    },
+    {
+      "label": "2C_iso1600_2p5ms",
+      "exposure_ms": 2.5,
+      "iso": 1600,
+      "mean_dn": 163.15,
+      "temporal_std_dn": 21.698,
+      "snr_linear": 7.52,
+      "snr_db": 17.52
+    }
+  ],
+  "fpn_burst_iso400_10ms": [
+    {
+      "N": 1,
+      "spatial_var_detrended_dn2": 130.364,
+      "spatial_std_detrended_dn": 11.418,
+      "temporal_var_over_N_dn2": 119.521,
+      "fpn_var_est_dn2": 10.842,
+      "fpn_std_est_dn": 3.293
+    },
+    {
+      "N": 2,
+      "spatial_var_detrended_dn2": 71.333,
+      "spatial_std_detrended_dn": 8.446,
+      "temporal_var_over_N_dn2": 59.761,
+      "fpn_var_est_dn2": 11.572,
+      "fpn_std_est_dn": 3.402
+    },
+    {
+      "N": 4,
+      "spatial_var_detrended_dn2": 41.07,
+      "spatial_std_detrended_dn": 6.409,
+      "temporal_var_over_N_dn2": 29.88,
+      "fpn_var_est_dn2": 11.19,
+      "fpn_std_est_dn": 3.345
+    },
+    {
+      "N": 8,
+      "spatial_var_detrended_dn2": 26.482,
+      "spatial_std_detrended_dn": 5.146,
+      "temporal_var_over_N_dn2": 14.94,
+      "fpn_var_est_dn2": 11.541,
+      "fpn_std_est_dn": 3.397
+    }
+  ]
+}

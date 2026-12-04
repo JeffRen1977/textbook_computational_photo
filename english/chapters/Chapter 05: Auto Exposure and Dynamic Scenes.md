@@ -433,7 +433,7 @@ Deliver an “AE target, constraints, and timing card”: statistical domain, RO
 
 ## References and Further Reading
 
-[1] REN Jianfeng, HAN Junwei. Local English-language manuscript *Mobile Computational Photography: From Sensors to AI-Native Imaging*, EN08 *Auto Exposure*, EN09 *Auto Exposure System Implementation*. Used for comparison with workflow and implementation topics; the external implementation was not run.
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
 
 [2] ICC. *sRGB*, Three Component Color Encoding Registry: `https://registry.color.org/rgb-registry/srgb`. This chapter uses only the piecewise encoding to explain the distinction between linear and display values.
 

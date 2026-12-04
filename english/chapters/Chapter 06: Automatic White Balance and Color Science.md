@@ -414,7 +414,7 @@ The “AWB Estimation and Color Contract Card” includes the input domain, mask
 
 ## References and Further Reading
 
-[1] REN Jianfeng, HAN Junwei. Local English manuscript, EN06 *Auto White Balance*, EN07 *Auto White Balance (AWB) System*; comparison of methods and modules; external implementations in the original manuscript were not run.
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
 
 [2] CIE. *CIE 1931 colour-matching functions, 2 degree observer*, DOI 10.25039/CIE.DS.xvudnb9b: `https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer`. This chapter only checks the observer and data source; it does not claim to have completed standard colorimetric calibration.
 

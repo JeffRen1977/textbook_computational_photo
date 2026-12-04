@@ -23,10 +23,11 @@ def fit_noise(mean,variance):
 def experiment(output, pairs_csv=None):
     import csv
     eng_dir=Path(__file__).resolve().parents[2]
-    rows=list(csv.DictReader(open(pairs_csv or (eng_dir/'data/teaching/raw-v1/temporal-pairs.csv'))));fits=[]
-    for iso in (100,800):
+    rows=list(csv.DictReader(open(pairs_csv or (eng_dir/'data/captures/ch02_p26/temporal-pairs.csv'))));fits=[]
+    isos=sorted({int(r['iso']) for r in rows})
+    for iso in isos:
         for phase in range(4):
-            selected=[r for r in rows if int(r['iso'])==iso and int(r['phase'])==phase and abs(float(r['pair_mean_difference_dn']))<2]
+            selected=[r for r in rows if int(r['iso'])==iso and int(r['phase'])==phase and abs(float(r['pair_mean_difference_dn']))<2 and float(r.get('saturated_fraction',0))<0.001]
             if len(selected)>=3:
                 fits.append({'iso':iso,'phase':phase,'rows':len(selected),**fit_noise([float(r['mean_black_subtracted_dn']) for r in selected],[float(r['pair_noise_variance_dn2']) for r in selected])})
     rng=np.random.default_rng(303);mu=np.array([10,50,100,200.]);truth=.2*mu+4

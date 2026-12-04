@@ -501,7 +501,7 @@ A one-page card specifies the observation domain, ROI, position units, candidate
 
 ## References and Further Reading
 
-[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*. Local English manuscript, Chapter 4, *Autofocus*, and Chapter 5, *Autofocus System Implementation*. Used for comparison of methods, ROI, calibration, and system structure; this chapter did not run implementations external to the manuscript.
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
 
 [2] Canon U.S.A. *Intro to Dual Pixel Autofocus (DPAF)*. Intuition for two-path photoelectric signals and phase detection; this chapter does not use its product performance figures. Address: `https://www.usa.canon.com/learning/training-articles/training-articles-list/intro-to-dual-pixel-autofocus-dpaf`.
 
