@@ -1,0 +1,12 @@
+burst_type,burst_idx,req_exp_ms,actual_exp_ms,actual_iso,delta_sof_ms,sof_to_img_ms
+HDR_3frame_YUV,0,2.5,2.5,100,0.000,79.77
+HDR_3frame_YUV,1,10,10,100,25.820,57.20
+HDR_3frame_YUV,2,40,40,100,10.112,97.93
+MFNR_8frame_RAW,0,15.0,15,800,0.000,79.84
+MFNR_8frame_RAW,1,15.0,15,800,33.320,56.81
+MFNR_8frame_RAW,2,15.0,15,800,33.320,61.80
+MFNR_8frame_RAW,3,15.0,15,800,33.320,62.67
+MFNR_8frame_RAW,4,15.0,15,800,33.320,59.11
+MFNR_8frame_RAW,5,15.0,15,800,33.320,63.27
+MFNR_8frame_RAW,6,15.0,15,800,33.320,64.88
+MFNR_8frame_RAW,7,15.0,15,800,33.320,62.48

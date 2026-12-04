@@ -192,7 +192,7 @@ Let X contain n linear, WB-corrected camera patches as rows, shape n×3, and Y c
 
 For an illustrative hand fit, use rows X = [(0.2, 0, 0), (0, 0.2, 0), (0, 0, 0.2)] and targets Y = [(0.22, −0.01, 0), (−0.02, 0.22, −0.02), (0, −0.01, 0.22)]. XᵀX = 0.04I, so solving gives the fixed M above exactly. Negative target components are retained in the linear calculation; this constructed basis is not a measured color chart. Held-out x = (0.2, 0.2, 0.08) gives (0.2, 0.206, 0.068). It is excluded from fitting.
 
-Three repeated gray patches have rank one: they can constrain neutral behavior but cannot identify nine matrix entries. Report rank, singular values or condition number, training residual and held-out residual. Ridge can reduce instability but cannot supply missing color evidence. Even a full-rank exact synthetic fit verifies only its declared linear model. The [T05 calibration route](../units/t05-color-calibration.md) uses 24 fitting and 12 separately generated held-out patches, with changed illumination and encoded-domain fitting as transfer cases. These are synthetic patches, not independent physical scenes or standard perceptual color measurements.
+Three repeated gray patches have rank one: they can constrain neutral behavior but cannot identify nine matrix entries. Report rank, singular values or condition number, training residual and held-out residual. Ridge can reduce instability but cannot supply missing color evidence. Even a full-rank exact synthetic fit verifies only its declared linear model. The [`color.py`](../companion/chapter_06/color.py) calibration module uses 24 fitting and 12 separately generated held-out patches, with changed illumination and encoded-domain fitting as transfer cases, paired in Section 6.6.5 with a real cross-sensor CCM comparison between `Pixel 11 Pro XL` (`kodiak`) and `Qualcomm p26` (`vienna`).
 
 ### 6.4.3 White Points, Chromatic Adaptation, and Model Scope
 
@@ -322,7 +322,39 @@ AWB lock preserves the automatic result; it neither provides spectral ground tru
 
 **Classroom exercise E05: Mixing and time.** For two left/right light sources, explain whether a unique global e exists; for an illumination step, describe the smoothing domain, affected frames, and adaptation cost. Choose regional angular, color-error, and temporal metrics separately; do not mix units.
 
-**Worked example 6-13: Device example—manual white-balance request on R1.** On reference device R1 (a publicly available retail phone with a Snapdragon 8 Gen 3, capturing through Camera2), on a device supporting manual color control, the application can disable AWB, select `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX`, and supply both the gains and color transform; capture results report the gains actually applied [Public documentation]. Using the green-normalized model from this chapter, let the teaching example gray-card observation be x=(0.48, 0.30, 0.21), and hand-calculate gain g=(0.625, 1, 1.42857); the interface object is arranged in four channels, R, G_even, G_odd, and B, and this three-channel teaching model uses the same gain for both green channels [Public API semantics]. The red gain 0.625 is below the universally guaranteed unclipped range of [1, 3]; do not assume the green-normalized vector can be submitted unchanged on every device. Any common rescaling must also be accounted for in output brightness and clipping. If `CONTROL_AWB_MODE_AUTO` remains enabled in the same session, the requested manual gains may be overridden by the automatic result [Public API semantics]. Measurement boundary: g is a teaching example value, not measured on R1; the gains actually applied and frame-by-frame pairing must be captured on that device using the recording method in CH15—CH17 and L06. Classroom question: Why does the interface have two green channels, while the three-channel model in this chapter uses only one?
+### 6.6.5 Live Android Camera2 AWB, Black-Level Offset Trap, and Cross-Sensor CCM Verification
+
+To validate Sections 6.1–6.6 on real camera hardware, [`capture_ch06.py`](../companion/chapter_06/capture_ch06.py) acquired 17 paired `RAW_SENSOR` + `JPEG` frames on a `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37, Camera 0 `FULL`, `4080×3064` 12-bit `GBRG` with `row_stride = 8192 B` = `16 px` row padding, `black = 256`, `white = 4095`) using 100% public Android Camera2 APIs (`6A–6D`). Because the scene places a bright warm wood panel (~75% of the frame) above a dark neutral desk surface, it directly tests Chapter 06's dominant-color wall, black-level offset, manual-gain, and cross-sensor CCM contracts:
+
+1. **Linear 12-bit `RAW_SENSOR` invariance across 15 AWB/manual states (`6A–6C`):** With manual exposure and `ISO 200` locked, switching across `AUTO`, `AWB_LOCK`, five Camera2 presets (`INCANDESCENT`, `FLUORESCENT`, `DAYLIGHT`, `CLOUDY_DAYLIGHT`, `SHADE`), and six manual gain settings kept linear 12-bit `RAW` channel means rock-solid (`RAW_G = 0.1174–0.1179`, `CV = 0.15%`, Figure 6-3a), while hardware `JPEG` RGB swung wildly from `AUTO LOCK (0.573, 0.515, 0.475)` to `SHADE (0.767, 0.296, 0.013)`. This confirms directly that AWB gains and the 3×3 CCM act downstream of linear RAW.
+2. **Camera2 AWB preset locus (`6B`):** Reported `COLOR_CORRECTION_GAINS [R, G_e, G_o, B]` traced the expected physical compensation locus (Figure 6-3b): `INCANDESCENT [1.492, 1.0, 1.0, 2.380]` (low red, high blue for warm tungsten), `FLUORESCENT [2.155, 1.0, 1.0, 2.368]` (high red and blue for greenish discharge light), `DAYLIGHT [2.177, 1.0, 1.0, 1.599]`, `CLOUDY_DAYLIGHT [2.230, 1.0, 1.0, 1.540]`, and `SHADE [2.475, 1.0, 1.0, 1.335]` (high red, low blue for cool blue sky light).
+3. **Sub-unity gains, common-scale brightness shift, and `AWB=AUTO` override (`6C`):** Under `CONTROL_AWB_MODE_OFF` + `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX`, `kodiak` applied sub-unity `[0.625, 1.0, 1.0, 1.429]` verbatim (`JPEG = (0.415, 0.609, 0.171)`) without clamping `g_R` to `1.0`. Rescaling all four gains by `1.6×` to `[1.0, 1.6, 1.6, 2.286]` landed on the exact same normalized chromaticity point `(0.625, 1.429)` in Figure 6-3b while increasing hardware JPEG green luma by `+21%` (`0.609 → 0.737`, Section 6.3.2). Conversely, submitting manual `[2.8, 1.0, 1.0, 1.0]` while leaving `CONTROL_AWB_MODE_AUTO` enabled was completely overridden by the device to `[1.314, 1.0, 1.0, 2.473]`.
+4. **Warm wood-wall bias and real black-level offset collapse (`6A` RAW):** On the locked 12-bit linear RAW frame (`003_shot_1_f01`), estimating from the dark neutral desk ROI with proper black subtraction (`BL = 256`) yielded `g = (1.213, 1.000, 2.690)` (`2.30°` from `kodiak` Auto-AWB `[1.285, 1.0, 2.472]`). Whole-frame Gray-World drifted further to `(1.177, 1.000, 2.774)` (`3.33°`) because the warm wood wall (`7×` brighter than the desk) dominated the mean. Most dramatically, **omitting black-level subtraction (`BL = 0`, leaving a `+0.0625` additive pedestal on all three channels) collapsed the dark-desk gain estimate to `(1.048, 1.000, 1.198)` — a `14.4°` angular failure** confirming Worked Example 6-7 on live sensor data (Figure 6-4a).
+5. **Cross-sensor 3×3 CCM non-transferability (`kodiak` vs. `p26`):** Comparing `Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG`) `COLOR_CORRECTION_TRANSFORM` `[[+1.582, +0.285, −0.867], [−0.629, +1.625, +0.004], [−0.340, −0.766, +2.105]]` against `Qualcomm p26` (`vienna`, 10-bit `BGGR` from Chapter 03) `[[+2.195, −1.281, +0.086], [−0.641, +1.867, −0.227], [−0.156, −1.508, +2.656]]` shows that while both preserve neutral white (row sums `≈ 1.000`), applying `p26`'s CCM directly to 24 `kodiak` linear WB patches yields a transfer `RMSE = 0.263` (vs. `1.26×10⁻¹⁶` self-fit, Figure 6-4c), proving that CCMs are sensor-specific.
+
+*Table 6-1: Live Android Camera2 AWB & color verification on `Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG` RAW, API 37) and cross-sensor CCM check.*
+
+| Experiment | Setting / Estimator | Actual Gains `[R, G, B]` | Linear `RAW (R, G, B)` | Hardware `JPEG (R, G, B)` | Chapter 06 Contract Verified |
+|---|---|---|---|---|---|
+| **6A** `AWB_LOCK` | `AWB=AUTO`, `LOCK=1` (`st=3`) | `[1.285, 1.00, 2.472]` | `(0.1000, 0.1177, 0.0424)` | `(0.573, 0.515, 0.475)` | Locked steady reference (6.6.4) |
+| **6B** `INCANDESCENT` | `CONTROL_AWB_MODE = 2` | `[1.492, 1.00, 2.380]` | `(0.0998, 0.1175, 0.0423)` | `(0.632, 0.486, 0.442)` | RAW invariant; preset shifts ISP (6.1.4) |
+| **6B** `FLUORESCENT` | `CONTROL_AWB_MODE = 3` | `[2.155, 1.00, 2.368]` | `(0.0999, 0.1175, 0.0423)` | `(0.733, 0.367, 0.364)` | High R & B compensate green peak |
+| **6B** `DAYLIGHT` / `SHADE` | `MODE = 5` / `MODE = 8` | `[2.177, 1, 1.599]` / `[2.475, 1, 1.335]` | `(0.1000, 0.1176, 0.0424)` | `(0.741, 0.351, 0.007)` / `(0.767, 0.296, 0.013)` | RAW `CV = 0.15%` across 15 states |
+| **6C** Sub-unity (Ex 6-13) | `AWB=OFF`, req `[0.625, 1, 1, 1.429]` | `[0.625, 1.00, 1.429]` | `(0.1002, 0.1178, 0.0424)` | `(0.415, 0.609, 0.171)` | Accepted without clamping on `kodiak` |
+| **6C** `1.6×` Rescaled | `AWB=OFF`, req `[1.0, 1.6, 1.6, 2.286]` | `[1.000, 1.60, 2.286]` | `(0.1002, 0.1179, 0.0424)` | `(0.528, 0.737, 0.262)` | Same ray; `+21%` JPEG brightness (6.3.2) |
+| **6C** `AUTO` Override | `AWB=AUTO`, req `[2.8, 1, 1, 1]` | `[1.314, 1.00, 2.473]` | `(0.1002, 0.1178, 0.0424)` | `(0.571, 0.506, 0.464)` | `AWB=AUTO` overrides manual gains (6.6.4) |
+| **RAW** Offset Trap | Desk ROI `BL=256` vs. `BL=0` | `[1.213, 1, 2.690]` vs. **`[1.048, 1, 1.198]`** | — | — | Omitting black level causes **`14.4°`** collapse (Ex 6-7) |
+| **CCM** Cross-Sensor | `p26` CCM on `kodiak` patches | Self-fit `1.26e-16` vs. **`0.263` RMSE** | — | — | CCMs are sensor-specific (6.4.3, 6.6.3) |
+
+![Figure 6-3: Live Camera2 AWB presets, manual gains, RAW invariance, and gain-space locus on Pixel 11 Pro XL kodiak](../figures-en/ch06/ch06_awb_presets_manual_kodiak.png)
+
+*Figure 6-3: Live 17-frame Android Camera2 AWB capture on `Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG` RAW, API 37). Top: hardware JPEG shifts across `AUTO LOCK`, `FLUORESCENT`, `SHADE`, and manual `[0.625, 1.0, 1.43]` at fixed exposure/ISO. (a) Linear 12-bit RAW means stay invariant (`CV = 0.15%`) while JPEG RGB swings across all 15 AWB/manual states. (b) Actual reported gains in normalized `(g_R/g_G, g_B/g_G)` space showing the preset locus, `AUTO_OVERRIDE_TEST` snapping back to Auto-AWB, and `[0.625, 1, 1.43]` / `[1.0, 1.6, 2.29]` occupying the exact same chromaticity ray.*
+
+![Figure 6-4: Real kodiak RAW estimator offset trap, log-domain temporal smoothing with occlusion hold, and cross-sensor CCM comparison](../figures-en/ch06/ch06_awb_theory_and_real_kodiak.png)
+
+*Figure 6-4: Chapter 06 color-science contracts. (a) Real `kodiak` 12-bit RAW estimators: Neutral-Desk ROI (`BL = 256`) tracks Camera2 Auto-AWB within `2.3°`, while skipping black-level subtraction (`BL = 0`) collapses `g_B` from `2.69` to `1.20` (`14.4°` error). (b) Log-domain temporal smoothing (Eq. 6-6) across an illumination step at frame 8 with occluded neutral ROI held on frames 9–11 (`β = 1.0` adapts by frame 10; `β = 0.5` adapts smoothly by frame 18). (c) Cross-sensor 3×3 CCM differences between `Pixel 11 Pro XL` (`kodiak`) and `Qualcomm p26` (`vienna`), producing `0.263` transfer RMSE.*
+
+**Worked example 6-13: Device example—manual white-balance request, common-scale rescaling, and `AWB=AUTO` override on `Pixel 11 Pro XL` (`kodiak`).** On the live `Pixel 11 Pro XL` (`kodiak`, Android 17 API 37), disabling AWB (`CONTROL_AWB_MODE_OFF`) and setting `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX` allows direct testing of the green-normalized gain `g = (0.625, 1.0, 1.0, 1.42857)` from Worked Example 6-6. Unlike devices that clamp gains below `1.0`, `kodiak` accepted and reported `[0.625, 1.0, 1.0, 1.429]` verbatim (`JPEG = (0.415, 0.609, 0.171)`). Rescaling all four gains by `1.6×` to `[1.0, 1.6, 1.6, 2.286]` (bringing every channel inside the universally guaranteed `[1, 3]` Camera2 range) preserved the exact chromaticity ratio while raising JPEG green luma by `+21%` (`0.609 → 0.737`), proving that common rescaling alters brightness and clipping headroom. Finally, submitting manual `[2.8, 1.0, 1.0, 1.0]` while leaving `CONTROL_AWB_MODE_AUTO` enabled resulted in `kodiak` overriding the manual gains and returning `[1.314, 1.0, 1.0, 2.473]` (`JPEG = (0.571, 0.506, 0.464)`). Classroom question: Why does Camera2's `RggbChannelVector` expose two green channels (`G_even`, `G_odd`), while the three-channel model in this chapter uses only one?
 
 ## Comprehension Check and Homework
 
@@ -348,7 +380,18 @@ Undergraduates must complete H01—H06; graduate students additionally complete 
 
 ## Lab L06: Linear-domain white-balance estimation and counterexamples
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 06: [`color.py`](../companion/chapter_06/color.py) (linear 3×3 CCM least-squares fit and illuminant transfer) and [`isp.py`](../companion/chapter_03/isp.py) (`encode_srgb`). Run: `PYTHONPATH=english python3 -m companion.chapter_06.color --output /tmp/ch06-color`.
+**Companion code:** Companion package in [`english/companion/chapter_06/`](../companion/chapter_06/__init__.py): [`awb.py`](../companion/chapter_06/awb.py) (common valid mask, Gray-World & Neutral-ROI estimation, angular error Eq. 6-5, fixed-stage WB+CCM Eq. 6-4, crosstalk, and log-domain temporal smoothing Eq. 6-6), [`color.py`](../companion/chapter_06/color.py) (linear 3×3 CCM least-squares fit and illuminant transfer), [`capture_ch06.py`](../companion/chapter_06/capture_ch06.py) (live Android Camera2 AWB preset & manual-gain capture), [`analyze_ch06.py`](../companion/chapter_06/analyze_ch06.py), and [`run_lab_l06.py`](../companion/chapter_06/run_lab_l06.py).
+
+**Live capture or archived dataset:** Connect any Android Camera2 `FULL`/`LEVEL_3` phone over `adb` and run:
+
+```sh
+bash english/companion/common/build_apk.sh
+PYTHONPATH=english python3 -m companion.chapter_06.capture_ch06 --serial <DEVICE_SERIAL> --install-apk --out english/data/captures/ch06_kodiak
+PYTHONPATH=english python3 -m companion.chapter_06.analyze_ch06 --data english/data/captures/ch06_kodiak --figures english/figures-en/ch06
+PYTHONPATH=english python3 -m companion.chapter_06.run_lab_l06 --data english/data/captures/ch06_kodiak --output /tmp/ch06-l06
+```
+
+Without a physical phone, download the complete 17-frame `Pixel 11 Pro XL` (`kodiak`) 12-bit RAW + JPEG dataset (`ch06_kodiak_dataset.tar.gz`, `279 MB`) from the textbook Google Drive archive ([`ch06_kodiak`](https://drive.google.com/drive/folders/14UHNsM5exOYDPMOva4LhSkoBzTs5jygh)), or run `run_lab_l06.py` directly against the committed `ch06_kodiak_raw_thumb.npz` and CSVs in `english/data/captures/ch06_kodiak/`.
 
 ### L06.1 Data, masks, and reference
 
@@ -375,17 +418,12 @@ The reference is always Mρ, with illumination green equal to 1. The angle is ca
 4. **Failures, 25 minutes.** Retain the red wall, clipping, and mixed illumination; for local or crosstalk cases, change only one factor.
 5. **Report, 20 minutes.** Explain what information each method depends on and which conclusions cannot be supported without ground truth.
 
-Implement [AWB student interfaces](../student/awb.py): a common valid mask, green-normalized estimation and log-domain smoothing with invalid-estimate hold. The [input-only generator](../tools/labs/awb_inputs.py) supplies pixels, original clipping and neutral/region labels; it does not estimate gains. The complete [L06 reference](../instructor/legacy/ch06_l06.py) is instructor material. The advanced route also implements [CCM fitting](../companion/chapter_06/color.py) using the declared separate calibration patches.
-
-For a short estimation demonstration, one known neutral sample (0.48, 0.30, 0.21) gives (0.625, 1, 10/7). Unit-gain output is the baseline; estimation from the given neutral ROI is distinct from automatically detecting one. For transfer, withhold neutral samples in one region or supply a clipped pixel: preserve invalid status and original masks. For temporal recovery, remove the estimate on frames 9–11 after the illumination step, hold previous gains and retain all elapsed frames in the adaptation metric.
-
-Submit implementations, shared masks/counts, linear stage outputs, fixed-display comparison, per-region angles and color residuals, plus one unfamiliar failure. The commands below reproduce instructor checks.
+Use [`awb.py`](../companion/chapter_06/awb.py) to verify the common valid mask, green-normalized estimation, crosstalk sensitivity, and log-domain temporal smoothing with occlusion hold, and [`color.py`](../companion/chapter_06/color.py) for linear 3×3 CCM fitting. Then run `run_lab_l06.py` to validate both the synthetic counterexamples (`neutral_rich`, `red_wall`, `mixed`, `saturated`) and the real `Pixel 11 Pro XL` (`kodiak`) 12-bit `GBRG` RAW black-level offset trap (`2.31°` with `BL = 256` vs. `14.34°` without black subtraction):
 
 ```bash
-python book/instructor/legacy/ch06_l06.py --out /tmp/l06-base
-python book/instructor/legacy/ch06_l06.py --local --out /tmp/l06-local
-python book/instructor/legacy/ch06_l06.py --cross-talk --out /tmp/l06-cross
-python book/instructor/legacy/ch06_l06.py --temporal --out /tmp/l06-time
+PYTHONPATH=english python3 -m companion.chapter_06.awb --output /tmp/l06-awb
+PYTHONPATH=english python3 -m companion.chapter_06.color --output /tmp/l06-color
+PYTHONPATH=english python3 -m companion.chapter_06.run_lab_l06 --data english/data/captures/ch06_kodiak --output /tmp/l06-verify
 ```
 
 
@@ -418,6 +456,4 @@ The “AWB Estimation and Color Contract Card” includes the input domain, mask
 
 [2] CIE. *CIE 1931 colour-matching functions, 2 degree observer*, DOI 10.25039/CIE.DS.xvudnb9b: `https://cie.co.at/datatable/cie-1931-colour-matching-functions-2-degree-observer`. This chapter only checks the observer and data source; it does not claim to have completed standard colorimetric calibration.
 
-[3] Android Developers. *CaptureRequest*: `https://developer.android.com/reference/android/hardware/camera2/CaptureRequest`, public semantics for color gains, modes, and matrices; actual support must be verified on the device.
-
-The data and thresholds are instructional design choices. See the [Source Card](../editorial/ch06-source-card.md) and [Teacher Materials](../teacher/ch06-notes.md).
+[3] Android Developers. *CaptureRequest*: `https://developer.android.com/reference/android/hardware/camera2/CaptureRequest`, public semantics for color gains, modes, and matrices; verified on `Pixel 11 Pro XL` (`kodiak`, API 37) and `Qualcomm p26` (`vienna`, API 36).

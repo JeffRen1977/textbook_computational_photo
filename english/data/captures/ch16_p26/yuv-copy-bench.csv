@@ -1,0 +1,4 @@
+resolution,y_row_stride,u_pixel_stride,hwbuffer_median_ms,bulk_copy_median_ms,stride_packed_copy_median_ms,speedup_vs_packed
+640x480,640,2,0.1524,2.099,3.987,26.2
+1920x1080,1920,2,0.0901,5.380,10.360,115.0
+3840x2160,3840,2,0.0385,9.566,17.618,457.1

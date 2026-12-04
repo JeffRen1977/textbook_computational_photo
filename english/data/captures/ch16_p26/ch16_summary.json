@@ -1,0 +1,137 @@
+{
+  "device": {
+    "serial": "G0B68K0263540013",
+    "ro.product.model": "AEOTS",
+    "ro.product.device": "p26",
+    "ro.product.manufacturer": "Amazon",
+    "ro.hardware": "qcom",
+    "ro.board.platform": "vienna",
+    "ro.build.version.release": "16",
+    "ro.build.version.sdk": "36",
+    "ro.build.fingerprint": "Amazon/p26/p26:16/SLMAIN16/8812P:userdebug/amz-d,dev-keys"
+  },
+  "soc": {
+    "family": "Snapdragon",
+    "machine": "VIENNA",
+    "soc_id": "669",
+    "gpu_model": "Adreno622v1",
+    "public_libraries": [
+      "libqti-perfd-client.so",
+      "libadsprpc.so",
+      "libcdsprpc.so",
+      "libsdsprpc.so",
+      "libfastcvopt.so",
+      "libOpenCL.so"
+    ]
+  },
+  "exp16a": {
+    "total_cases": 10,
+    "configured_cases": 9,
+    "failed_cases": [
+      "S10_FIVE_STREAMS_3YUV_RAW_JPEG"
+    ],
+    "median_open_ms": 22.52,
+    "median_config_ms": 55.71,
+    "median_close_ms": 959.28
+  },
+  "exp16b_medians_ms": {
+    "sof_to_first_partial_ms": -59.52,
+    "sof_to_started_cb_ms": 27.58,
+    "sof_to_yuv_ms": 60.48,
+    "sof_to_raw_ms": 97.9,
+    "sof_to_jpeg_ms": 155.44,
+    "sof_to_total_result_ms": 161.04,
+    "raw_copy_ms": 38.7,
+    "yuv_copy_ms": 5.78,
+    "jpeg_copy_ms": 2.35,
+    "unique_arrival_orders": [
+      "PARTIAL_1 -> STARTED -> YUV -> RAW -> JPEG -> TOTAL_RESULT",
+      "PARTIAL_1 -> STARTED -> YUV -> RAW -> TOTAL_RESULT -> JPEG"
+    ]
+  },
+  "exp16c": {
+    "resolutions": [
+      {
+        "resolution": "640x480",
+        "hwbuffer_median_ms": 0.1524,
+        "bulk_copy_median_ms": 2.1,
+        "stride_packed_copy_median_ms": 3.99,
+        "speedup_hwbuffer_vs_packed": 26.2
+      },
+      {
+        "resolution": "1920x1080",
+        "hwbuffer_median_ms": 0.0901,
+        "bulk_copy_median_ms": 5.38,
+        "stride_packed_copy_median_ms": 10.36,
+        "speedup_hwbuffer_vs_packed": 115.0
+      },
+      {
+        "resolution": "3840x2160",
+        "hwbuffer_median_ms": 0.0385,
+        "bulk_copy_median_ms": 9.57,
+        "stride_packed_copy_median_ms": 17.62,
+        "speedup_hwbuffer_vs_packed": 457.1
+      }
+    ],
+    "max_images_exhaustion": {
+      "max_images": 3,
+      "frames_submitted": 5,
+      "held_before_exception": 3,
+      "caught_exception": "IllegalStateException: maxImages (3) has already been acquired, call #close before acquiring more.",
+      "released_in_finally": 3
+    }
+  },
+  "exp16d": {
+    "hdr_3frame_span_ms": 35.93,
+    "hdr_exps_ms": [
+      2.5,
+      10,
+      40
+    ],
+    "mfnr_8frame_span_ms": 233.24,
+    "mfnr_median_dt_ms": 33.32,
+    "mfnr_median_sof_to_raw_ms": 62.58,
+    "spectra_isp_mode_latency": [
+      {
+        "isp_mode": "OFF",
+        "samples": 5,
+        "sof_to_yuv_median_ms": 57.925241,
+        "sof_to_jpeg_median_ms": 144.95545
+      },
+      {
+        "isp_mode": "FAST",
+        "samples": 5,
+        "sof_to_yuv_median_ms": 57.716595,
+        "sof_to_jpeg_median_ms": 150.578262
+      },
+      {
+        "isp_mode": "HIGH_QUALITY",
+        "samples": 5,
+        "sof_to_yuv_median_ms": 59.462219,
+        "sof_to_jpeg_median_ms": 150.564042
+      }
+    ]
+  },
+  "thermal_mC": {
+    "before": {
+      "gpuss-1": 24800,
+      "nsphvx-0": 24800,
+      "nsphmx-0": 24800,
+      "camera": 25200,
+      "video": 25200,
+      "cpu-max-virtual": 25900,
+      "gpu-max-virtual": 24400,
+      "nsp-max-virtual": 24400
+    },
+    "after": {
+      "gpuss-1": 26300,
+      "nsphvx-0": 26300,
+      "nsphmx-0": 26300,
+      "camera": 26700,
+      "video": 27100,
+      "cpu-max-virtual": 27900,
+      "gpu-max-virtual": 26300,
+      "nsp-max-virtual": 26300
+    }
+  }
+}

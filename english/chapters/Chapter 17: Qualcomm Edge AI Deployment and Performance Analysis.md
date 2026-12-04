@@ -8,9 +8,9 @@ Model inference falls from 40 ms to 10 ms, yet the complete photography workflow
 2. Calculate quantization error, organize independent calibration data, and record the actual backend and fallback.
 3. Separate model execution, transfer, queuing, and end-to-end time, reporting warmup, repetitions, and resources.
 
-The six theory sections take 15/15/20/15/10/15 minutes, totaling 90 minutes. L17 takes about 4 hours; introductory reading and guidance in week 15 cover the core work, with additional ablations for graduate students. T0 uses an executable standard-library CPU reference and integer emulation. T1 requires a matching device/SDK. Toolchains and AI Hub are optional; accounts, online services, and uploads are not required.
+The six theory sections take 15/15/20/15/10/15 minutes, totaling 90 minutes. L17 takes about 4 hours; introductory reading and guidance in week 15 cover the core work, with additional ablations for graduate students. T0 runs an executable host CPU integer-emulation and quantization check without a phone, while T1 deploys real PyTorch-to-ONNX computational photography models (`QuickSRNet-2×` and `LowLightUNet`) directly onto a Qualcomm Android device (`p26`, Snapdragon `VIENNA`, `Adreno 622`, Android 16 API 36) using ONNX Runtime Android `1.29.0` and Qualcomm AI Engine Direct (`QNN Runtime 2.42.0`). Optional cloud profiling via Qualcomm AI Hub requires no account for the core local-device lab.
 
-Prerequisites: CH07 measurement, CH13 model/phase, CH14 RAW boundary and CH15–CH16 ownership. Allow 60–90 minutes reading and four hours core quantization/fidelity lab plus one hour optional native conversion. Estimates await student trials. Actual host NumPy/native CPU routes are available; QNN/HTP/AI Hub/device execution are optional and unverified.
+Prerequisites: CH07 measurement, CH13 model/phase, CH14 RAW boundary and CH15–CH16 ownership. Allow 60–90 minutes reading and four hours for the combined quantization, native C++17, and live Qualcomm QNN deployment lab. Both host Python/C++17 verification and real on-device Qualcomm `p26` execution (`CPU`, `QNN Adreno 622 GPU`, `W8A8`, `W8A16`, operator-fallback profiling, and 45-second sustained thermal runs) are verified with archived datasets and checksums.
 
 ## 17.1 The Teaching Model, Input Domain, and Reference Output
 
@@ -125,9 +125,9 @@ Quantization is not always faster; Python integer emulation may be slower. It ve
 
 ### 17.4.1 Official tools and environments
 
-Qualcomm's official material describes AI Engine Direct's unified AI interface and associated accelerators. QNN conversion/quantization and profiling documents provide version-specific workflows. This chapter checks public intended uses only; the SDK is not installed. The book's JSON artifact is not a QNN graph.
+Qualcomm's AI Engine Direct (`QNN`) provides a unified runtime across Snapdragon CPU, Adreno GPU (`libQnnGpu.so`), and Hexagon Tensor Processor (`libQnnHtp.so` + architecture-specific Hexagon stubs/skels). In this chapter's T1 companion suite (`english/companion/chapter_17/`), PyTorch imaging models are exported to static-shape ONNX (opset 17), statically quantized into QDQ `W8A8` and `W8A16` graphs, and executed on real Qualcomm `p26` hardware via ONNX Runtime Android QNN (`1.29.0`) paired with the public `com.qualcomm.qti:qnn-runtime:2.42.0` package.
 
-For a device route, first confirm compatibility of tools, runtime libraries, and device, then convert a supported fixed model and compare identical inputs/outputs. Query or run each candidate backend, such as CPU, GPU, or HTP. Do not assume every Snapdragon phone supports every backend and operator.
+For any target device, first confirm compatibility of runtime libraries, platform permissions, and operators, then compare every candidate backend on identical saved inputs. Never assume that every Snapdragon device exposes every backend to unprivileged applications: as Section 17.6.5 demonstrates on `p26`, `libQnnGpu.so` executes 100% natively on `Adreno 622` inside an unprivileged APK, whereas `libQnnHtp.so` (`Hexagon HTP V81`) hits the Android 16 SELinux `/dev/fastrpc-cdsp` (`system:system`) access boundary and must be logged as unavailable rather than silently relabeled.
 
 ### 17.4.2 Requested and actual execution
 
@@ -206,9 +206,51 @@ A faster option that violates a quality threshold is not the best usable option.
 
 ### 17.6.4 A reproducible deployment card
 
-Deliver model sources, versions, input domains, calibration, conversion, actual backend, errors, distributions, complete events, and resources. Real devices additionally require model/system, libraries, and sustained conditions. This lab requests and runs the CPU reference directly; no failed accelerator request is involved. QNN and AI Hub execution remain unverified.
+Deliver model sources, versions, input domains, calibration, conversion, actual backend, errors, distributions, complete events, and resources. Real devices additionally require model/system, libraries, profiler node-provider counts, and sustained thermal conditions — as verified on Qualcomm `p26` in Section 17.6.5 and Lab L17.
 
-**Worked example 17-13: Device example—reporting CPU fallback after an HTP request fails.** [Public documentation] R1's Hexagon NPU is requested through the HTP backend of AI Engine Direct/QNN; backend availability is checked per device, and requested versus actual execution is recorded separately. Set [Teaching example values]: HTP initialization on R1 fails, CPU inference completes, and capture, preprocessing, CPU inference, and postprocessing/display take 22, 8, 25, and 35 ms. By Equation (17-2), T_fixed=22+8+35=65 and total time is 65+25=90 ms. Following example 17-8, report “CPU fallback inference: 25 ms; HTP unverified, ” not “HTP inference: 25 ms.” For the same-input quantization check [Teaching example values], activation s=0.05, z=0, uint8, and x=1.23 give x/s=24.6, rounding away from zero at ties yields 25, q=25, dequantization gives 1.25, and absolute error is 0.02. Measurement boundaries: these milliseconds and quantization values are teaching examples. Real R1 timing and fallback logs require T1-device capture under the 17.4–17.5 protocol; remote profiling does not replace local timing. Classroom question: if some operators remain on CPU, how should total time be decomposed?
+### 17.6.5 Live Qualcomm `p26` Edge AI Deployment: `QuickSRNet-2×`, `LowLightUNet`, `W8A16`, Operator-Fallback Surgery, and Thermal Stability
+
+To verify Sections 17.1–17.6 on real Qualcomm silicon, two compact computational photography CNNs were trained and exported from PyTorch `2.8.0` to static-shape ONNX (opset 17) via [`export_imaging_models.py`](../companion/chapter_17/export_imaging_models.py) using the bright real `p26` color-and-grayscale chart (`p26_chart_ref.png`), then executed on Qualcomm `p26` (`Snapdragon VIENNA`, `soc_id = 669`, `Cortex-A78 + 4×A55`, `Adreno 622 v1`, Android 16 API 36) through [`run_qnn_p26.py`](../companion/chapter_17/run_qnn_p26.py) and `QnnBenchActivity.java` bundling ONNX Runtime Android QNN `1.29.0` + Qualcomm QNN Runtime `2.42.0`:
+
+1. **Backend × Precision Matrix (`17A`, `QuickSRNet-2×`, `256×256×3 → 512×512×3`, `41,356` params, `DepthToSpace`):**
+   - **ARM64 CPU `FP32`:** `253.49 ms` (1-thread) and `217.54 ms` (4-thread), bit-exact to host PyTorch (`PSNR vs. FP32 = 120.0 dB`, `MAE = 1.93×10⁻⁸`).
+   - **Qualcomm QNN Adreno 622 GPU (`libQnnGpu.so`, `100% QNN`):** **`77.36 ms`** median (`80.78 ms` P90, `12.93 fps`) — **`3.28×` faster than CPU 1T** and **`2.81×` faster than CPU 4T FP32**, while preserving bit-exact FP32 fidelity (`PSNR vs. FP32 = 120.0 dB`, `MAE = 2.04×10⁻⁸`, Figure 17-6a). First-session OpenCL kernel compilation cost was `init = 615.7 ms`, illustrating why compilation must be separated from steady-state inference timing.
+   - **Quantized `W8A8` vs. `W8A16` and Dark-Calibration Mismatch:** On `p26`, static QDQ `W8A8` (`uint8` activations, per-channel `int8` weights) cut 4-thread CPU latency to **`71.86 ms`** (`3.03×` vs. CPU FP32) at `PSNR vs. FP32 = 56.75 dB` (`MAE = 0.31 DN`, `MaxAbs = 1.35 DN`). Switching to **`W8A16`** (`uint16` activations + `int8` weights) improved numerical fidelity by **`+30.6 dB` (`PSNR vs. FP32 = 87.36 dB`, `MAE = 0.009 DN` — `33.8×` lower error than `W8A8`)**, but ran at `218.74 ms` on ARM64 CPU because general-purpose CPUs lack native `u16×s8` SIMD kernels — demonstrating why imaging pipelines need dedicated Hexagon HTP hardware to execute `W8A16` fast. Calibrating `W8A8` on a `0.25×` dark-scaled set caused severe bright-patch saturation on the normal-brightness `p26` chart, collapsing `PSNR vs. FP32` from **`56.75 dB` to `6.95 dB`** (`MAE = 97 DN`, `MaxAbs = 183 DN`, Figure 17-7a–c).
+   - **Explicit Platform Access Boundaries (`QNN HTP V81` and `NNAPI`):** Requesting `NNAPI` failed cleanly (`NNAPI_INIT_FAILED`: binary built without legacy NNAPI). Inspecting `Hexagon HTP` revealed that QNN 2.42 selected `libQnnHtpV81Stub.so` for `VIENNA` (`soc_id 669`), but `/dev/fastrpc-cdsp` is owned by `system:system` (`crw-rw-r--`) under Android 16 SELinux `Enforcing`, preventing unprivileged APKs from opening an `IDspService` CDSP session. Following Section 17.4.2, `QNN_HTP_V81` is logged explicitly as `UNAVAILABLE_PERMISSION_BOUNDARY` rather than silently misreported.
+2. **Low-Light Shadow Quantization (`17B`, `LowLightUNet`, `256×256×3 → 256×256×3`, `53,307` params):** On a `0.2×` darkened noisy `p26` chart input, `QNN Adreno 622 GPU` (`88.01 ms`, `100% QNN`) matched PyTorch FP32 (`120.0 dB`). Comparing integer paths, **`W8A16` achieved `68.01 dB` vs. FP32 and `0.054 DN` shadow (`Y < 0.25`) MAE — `7.0×` lower shadow error than `W8A8`** (`54.79 dB`, `0.379 DN` shadow MAE, Figure 17-7d–f), confirming why 16-bit activations are critical for dark computational photography scenes.
+3. **Operator-Fallback Surgery on Qualcomm QNN GPU (`17C`):** Replacing `bilinear Resize` and plain `Conv+ReLU` in `QuickSRNet-2×` with `bicubic Resize` + `InstanceNorm2d` (`quicksr_fallback.onnx`) forced ONNX Runtime to split execution into a **hybrid `1 QNN + 1 CPU` partition**, driving median latency to **`317.52 ms`** (`393.26 ms` P90) — **slower than 1-thread CPU (`253.49 ms`)** because of CPU fallback plus host↔GPU copy overhead! Rewriting those two ops back to `bilinear Resize + DepthToSpace` restored **`100% QNN GPU`** execution at **`81.45 ms`** (`84.57 ms` P90) — a **`3.90×` real speedup** from operator surgery alone (Figure 17-6b).
+4. **Complete End-to-End Photography Budget (`17D`):** Combining Chapter 16's real `p26` `Camera2` YUV acquisition (`60.48 ms`) with Chapter 17's measured on-device `YUV→NCHW` preprocessing (`2.56 ms`) and `NCHW→ARGB` postprocessing (`7.46 ms`) yields `T_fixed = 70.50 ms`. Accelerating `QuickSRNet-2×` inference by `3.28×` (`253.49 → 77.36 ms` on Adreno 622 GPU) reduces total frame time from **`323.99 ms` to `147.86 ms` (`2.19×`)**, bounded by Equation (17-2)'s Amdahl ceiling of **`70.50 ms` (`4.60×`)** even for zero-time inference (Figure 17-6c).
+5. **Sustained 45-Second Thermal Stability (`17E`):** Under 45 seconds of continuous `QuickSRNet-2×` inference on `p26`, **Qualcomm Adreno 622 QNN GPU** completed **`574` frames (`12.76 fps`, `2.42×` higher sustained throughput)** with `gpu-max-virtual` peaking at `38.4 °C`, whereas **4-thread ARM64 CPU** completed only **`237` frames (`5.27 fps`)** while heating `cpu-max-virtual` to **`45.3 °C`** (Figure 17-8).
+
+*Table 17-1: Real on-device Qualcomm `p26` (`Snapdragon VIENNA`, ORT `1.29.0` + QNN `2.42.0`) computational photography deployment matrix.*
+
+| Experiment & Case | Model / Task | Actual Backend (Profiler Verified) | Median / P90 (ms) | PSNR vs. FP32 (dB) | MAE vs. FP32 (8-bit DN) | Key Deployment Takeaway |
+|---|---|---|---|---|---|---|
+| **17A** `sr_cpu_1t_fp32` | `QuickSRNet-2×` | `CPU_1T_FP32` (10 CPU nodes) | `253.5 / 269.8` | `120.0` | `<1e-4` | Single-thread FP32 baseline |
+| **17A** `sr_cpu_4t_fp32` | `QuickSRNet-2×` | `CPU_4T_FP32` (10 CPU nodes) | `217.5 / 231.6` | `120.0` | `<1e-4` | 4-thread CPU scales modestly (`1.17×`) |
+| **17A** `sr_qnn_gpu_adreno622` | `QuickSRNet-2×` | `QNN_GPU_ADRENO622` (**100% QNN**) | **`77.4 / 80.8`** | **`120.0`** | **`<1e-4`** | **`3.28×` vs. CPU 1T, bit-exact FP32** |
+| **17A** `sr_cpu_4t_w8a8` | `QuickSRNet-2×` | `CPU_4T_W8A8` (15 CPU nodes) | `71.9 / 72.6` | `56.75` | `0.31` | Fast ARM64 INT8, `0.31 DN` error |
+| **17A** `sr_cpu_4t_w8a8_darkcal` | `QuickSRNet-2×` | `CPU_4T_W8A8` (0.25× dark cal) | `70.7 / 71.4` | **`6.95`** | **`97.1`** | Calibration mismatch clips highlights (`MaxAbs 183 DN`) |
+| **17A** `sr_cpu_4t_w8a16` | `QuickSRNet-2×` | `CPU_4T_W8A16` (42 CPU nodes) | `218.7 / 224.1` | **`87.36`** | **`0.009`** | `33.8×` lower error than `W8A8`; needs HTP for speed |
+| **17A** `sr_qnn_htp_v81` | `QuickSRNet-2×` | `UNAVAILABLE_PERMISSION_BOUNDARY` | `—` | `—` | `—` | `/dev/fastrpc-cdsp` `system:system` (SELinux Enforcing) |
+| **17B** `ll_qnn_gpu_fp32` | `LowLightUNet` | `QNN_GPU_FP32` (**100% QNN**) | **`88.0 / 91.7`** | `120.0` | `<1e-4` | `1.63×` faster than CPU 4T (`143.5 ms`) |
+| **17B** `ll_cpu_4t_w8a8` / `w8a16` | `LowLightUNet` | `CPU_4T_W8A8` vs. `CPU_4T_W8A16` | `53.9` / `159.8` | `54.8` / **`68.0`** | `0.37` / **`0.08`** | **`W8A16` cuts shadow (`Y<0.25`) MAE `7.0×` (`0.05 DN`)** |
+| **17C** Fallback surgery | `QuickSR-Fallback` → `QuickSR` | `HYBRID (1 QNN, 1 CPU)` → `100% QNN` | `317.5` → **`81.5`** | `—` | `—` | **Eliminating CPU fallback yields `3.90×` speedup** |
+| **17E** 45 s sustained | `QuickSRNet-2×` | `CPU 4T` vs. `QNN Adreno 622 GPU` | `5.27` vs. **`12.76 fps`** | `—` | `—` | **`2.42×` frames (`574` vs. `237`), GPU peak `38.4 °C`** |
+
+![Figure 17-6: Qualcomm p26 QNN backends, operator-fallback surgery, and measured end-to-end Amdahl budget](../figures-en/ch17/ch17_qnn_backends_p26.png)
+
+*Figure 17-6: Real Qualcomm `p26` (`Snapdragon VIENNA`, ORT `1.29.0` + QNN `2.42.0`) performance measurements. (a) `QuickSRNet-2×` median inference across CPU FP32/W8A8/W8A16 and `QNN Adreno 622 GPU`. (b) Operator-fallback surgery: rewriting `bicubic Resize + InstanceNorm2d` (`317.5 ms` hybrid `1 QNN + 1 CPU`) to `bilinear + DepthToSpace` (`81.5 ms`, `100% QNN`) delivers a `3.90×` speedup. (c) Real end-to-end photography latency combining Chapter 16 `Camera2` acquisition (`60.48 ms`) with Chapter 17 pre/infer/post stages, confirming Equation (17-2)'s Amdahl ceiling (`70.5 ms`, `4.60×`).*
+
+![Figure 17-7: On-device quantization fidelity on real p26 color chart — FP32, QNN GPU, W8A16, W8A8, and dark-calibration mismatch](../figures-en/ch17/ch17_quant_fidelity_p26.png)
+
+*Figure 17-7: Numerical and visual fidelity verified on pulled on-device `p26` float32 output tensors. (a–c) `QuickSRNet-2×`: `QNN Adreno 622 GPU` matches PyTorch FP32 (`120.0 dB`), `W8A16` cuts error `33.8×` vs. `W8A8` (`87.36` vs. `56.75 dB`), and `0.25×` dark calibration visibly clips bright chart patches (`6.95 dB`, `MaxAbs = 183 DN`). (d–f) `LowLightUNet`: `W8A16` recovers the darkened noisy `p26` chart with `7.0×` lower shadow (`Y < 0.25`) error (`0.05 DN`) than `W8A8` (`0.38 DN`).*
+
+![Figure 17-8: Sustained 45-second throughput and on-chip thermal zones on Qualcomm p26](../figures-en/ch17/ch17_thermal_sustained_p26.png)
+
+*Figure 17-8: Sustained 45-second `QuickSRNet-2×` execution on Qualcomm `p26`. (a) `QNN Adreno 622 GPU` sustains `12.76 fps` (`574` frames) versus `5.27 fps` (`237` frames, `2.42×`) on 4-thread ARM64 CPU. (b) On-chip `/sys/class/thermal/` telemetry showing `cpu-max-virtual` reaching `45.3 °C` during CPU inference while `gpu-max-virtual` stays at `34.1–38.4 °C` during GPU offload.*
+
+**Worked example 17-13: Device example—reporting an HTP permission boundary and diagnosing QNN GPU operator fallback on Qualcomm `p26`.** On the real Qualcomm `p26` (`Snapdragon VIENNA`, `soc_id 669`, Android 16 SELinux `Enforcing`), requesting `libQnnHtp.so` selects `libQnnHtpV81Stub.so`, but `/dev/fastrpc-cdsp` is restricted to `system:system` (`crw-rw-r--`), so the deployment card logs `QNN_HTP_V81: UNAVAILABLE_PERMISSION_BOUNDARY` rather than substituting CPU numbers. On the accessible `QNN Adreno 622 GPU` backend (`libQnnGpu.so`), running `quicksr_fallback.onnx` (`bicubic Resize + InstanceNorm2d`) triggers a hybrid `1 QNN + 1 CPU` partition taking `317.52 ms` — slower than 1-thread CPU (`253.49 ms`). Rewriting those two operators to `bilinear Resize + DepthToSpace` achieves `100% QNN` at `81.45 ms` (`3.90×` faster). Combining Chapter 16's `Camera2` YUV acquisition (`60.48 ms`), `2.56 ms` preprocessing, `77.36 ms` `QNN GPU` inference, and `7.46 ms` postprocessing gives `T_fixed = 70.50 ms` and total latency `147.86 ms` (`2.19×` faster than `323.99 ms` on CPU 1T; Amdahl ceiling `323.99 / 70.50 = 4.60×` by Equation 17-2). Classroom question: why did `quicksr_fallback.onnx` run slower on hybrid `QNN GPU + CPU` (`317.5 ms`) than on pure `CPU 1T` (`253.5 ms`), and what single profiler field exposes that root cause?
 
 ![Figure 17-4: Model and workflow acceleration](../figures-en/ch17/latency.svg)
 
@@ -257,38 +299,45 @@ Timing: original L17 first-call, 10 warmups / 100 samples and nearest-rank P90; 
 
 Submit quantizer/fidelity checks, calibration grouping, phase/reload rejection, clipping transfer and measured float/quantized CPU comparison with limits. Optional native conversion retains actual executable logs; QNN/AIHub requires a new versioned conversion/execution record rather than passing the book JSON to a vendor SDK.
 
-## 17.8 Lab L17: Calibration, Integer Emulation, and Timing
+## 17.8 Lab L17: Quantization Fidelity, Operator Surgery, and Live Qualcomm QNN Deployment
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 17: [`deployment.py`](../companion/chapter_17/deployment.py) (T17 post-training quantization, integer-emulated inference, and warmed timing), [`native_conversion.py`](../companion/chapter_17/native_conversion.py), and [`native_backend.cpp`](../companion/chapter_17/native_backend.cpp) (C++17 native CPU validation). Run: `PYTHONPATH=english python3 -m companion.chapter_17.deployment --output /tmp/ch17-deploy`.
+**Companion code:** Companion package in [`english/companion/chapter_17/`](../companion/chapter_17/__init__.py): [`deployment.py`](../companion/chapter_17/deployment.py) (T0 integer-emulated quantization), [`native_conversion.py`](../companion/chapter_17/native_conversion.py) & [`native_backend.cpp`](../companion/chapter_17/native_backend.cpp) (C++17 native CPU validation), [`export_imaging_models.py`](../companion/chapter_17/export_imaging_models.py) (PyTorch→ONNX training & static QDQ `W8A8`/`W8A16` quantization on real `p26` imagery), [`android_qnn_bench/`](../companion/chapter_17/android_qnn_bench/build_qnn_apk.sh) (signed Android APK bundling ONNX Runtime `1.29.0` + Qualcomm QNN `2.42.0`), [`run_qnn_p26.py`](../companion/chapter_17/run_qnn_p26.py), [`analyze_ch17.py`](../companion/chapter_17/analyze_ch17.py), and [`run_lab_l17.py`](../companion/chapter_17/run_lab_l17.py).
 
-Approximately 4 hours, with 30/45/60/65/40 minutes for the task, artifact, quantization, execution/timing, and integration protocol.
+**Live Qualcomm deployment or archived dataset:** Connect a Qualcomm Snapdragon Android device over `adb` and run:
 
 ```sh
-python book/tools/labs/l17_deploy.py --output /tmp/ch17-l17-v1
-python -m unittest discover -s book/tools/tests -v
+PYTHONPATH=english python3 -m companion.chapter_17.export_imaging_models --image english/data/captures/ch17_p26/p26_chart_ref.png --out /tmp/ch17_models
+bash english/companion/chapter_17/android_qnn_bench/build_qnn_apk.sh
+PYTHONPATH=english python3 -m companion.chapter_17.run_qnn_p26 --install-apk --sustained-sec 45 --out english/data/captures/ch17_p26
+PYTHONPATH=english python3 -m companion.chapter_17.analyze_ch17 --data english/data/captures/ch17_p26 --models /tmp/ch17_models --figures english/figures-en/ch17
+PYTHONPATH=english python3 -m companion.chapter_17.run_lab_l17 --data english/data/captures/ch17_p26 --output /tmp/ch17-l17
 ```
 
-*Table 17-1: The actual CPU route contract.*
+Without a physical Qualcomm phone, download the complete verified Qualcomm `p26` Chapter 17 dataset (`ch17_p26_dataset.tar.gz`, `28 MB`, containing all 8 exported ONNX models, all 12 pulled on-device output tensors, `ch17_bench.json`, and CSVs) from the textbook Google Drive archive ([`ch17_p26`](https://drive.google.com/drive/folders/1sUz571wc0aiI8ZkW03UxcY_hYPzKpcaN)) or run `run_lab_l17.py` directly against the committed telemetry in `english/data/captures/ch17_p26/`.
 
-| Item | Actual implementation/gap |
+*Table 17-2: The verified Lab L17 host (T0) and Qualcomm `p26` (T1) deployment contract.*
+
+| Item | Verified T0 Host & Live Qualcomm `p26` Implementation |
 |---|---|
-| Artifact | Committed L13 weights, 10×4; book-sr-v1 JSON with schema/op/scale rejection checks |
-| Reference | Python floating-point output for identical input; separate MSE against the high-resolution task reference |
-| Calibration | Development seeds 401/403/407; tests 307/311/313 are not read for calibration |
-| Quantization | uint8 activations, zero-point 0; per-output int8 weights, zero-point 0; floating-point bias; ties away from zero |
-| Mismatch | Multiply calibration sample amplitude by 0.3 only; unchanged tests |
-| Timing | Synchronous CPU calls; first-call separate; 10 warmups/100 repetitions; save each method's samples |
-| Backend | Actual CPU-Python/CPU integer emulation; no QNN/device/AI Hub |
-| Complete budget | 100→70 ms is a serial teaching table only, separate from CPU measurements |
+| Models | T0: `10→16→4` integer-emulated MLP; T1: `QuickSRNet-2×` (`41.4k` params) & `LowLightUNet` (`53.3k` params), PyTorch `2.8.0` → ONNX opset 17 |
+| Reference | Host PyTorch FP32 reference output + real `p26` color-chart ground truth (`p26_chart_ref.png`), SHA-256 checksummed |
+| Calibration | Independent spatial chart crops; dark-calibration mismatch scales calibration inputs by `0.25×` with test input unchanged |
+| Quantization | Static QDQ `W8A8` (`uint8` act, per-channel `int8` wt) vs. `W8A16` (`uint16` act, `int8` wt — `33.8×` lower SR error, `7.0×` lower shadow error) |
+| Runtime & Backends | ONNX Runtime Android QNN `1.29.0` + Qualcomm QNN `2.42.0`: `CPU 1T/4T`, `QNN Adreno 622 GPU (100% QNN)`, documented `HTP V81` SELinux boundary |
+| Fallback Surgery | `quicksr_fallback.onnx` (`1 QNN + 1 CPU`, `317.5 ms`) vs. `quicksr_fp32.onnx` (`100% QNN`, `81.5 ms`, `3.90×` speedup) |
+| End-to-End & Thermal | Ch 16 `Camera2` (`60.48 ms`) + pre/infer/post (`147.9 ms` on GPU vs. `324.0 ms` CPU 1T); 45 s thermal run (`574` vs. `237` frames) |
 
-Check artifact agreement with the original reference first, then compare activation clipping and output error for normal/dark calibration. Quantization error and task MSE are separate columns; full-output maximum differences and interior MSE use different boundaries. Save all original arrays; PNGs provide common eight-bit viewing only. Do not repair ranges using test extrema.
+First run `run_lab_l17.py` to verify T0 integer quantization & dark-calibration clipping alongside the committed Qualcomm `p26` metrics. Next, inspect `ch17-quicksr-matrix.csv`, `ch17-lowlight-fidelity.csv`, `ch17-fallback-surgery.csv`, `ch17-end-to-end-budget.csv`, and `ch17-sustained-thermal.csv` (or re-run on your own Snapdragon device) to confirm: (1) exact FP32 agreement of `QNN Adreno 622 GPU` vs. `W8A8`/`W8A16` quantization error; (2) why `0.25×` dark calibration destroys highlight fidelity (`56.75 → 6.95 dB`); (3) how profiler node-provider counts diagnose and eliminate a `3.90×` CPU fallback bottleneck; and (4) why sustained GPU offload outperforms CPU in both throughput (`2.42×`) and thermal headroom.
 
-Outputs include float-model, quant-models, inputs, reference, stages, config, metrics, timings, timing-summary, and latency-budget: nine accuracy rows and 300 CPU timing rows. Configuration records Python version, original weight/input hashes, calibration/test groups, and actual backend. Theoretical integer products are not real target-SDK operators, and integer emulation is not NPU acceleration.
-
-For T1, freeze the environment, then use the corresponding official version to export a supported model, convert/quantize, deploy, and check actual backend and identical inputs. Commands, artifacts, logs, and errors are new deliverables. Passing this book's JSON directly to an SDK does not establish compatibility. Camera2 integration additionally requires conversion and end-to-end events.
-
-Submit 2–3 report pages, model licenses/checksums, versions and actual backend, input/calibration contracts, errors/clipping, individual/stage timings, resource gaps, and rerun instructions. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%.
+Submit 2–3 report pages, model checksums, runtime/backend version card (including any unavailable backend boundaries), quantization error & crop comparison, operator-fallback profiler evidence, complete end-to-end Amdahl budget, and sustained thermal curves. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%.
 
 ## 17.9 Project Transfer and Reading
 
-Connect the “deployment accuracy and timing card” to CH16's frame contract. P03 implements a complete application; P04 investigates calibration or one copying optimization. Primary tool sources and this run's scope are in the [source card](../editorial/ch17-source-card.md). On every backend, establish same-task numerical correctness before reporting speed. Simulation cannot fill real capability gaps.
+Connect this chapter's "deployment accuracy, fallback, and thermal card" directly to Chapter 16's Qualcomm Camera2 frame contract. On every backend, establish same-task numerical correctness, node-level provider placement, and complete end-to-end stage timing before claiming acceleration — and record platform access boundaries honestly.
+
+### References
+
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
+[2] Qualcomm Technologies, Inc. *Qualcomm AI Engine Direct (QNN) SDK & Runtime Documentation (`libQnnGpu`, `libQnnHtp`)*. https://docs.qualcomm.com/
+[3] Microsoft ONNX Runtime. *QNN Execution Provider & Static QDQ Quantization Guide*. https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html
+[4] Qualcomm AI Hub. *On-Device Model Compilation, Quantization, and Profiling Workbench*. https://aihub.qualcomm.com/

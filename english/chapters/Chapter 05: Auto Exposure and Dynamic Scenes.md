@@ -341,6 +341,36 @@ This chapter delivers an interpretable protocol: what to measure, how to update,
 
 **Worked example 5-13: Device example—AE Lock and Result Verification on R1.** In a Camera2 session on reference device R1 (a publicly sold retail phone on the Snapdragon 8 Gen 3 platform), enable AE and request a lock: AE lock retains the latest calculated AE settings. Because requests are in flight, wait for a result confirming the lock before copying its settings for manual use [3] [Public documentation]. The subsequent frame result metadata is returned paired with the request according to CaptureResult: let this frame’s `SENSOR_EXPOSURE_TIME` be 8 000 000 ns, `SENSOR_SENSITIVITY` be 100, and `SENSOR_FRAME_DURATION` be 33 333 333 ns [Teaching example values]. The reported sensor frame duration is 33 333 333 ns ≈ 33.3 ms, whereas exposure is only 8 ms; these fields describe different intervals. For twice the brightness, use this frame’s actual 8 ms as the baseline (as in Worked example 5-9): the linear model predicts 16 ms at unchanged gain. Applying that manual setting requires supported manual control and the appropriate AE mode; writing an exposure value while AE remains enabled and locked does not establish that it will take effect. Check the actual result. The values above are teaching examples; the actual usable exposure/sensitivity ranges and AE modes for R1 must be queried on a real device according to 5.6.3 and recorded. Device measurements fall within the scope of Chapters 15–17 and their labs. Classroom question: If 16 ms is requested directly while AE lock is active, will the result metadata change?
 
+### 5.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
+
+To test metering domains, `CONTROL_AE_LOCK`, `SENSOR_EXPOSURE_TIME` versus `SENSOR_FRAME_DURATION`, time-priority ISO allocation, backlit clipping limits, and delayed closed-loop convergence on live hardware, we captured a 28-frame `RAW_SENSOR` + `JPEG` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) using standard public Android Camera2 AE controls. The framed scene naturally spans a high dynamic range: an overhead ceiling light fixture at the left edge, a bright white test-target square, and a 4.65× darker matte black target square. All capture and analysis scripts live in [`english/companion/chapter_05/`](../companion/chapter_05/capture_ch05.py), and the complete archive is backed up on Google Drive (`ch05_p26`).
+
+| Experiment / Condition | Returned Exposure / Frame Dur. / ISO | Linear RAW (Dark / White / Full) | HW-ISP JPEG / Clipping | Empirical Finding on Real `p26` |
+|---|---|---|---|---|
+| `5A` Auto-AE → AE Lock | `10.0 ms / 33.3 ms / ISO 50` | `0.0060 / 0.0284 / 0.0146` | `AE_STATE: 2 → 3`, `LOCK=1` | Exposure decoupled from 33.3 ms (30 fps) frame duration; lock holds steady |
+| `5B` Metering `20 → 40 ms` | `20 → 40 ms` (`fd: 33.3 → 40.1 ms`), ISO 100 | Full RAW: `0.0561 → 0.1114` (**1.99×**) | Full JPEG: `0.350 → 0.497` (**1.42×**) | Linear RAW obeys proportionality; JPEG gamma compresses 2× steps to 1.42× |
+| `5B` Backlit `150 ms` | `150.0 ms / 150.1 ms / ISO 100` | `0.1818 / 0.8369 / 0.4092` | White sat `0%`; Lamp sat **17.8%** | Dark target reaches 0.18 mid-gray while overhead lamp clips 17.8% |
+| `5B` Backlit `250 ms` | `250.0 ms / 250.1 ms / ISO 100` | `0.3027 / 1.0000 / 0.6017` | White sat **100%**; Lamp sat **38.0%** | Pushing dark target toward 0.40 saturates 100% of white card |
+| `5C` Equal Product `4000` | `40ms/100`, `10ms/400`, `5ms/800` | Full RAW: `0.1114 / 0.1118 / 0.1100` | White σ: `13.5 → 17.4 → 21.4 DN` | Identical brightness (±1.3%), trading 8× less motion blur & 30 fps for higher noise |
+| Closed-Loop (`delay=2`) | `β=0.5` actual vs. buggy request base | Confirm F25 (`0.22%` err) vs. **no confirm** | Buggy overshoot **+183%** (`20.8%` tail err) | Actual-exposure baseline prevents delay-induced ringing |
+
+*Table 5-3 Real-device Chapter 5 Auto Exposure verification summary on T1 (`p26`, Camera 0). Linear RAW values are normalized 10-bit `BGGR` green samples (`black = 64`, `white = 1023`).*
+
+![Figure 5-3 Real p26 Metering Domains, Backlight Clipping, and Frame Duration](../figures-en/ch05/ch05_ae_metering_p26.png)
+
+*Figure 5-3 Real `p26` Camera2 exposure sweep (`1–250 ms` at `ISO 100`). Left: linear RAW trajectories for the dark subject, white card (`4.65×` brighter, 100% saturated at `250 ms`), overhead ceiling lamp (clipping from `10 ms` onward), and full-frame mean contrasted against the strongly compressed non-linear hardware-ISP JPEG luma curve. Right: `SENSOR_FRAME_DURATION` stays flat at the `33.3 ms` (`30 fps`) floor for exposures ≤ 33 ms and expands linearly above `33 ms`, alongside the three equal-product (`4000 ms·ISO`) allocations.*
+
+![Figure 5-4 Real p26 Delayed Closed-Loop AE Dynamics and Exposure Strip](../figures-en/ch05/ch05_ae_control_p26.png)
+
+*Figure 5-4 Top: closed-loop AE trajectories under `delay = 2` frames driven by `p26`'s measured scene radiance through a 4× darkening step at frame 8—both `β = 0.5` and `β = 1.0` converge cleanly with 0% overshoot when using the actual-exposure baseline, whereas using the unapplied request baseline triggers `+183%` ringing. Bottom: real `p26` captures at `5, 20, 80, and 250 ms` (`ISO 100`) illustrating the single-frame dynamic-range trade-off between dark subject brightness and highlight saturation.*
+
+Four practical AE engineering insights follow directly from these `p26` captures:
+
+1. **Meter in the linear domain, never raw JPEG luma (Section 5.1.1):** Doubling exposure from `20 ms` to `40 ms` increases linear RAW by `1.99×` (`0.0561 → 0.1114`) but increases JPEG luma by only `1.42×` (`0.350 → 0.497`). Proportional AE updates must operate on linear statistics (or explicitly invert the tone curve).
+2. **`SENSOR_EXPOSURE_TIME` and `SENSOR_FRAME_DURATION` are distinct contracts (Worked example 5-13):** Below `33.3 ms`, `p26` holds `SENSOR_FRAME_DURATION = 33.33 ms` (`30 fps`) regardless of whether exposure is `1 ms` or `20 ms`; above `33.3 ms`, frame duration grows as `exposure + 0.13 ms` (dropping to `25 fps` at `40 ms` and `4 fps` at `250 ms`).
+3. **Time-priority allocation trades frame rate and motion against noise (Section 5.3.2):** Holding exposure product at `4000 ms·ISO` across `40 ms/ISO 100`, `10 ms/ISO 400`, and `5 ms/ISO 800` preserves brightness within `1.3%`, restores `30 fps` cadence and cuts motion blur `8×`, while increasing white-patch noise σ from `13.5 → 21.4 DN`.
+4. **Actual-exposure baselines stabilize delayed loops, while single-frame backlighting remains fundamentally constrained (Sections 5.4.3 & 5.5.4):** Updating from `applied_E` achieves `0%` overshoot under `delay = 2`, whereas using `latest_cmd` rings to `+183%` overshoot. On the backlit target (`4.65×` white/dark ratio), hitting a `0.30` dark-subject target clips `96.9%` of the white card unless multi-exposure HDR (Chapter 8) is introduced.
+
 ## Comprehension Check and Homework
 
 Comprehension check: Which domain does brightness belong to? Does the combination of time and gain satisfy the constraints? Is the current error caused by the input, command, actual settings, or a processing change? How do you distinguish a single hit from sustained confirmation?
@@ -363,59 +393,75 @@ Undergraduates must complete H01—H06; graduate students additionally complete 
 
 **H08 Research.** Design an experiment under known periodic illumination to distinguish control oscillation from sampling fluctuation, then add a motion limit; report the phase, window, feasible range, and failure conditions.
 
-## Lab L05: Constrained Offline AE Control
+## Lab L05: Real-Device AE Metering, Allocation, and Constrained Closed-Loop Control
 
-**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 05: [`control.py`](../companion/chapter_04/control.py) (T06 delayed log-exposure AE controller and constrained scene simulation). Run: `PYTHONPATH=english python3 -m companion.chapter_04.control --output /tmp/ch05-ae`.
+> **Companion code:** All Chapter 05 code lives in `english/companion/chapter_05/`: [`ae_control.py`](../companion/chapter_05/ae_control.py) (time-priority allocation, log-smoothed proportional updates, and delayed closed-loop evaluation), [`capture_ch05.py`](../companion/chapter_05/capture_ch05.py) (real Android Camera2 AE lock, metering sweep, allocation, flicker, and step-latency harness), [`analyze_ch05.py`](../companion/chapter_05/analyze_ch05.py), and [`run_lab_l05.py`](../companion/chapter_05/run_lab_l05.py) (Lab L05 real-data runner), alongside the T06 baseline controller in [`control.py`](../companion/chapter_04/control.py). Run: `PYTHONPATH=english python3 -m companion.chapter_05.ae_control --output /tmp/ch05-ae`.
 
-### L05.1 Input, Control, and Evaluation Contract
+This lab takes approximately 2 hours and uses **real Android Camera2 AE captures** rather than synthetic 4-pixel arrays. You will verify `CONTROL_AE_LOCK` and `SENSOR_FRAME_DURATION` contracts on real hardware, contrast linear RAW against hardware-ISP JPEG metering curves, test time-priority versus motion-limit ISO allocation, and drive a delayed closed-loop AE controller with real measured `p26` scene radiances.
 
-Data ID `CH05-L05-V1`, version `CH05-L05-REF-V1`. 40 frames, numbered 0—39, step frame 8, target 0.40, initial t=4 ms, g=1. The subject and background each have four linear samples, with spatial coefficients [0.8, 1, 1.2, 1]. The raw normalized value is L×t×g×spatial coefficient; the clipped mean and raw out-of-range mask are retained. There is no real photoelectron/full-well model.
+### L05.1 Acquiring the Real AE Dataset (Two Routes)
 
-| Scene | Subject L in frames 0—7 | Subject L in frames 8—39 | Background/subject L ratio |
-|---|---|---|---|
-| dark | 0.05 | 0.025 | 0.8 |
-| bright | 0.05 | 0.10 | 0.8 |
-| backlit | 0.05 | 0.05 | 10 |
-| black | 0 | 0 | 0.8 |
+Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our Qualcomm `p26` test device (Route B).
 
-*Figure 5-3 Fixed input scene table. L is in normalized signal/ms; the backlit scene is used for multi-region conflict and does not fabricate an illumination step.*
+#### Route A: Capture Live AE Sweeps & Lock Traces on Android (`adb`)
 
-By default, t∈[1, 6] ms and g∈[1, 4], with time priority, β=1 and 0.5. If any subject sample is clipped or the mean is no greater than 10⁻⁶, hold the actual settings and do not use the ratio; display does not participate in control. The effect frames for additional delays 0/2 are defined in 5.4.3.
+Mount a Camera2 `RAW`-capable Android phone facing a stationary high-contrast scene (ideally containing both a dark subject patch and a bright highlight or ceiling fixture), connect via USB (`adb devices`), and run:
 
-Each extension changes one item: `--gmax 1.2` tightens the gain limit; `--highlight-cap` uses the generator-known background maximum raw scale to limit it to 0.98; `--periodic` uses a period of 10 ms, sinusoidal amplitude 0.5, initial phase 0, and frame start interval 1000/30 ms; `--request-base` deliberately uses the latest command as its baseline as an erroneous comparison. The known scale for the highlight limit is a synthetic condition; it is discussed only for protection in the static comparison and is not generalized as a real safety estimate under periodic light.
+```sh
+# 1. Capture 28 frames (AE lock, 1-250 ms sweep, equal-product allocation, flicker, 10->60 ms step)
+python3 english/companion/chapter_05/capture_ch05.py --serial <DEVICE_SERIAL> --out english/data/captures/ch05_p26
 
-### L05.2 Procedure and Complete Reference Program
-
-1. **Contract and prediction, 15 minutes.** First calculate H02 and H03 by hand, and predict the different failures for a dark step, backlighting, and zero observation.
-2. **Baseline and smoothing, 35 minutes.** Run both updates on the common input, retaining actual settings, requests, and effect frames.
-3. **Evaluation, 25 minutes.** Calculate first hit, confirmation, sustained final period, error over the last five frames, positive deviation, and clipping according to Table 5-2.
-4. **Constraint failure, 25 minutes.** Tighten the gain limit or add a highlight limit separately; research groups may substitute a delay and an erroneous baseline.
-5. **Report, 20 minutes.** Report by scene, without using a single “convergence frame count” to conceal the backlighting cost or lack of observation in a black scene.
-
-Implement [the student controller](../companion/chapter_04/control.py) using actual exposure as its baseline. Add the L05 allocation and validity components below. Use the [input-only generator](../tools/labs/ae_inputs.py) for scene constants and window averages; it supplies no control solution. The complete [L05 instructor reference](../instructor/legacy/ch05_l05.py) is separate. Its standard-library demonstration commands are instructor checks, not a substitute for the submitted components.
-
-The generic T06 interface defaults to target 0.18, coefficient 0.35 and limits [0.25, 8]; for this L05 route explicitly set target 0.40, coefficient β and product bounds [1, tmax×gmax], then allocate time/gain. T06's older simulation advances from its current command and demonstrates delayed feedback; L05 advances from the actual setting associated with this measurement. Do not transfer oscillation or convergence counts between these recurrences.
-
-For a short component demonstration, actual product 4, measurement 0.10 and target 0.40 give a direct proposal 16 or smoothed proposal 8 for β = 0.5. A missing or clipped observation holds the actual settings with a reason. For transfer, tighten gain to 1.2 or introduce a changed scene while old requests remain queued. Submit trace/effect-frame checks, residual target error and background clipping.
-
-```bash
-python book/instructor/legacy/ch05_l05.py --out /tmp/l05-base
-python book/instructor/legacy/ch05_l05.py --delay 2 --out /tmp/l05-delay
-python book/instructor/legacy/ch05_l05.py --gmax 1.2 --out /tmp/l05-limited
-python book/instructor/legacy/ch05_l05.py --highlight-cap --out /tmp/l05-highlight
-python book/instructor/legacy/ch05_l05.py --periodic --out /tmp/l05-periodic
-python book/instructor/legacy/ch05_l05.py --delay 2 --request-base --out /tmp/l05-wrong
+# 2. Extract ae-sweep.csv, closed-loop Table 5-2 metrics, and verification figures
+python3 english/companion/chapter_05/analyze_ch05.py
 ```
 
+#### Route B: Download the Archived `p26` Dataset from Google Drive
 
+If you do not have an Android device attached, download the verified 28-frame `p26` archive (`ch05_p26_dataset.tar.gz`) from the `ch05_p26` folder inside the textbook Google Drive archive root:
+
+- **Chapter 05 Drive folder (`ch05_p26`):** <https://drive.google.com/drive/folders/1UESlbp69Vu2x3IhFnJrfUAXo8jBtQa4u>
+- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx?usp=drive_link>
+
+Extract into `english/data/captures/` (or run directly on the lightweight measured `ae-sweep.csv` committed in `english/data/captures/ch05_p26/`):
+
+```sh
+tar -xzf ch05_p26_dataset.tar.gz -C english/data/captures/
+python3 english/companion/chapter_05/run_lab_l05.py --data-dir english/data/captures/ch05_p26
+```
+
+### L05.2 Procedure
+
+**Step 1 — Contract and Prediction (15 minutes).** Inspect `capabilities.json` and `ae-sweep.csv` to record `p26`'s hardware exposure and ISO ranges (`0.034–278.5 ms`, `ISO 50–3100`), `CONTROL_AE_LOCK` behavior, and the `33.3 ms` (`30 fps`) frame-duration floor. Before running code, predict (a) the `40 ms / 20 ms` brightness ratio in linear RAW versus JPEG, (b) what happens to `white_sat_pct` when the dark subject is pushed toward `0.30`, and (c) how `delay = 2` behaves under an actual-exposure baseline versus a buggy request baseline.
+
+**Step 2 — Metering Domain and Equal-Product Allocation Audit (30 minutes).** Run `run_lab_l05.py` on `ae-sweep.csv`. Verify `5A_auto_ae_baseline → 5A_ae_locked` (`AE_STATE: 2 → 3`), compare the `20 → 40 ms` linear RAW ratio (`1.985×`) against JPEG (`1.420×`), and compare the three `E = 4000 ms·ISO` allocations (`40 ms/ISO 100`, `10 ms/ISO 400`, `5 ms/ISO 800`) across brightness, `SENSOR_FRAME_DURATION`, and white-patch noise σ.
+
+**Step 3 — Implement Allocation and Delayed Closed-Loop Control (35 minutes).** Implement `allocate_time_priority(...)`, `propose_exposure(...)`, and `simulate_ae_loop(...)` in [`english/companion/chapter_05/ae_control.py`](../companion/chapter_05/ae_control.py) (alongside `control.py` from Chapter 4). Drive the 40-frame loop using `p26`'s real measured `rad_white` (`0.00559 / ms`) and `rad_dark` (`0.00120 / ms`) radiances under `delay = 2`, comparing `β = 0.5` (actual baseline), `β = 1.0` (actual baseline), and `β = 0.5` with `request_base_bug=True`.
+
+**Step 4 — Backlight Constraint Failure and Highlight Cap (25 minutes).** Run the backlit dark-subject simulation (`target = 0.30`, real `4.65×` white/dark ratio) both unconstrained (`96.9%` highlight clipping) and with `highlight_cap=True` (`0%` clipping, `29.7%` residual subject error). Record both subject error and highlight cost separately according to Table 5-2.
+
+**Step 5 — Report (15 minutes).** Compile a 1–2-page Markdown report containing your contract, metering/allocation tables, Table 5-2 closed-loop metrics, and backlighting limitations.
 
 ### L05.3 Outputs, Failures, and Submission
 
-`frames.csv` records this frame’s actual t and g, applied request number, brightness, error, clipping in both regions, current command, planned effect frame, and constraint flag. `metrics.csv` has two rows per scene; if first entry/confirmation is empty, it means it did not occur—do not enter zero. `config.json` saves all parameters and the base-scene hash; for periodic configurations, also record whether the feature is enabled. Do not claim that different illumination inputs are identical based only on the static-scene hash.
+Report constraint activation separately from convergence failure: a valid final segment staying within ±5% confirms brightness convergence; a highlight-capped or gain-limited tail with residual error demonstrates single-frame infeasibility; `hold_invalid` on clipped/zero inputs documents insufficient observation.
 
-Explain constraint activation separately from failure: a valid final segment that remains within target supports brightness convergence in this model; a constraint activated in the final segment with residual error supports infeasibility; `tail_valid=False` supports insufficient observation. A backlit scene may meet the brightness target while the background is fully clipped, so the failure cost must be retained. The initial high value after a brightening illumination step counts toward the metrics; do not attribute all positive deviation to deliberate algorithmic behavior.
+```markdown
+# L05 Real-Device AE Control and Dynamic Scene Report
 
-Submit 1—2 pages in Markdown, reproduction commands, code version, parameters and hashes, complete trajectories, metrics for both methods using a consistent basis, and one failure case. If screenshots are provided, fix the mapping and scale; this program primarily outputs numerical tables and must not be misrepresented as capturing device images. Grading: predictions 15%, control and constraints 25%, records 20%, evaluation 25%, failures and limitations 15%.
+## Contract and predictions
+Device, session ID / SHA-256, exposure/ISO bounds, frame-duration floor, and pre-run predictions.
+
+## Metering and allocation evidence
+AE lock check, linear RAW vs. JPEG 2x ratio, and equal-product (4000 ms*ISO) motion/noise table.
+
+## Delayed closed-loop Table 5-2 metrics
+First entry, sustained confirmation, tail-5 error, and overshoot for actual vs. request baseline under delay=2.
+
+## Backlighting and limitations
+Unconstrained vs. highlight-capped dark subject on p26 (4.65x ratio), lamp clipping, and motivation for Chapter 8 HDR.
+```
+
+Grading: predictions 15%, allocation & controller implementation 25%, reproducibility & metadata records 20%, real-device metering & Table 5-2 evaluation 25%, failure & backlighting analysis 15%. Graduate students should additionally compare `5D_flicker_*` consecutive frame pairs (`2.0` to `16.67 ms`) for temporal row-profile fluctuations and test tighter motion bounds (`t_max = 6 ms`, `g_max = 400`) on `simulate_ae_loop`.
 
 ## Project Starting Point and Key Terms
 

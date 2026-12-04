@@ -1,0 +1,2977 @@
+
+== Service global info: ==
+
+Number of camera devices: 2
+Number of normal camera devices: 2
+Number of public camera devices visible to API1: 2
+    Device 0 maps to "0"
+    Device 1 maps to "1"
+Active Camera Clients:
+[]
+Allowed user IDs: 0
+
+== Camera service events log (most recent at top): ==
+  12-03 20:10:40 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:33 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:33 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:30 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:30 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:28 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:28 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:24 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:24 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:21 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:21 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:19 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:19 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:17 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:17 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:10 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:10 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:09 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:08 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:07 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:07 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:06 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:06 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:05 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:05 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:04 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:04 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:03 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:02 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:01 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:01 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:00 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:10:00 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:09:59 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:09:59 : DISCONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:09:58 : CONNECT device 0 client for package com.book.camcapture (PID 22583)
+  12-03 20:08:34 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:32 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:32 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:25 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:25 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:24 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:24 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:23 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:22 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:21 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:21 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:20 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:20 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:19 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:19 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:18 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:18 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:17 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:16 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:15 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:15 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:14 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:14 : DISCONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:08:13 : CONNECT device 0 client for package com.book.camcapture (PID 21426)
+  12-03 20:05:40 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:34 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:34 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:31 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:31 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:20 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:20 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:13 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:13 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:09 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:05:09 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:57 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:57 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:45 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:45 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:38 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:38 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:37 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:37 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:36 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:35 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:34 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:34 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:33 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:33 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:32 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:32 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:31 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:31 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:30 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:29 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:28 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:28 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:27 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:27 : DISCONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:04:26 : CONNECT device 0 client for package com.book.camcapture (PID 19133)
+  12-03 20:02:54 : DISCONNECT device 0 client for package com.book.camcapture (PID 17671)
+  12-03 20:02:53 : CONNECT device 0 client for package com.book.camcapture (PID 17671)
+  12-03 20:02:53 : DISCONNECT device 0 client for package com.book.camcapture (PID 17671)
+  12-03 20:02:52 : CONNECT device 0 client for package com.book.camcapture (PID 17671)
+  ...
+
+== Camera device 0 dynamic info: ==
+  Device 0 is closed, no client instance
+== Camera device 1 dynamic info: ==
+  Device 1 is closed, no client instance
+== Camera Provider HAL android.hardware.camera.provider.ICameraProvider/vendor_qti/0-0 (v2.0, remote) static info: 2 devices: ==
+== Camera HAL device device@1.1/vendor_qti/0 (v1.1) static information: ==
+  Resource cost: 100
+  Conflicting devices: None
+  API1 info:
+    Has a flash unit: false
+    Facing: Back
+    Orientation: 90
+  API2 camera characteristics:
+    Dumping camera metadata array: 148 / 148 entries, 13376 / 13376 bytes of extra data.
+      Version: 1, Flags: 00000000
+      android.colorCorrection.availableAberrationModes (00004): byte[3]
+        [0 1 2 ]
+      android.control.aeAvailableAntibandingModes (10012): byte[4]
+        [0 1 2 3 ]
+      android.control.aeAvailableModes (10013): byte[2]
+        [0 1 ]
+      android.control.aeAvailableTargetFpsRanges (10014): int32[8]
+        [15 15 24 24 ]
+        [15 30 30 30 ]
+      android.control.aeCompensationRange (10015): int32[2]
+        [-12 12 ]
+      android.control.aeCompensationStep (10016): rational[1]
+        [(1 / 6) ]
+      android.control.afAvailableModes (10017): byte[5]
+        [0 1 2 3 4 ]
+      android.control.availableEffects (10018): byte[9]
+        [0 1 2 3 4 5 8 7 6 ]
+      android.control.availableSceneModes (10019): byte[16]
+        [0 1 2 3 4 5 6 7 8 9 10 12 13 14 15 18 ]
+      android.control.availableVideoStabilizationModes (1001a): byte[2]
+        [0 1 ]
+      android.control.awbAvailableModes (1001b): byte[9]
+        [1 2 3 4 5 6 7 8 0 ]
+      android.control.maxRegions (1001c): int32[3]
+        [1 0 1 ]
+      android.control.sceneModeOverrides (1001d): byte[48]
+        [1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 ]
+        [1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 ]
+        [0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 ]
+      android.control.aeLockAvailable (10024): byte[1]
+        [TRUE ]
+      android.control.awbLockAvailable (10025): byte[1]
+        [TRUE ]
+      android.control.availableModes (10026): byte[3]
+        [0 1 2 ]
+      android.control.postRawSensitivityBoostRange (10027): int32[2]
+        [100 3199 ]
+      android.control.zoomRatioRange (1002e): float[2]
+        [1.00000000 8.00000000 ]
+      android.edge.availableEdgeModes (30002): byte[4]
+        [1 2 0 3 ]
+      android.flash.info.available (50000): byte[1]
+        [FALSE ]
+      android.hotPixel.availableHotPixelModes (60001): byte[3]
+        [0 1 2 ]
+      android.jpeg.availableThumbnailSizes (70007): int32[18]
+        [0 0 176 144 ]
+        [240 144 256 144 ]
+        [240 160 256 154 ]
+        [246 184 240 240 ]
+        [320 240 ]
+      android.jpeg.maxSize (70008): int32[1]
+        [19042312 ]
+      android.lens.info.availableApertures (90000): float[1]
+        [1.85000002 ]
+      android.lens.info.availableFilterDensities (90001): float[1]
+        [0.00000000 ]
+      android.lens.info.availableFocalLengths (90002): float[1]
+        [3.98000002 ]
+      android.lens.info.availableOpticalStabilization (90003): byte[1]
+        [0 ]
+      android.lens.info.hyperfocalDistance (90004): float[1]
+        [0.28590187 ]
+      android.lens.info.minimumFocusDistance (90005): float[1]
+        [10.00000000 ]
+      android.lens.info.shadingMapSize (90006): int32[2]
+        [17 13 ]
+      android.lens.info.focusDistanceCalibration (90007): byte[1]
+        [APPROXIMATE ]
+      android.lens.facing (80005): byte[1]
+        [BACK ]
+      android.noiseReduction.availableNoiseReductionModes (a0002): byte[5]
+        [0 1 2 3 4 ]
+      android.request.maxNumOutputStreams (c0006): int32[3]
+        [1 3 2 ]
+      android.request.maxNumInputStreams (c0008): int32[1]
+        [1 ]
+      android.request.pipelineMaxDepth (c000a): byte[1]
+        [8 ]
+      android.request.partialResultCount (c000b): int32[1]
+        [2 ]
+      android.request.availableCapabilities (c000c): byte[8]
+        [BACKWARD_COMPATIBLE RAW YUV_REPROCESSING PRIVATE_REPROCESSING READ_SENSOR_SETTINGS MANUAL_SENSOR BURST_CAPTURE MANUAL_POST_PROCESSING ]
+      android.request.availableRequestKeys (c000d): int32[80]
+        [0 (mode) 1 (transform) 2 (gains) 3 (aberrationMode) ]
+        [65536 (aeAntibandingMode) 65537 (aeExposureCompensation) 65538 (aeLock) 65539 (aeMode) ]
+        [65540 (aeRegions) 65541 (aeTargetFpsRange) 65542 (aePrecaptureTrigger) 65543 (afMode) ]
+        [65544 (afRegions) 65545 (afTrigger) 65546 (awbLock) 65547 (awbMode) ]
+        [65549 (captureIntent) 65550 (effectMode) 65551 (mode) 65552 (sceneMode) ]
+        [65553 (videoStabilizationMode) 65576 (postRawSensitivityBoost) 65583 (zoomRatio) 65577 (enableZsl) ]
+        [196608 (mode) 262146 (mode) 393216 (mode) 458752 (gpsCoordinates) ]
+        [458753 (gpsProcessingMethod) 458754 (gpsTimestamp) 458755 (orientation) 458756 (quality) ]
+        [458757 (thumbnailQuality) 458758 (thumbnailSize) 524288 (aperture) 524289 (filterDensity) ]
+        [524290 (focalLength) 524291 (focusDistance) 524292 (opticalStabilizationMode) 655360 (mode) ]
+        [786433 (id) 851968 (cropRegion) 917504 (exposureTime) 917505 (frameDuration) ]
+        [917506 (sensitivity) 917520 (timestamp) 917527 (testPatternData) 917528 (testPatternMode) ]
+        [917532 (dynamicBlackLevel) 917533 (dynamicWhiteLevel) 1048576 (mode) 1114112 (faceDetectMode) ]
+        [1114115 (hotPixelMapMode) 1114128 (lensShadingMapMode) 1245184 (curveBlue) 1245185 (curveGreen) ]
+        [1245186 (curveRed) 1245187 (mode) 1441792 (lock) 524301 (distortion) ]
+        [524294 (poseRotation) 524295 (poseTranslation) 524298 (intrinsicCalibration) -2141519870 (enableMFNR) ]
+        [-2141519871 (overrideResourceCostValidation) -2141519872 (availableStreamMap) -2141519867 (numPCRsBeforeStreamOn) -2141519863 (HDRVideoMode) ]
+        [-2141519862 (dynamicFPSConfig) -2141519861 (RawCbSourceType) -2141519858 (enableQLL) -2141519860 (ExtendedMaxZoom) ]
+        [-2141519859 (enableMCTFwithReferenceFrame) -2141519855 (contour_version) -2141519853 (enableHVXSHDRMode) -2141519849 (enableHVXMFHDRMode) ]
+        [-2141519848 (enableMFNRAIDEMode) -2141519854 (inSensorSHDRMode) -2141519850 (enableSecureMode) 65596 (zoomMethod) ]
+      android.request.availableResultKeys (c000e): int32[65]
+        [0 (mode) 1 (transform) 2 (gains) 65539 (aeMode) ]
+        [65540 (aeRegions) 65567 (aeState) 65543 (afMode) 65544 (afRegions) ]
+        [65568 (afState) 65547 (awbMode) 65570 (awbState) 65551 (mode) ]
+        [65576 (postRawSensitivityBoost) 65583 (zoomRatio) 65577 (enableZsl) 196608 (mode) ]
+        [262146 (mode) 262149 (state) 458752 (gpsCoordinates) 458753 (gpsProcessingMethod) ]
+        [458754 (gpsTimestamp) 458755 (orientation) 458756 (quality) 458757 (thumbnailQuality) ]
+        [458758 (thumbnailSize) 524288 (aperture) 524289 (filterDensity) 524290 (focalLength) ]
+        [524291 (focusDistance) 524296 (focusRange) 524297 (state) 524292 (opticalStabilizationMode) ]
+        [655360 (mode) 786433 (id) 851968 (cropRegion) 917526 (greenSplit) ]
+        [917523 (noiseProfile) 917504 (exposureTime) 917505 (frameDuration) 917506 (sensitivity) ]
+        [917520 (timestamp) 917532 (dynamicBlackLevel) 917533 (dynamicWhiteLevel) 917522 (neutralColorPoint) ]
+        [917525 (profileToneCurve) 917527 (testPatternData) 917528 (testPatternMode) 1048576 (mode) ]
+        [1114112 (faceDetectMode) 1114121 (sharpnessMap) 1114124 (predictedColorGains) 1114125 (predictedColorTransform) ]
+        [1114126 (sceneFlicker) 1114118 (faceRectangles) 1114119 (faceScores) 1245184 (curveBlue) ]
+        [1245185 (curveGreen) 1245186 (curveRed) 1245187 (mode) 1441792 (lock) ]
+        [524301 (distortion) 524294 (poseRotation) 524295 (poseTranslation) 524298 (intrinsicCalibration) ]
+        [65596 (zoomMethod) ]
+      android.request.availableCharacteristicsKeys (c000f): int32[106]
+        [4 (availableAberrationModes) 65554 (aeAvailableAntibandingModes) 65555 (aeAvailableModes) 65556 (aeAvailableTargetFpsRanges) ]
+        [65557 (aeCompensationRange) 65558 (aeCompensationStep) 65559 (afAvailableModes) 65560 (availableEffects) ]
+        [65561 (availableSceneModes) 65562 (availableVideoStabilizationModes) 65563 (awbAvailableModes) 65564 (maxRegions) ]
+        [65565 (sceneModeOverrides) 65571 (availableHighSpeedVideoConfigurations) 65572 (aeLockAvailable) 65573 (awbLockAvailable) ]
+        [65574 (availableModes) 65575 (postRawSensitivityBoostRange) 65577 (enableZsl) 65582 (zoomRatioRange) ]
+        [1638402 (availableDepthMinFrameDurations) 1638401 (availableDepthStreamConfigurations) 1638403 (availableDepthStallDurations) 1638400 (maxDepthSamples) ]
+        [196610 (availableEdgeModes) 327680 (available) 393217 (availableHotPixelModes) 458759 (availableThumbnailSizes) ]
+        [458760 (maxSize) 589824 (availableApertures) 589825 (availableFilterDensities) 589826 (availableFocalLengths) ]
+        [589827 (availableOpticalStabilization) 589828 (hyperfocalDistance) 589829 (minimumFocusDistance) 589830 (shadingMapSize) ]
+        [589831 (focusDistanceCalibration) 524293 (facing) 1703936 (physicalIds) 1703937 (sensorSyncType) ]
+        [655362 (availableNoiseReductionModes) 786438 (maxNumOutputStreams) 786440 (maxNumInputStreams) 786442 (pipelineMaxDepth) ]
+        [786443 (partialResultCount) 786444 (availableCapabilities) 786445 (availableRequestKeys) 786446 (availableResultKeys) ]
+        [786447 (availableCharacteristicsKeys) 786448 (availableSessionKeys) 851972 (availableMaxDigitalZoom) 851977 (availableInputOutputFormatsMap) ]
+        [851978 (availableStreamConfigurations) 851979 (availableMinFrameDurations) 851976 (availableRawSizes) 851980 (availableStallDurations) ]
+        [851981 (croppingType) 851982 (availableRecommendedStreamConfigurations) 851983 (availableRecommendedInputOutputFormatsMap) 983040 (activeArraySize) ]
+        [917526 (greenSplit) 917523 (noiseProfile) 917534 (opaqueRawSize) 983041 (sensitivityRange) ]
+        [983042 (colorFilterArrangement) 983043 (exposureTimeRange) 983044 (maxFrameDuration) 983045 (physicalSize) ]
+        [983046 (pixelArraySize) 983047 (whiteLevel) 983048 (timestampSource) 983049 (lensShadingApplied) ]
+        [983050 (preCorrectionActiveArraySize) 917507 (referenceIlluminant1) 917508 (referenceIlluminant2) 917509 (calibrationTransform1) ]
+        [917510 (calibrationTransform2) 917511 (colorTransform1) 917512 (colorTransform2) 917513 (forwardMatrix1) ]
+        [917514 (forwardMatrix2) 917516 (blackLevelPattern) 917517 (maxAnalogSensitivity) 917518 (orientation) ]
+        [917519 (profileHueSatMapDimensions) 917529 (availableTestPatternModes) 1048578 (availableModes) 1179648 (availableFaceDetectModes) ]
+        [1179650 (maxFaceCount) 1179654 (availableHotPixelMapModes) 1179655 (availableLensShadingMapModes) 1245188 (maxCurvePoints) ]
+        [1245189 (availableToneMapModes) 1376256 (supportedHardwareLevel) 1376258 (supportedBufferManagementVersion) 1507329 (maxLatency) ]
+        [1572865 (maxCaptureStall) 524300 (poseReference) 524301 (distortion) 524295 (poseTranslation) ]
+        [524294 (poseRotation) 524298 (intrinsicCalibration) 1900544 (supported) 1900545 (maxJpegAppSegmentsCount) ]
+        [8 (availableModes) 65598 (aeAvailablePriorityModes) ]
+      android.request.availableSessionKeys (c0010): int32[18]
+        [65541 (aeTargetFpsRange) 65553 (videoStabilizationMode) -2141519870 (enableMFNR) -2141519871 (overrideResourceCostValidation) ]
+        [-2141519872 (availableStreamMap) -2141519867 (numPCRsBeforeStreamOn) -2141519863 (HDRVideoMode) -2141519862 (dynamicFPSConfig) ]
+        [-2141519861 (RawCbSourceType) -2141519858 (enableQLL) -2141519860 (ExtendedMaxZoom) -2141519859 (enableMCTFwithReferenceFrame) ]
+        [-2141519855 (contour_version) -2141519853 (enableHVXSHDRMode) -2141519849 (enableHVXMFHDRMode) -2141519848 (enableMFNRAIDEMode) ]
+        [-2141519854 (inSensorSHDRMode) -2141519850 (enableSecureMode) ]
+      android.scaler.availableMaxDigitalZoom (d0004): float[1]
+        [8.00000000 ]
+      android.scaler.availableInputOutputFormatsMap (d0009): int32[8]
+        [34 2 35 33 ]
+        [35 2 35 33 ]
+      android.scaler.availableStreamConfigurations (d000a): int32[536]
+        [34 4096 3072 OUTPUT ]
+        [34 4096 3072 INPUT ]
+        [35 4096 3072 OUTPUT ]
+        [35 4096 3072 INPUT ]
+        [33 4096 3072 OUTPUT ]
+        [34 3840 2880 OUTPUT ]
+        [34 3840 2880 INPUT ]
+        [35 3840 2880 OUTPUT ]
+        [35 3840 2880 INPUT ]
+        [33 3840 2880 OUTPUT ]
+        [34 4096 2304 OUTPUT ]
+        [34 4096 2304 INPUT ]
+        [35 4096 2304 OUTPUT ]
+        [35 4096 2304 INPUT ]
+        [33 4096 2304 OUTPUT ]
+        [34 4096 2160 OUTPUT ]
+        [34 4096 2160 INPUT ]
+        [35 4096 2160 OUTPUT ]
+        [35 4096 2160 INPUT ]
+        [33 4096 2160 OUTPUT ]
+        [34 4000 3000 OUTPUT ]
+        [34 4000 3000 INPUT ]
+        [35 4000 3000 OUTPUT ]
+        [35 4000 3000 INPUT ]
+        [33 4000 3000 OUTPUT ]
+        [34 3840 2160 OUTPUT ]
+        [34 3840 2160 INPUT ]
+        [35 3840 2160 OUTPUT ]
+        [35 3840 2160 INPUT ]
+        [33 3840 2160 OUTPUT ]
+        [34 3264 2448 OUTPUT ]
+        [34 3264 2448 INPUT ]
+        [35 3264 2448 OUTPUT ]
+        [35 3264 2448 INPUT ]
+        [33 3264 2448 OUTPUT ]
+        [34 3200 2400 OUTPUT ]
+        [34 3200 2400 INPUT ]
+        [35 3200 2400 OUTPUT ]
+        [35 3200 2400 INPUT ]
+        [33 3200 2400 OUTPUT ]
+        [34 2976 2976 OUTPUT ]
+        [34 2976 2976 INPUT ]
+        [35 2976 2976 OUTPUT ]
+        [35 2976 2976 INPUT ]
+        [33 2976 2976 OUTPUT ]
+        [34 2688 1512 OUTPUT ]
+        [35 2688 1512 OUTPUT ]
+        [33 2688 1512 OUTPUT ]
+        [34 2592 1944 OUTPUT ]
+        [34 2592 1944 INPUT ]
+        [35 2592 1944 OUTPUT ]
+        [35 2592 1944 INPUT ]
+        [33 2592 1944 OUTPUT ]
+        [34 2592 1940 OUTPUT ]
+        [35 2592 1940 OUTPUT ]
+        [33 2592 1940 OUTPUT ]
+        [34 2048 1536 OUTPUT ]
+        [35 2048 1536 OUTPUT ]
+        [33 2048 1536 OUTPUT ]
+        [34 2048 1152 OUTPUT ]
+        [35 2048 1152 OUTPUT ]
+        [33 2048 1152 OUTPUT ]
+        [34 1920 1440 OUTPUT ]
+        [35 1920 1440 OUTPUT ]
+        [33 1920 1440 OUTPUT ]
+        [34 1920 1080 OUTPUT ]
+        [35 1920 1080 OUTPUT ]
+        [33 1920 1080 OUTPUT ]
+        [34 1632 1224 OUTPUT ]
+        [35 1632 1224 OUTPUT ]
+        [33 1632 1224 OUTPUT ]
+        [34 1600 1200 OUTPUT ]
+        [35 1600 1200 OUTPUT ]
+        [33 1600 1200 OUTPUT ]
+        [34 1440 1080 OUTPUT ]
+        [35 1440 1080 OUTPUT ]
+        [33 1440 1080 OUTPUT ]
+        [34 1280 960 OUTPUT ]
+        [35 1280 960 OUTPUT ]
+        [33 1280 960 OUTPUT ]
+        [34 1280 768 OUTPUT ]
+        [35 1280 768 OUTPUT ]
+        [33 1280 768 OUTPUT ]
+        [34 1280 720 OUTPUT ]
+        [35 1280 720 OUTPUT ]
+        [33 1280 720 OUTPUT ]
+        [34 1080 1080 OUTPUT ]
+        [35 1080 1080 OUTPUT ]
+        [33 1080 1080 OUTPUT ]
+        [34 1024 738 OUTPUT ]
+        [35 1024 738 OUTPUT ]
+        [33 1024 738 OUTPUT ]
+        [34 1024 768 OUTPUT ]
+        [35 1024 768 OUTPUT ]
+        [33 1024 768 OUTPUT ]
+        [34 864 480 OUTPUT ]
+        [35 864 480 OUTPUT ]
+        [33 864 480 OUTPUT ]
+        [34 800 600 OUTPUT ]
+        [35 800 600 OUTPUT ]
+        [33 800 600 OUTPUT ]
+        [34 800 480 OUTPUT ]
+        [35 800 480 OUTPUT ]
+        [33 800 480 OUTPUT ]
+        [34 720 1280 OUTPUT ]
+        [35 720 1280 OUTPUT ]
+        [33 720 1280 OUTPUT ]
+        [34 720 480 OUTPUT ]
+        [35 720 480 OUTPUT ]
+        [33 720 480 OUTPUT ]
+        [34 640 480 OUTPUT ]
+        [35 640 480 OUTPUT ]
+        [33 640 480 OUTPUT ]
+        [34 640 400 OUTPUT ]
+        [35 640 400 OUTPUT ]
+        [33 640 400 OUTPUT ]
+        [34 640 360 OUTPUT ]
+        [35 640 360 OUTPUT ]
+        [33 640 360 OUTPUT ]
+        [34 352 288 OUTPUT ]
+        [35 352 288 OUTPUT ]
+        [33 352 288 OUTPUT ]
+        [34 320 240 OUTPUT ]
+        [35 320 240 OUTPUT ]
+        [33 320 240 OUTPUT ]
+        [34 240 320 OUTPUT ]
+        [35 240 320 OUTPUT ]
+        [33 240 320 OUTPUT ]
+        [34 176 144 OUTPUT ]
+        [35 176 144 OUTPUT ]
+        [33 176 144 OUTPUT ]
+        [37 4096 3072 OUTPUT ]
+        [32 4096 3072 OUTPUT ]
+        [36 4096 3072 OUTPUT ]
+      android.scaler.availableMinFrameDurations (d000b): int64[456]
+        [34 4096 ]
+        [3072 66666666 ]
+        [35 4096 ]
+        [3072 66666666 ]
+        [33 4096 ]
+        [3072 66666666 ]
+        [34 3840 ]
+        [2880 66666666 ]
+        [35 3840 ]
+        [2880 66666666 ]
+        [33 3840 ]
+        [2880 66666666 ]
+        [34 4096 ]
+        [2304 66666666 ]
+        [35 4096 ]
+        [2304 66666666 ]
+        [33 4096 ]
+        [2304 66666666 ]
+        [34 4096 ]
+        [2160 66666666 ]
+        [35 4096 ]
+        [2160 66666666 ]
+        [33 4096 ]
+        [2160 66666666 ]
+        [34 4000 ]
+        [3000 66666666 ]
+        [35 4000 ]
+        [3000 66666666 ]
+        [33 4000 ]
+        [3000 66666666 ]
+        [34 3840 ]
+        [2160 41666666 ]
+        [35 3840 ]
+        [2160 41666666 ]
+        [33 3840 ]
+        [2160 41666666 ]
+        [34 3264 ]
+        [2448 41666666 ]
+        [35 3264 ]
+        [2448 41666666 ]
+        [33 3264 ]
+        [2448 41666666 ]
+        [34 3200 ]
+        [2400 41666666 ]
+        [35 3200 ]
+        [2400 41666666 ]
+        [33 3200 ]
+        [2400 41666666 ]
+        [34 2976 ]
+        [2976 66666666 ]
+        [35 2976 ]
+        [2976 66666666 ]
+        [33 2976 ]
+        [2976 66666666 ]
+        [34 2688 ]
+        [1512 33333333 ]
+        [35 2688 ]
+        [1512 33333333 ]
+        [33 2688 ]
+        [1512 33333333 ]
+        [34 2592 ]
+        [1944 33333333 ]
+        [35 2592 ]
+        [1944 33333333 ]
+        [33 2592 ]
+        [1944 33333333 ]
+        [34 2592 ]
+        [1940 33333333 ]
+        [35 2592 ]
+        [1940 33333333 ]
+        [33 2592 ]
+        [1940 33333333 ]
+        [34 2048 ]
+        [1536 33333333 ]
+        [35 2048 ]
+        [1536 33333333 ]
+        [33 2048 ]
+        [1536 33333333 ]
+        [34 2048 ]
+        [1152 33333333 ]
+        [35 2048 ]
+        [1152 33333333 ]
+        [33 2048 ]
+        [1152 33333333 ]
+        [34 1920 ]
+        [1440 33333333 ]
+        [35 1920 ]
+        [1440 33333333 ]
+        [33 1920 ]
+        [1440 33333333 ]
+        [34 1920 ]
+        [1080 33333333 ]
+        [35 1920 ]
+        [1080 33333333 ]
+        [33 1920 ]
+        [1080 33333333 ]
+        [34 1632 ]
+        [1224 33333333 ]
+        [35 1632 ]
+        [1224 33333333 ]
+        [33 1632 ]
+        [1224 33333333 ]
+        [34 1600 ]
+        [1200 33333333 ]
+        [35 1600 ]
+        [1200 33333333 ]
+        [33 1600 ]
+        [1200 33333333 ]
+        [34 1440 ]
+        [1080 33333333 ]
+        [35 1440 ]
+        [1080 33333333 ]
+        [33 1440 ]
+        [1080 33333333 ]
+        [34 1280 ]
+        [960 33333333 ]
+        [35 1280 ]
+        [960 33333333 ]
+        [33 1280 ]
+        [960 33333333 ]
+        [34 1280 ]
+        [768 33333333 ]
+        [35 1280 ]
+        [768 33333333 ]
+        [33 1280 ]
+        [768 33333333 ]
+        [34 1280 ]
+        [720 33333333 ]
+        [35 1280 ]
+        [720 33333333 ]
+        [33 1280 ]
+        [720 33333333 ]
+        [34 1080 ]
+        [1080 33333333 ]
+        [35 1080 ]
+        [1080 33333333 ]
+        [33 1080 ]
+        [1080 33333333 ]
+        [34 1024 ]
+        [738 33333333 ]
+        [35 1024 ]
+        [738 33333333 ]
+        [33 1024 ]
+        [738 33333333 ]
+        [34 1024 ]
+        [768 33333333 ]
+        [35 1024 ]
+        [768 33333333 ]
+        [33 1024 ]
+        [768 33333333 ]
+        [34 864 ]
+        [480 33333333 ]
+        [35 864 ]
+        [480 33333333 ]
+        [33 864 ]
+        [480 33333333 ]
+        [34 800 ]
+        [600 33333333 ]
+        [35 800 ]
+        [600 33333333 ]
+        [33 800 ]
+        [600 33333333 ]
+        [34 800 ]
+        [480 33333333 ]
+        [35 800 ]
+        [480 33333333 ]
+        [33 800 ]
+        [480 33333333 ]
+        [34 720 ]
+        [1280 33333333 ]
+        [35 720 ]
+        [1280 33333333 ]
+        [33 720 ]
+        [1280 33333333 ]
+        [34 720 ]
+        [480 33333333 ]
+        [35 720 ]
+        [480 33333333 ]
+        [33 720 ]
+        [480 33333333 ]
+        [34 640 ]
+        [480 33333333 ]
+        [35 640 ]
+        [480 33333333 ]
+        [33 640 ]
+        [480 33333333 ]
+        [34 640 ]
+        [400 33333333 ]
+        [35 640 ]
+        [400 33333333 ]
+        [33 640 ]
+        [400 33333333 ]
+        [34 640 ]
+        [360 33333333 ]
+        [35 640 ]
+        [360 33333333 ]
+        [33 640 ]
+        [360 33333333 ]
+        [34 352 ]
+        [288 33333333 ]
+        [35 352 ]
+        [288 33333333 ]
+        [33 352 ]
+        [288 33333333 ]
+        [34 320 ]
+        [240 33333333 ]
+        [35 320 ]
+        [240 33333333 ]
+        [33 320 ]
+        [240 33333333 ]
+        [34 240 ]
+        [320 33333333 ]
+        [35 240 ]
+        [320 33333333 ]
+        [33 240 ]
+        [320 33333333 ]
+        [34 176 ]
+        [144 33333333 ]
+        [35 176 ]
+        [144 33333333 ]
+        [33 176 ]
+        [144 33333333 ]
+        [37 4096 ]
+        [3072 33333333 ]
+        [32 4096 ]
+        [3072 33333333 ]
+        [36 4096 ]
+        [3072 33333333 ]
+      android.scaler.availableRawSizes (d0008): int32[18]
+        [4096 3072 992 760 ]
+        [4096 2304 992 576 ]
+        [3840 2880 960 720 ]
+        [2048 1152 992 568 ]
+        [1920 1080 ]
+      android.scaler.availableStallDurations (d000c): int64[148]
+        [33 4096 ]
+        [3072 81788928 ]
+        [33 3840 ]
+        [2880 71884800 ]
+        [33 4096 ]
+        [2304 61341696 ]
+        [33 4096 ]
+        [2160 57507840 ]
+        [33 4000 ]
+        [3000 78000000 ]
+        [33 3840 ]
+        [2160 53913600 ]
+        [33 3264 ]
+        [2448 51936768 ]
+        [33 3200 ]
+        [2400 49920000 ]
+        [33 2976 ]
+        [2976 57567744 ]
+        [33 2688 ]
+        [1512 26417664 ]
+        [33 2592 ]
+        [1944 32752512 ]
+        [33 2592 ]
+        [1940 32685120 ]
+        [33 2048 ]
+        [1536 20447232 ]
+        [33 2048 ]
+        [1152 15335424 ]
+        [33 1920 ]
+        [1440 17971200 ]
+        [33 1920 ]
+        [1080 13478400 ]
+        [33 1632 ]
+        [1224 12984192 ]
+        [33 1600 ]
+        [1200 12480000 ]
+        [33 1440 ]
+        [1080 10108800 ]
+        [33 1280 ]
+        [960 7987200 ]
+        [33 1280 ]
+        [768 6389760 ]
+        [33 1280 ]
+        [720 5990400 ]
+        [33 1080 ]
+        [1080 7581600 ]
+        [33 1024 ]
+        [738 4912128 ]
+        [33 1024 ]
+        [768 5111808 ]
+        [33 864 ]
+        [480 2695680 ]
+        [33 800 ]
+        [600 3120000 ]
+        [33 800 ]
+        [480 2496000 ]
+        [33 720 ]
+        [1280 5990400 ]
+        [33 720 ]
+        [480 2246400 ]
+        [33 640 ]
+        [480 1996800 ]
+        [33 640 ]
+        [400 1664000 ]
+        [33 640 ]
+        [360 1497600 ]
+        [33 352 ]
+        [288 658944 ]
+        [33 320 ]
+        [240 499200 ]
+        [33 240 ]
+        [320 499200 ]
+        [33 176 ]
+        [144 164736 ]
+      android.scaler.croppingType (d000d): byte[1]
+        [CENTER_ONLY ]
+      android.sensor.info.activeArraySize (f0000): int32[4]
+        [16 16 4096 3072 ]
+      android.sensor.opaqueRawSize (e001e): int32[3]
+        [4096 3072 15728640 ]
+      android.sensor.info.sensitivityRange (f0001): int32[2]
+        [50 3100 ]
+      android.sensor.info.colorFilterArrangement (f0002): byte[1]
+        [BGGR ]
+      android.sensor.info.exposureTimeRange (f0003): int64[2]
+        [34016 278527260 ]
+      android.sensor.info.maxFrameDuration (f0004): int64[1]
+        [278659072 ]
+      android.sensor.info.physicalSize (f0005): float[2]
+        [5.05267191 3.79929590 ]
+      android.sensor.info.pixelArraySize (f0006): int32[2]
+        [4128 3104 ]
+      android.sensor.info.whiteLevel (f0007): int32[1]
+        [1023 ]
+      android.sensor.info.timestampSource (f0008): byte[1]
+        [REALTIME ]
+      android.sensor.info.lensShadingApplied (f0009): byte[1]
+        [TRUE ]
+      android.sensor.info.preCorrectionActiveArraySize (f000a): int32[4]
+        [16 16 4096 3072 ]
+      android.sensor.referenceIlluminant1 (e0003): byte[1]
+        [D65 ]
+      android.sensor.referenceIlluminant2 (e0004): byte[1]
+        [17 ]
+      android.sensor.calibrationTransform1 (e0005): rational[9]
+        [(127 / 128) (0 / 128) ]
+        [(0 / 128) (0 / 128) ]
+        [(128 / 128) (0 / 128) ]
+        [(0 / 128) (0 / 128) ]
+        [(127 / 128) ]
+      android.sensor.calibrationTransform2 (e0006): rational[9]
+        [(127 / 128) (0 / 128) ]
+        [(0 / 128) (0 / 128) ]
+        [(128 / 128) (0 / 128) ]
+        [(0 / 128) (0 / 128) ]
+        [(127 / 128) ]
+      android.sensor.colorTransform1 (e0007): rational[9]
+        [(119 / 128) (-21 / 128) ]
+        [(-16 / 128) (-32 / 128) ]
+        [(155 / 128) (3 / 128) ]
+        [(-3 / 128) (58 / 128) ]
+        [(42 / 128) ]
+      android.sensor.colorTransform2 (e0008): rational[9]
+        [(123 / 128) (-15 / 128) ]
+        [(-14 / 128) (-15 / 128) ]
+        [(145 / 128) (-2 / 128) ]
+        [(5 / 128) (34 / 128) ]
+        [(63 / 128) ]
+      android.sensor.forwardMatrix1 (e0009): rational[9]
+        [(86 / 128) (9 / 128) ]
+        [(28 / 128) (19 / 128) ]
+        [(110 / 128) (-1 / 128) ]
+        [(-14 / 128) (-110 / 128) ]
+        [(230 / 128) ]
+      android.sensor.forwardMatrix2 (e000a): rational[9]
+        [(99 / 128) (-20 / 128) ]
+        [(44 / 128) (-2 / 128) ]
+        [(118 / 128) (12 / 128) ]
+        [(-35 / 128) (-156 / 128) ]
+        [(297 / 128) ]
+      android.sensor.blackLevelPattern (e000c): int32[4]
+        [64 64 64 64 ]
+      android.sensor.maxAnalogSensitivity (e000d): int32[1]
+        [3100 ]
+      android.sensor.orientation (e000e): int32[1]
+        [90 ]
+      android.sensor.profileHueSatMapDimensions (e000f): int32[3]
+        [0 0 0 ]
+      android.sensor.availableTestPatternModes (e0019): int32[2]
+        [0 0 ]
+      android.shading.availableModes (100002): byte[3]
+        [0 1 2 ]
+      android.statistics.info.availableFaceDetectModes (120000): byte[2]
+        [0 1 ]
+      android.statistics.info.maxFaceCount (120002): int32[1]
+        [10 ]
+      android.statistics.info.availableHotPixelMapModes (120006): byte[1]
+        [0 ]
+      android.statistics.info.availableLensShadingMapModes (120007): byte[2]
+        [0 1 ]
+      android.tonemap.maxCurvePoints (130004): int32[1]
+        [64 ]
+      android.tonemap.availableToneMapModes (130005): byte[3]
+        [0 1 2 ]
+      android.info.supportedHardwareLevel (150000): byte[1]
+        [3 ]
+      android.info.supportedBufferManagementVersion (150002): byte[1]
+        [255 ]
+      android.sync.maxLatency (170001): int32[1]
+        [PER_FRAME_CONTROL ]
+      android.reprocess.maxCaptureStall (180001): int32[1]
+        [2 ]
+      android.lens.poseReference (8000c): byte[1]
+        [PRIMARY_CAMERA ]
+      android.lens.distortion (8000d): float[5]
+        [0.00000000 0.00000000 0.00000000 0.00000000 0.00000000 ]
+      android.lens.poseTranslation (80007): float[3]
+        [0.00000000 0.00000000 0.00000000 ]
+      android.lens.poseRotation (80006): float[4]
+        [0.00000000 0.00000000 0.00000000 1.00000000 ]
+      android.lens.intrinsicCalibration (8000a): float[5]
+        [3251.63403320 3251.63403320 0.00000000 0.00000000 0.00000000 ]
+      android.heic.info.supported (1d0000): byte[1]
+        [TRUE ]
+      android.heic.info.maxJpegAppSegmentsCount (1d0001): byte[1]
+        [1 ]
+      org.codeaurora.qcamera3.saturation.range (80a80001): int32[4]
+        [0 10 5 1 ]
+      org.codeaurora.qcamera3.hvxSHDRMode.hvxSHDRSupported (80120000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.shadingCorrection.enableShadingCorrection (800e0000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.inSensorSHDRMode.inSensorSHDRMode (80100000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.exposure_metering.available_modes (808e0001): int32[3]
+        [0 1 2 ]
+      org.codeaurora.qcamera3.iso_exp_priority.iso_available_modes (80040003): int32[8]
+        [0 1 2 3 ]
+        [4 5 6 7 ]
+      org.codeaurora.qcamera3.iso_exp_priority.exposure_time_range (80040004): int64[2]
+        [34016 278527260 ]
+      org.codeaurora.qcamera3.sharpness.range (80020001): int32[2]
+        [0 6 ]
+      org.codeaurora.qcamera3.histogram.buckets (80050001): int32[1]
+        [256 ]
+      org.codeaurora.qcamera3.histogram.max_count (80050002): int32[1]
+        [256 ]
+      org.codeaurora.qcamera3.instant_aec.instant_aec_available_modes (80080001): int32[3]
+        [0 1 2 ]
+      org.quic.camera.AIDESupported.isAIDESupported (808a0000): byte[1]
+        [0 ]
+      org.quic.camera.AIDE2Supported.isAIDE2Supported (808b0000): byte[1]
+        [0 ]
+      org.quic.camera.MaxPreviewSize.MaxPreviewSize (80480000): int32[2]
+        [1920 1080 ]
+      org.quic.camera.BurstFPS.isBurstShotSupported (80470001): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.support4KRTBVideo.support4KRTBVideo (80110000): byte[1]
+        [1 ]
+      org.quic.camera.LiveshotSize.isLiveshotSizeSameAsVideoSize (804a0000): byte[1]
+        [0 ]
+      org.quic.camera.FDRendering.isFDRenderingInVideoUISupported (804c0000): byte[1]
+        [1 ]
+      org.quic.camera2.VideoConfigurations.info.VideoConfigurationsTable (803b0000): int32[56]
+        [1920 1080 30 30 ]
+        [1 1 4096 3072 ]
+        [1280 720 30 30 ]
+        [1 1 4096 3072 ]
+        [720 480 30 30 ]
+        [1 0 4096 3072 ]
+        [640 480 30 30 ]
+        [1 0 4096 3072 ]
+        [352 288 30 30 ]
+        [1 0 4096 3072 ]
+        [320 240 30 30 ]
+        [1 0 4096 3072 ]
+        [176 144 30 30 ]
+        [1 0 4096 3072 ]
+      org.quic.camera2.VideoConfigurations.info.VideoConfigurationsTableSize (803b0001): int32[1]
+        [7 ]
+      org.quic.camera.SensorModeFS.isFastShutterModeSupported (804f0000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.available_video_hdr_modes.video_hdr_modes (80340000): int32[5]
+        [0 1 2 4 ]
+        [5 ]
+      org.codeaurora.qcamera3.manualWB.color_temperature_range (80280001): int32[2]
+        [0 10000 ]
+      org.codeaurora.qcamera3.manualWB.gains_range (80280003): float[2]
+        [1.00000000 31.98999977 ]
+      org.codeaurora.qcamera3.platformCapabilities.IPEICACapabilities (80560000): byte[8]
+        [0 0 0 0 57 3 0 0 ]
+      org.codeaurora.qcamera3.platformCapabilities.ExtendedMaxZoom (80560001): float[1]
+        [100.00000000 ]
+      org.quic.camera2.sensormode.info.SensorModeTable (80370000): int32[17]
+        [5 3 4096 3072 ]
+        [30 4096 2304 30 ]
+        [3840 2880 30 2048 ]
+        [1152 30 1920 1080 ]
+        [30 ]
+      org.quic.camera.BurstFPS.MaxBurstShotFPS (80470002): float[1]
+        [0.00000000 ]
+      org.quic.camera.ltmDynamicContrast.ltmDynamicContrastStrengthRange (805c0003): float[2]
+        [-100.00000000 100.00000000 ]
+      org.quic.camera.ltmDynamicContrast.ltmDarkBoostStrengthRange (805c0004): float[2]
+        [-100.00000000 100.00000000 ]
+      org.quic.camera.ltmDynamicContrast.ltmBrightSupressStrengthRange (805c0005): float[2]
+        [-100.00000000 100.00000000 ]
+      org.quic.camera.swcapabilities.SWMCTFEnable (806d0000): byte[1]
+        [1 ]
+      org.quic.camera.swcapabilities.SWMCTFEnablefor60fps (806d0004): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.stats.bsgc_available (80310001): byte[1]
+        [0 ]
+      org.quic.camera.swcapabilities.MFNRType (806d0001): int32[1]
+        [2 ]
+      org.quic.camera.swcapabilities.isQLLSupported (806d0003): byte[1]
+        [0 ]
+      org.quic.camera.HEICSupport.HEICEnabled (807b0000): byte[1]
+        [1 ]
+      org.quic.camera2.objectTrackingResults.TrackerEnable (80260000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.logicalCameraType.logical_camera_type (80550000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.sessionParameters.availableStreamMap (805b0000): int32[208]
+        [0 0 35 0 ]
+        [1 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 35 0 ]
+        [2 0 1 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 35 1 ]
+        [2 1 1 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 35 2 ]
+        [2 2 1 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [640 480 35 0 ]
+        [2 0 0 1 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [640 480 35 1 ]
+        [2 1 0 1 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [640 480 35 2 ]
+        [2 2 0 1 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 37 0 ]
+        [2 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 37 1 ]
+        [2 1 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 37 2 ]
+        [2 2 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 32 0 ]
+        [2 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 32 1 ]
+        [2 1 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 32 2 ]
+        [2 2 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+      org.codeaurora.qcamera3.sessionParameters.enableMFNR (805b0002): int32[1]
+        [1 ]
+      org.codeaurora.qcamera3.sessionParameters.enableQLL (805b000e): int32[1]
+        [0 ]
+      org.codeaurora.qcamera3.sessionParameters.HDRVideoMode (805b0009): int32[1]
+        [0 ]
+      android.flash.singleStrengthMaxLevel (40007): int32[1]
+        [1 ]
+      android.flash.singleStrengthDefaultLevel (40008): int32[1]
+        [1 ]
+      android.flash.torchStrengthMaxLevel (40009): int32[1]
+        [1 ]
+      android.flash.torchStrengthDefaultLevel (4000a): int32[1]
+        [1 ]
+      android.heic.availableHeicStreamConfigurations (1c0000): int32[148]
+        [33 4096 3072 OUTPUT ]
+        [33 3840 2880 OUTPUT ]
+        [33 4096 2304 OUTPUT ]
+        [33 4096 2160 OUTPUT ]
+        [33 4000 3000 OUTPUT ]
+        [33 3840 2160 OUTPUT ]
+        [33 3264 2448 OUTPUT ]
+        [33 3200 2400 OUTPUT ]
+        [33 2976 2976 OUTPUT ]
+        [33 2688 1512 OUTPUT ]
+        [33 2592 1944 OUTPUT ]
+        [33 2592 1940 OUTPUT ]
+        [33 2048 1536 OUTPUT ]
+        [33 2048 1152 OUTPUT ]
+        [33 1920 1440 OUTPUT ]
+        [33 1920 1080 OUTPUT ]
+        [33 1632 1224 OUTPUT ]
+        [33 1600 1200 OUTPUT ]
+        [33 1440 1080 OUTPUT ]
+        [33 1280 960 OUTPUT ]
+        [33 1280 768 OUTPUT ]
+        [33 1280 720 OUTPUT ]
+        [33 1080 1080 OUTPUT ]
+        [33 1024 738 OUTPUT ]
+        [33 1024 768 OUTPUT ]
+        [33 864 480 OUTPUT ]
+        [33 800 600 OUTPUT ]
+        [33 800 480 OUTPUT ]
+        [33 720 1280 OUTPUT ]
+        [33 720 480 OUTPUT ]
+        [33 640 480 OUTPUT ]
+        [33 640 400 OUTPUT ]
+        [33 640 360 OUTPUT ]
+        [33 352 288 OUTPUT ]
+        [33 320 240 OUTPUT ]
+        [33 240 320 OUTPUT ]
+        [33 176 144 OUTPUT ]
+      android.heic.availableHeicMinFrameDurations (1c0001): int64[148]
+        [33 4096 ]
+        [3072 66666666 ]
+        [33 3840 ]
+        [2880 66666666 ]
+        [33 4096 ]
+        [2304 66666666 ]
+        [33 4096 ]
+        [2160 66666666 ]
+        [33 4000 ]
+        [3000 66666666 ]
+        [33 3840 ]
+        [2160 41666666 ]
+        [33 3264 ]
+        [2448 41666666 ]
+        [33 3200 ]
+        [2400 41666666 ]
+        [33 2976 ]
+        [2976 66666666 ]
+        [33 2688 ]
+        [1512 33333333 ]
+        [33 2592 ]
+        [1944 33333333 ]
+        [33 2592 ]
+        [1940 33333333 ]
+        [33 2048 ]
+        [1536 33333333 ]
+        [33 2048 ]
+        [1152 33333333 ]
+        [33 1920 ]
+        [1440 33333333 ]
+        [33 1920 ]
+        [1080 33333333 ]
+        [33 1632 ]
+        [1224 33333333 ]
+        [33 1600 ]
+        [1200 33333333 ]
+        [33 1440 ]
+        [1080 33333333 ]
+        [33 1280 ]
+        [960 33333333 ]
+        [33 1280 ]
+        [768 33333333 ]
+        [33 1280 ]
+        [720 33333333 ]
+        [33 1080 ]
+        [1080 33333333 ]
+        [33 1024 ]
+        [738 33333333 ]
+        [33 1024 ]
+        [768 33333333 ]
+        [33 864 ]
+        [480 33333333 ]
+        [33 800 ]
+        [600 33333333 ]
+        [33 800 ]
+        [480 33333333 ]
+        [33 720 ]
+        [1280 33333333 ]
+        [33 720 ]
+        [480 33333333 ]
+        [33 640 ]
+        [480 33333333 ]
+        [33 640 ]
+        [400 33333333 ]
+        [33 640 ]
+        [360 33333333 ]
+        [33 352 ]
+        [288 33333333 ]
+        [33 320 ]
+        [240 33333333 ]
+        [33 240 ]
+        [320 33333333 ]
+        [33 176 ]
+        [144 33333333 ]
+      android.heic.availableHeicStallDurations (1c0002): int64[148]
+        [33 4096 ]
+        [3072 724955776 ]
+        [33 3840 ]
+        [2880 637168128 ]
+        [33 4096 ]
+        [2304 543716800 ]
+        [33 4096 ]
+        [2160 509734528 ]
+        [33 4000 ]
+        [3000 691371648 ]
+        [33 3840 ]
+        [2160 477876128 ]
+        [33 3264 ]
+        [2448 460353984 ]
+        [33 3200 ]
+        [2400 442477856 ]
+        [33 2976 ]
+        [2976 510265472 ]
+        [33 2688 ]
+        [1512 234159280 ]
+        [33 2592 ]
+        [1944 290309760 ]
+        [33 2592 ]
+        [1940 289712384 ]
+        [33 2048 ]
+        [1536 181238944 ]
+        [33 2048 ]
+        [1152 135929200 ]
+        [33 1920 ]
+        [1440 159292032 ]
+        [33 1920 ]
+        [1080 119469032 ]
+        [33 1632 ]
+        [1224 115088496 ]
+        [33 1600 ]
+        [1200 110619464 ]
+        [33 1440 ]
+        [1080 89601768 ]
+        [33 1280 ]
+        [960 70796464 ]
+        [33 1280 ]
+        [768 56637168 ]
+        [33 1280 ]
+        [720 53097344 ]
+        [33 1080 ]
+        [1080 67201328 ]
+        [33 1024 ]
+        [738 43539824 ]
+        [33 1024 ]
+        [768 45309736 ]
+        [33 864 ]
+        [480 23893806 ]
+        [33 800 ]
+        [600 27654866 ]
+        [33 800 ]
+        [480 22123894 ]
+        [33 720 ]
+        [1280 53097344 ]
+        [33 720 ]
+        [480 19911504 ]
+        [33 640 ]
+        [480 17699116 ]
+        [33 640 ]
+        [400 14749262 ]
+        [33 640 ]
+        [360 13274336 ]
+        [33 352 ]
+        [288 5840708 ]
+        [33 320 ]
+        [240 4424779 ]
+        [33 240 ]
+        [320 4424779 ]
+        [33 176 ]
+        [144 1460177 ]
+      android.scaler.availableRotateAndCropModes (d0010): byte[1]
+        [0 ]
+      android.control.autoframingAvailable (10038): byte[1]
+        [FALSE ]
+      android.sensor.readoutTimestamp (e0022): byte[1]
+        [HARDWARE ]
+      android.colorCorrection.availableModes (00008): byte[3]
+        [0 1 2 ]
+      android.control.aeAvailablePriorityModes (1003e): byte[1]
+        [0 ]
+      android.info.sessionConfigurationQueryVersion (150004): int32[1]
+        [UPSIDE_DOWN_CAKE ]
+== Camera HAL device device@1.1/vendor_qti/0 (v1.1) dumpState: ==
+== Camera HAL device device@1.1/vendor_qti/1 (v1.1) static information: ==
+  Resource cost: 100
+  Conflicting devices: None
+  API1 info:
+    Has a flash unit: false
+    Facing: Front
+    Orientation: 270
+  API2 camera characteristics:
+    Dumping camera metadata array: 148 / 148 entries, 11256 / 11256 bytes of extra data.
+      Version: 1, Flags: 00000000
+      android.colorCorrection.availableAberrationModes (00004): byte[3]
+        [0 1 2 ]
+      android.control.aeAvailableAntibandingModes (10012): byte[4]
+        [0 1 2 3 ]
+      android.control.aeAvailableModes (10013): byte[2]
+        [0 1 ]
+      android.control.aeAvailableTargetFpsRanges (10014): int32[10]
+        [15 15 15 24 ]
+        [24 24 15 30 ]
+        [30 30 ]
+      android.control.aeCompensationRange (10015): int32[2]
+        [-12 12 ]
+      android.control.aeCompensationStep (10016): rational[1]
+        [(1 / 6) ]
+      android.control.afAvailableModes (10017): byte[1]
+        [0 ]
+      android.control.availableEffects (10018): byte[9]
+        [0 1 2 3 4 5 8 7 6 ]
+      android.control.availableSceneModes (10019): byte[16]
+        [0 1 2 3 4 5 6 7 8 9 10 12 13 14 15 18 ]
+      android.control.availableVideoStabilizationModes (1001a): byte[2]
+        [0 1 ]
+      android.control.awbAvailableModes (1001b): byte[9]
+        [1 2 3 4 5 6 7 8 0 ]
+      android.control.maxRegions (1001c): int32[3]
+        [1 0 0 ]
+      android.control.sceneModeOverrides (1001d): byte[48]
+        [1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 ]
+        [1 0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 ]
+        [0 1 1 0 1 1 0 1 1 0 1 1 0 1 1 0 ]
+      android.control.aeLockAvailable (10024): byte[1]
+        [TRUE ]
+      android.control.awbLockAvailable (10025): byte[1]
+        [TRUE ]
+      android.control.availableModes (10026): byte[3]
+        [0 1 2 ]
+      android.control.postRawSensitivityBoostRange (10027): int32[2]
+        [100 3199 ]
+      android.control.zoomRatioRange (1002e): float[2]
+        [1.00000000 8.00000000 ]
+      android.edge.availableEdgeModes (30002): byte[4]
+        [1 2 0 3 ]
+      android.flash.info.available (50000): byte[1]
+        [FALSE ]
+      android.hotPixel.availableHotPixelModes (60001): byte[3]
+        [0 1 2 ]
+      android.jpeg.availableThumbnailSizes (70007): int32[18]
+        [0 0 176 144 ]
+        [240 144 256 144 ]
+        [240 160 256 154 ]
+        [246 184 240 240 ]
+        [320 240 ]
+      android.jpeg.maxSize (70008): int32[1]
+        [12153352 ]
+      android.lens.info.availableApertures (90000): float[1]
+        [2.00000000 ]
+      android.lens.info.availableFilterDensities (90001): float[1]
+        [0.00000000 ]
+      android.lens.info.availableFocalLengths (90002): float[1]
+        [2.78500009 ]
+      android.lens.info.availableOpticalStabilization (90003): byte[1]
+        [0 ]
+      android.lens.info.hyperfocalDistance (90004): float[1]
+        [0.57760054 ]
+      android.lens.info.minimumFocusDistance (90005): float[1]
+        [0.00000000 ]
+      android.lens.info.shadingMapSize (90006): int32[2]
+        [17 13 ]
+      android.lens.info.focusDistanceCalibration (90007): byte[1]
+        [APPROXIMATE ]
+      android.lens.facing (80005): byte[1]
+        [FRONT ]
+      android.noiseReduction.availableNoiseReductionModes (a0002): byte[5]
+        [0 1 2 3 4 ]
+      android.request.maxNumOutputStreams (c0006): int32[3]
+        [1 3 2 ]
+      android.request.maxNumInputStreams (c0008): int32[1]
+        [1 ]
+      android.request.pipelineMaxDepth (c000a): byte[1]
+        [8 ]
+      android.request.partialResultCount (c000b): int32[1]
+        [2 ]
+      android.request.availableCapabilities (c000c): byte[8]
+        [BACKWARD_COMPATIBLE RAW YUV_REPROCESSING PRIVATE_REPROCESSING READ_SENSOR_SETTINGS MANUAL_SENSOR BURST_CAPTURE MANUAL_POST_PROCESSING ]
+      android.request.availableRequestKeys (c000d): int32[79]
+        [0 (mode) 1 (transform) 2 (gains) 3 (aberrationMode) ]
+        [65536 (aeAntibandingMode) 65537 (aeExposureCompensation) 65538 (aeLock) 65539 (aeMode) ]
+        [65540 (aeRegions) 65541 (aeTargetFpsRange) 65542 (aePrecaptureTrigger) 65543 (afMode) ]
+        [65545 (afTrigger) 65546 (awbLock) 65547 (awbMode) 65549 (captureIntent) ]
+        [65550 (effectMode) 65551 (mode) 65552 (sceneMode) 65553 (videoStabilizationMode) ]
+        [65576 (postRawSensitivityBoost) 65583 (zoomRatio) 65577 (enableZsl) 196608 (mode) ]
+        [262146 (mode) 393216 (mode) 458752 (gpsCoordinates) 458753 (gpsProcessingMethod) ]
+        [458754 (gpsTimestamp) 458755 (orientation) 458756 (quality) 458757 (thumbnailQuality) ]
+        [458758 (thumbnailSize) 524288 (aperture) 524289 (filterDensity) 524290 (focalLength) ]
+        [524291 (focusDistance) 524292 (opticalStabilizationMode) 655360 (mode) 786433 (id) ]
+        [851968 (cropRegion) 917504 (exposureTime) 917505 (frameDuration) 917506 (sensitivity) ]
+        [917520 (timestamp) 917527 (testPatternData) 917528 (testPatternMode) 917532 (dynamicBlackLevel) ]
+        [917533 (dynamicWhiteLevel) 1048576 (mode) 1114112 (faceDetectMode) 1114115 (hotPixelMapMode) ]
+        [1114128 (lensShadingMapMode) 1245184 (curveBlue) 1245185 (curveGreen) 1245186 (curveRed) ]
+        [1245187 (mode) 1441792 (lock) 524301 (distortion) 524294 (poseRotation) ]
+        [524295 (poseTranslation) 524298 (intrinsicCalibration) -2141519870 (enableMFNR) -2141519871 (overrideResourceCostValidation) ]
+        [-2141519872 (availableStreamMap) -2141519867 (numPCRsBeforeStreamOn) -2141519863 (HDRVideoMode) -2141519862 (dynamicFPSConfig) ]
+        [-2141519861 (RawCbSourceType) -2141519858 (enableQLL) -2141519860 (ExtendedMaxZoom) -2141519859 (enableMCTFwithReferenceFrame) ]
+        [-2141519855 (contour_version) -2141519853 (enableHVXSHDRMode) -2141519849 (enableHVXMFHDRMode) -2141519848 (enableMFNRAIDEMode) ]
+        [-2141519854 (inSensorSHDRMode) -2141519850 (enableSecureMode) 65596 (zoomMethod) ]
+      android.request.availableResultKeys (c000e): int32[65]
+        [0 (mode) 1 (transform) 2 (gains) 65539 (aeMode) ]
+        [65540 (aeRegions) 65567 (aeState) 65543 (afMode) 65544 (afRegions) ]
+        [65568 (afState) 65547 (awbMode) 65570 (awbState) 65551 (mode) ]
+        [65576 (postRawSensitivityBoost) 65583 (zoomRatio) 65577 (enableZsl) 196608 (mode) ]
+        [262146 (mode) 262149 (state) 458752 (gpsCoordinates) 458753 (gpsProcessingMethod) ]
+        [458754 (gpsTimestamp) 458755 (orientation) 458756 (quality) 458757 (thumbnailQuality) ]
+        [458758 (thumbnailSize) 524288 (aperture) 524289 (filterDensity) 524290 (focalLength) ]
+        [524291 (focusDistance) 524296 (focusRange) 524297 (state) 524292 (opticalStabilizationMode) ]
+        [655360 (mode) 786433 (id) 851968 (cropRegion) 917526 (greenSplit) ]
+        [917523 (noiseProfile) 917504 (exposureTime) 917505 (frameDuration) 917506 (sensitivity) ]
+        [917520 (timestamp) 917532 (dynamicBlackLevel) 917533 (dynamicWhiteLevel) 917522 (neutralColorPoint) ]
+        [917525 (profileToneCurve) 917527 (testPatternData) 917528 (testPatternMode) 1048576 (mode) ]
+        [1114112 (faceDetectMode) 1114121 (sharpnessMap) 1114124 (predictedColorGains) 1114125 (predictedColorTransform) ]
+        [1114126 (sceneFlicker) 1114118 (faceRectangles) 1114119 (faceScores) 1245184 (curveBlue) ]
+        [1245185 (curveGreen) 1245186 (curveRed) 1245187 (mode) 1441792 (lock) ]
+        [524301 (distortion) 524294 (poseRotation) 524295 (poseTranslation) 524298 (intrinsicCalibration) ]
+        [65596 (zoomMethod) ]
+      android.request.availableCharacteristicsKeys (c000f): int32[106]
+        [4 (availableAberrationModes) 65554 (aeAvailableAntibandingModes) 65555 (aeAvailableModes) 65556 (aeAvailableTargetFpsRanges) ]
+        [65557 (aeCompensationRange) 65558 (aeCompensationStep) 65559 (afAvailableModes) 65560 (availableEffects) ]
+        [65561 (availableSceneModes) 65562 (availableVideoStabilizationModes) 65563 (awbAvailableModes) 65564 (maxRegions) ]
+        [65565 (sceneModeOverrides) 65571 (availableHighSpeedVideoConfigurations) 65572 (aeLockAvailable) 65573 (awbLockAvailable) ]
+        [65574 (availableModes) 65575 (postRawSensitivityBoostRange) 65577 (enableZsl) 65582 (zoomRatioRange) ]
+        [1638402 (availableDepthMinFrameDurations) 1638401 (availableDepthStreamConfigurations) 1638403 (availableDepthStallDurations) 1638400 (maxDepthSamples) ]
+        [196610 (availableEdgeModes) 327680 (available) 393217 (availableHotPixelModes) 458759 (availableThumbnailSizes) ]
+        [458760 (maxSize) 589824 (availableApertures) 589825 (availableFilterDensities) 589826 (availableFocalLengths) ]
+        [589827 (availableOpticalStabilization) 589828 (hyperfocalDistance) 589829 (minimumFocusDistance) 589830 (shadingMapSize) ]
+        [589831 (focusDistanceCalibration) 524293 (facing) 1703936 (physicalIds) 1703937 (sensorSyncType) ]
+        [655362 (availableNoiseReductionModes) 786438 (maxNumOutputStreams) 786440 (maxNumInputStreams) 786442 (pipelineMaxDepth) ]
+        [786443 (partialResultCount) 786444 (availableCapabilities) 786445 (availableRequestKeys) 786446 (availableResultKeys) ]
+        [786447 (availableCharacteristicsKeys) 786448 (availableSessionKeys) 851972 (availableMaxDigitalZoom) 851977 (availableInputOutputFormatsMap) ]
+        [851978 (availableStreamConfigurations) 851979 (availableMinFrameDurations) 851976 (availableRawSizes) 851980 (availableStallDurations) ]
+        [851981 (croppingType) 851982 (availableRecommendedStreamConfigurations) 851983 (availableRecommendedInputOutputFormatsMap) 983040 (activeArraySize) ]
+        [917526 (greenSplit) 917523 (noiseProfile) 917534 (opaqueRawSize) 983041 (sensitivityRange) ]
+        [983042 (colorFilterArrangement) 983043 (exposureTimeRange) 983044 (maxFrameDuration) 983045 (physicalSize) ]
+        [983046 (pixelArraySize) 983047 (whiteLevel) 983048 (timestampSource) 983049 (lensShadingApplied) ]
+        [983050 (preCorrectionActiveArraySize) 917507 (referenceIlluminant1) 917508 (referenceIlluminant2) 917509 (calibrationTransform1) ]
+        [917510 (calibrationTransform2) 917511 (colorTransform1) 917512 (colorTransform2) 917513 (forwardMatrix1) ]
+        [917514 (forwardMatrix2) 917516 (blackLevelPattern) 917517 (maxAnalogSensitivity) 917518 (orientation) ]
+        [917519 (profileHueSatMapDimensions) 917529 (availableTestPatternModes) 1048578 (availableModes) 1179648 (availableFaceDetectModes) ]
+        [1179650 (maxFaceCount) 1179654 (availableHotPixelMapModes) 1179655 (availableLensShadingMapModes) 1245188 (maxCurvePoints) ]
+        [1245189 (availableToneMapModes) 1376256 (supportedHardwareLevel) 1376258 (supportedBufferManagementVersion) 1507329 (maxLatency) ]
+        [1572865 (maxCaptureStall) 524300 (poseReference) 524301 (distortion) 524295 (poseTranslation) ]
+        [524294 (poseRotation) 524298 (intrinsicCalibration) 1900544 (supported) 1900545 (maxJpegAppSegmentsCount) ]
+        [8 (availableModes) 65598 (aeAvailablePriorityModes) ]
+      android.request.availableSessionKeys (c0010): int32[18]
+        [65541 (aeTargetFpsRange) 65553 (videoStabilizationMode) -2141519870 (enableMFNR) -2141519871 (overrideResourceCostValidation) ]
+        [-2141519872 (availableStreamMap) -2141519867 (numPCRsBeforeStreamOn) -2141519863 (HDRVideoMode) -2141519862 (dynamicFPSConfig) ]
+        [-2141519861 (RawCbSourceType) -2141519858 (enableQLL) -2141519860 (ExtendedMaxZoom) -2141519859 (enableMCTFwithReferenceFrame) ]
+        [-2141519855 (contour_version) -2141519853 (enableHVXSHDRMode) -2141519849 (enableHVXMFHDRMode) -2141519848 (enableMFNRAIDEMode) ]
+        [-2141519854 (inSensorSHDRMode) -2141519850 (enableSecureMode) ]
+      android.scaler.availableMaxDigitalZoom (d0004): float[1]
+        [8.00000000 ]
+      android.scaler.availableInputOutputFormatsMap (d0009): int32[8]
+        [34 2 35 33 ]
+        [35 2 35 33 ]
+      android.scaler.availableStreamConfigurations (d000a): int32[396]
+        [34 3264 2448 OUTPUT ]
+        [34 3264 2448 INPUT ]
+        [35 3264 2448 OUTPUT ]
+        [35 3264 2448 INPUT ]
+        [33 3264 2448 OUTPUT ]
+        [34 3200 2400 OUTPUT ]
+        [34 3200 2400 INPUT ]
+        [35 3200 2400 OUTPUT ]
+        [35 3200 2400 INPUT ]
+        [33 3200 2400 OUTPUT ]
+        [34 2688 1512 OUTPUT ]
+        [35 2688 1512 OUTPUT ]
+        [33 2688 1512 OUTPUT ]
+        [34 2592 1944 OUTPUT ]
+        [34 2592 1944 INPUT ]
+        [35 2592 1944 OUTPUT ]
+        [35 2592 1944 INPUT ]
+        [33 2592 1944 OUTPUT ]
+        [34 2592 1940 OUTPUT ]
+        [35 2592 1940 OUTPUT ]
+        [33 2592 1940 OUTPUT ]
+        [34 2048 1536 OUTPUT ]
+        [35 2048 1536 OUTPUT ]
+        [33 2048 1536 OUTPUT ]
+        [34 2048 1152 OUTPUT ]
+        [35 2048 1152 OUTPUT ]
+        [33 2048 1152 OUTPUT ]
+        [34 1920 1440 OUTPUT ]
+        [35 1920 1440 OUTPUT ]
+        [33 1920 1440 OUTPUT ]
+        [34 1920 1080 OUTPUT ]
+        [35 1920 1080 OUTPUT ]
+        [33 1920 1080 OUTPUT ]
+        [34 1632 1224 OUTPUT ]
+        [35 1632 1224 OUTPUT ]
+        [33 1632 1224 OUTPUT ]
+        [34 1600 1200 OUTPUT ]
+        [35 1600 1200 OUTPUT ]
+        [33 1600 1200 OUTPUT ]
+        [34 1440 1080 OUTPUT ]
+        [35 1440 1080 OUTPUT ]
+        [33 1440 1080 OUTPUT ]
+        [34 1280 960 OUTPUT ]
+        [35 1280 960 OUTPUT ]
+        [33 1280 960 OUTPUT ]
+        [34 1280 768 OUTPUT ]
+        [35 1280 768 OUTPUT ]
+        [33 1280 768 OUTPUT ]
+        [34 1280 720 OUTPUT ]
+        [35 1280 720 OUTPUT ]
+        [33 1280 720 OUTPUT ]
+        [34 1080 1080 OUTPUT ]
+        [35 1080 1080 OUTPUT ]
+        [33 1080 1080 OUTPUT ]
+        [34 1024 738 OUTPUT ]
+        [35 1024 738 OUTPUT ]
+        [33 1024 738 OUTPUT ]
+        [34 1024 768 OUTPUT ]
+        [35 1024 768 OUTPUT ]
+        [33 1024 768 OUTPUT ]
+        [34 864 480 OUTPUT ]
+        [35 864 480 OUTPUT ]
+        [33 864 480 OUTPUT ]
+        [34 800 600 OUTPUT ]
+        [35 800 600 OUTPUT ]
+        [33 800 600 OUTPUT ]
+        [34 800 480 OUTPUT ]
+        [35 800 480 OUTPUT ]
+        [33 800 480 OUTPUT ]
+        [34 720 1280 OUTPUT ]
+        [35 720 1280 OUTPUT ]
+        [33 720 1280 OUTPUT ]
+        [34 720 480 OUTPUT ]
+        [35 720 480 OUTPUT ]
+        [33 720 480 OUTPUT ]
+        [34 640 480 OUTPUT ]
+        [35 640 480 OUTPUT ]
+        [33 640 480 OUTPUT ]
+        [34 640 400 OUTPUT ]
+        [35 640 400 OUTPUT ]
+        [33 640 400 OUTPUT ]
+        [34 640 360 OUTPUT ]
+        [35 640 360 OUTPUT ]
+        [33 640 360 OUTPUT ]
+        [34 352 288 OUTPUT ]
+        [35 352 288 OUTPUT ]
+        [33 352 288 OUTPUT ]
+        [34 320 240 OUTPUT ]
+        [35 320 240 OUTPUT ]
+        [33 320 240 OUTPUT ]
+        [34 240 320 OUTPUT ]
+        [35 240 320 OUTPUT ]
+        [33 240 320 OUTPUT ]
+        [34 176 144 OUTPUT ]
+        [35 176 144 OUTPUT ]
+        [33 176 144 OUTPUT ]
+        [37 3264 2448 OUTPUT ]
+        [32 3264 2448 OUTPUT ]
+        [36 3264 2448 OUTPUT ]
+      android.scaler.availableMinFrameDurations (d000b): int64[372]
+        [34 3264 ]
+        [2448 41666666 ]
+        [35 3264 ]
+        [2448 41666666 ]
+        [33 3264 ]
+        [2448 41666666 ]
+        [34 3200 ]
+        [2400 41666666 ]
+        [35 3200 ]
+        [2400 41666666 ]
+        [33 3200 ]
+        [2400 41666666 ]
+        [34 2688 ]
+        [1512 33333333 ]
+        [35 2688 ]
+        [1512 33333333 ]
+        [33 2688 ]
+        [1512 33333333 ]
+        [34 2592 ]
+        [1944 33333333 ]
+        [35 2592 ]
+        [1944 33333333 ]
+        [33 2592 ]
+        [1944 33333333 ]
+        [34 2592 ]
+        [1940 33333333 ]
+        [35 2592 ]
+        [1940 33333333 ]
+        [33 2592 ]
+        [1940 33333333 ]
+        [34 2048 ]
+        [1536 33333333 ]
+        [35 2048 ]
+        [1536 33333333 ]
+        [33 2048 ]
+        [1536 33333333 ]
+        [34 2048 ]
+        [1152 33333333 ]
+        [35 2048 ]
+        [1152 33333333 ]
+        [33 2048 ]
+        [1152 33333333 ]
+        [34 1920 ]
+        [1440 33333333 ]
+        [35 1920 ]
+        [1440 33333333 ]
+        [33 1920 ]
+        [1440 33333333 ]
+        [34 1920 ]
+        [1080 33333333 ]
+        [35 1920 ]
+        [1080 33333333 ]
+        [33 1920 ]
+        [1080 33333333 ]
+        [34 1632 ]
+        [1224 33333333 ]
+        [35 1632 ]
+        [1224 33333333 ]
+        [33 1632 ]
+        [1224 33333333 ]
+        [34 1600 ]
+        [1200 33333333 ]
+        [35 1600 ]
+        [1200 33333333 ]
+        [33 1600 ]
+        [1200 33333333 ]
+        [34 1440 ]
+        [1080 33333333 ]
+        [35 1440 ]
+        [1080 33333333 ]
+        [33 1440 ]
+        [1080 33333333 ]
+        [34 1280 ]
+        [960 33333333 ]
+        [35 1280 ]
+        [960 33333333 ]
+        [33 1280 ]
+        [960 33333333 ]
+        [34 1280 ]
+        [768 33333333 ]
+        [35 1280 ]
+        [768 33333333 ]
+        [33 1280 ]
+        [768 33333333 ]
+        [34 1280 ]
+        [720 33333333 ]
+        [35 1280 ]
+        [720 33333333 ]
+        [33 1280 ]
+        [720 33333333 ]
+        [34 1080 ]
+        [1080 33333333 ]
+        [35 1080 ]
+        [1080 33333333 ]
+        [33 1080 ]
+        [1080 33333333 ]
+        [34 1024 ]
+        [738 33333333 ]
+        [35 1024 ]
+        [738 33333333 ]
+        [33 1024 ]
+        [738 33333333 ]
+        [34 1024 ]
+        [768 33333333 ]
+        [35 1024 ]
+        [768 33333333 ]
+        [33 1024 ]
+        [768 33333333 ]
+        [34 864 ]
+        [480 33333333 ]
+        [35 864 ]
+        [480 33333333 ]
+        [33 864 ]
+        [480 33333333 ]
+        [34 800 ]
+        [600 33333333 ]
+        [35 800 ]
+        [600 33333333 ]
+        [33 800 ]
+        [600 33333333 ]
+        [34 800 ]
+        [480 33333333 ]
+        [35 800 ]
+        [480 33333333 ]
+        [33 800 ]
+        [480 33333333 ]
+        [34 720 ]
+        [1280 33333333 ]
+        [35 720 ]
+        [1280 33333333 ]
+        [33 720 ]
+        [1280 33333333 ]
+        [34 720 ]
+        [480 33333333 ]
+        [35 720 ]
+        [480 33333333 ]
+        [33 720 ]
+        [480 33333333 ]
+        [34 640 ]
+        [480 33333333 ]
+        [35 640 ]
+        [480 33333333 ]
+        [33 640 ]
+        [480 33333333 ]
+        [34 640 ]
+        [400 33333333 ]
+        [35 640 ]
+        [400 33333333 ]
+        [33 640 ]
+        [400 33333333 ]
+        [34 640 ]
+        [360 33333333 ]
+        [35 640 ]
+        [360 33333333 ]
+        [33 640 ]
+        [360 33333333 ]
+        [34 352 ]
+        [288 33333333 ]
+        [35 352 ]
+        [288 33333333 ]
+        [33 352 ]
+        [288 33333333 ]
+        [34 320 ]
+        [240 33333333 ]
+        [35 320 ]
+        [240 33333333 ]
+        [33 320 ]
+        [240 33333333 ]
+        [34 240 ]
+        [320 33333333 ]
+        [35 240 ]
+        [320 33333333 ]
+        [33 240 ]
+        [320 33333333 ]
+        [34 176 ]
+        [144 33333333 ]
+        [35 176 ]
+        [144 33333333 ]
+        [33 176 ]
+        [144 33333333 ]
+        [37 3264 ]
+        [2448 33333333 ]
+        [32 3264 ]
+        [2448 33333333 ]
+        [36 3264 ]
+        [2448 33333333 ]
+      android.scaler.availableRawSizes (d0008): int32[4]
+        [3264 2448 1632 1224 ]
+      android.scaler.availableStallDurations (d000c): int64[120]
+        [33 3264 ]
+        [2448 51936768 ]
+        [33 3200 ]
+        [2400 49920000 ]
+        [33 2688 ]
+        [1512 26417664 ]
+        [33 2592 ]
+        [1944 32752512 ]
+        [33 2592 ]
+        [1940 32685120 ]
+        [33 2048 ]
+        [1536 20447232 ]
+        [33 2048 ]
+        [1152 15335424 ]
+        [33 1920 ]
+        [1440 17971200 ]
+        [33 1920 ]
+        [1080 13478400 ]
+        [33 1632 ]
+        [1224 12984192 ]
+        [33 1600 ]
+        [1200 12480000 ]
+        [33 1440 ]
+        [1080 10108800 ]
+        [33 1280 ]
+        [960 7987200 ]
+        [33 1280 ]
+        [768 6389760 ]
+        [33 1280 ]
+        [720 5990400 ]
+        [33 1080 ]
+        [1080 7581600 ]
+        [33 1024 ]
+        [738 4912128 ]
+        [33 1024 ]
+        [768 5111808 ]
+        [33 864 ]
+        [480 2695680 ]
+        [33 800 ]
+        [600 3120000 ]
+        [33 800 ]
+        [480 2496000 ]
+        [33 720 ]
+        [1280 5990400 ]
+        [33 720 ]
+        [480 2246400 ]
+        [33 640 ]
+        [480 1996800 ]
+        [33 640 ]
+        [400 1664000 ]
+        [33 640 ]
+        [360 1497600 ]
+        [33 352 ]
+        [288 658944 ]
+        [33 320 ]
+        [240 499200 ]
+        [33 240 ]
+        [320 499200 ]
+        [33 176 ]
+        [144 164736 ]
+      android.scaler.croppingType (d000d): byte[1]
+        [CENTER_ONLY ]
+      android.sensor.info.activeArraySize (f0000): int32[4]
+        [16 16 3264 2448 ]
+      android.sensor.opaqueRawSize (e001e): int32[3]
+        [3264 2448 9987840 ]
+      android.sensor.info.sensitivityRange (f0001): int32[2]
+        [100 1550 ]
+      android.sensor.info.colorFilterArrangement (f0002): byte[1]
+        [BGGR ]
+      android.sensor.info.exposureTimeRange (f0003): int64[2]
+        [13118 428795100 ]
+      android.sensor.info.maxFrameDuration (f0004): int64[1]
+        [429057360 ]
+      android.sensor.info.physicalSize (f0005): float[2]
+        [3.69151998 2.77760005 ]
+      android.sensor.info.pixelArraySize (f0006): int32[2]
+        [3296 2480 ]
+      android.sensor.info.whiteLevel (f0007): int32[1]
+        [1023 ]
+      android.sensor.info.timestampSource (f0008): byte[1]
+        [REALTIME ]
+      android.sensor.info.lensShadingApplied (f0009): byte[1]
+        [TRUE ]
+      android.sensor.info.preCorrectionActiveArraySize (f000a): int32[4]
+        [16 16 3264 2448 ]
+      android.sensor.referenceIlluminant1 (e0003): byte[1]
+        [D65 ]
+      android.sensor.referenceIlluminant2 (e0004): byte[1]
+        [17 ]
+      android.sensor.calibrationTransform1 (e0005): rational[9]
+        [(129 / 128) (0 / 128) ]
+        [(0 / 128) (0 / 128) ]
+        [(128 / 128) (0 / 128) ]
+        [(0 / 128) (0 / 128) ]
+        [(128 / 128) ]
+      android.sensor.calibrationTransform2 (e0006): rational[9]
+        [(129 / 128) (0 / 128) ]
+        [(0 / 128) (0 / 128) ]
+        [(128 / 128) (0 / 128) ]
+        [(0 / 128) (0 / 128) ]
+        [(128 / 128) ]
+      android.sensor.colorTransform1 (e0007): rational[9]
+        [(99 / 128) (-29 / 128) ]
+        [(-6 / 128) (-5 / 128) ]
+        [(118 / 128) (14 / 128) ]
+        [(24 / 128) (11 / 128) ]
+        [(57 / 128) ]
+      android.sensor.colorTransform2 (e0008): rational[9]
+        [(149 / 128) (-74 / 128) ]
+        [(27 / 128) (-19 / 128) ]
+        [(129 / 128) (57 / 128) ]
+        [(14 / 128) (1 / 128) ]
+        [(113 / 128) ]
+      android.sensor.forwardMatrix1 (e0009): rational[9]
+        [(81 / 128) (48 / 128) ]
+        [(-5 / 128) (10 / 128) ]
+        [(146 / 128) (-28 / 128) ]
+        [(-25 / 128) (-32 / 128) ]
+        [(163 / 128) ]
+      android.sensor.forwardMatrix2 (e000a): rational[9]
+        [(81 / 128) (48 / 128) ]
+        [(-5 / 128) (10 / 128) ]
+        [(146 / 128) (-28 / 128) ]
+        [(-25 / 128) (-32 / 128) ]
+        [(163 / 128) ]
+      android.sensor.blackLevelPattern (e000c): int32[4]
+        [64 64 64 64 ]
+      android.sensor.maxAnalogSensitivity (e000d): int32[1]
+        [1550 ]
+      android.sensor.orientation (e000e): int32[1]
+        [270 ]
+      android.sensor.profileHueSatMapDimensions (e000f): int32[3]
+        [0 0 0 ]
+      android.sensor.availableTestPatternModes (e0019): int32[1]
+        [2 ]
+      android.shading.availableModes (100002): byte[3]
+        [0 1 2 ]
+      android.statistics.info.availableFaceDetectModes (120000): byte[2]
+        [0 1 ]
+      android.statistics.info.maxFaceCount (120002): int32[1]
+        [10 ]
+      android.statistics.info.availableHotPixelMapModes (120006): byte[1]
+        [0 ]
+      android.statistics.info.availableLensShadingMapModes (120007): byte[2]
+        [0 1 ]
+      android.tonemap.maxCurvePoints (130004): int32[1]
+        [64 ]
+      android.tonemap.availableToneMapModes (130005): byte[3]
+        [0 1 2 ]
+      android.info.supportedHardwareLevel (150000): byte[1]
+        [3 ]
+      android.info.supportedBufferManagementVersion (150002): byte[1]
+        [255 ]
+      android.sync.maxLatency (170001): int32[1]
+        [PER_FRAME_CONTROL ]
+      android.reprocess.maxCaptureStall (180001): int32[1]
+        [2 ]
+      android.lens.poseReference (8000c): byte[1]
+        [PRIMARY_CAMERA ]
+      android.lens.distortion (8000d): float[5]
+        [0.00000000 0.00000000 0.00000000 0.00000000 0.00000000 ]
+      android.lens.poseTranslation (80007): float[3]
+        [0.00000000 0.00000000 0.00000000 ]
+      android.lens.poseRotation (80006): float[4]
+        [0.00000000 0.00000000 0.00000000 1.00000000 ]
+      android.lens.intrinsicCalibration (8000a): float[5]
+        [2486.60717773 2486.60717773 0.00000000 0.00000000 0.00000000 ]
+      android.heic.info.supported (1d0000): byte[1]
+        [TRUE ]
+      android.heic.info.maxJpegAppSegmentsCount (1d0001): byte[1]
+        [1 ]
+      org.codeaurora.qcamera3.saturation.range (80a80001): int32[4]
+        [0 10 5 1 ]
+      org.codeaurora.qcamera3.hvxSHDRMode.hvxSHDRSupported (80120000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.shadingCorrection.enableShadingCorrection (800e0000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.inSensorSHDRMode.inSensorSHDRMode (80100000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.exposure_metering.available_modes (808e0001): int32[3]
+        [0 1 2 ]
+      org.codeaurora.qcamera3.iso_exp_priority.iso_available_modes (80040003): int32[8]
+        [0 1 2 3 ]
+        [4 5 6 7 ]
+      org.codeaurora.qcamera3.iso_exp_priority.exposure_time_range (80040004): int64[2]
+        [13118 428795100 ]
+      org.codeaurora.qcamera3.sharpness.range (80020001): int32[2]
+        [0 6 ]
+      org.codeaurora.qcamera3.histogram.buckets (80050001): int32[1]
+        [256 ]
+      org.codeaurora.qcamera3.histogram.max_count (80050002): int32[1]
+        [256 ]
+      org.codeaurora.qcamera3.instant_aec.instant_aec_available_modes (80080001): int32[3]
+        [0 1 2 ]
+      org.quic.camera.AIDESupported.isAIDESupported (808a0000): byte[1]
+        [0 ]
+      org.quic.camera.AIDE2Supported.isAIDE2Supported (808b0000): byte[1]
+        [0 ]
+      org.quic.camera.MaxPreviewSize.MaxPreviewSize (80480000): int32[2]
+        [1920 1080 ]
+      org.quic.camera.BurstFPS.isBurstShotSupported (80470001): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.support4KRTBVideo.support4KRTBVideo (80110000): byte[1]
+        [1 ]
+      org.quic.camera.LiveshotSize.isLiveshotSizeSameAsVideoSize (804a0000): byte[1]
+        [0 ]
+      org.quic.camera.FDRendering.isFDRenderingInVideoUISupported (804c0000): byte[1]
+        [1 ]
+      org.quic.camera2.VideoConfigurations.info.VideoConfigurationsTable (803b0000): int32[56]
+        [1920 1080 30 30 ]
+        [1 1 3264 2448 ]
+        [1280 720 30 30 ]
+        [1 1 3264 2448 ]
+        [720 480 30 30 ]
+        [1 0 3264 2448 ]
+        [640 480 30 30 ]
+        [1 0 3264 2448 ]
+        [352 288 30 30 ]
+        [1 0 3264 2448 ]
+        [320 240 30 30 ]
+        [1 0 3264 2448 ]
+        [176 144 30 30 ]
+        [1 0 3264 2448 ]
+      org.quic.camera2.VideoConfigurations.info.VideoConfigurationsTableSize (803b0001): int32[1]
+        [7 ]
+      org.quic.camera.SensorModeFS.isFastShutterModeSupported (804f0000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.available_video_hdr_modes.video_hdr_modes (80340000): int32[5]
+        [0 1 2 4 ]
+        [5 ]
+      org.codeaurora.qcamera3.manualWB.color_temperature_range (80280001): int32[2]
+        [0 10000 ]
+      org.codeaurora.qcamera3.manualWB.gains_range (80280003): float[2]
+        [1.00000000 31.98999977 ]
+      org.codeaurora.qcamera3.platformCapabilities.IPEICACapabilities (80560000): byte[8]
+        [0 0 0 0 57 3 0 0 ]
+      org.codeaurora.qcamera3.platformCapabilities.ExtendedMaxZoom (80560001): float[1]
+        [100.00000000 ]
+      org.quic.camera2.sensormode.info.SensorModeTable (80370000): int32[8]
+        [2 3 3264 2448 ]
+        [30 1632 1224 30 ]
+      org.quic.camera.BurstFPS.MaxBurstShotFPS (80470002): float[1]
+        [0.00000000 ]
+      org.quic.camera.ltmDynamicContrast.ltmDynamicContrastStrengthRange (805c0003): float[2]
+        [-100.00000000 100.00000000 ]
+      org.quic.camera.ltmDynamicContrast.ltmDarkBoostStrengthRange (805c0004): float[2]
+        [-100.00000000 100.00000000 ]
+      org.quic.camera.ltmDynamicContrast.ltmBrightSupressStrengthRange (805c0005): float[2]
+        [-100.00000000 100.00000000 ]
+      org.quic.camera.swcapabilities.SWMCTFEnable (806d0000): byte[1]
+        [1 ]
+      org.quic.camera.swcapabilities.SWMCTFEnablefor60fps (806d0004): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.stats.bsgc_available (80310001): byte[1]
+        [0 ]
+      org.quic.camera.swcapabilities.MFNRType (806d0001): int32[1]
+        [2 ]
+      org.quic.camera.swcapabilities.isQLLSupported (806d0003): byte[1]
+        [0 ]
+      org.quic.camera.HEICSupport.HEICEnabled (807b0000): byte[1]
+        [1 ]
+      org.quic.camera2.objectTrackingResults.TrackerEnable (80260000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.logicalCameraType.logical_camera_type (80550000): byte[1]
+        [0 ]
+      org.codeaurora.qcamera3.sessionParameters.availableStreamMap (805b0000): int32[208]
+        [0 0 35 0 ]
+        [1 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 35 0 ]
+        [2 0 1 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 35 1 ]
+        [2 1 1 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 35 2 ]
+        [2 2 1 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [640 480 35 0 ]
+        [2 0 0 1 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [640 480 35 1 ]
+        [2 1 0 1 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [640 480 35 2 ]
+        [2 2 0 1 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 37 0 ]
+        [2 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 37 1 ]
+        [2 1 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 37 2 ]
+        [2 2 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 32 0 ]
+        [2 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 32 1 ]
+        [2 1 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+        [0 0 32 2 ]
+        [2 2 0 0 ]
+        [0 0 0 0 ]
+        [0 0 0 0 ]
+      org.codeaurora.qcamera3.sessionParameters.enableMFNR (805b0002): int32[1]
+        [1 ]
+      org.codeaurora.qcamera3.sessionParameters.enableQLL (805b000e): int32[1]
+        [0 ]
+      org.codeaurora.qcamera3.sessionParameters.HDRVideoMode (805b0009): int32[1]
+        [0 ]
+      android.flash.singleStrengthMaxLevel (40007): int32[1]
+        [1 ]
+      android.flash.singleStrengthDefaultLevel (40008): int32[1]
+        [1 ]
+      android.flash.torchStrengthMaxLevel (40009): int32[1]
+        [1 ]
+      android.flash.torchStrengthDefaultLevel (4000a): int32[1]
+        [1 ]
+      android.heic.availableHeicStreamConfigurations (1c0000): int32[120]
+        [33 3264 2448 OUTPUT ]
+        [33 3200 2400 OUTPUT ]
+        [33 2688 1512 OUTPUT ]
+        [33 2592 1944 OUTPUT ]
+        [33 2592 1940 OUTPUT ]
+        [33 2048 1536 OUTPUT ]
+        [33 2048 1152 OUTPUT ]
+        [33 1920 1440 OUTPUT ]
+        [33 1920 1080 OUTPUT ]
+        [33 1632 1224 OUTPUT ]
+        [33 1600 1200 OUTPUT ]
+        [33 1440 1080 OUTPUT ]
+        [33 1280 960 OUTPUT ]
+        [33 1280 768 OUTPUT ]
+        [33 1280 720 OUTPUT ]
+        [33 1080 1080 OUTPUT ]
+        [33 1024 738 OUTPUT ]
+        [33 1024 768 OUTPUT ]
+        [33 864 480 OUTPUT ]
+        [33 800 600 OUTPUT ]
+        [33 800 480 OUTPUT ]
+        [33 720 1280 OUTPUT ]
+        [33 720 480 OUTPUT ]
+        [33 640 480 OUTPUT ]
+        [33 640 400 OUTPUT ]
+        [33 640 360 OUTPUT ]
+        [33 352 288 OUTPUT ]
+        [33 320 240 OUTPUT ]
+        [33 240 320 OUTPUT ]
+        [33 176 144 OUTPUT ]
+      android.heic.availableHeicMinFrameDurations (1c0001): int64[120]
+        [33 3264 ]
+        [2448 41666666 ]
+        [33 3200 ]
+        [2400 41666666 ]
+        [33 2688 ]
+        [1512 33333333 ]
+        [33 2592 ]
+        [1944 33333333 ]
+        [33 2592 ]
+        [1940 33333333 ]
+        [33 2048 ]
+        [1536 33333333 ]
+        [33 2048 ]
+        [1152 33333333 ]
+        [33 1920 ]
+        [1440 33333333 ]
+        [33 1920 ]
+        [1080 33333333 ]
+        [33 1632 ]
+        [1224 33333333 ]
+        [33 1600 ]
+        [1200 33333333 ]
+        [33 1440 ]
+        [1080 33333333 ]
+        [33 1280 ]
+        [960 33333333 ]
+        [33 1280 ]
+        [768 33333333 ]
+        [33 1280 ]
+        [720 33333333 ]
+        [33 1080 ]
+        [1080 33333333 ]
+        [33 1024 ]
+        [738 33333333 ]
+        [33 1024 ]
+        [768 33333333 ]
+        [33 864 ]
+        [480 33333333 ]
+        [33 800 ]
+        [600 33333333 ]
+        [33 800 ]
+        [480 33333333 ]
+        [33 720 ]
+        [1280 33333333 ]
+        [33 720 ]
+        [480 33333333 ]
+        [33 640 ]
+        [480 33333333 ]
+        [33 640 ]
+        [400 33333333 ]
+        [33 640 ]
+        [360 33333333 ]
+        [33 352 ]
+        [288 33333333 ]
+        [33 320 ]
+        [240 33333333 ]
+        [33 240 ]
+        [320 33333333 ]
+        [33 176 ]
+        [144 33333333 ]
+      android.heic.availableHeicStallDurations (1c0002): int64[120]
+        [33 3264 ]
+        [2448 460353984 ]
+        [33 3200 ]
+        [2400 442477856 ]
+        [33 2688 ]
+        [1512 234159280 ]
+        [33 2592 ]
+        [1944 290309760 ]
+        [33 2592 ]
+        [1940 289712384 ]
+        [33 2048 ]
+        [1536 181238944 ]
+        [33 2048 ]
+        [1152 135929200 ]
+        [33 1920 ]
+        [1440 159292032 ]
+        [33 1920 ]
+        [1080 119469032 ]
+        [33 1632 ]
+        [1224 115088496 ]
+        [33 1600 ]
+        [1200 110619464 ]
+        [33 1440 ]
+        [1080 89601768 ]
+        [33 1280 ]
+        [960 70796464 ]
+        [33 1280 ]
+        [768 56637168 ]
+        [33 1280 ]
+        [720 53097344 ]
+        [33 1080 ]
+        [1080 67201328 ]
+        [33 1024 ]
+        [738 43539824 ]
+        [33 1024 ]
+        [768 45309736 ]
+        [33 864 ]
+        [480 23893806 ]
+        [33 800 ]
+        [600 27654866 ]
+        [33 800 ]
+        [480 22123894 ]
+        [33 720 ]
+        [1280 53097344 ]
+        [33 720 ]
+        [480 19911504 ]
+        [33 640 ]
+        [480 17699116 ]
+        [33 640 ]
+        [400 14749262 ]
+        [33 640 ]
+        [360 13274336 ]
+        [33 352 ]
+        [288 5840708 ]
+        [33 320 ]
+        [240 4424779 ]
+        [33 240 ]
+        [320 4424779 ]
+        [33 176 ]
+        [144 1460177 ]
+      android.scaler.availableRotateAndCropModes (d0010): byte[1]
+        [0 ]
+      android.control.autoframingAvailable (10038): byte[1]
+        [FALSE ]
+      android.sensor.readoutTimestamp (e0022): byte[1]
+        [HARDWARE ]
+      android.colorCorrection.availableModes (00008): byte[3]
+        [0 1 2 ]
+      android.control.aeAvailablePriorityModes (1003e): byte[1]
+        [0 ]
+      android.info.sessionConfigurationQueryVersion (150004): int32[1]
+        [UPSIDE_DOWN_CAKE ]
+== Camera HAL device device@1.1/vendor_qti/1 (v1.1) dumpState: ==
+
+== Vendor tags: ==
+
+  Dumping vendor tag descriptors for vendor with id 10542202519338036161 
+  Dumping configured vendor tag descriptors: 523 entries
+    0x80000000 (private_property) with type 0 (byte) defined in section org.codeaurora.qcamera3.internal_private
+    0x80010000 (aec_speed) with type 2 (float) defined in section org.codeaurora.qcamera3.aec_convergence_speed
+    0x80020000 (strength) with type 1 (int32) defined in section org.codeaurora.qcamera3.sharpness
+    0x80020001 (range) with type 1 (int32) defined in section org.codeaurora.qcamera3.sharpness
+    0x80030000 (level) with type 1 (int32) defined in section org.codeaurora.qcamera3.contrast
+    0x80040000 (use_iso_exp_priority) with type 3 (int64) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80040001 (use_iso_value) with type 1 (int32) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80040002 (select_priority) with type 1 (int32) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80040003 (iso_available_modes) with type 1 (int32) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80040004 (exposure_time_range) with type 3 (int64) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80040005 (use_gain_value) with type 2 (float) defined in section org.codeaurora.qcamera3.iso_exp_priority
+    0x80050000 (enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.histogram
+    0x80050001 (buckets) with type 1 (int32) defined in section org.codeaurora.qcamera3.histogram
+    0x80050002 (max_count) with type 1 (int32) defined in section org.codeaurora.qcamera3.histogram
+    0x80050003 (stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.histogram
+    0x80050004 (stats_type) with type 1 (int32) defined in section org.codeaurora.qcamera3.histogram
+    0x80060000 (enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80060001 (width) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80060002 (height) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80060003 (r_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80060004 (g_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80060005 (b_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80060006 (stats_type) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_grid
+    0x80070000 (enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070001 (width) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070002 (height) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070003 (r_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070004 (g_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070005 (b_stats) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070006 (stats_type) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070007 (roi_be_x) with type 2 (float) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070008 (roi_be_y) with type 2 (float) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80070009 (roi_be_width) with type 2 (float) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x8007000a (roi_be_height) with type 2 (float) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x8007000b (bitDepth) with type 1 (int32) defined in section org.codeaurora.qcamera3.bayer_exposure
+    0x80080000 (instant_aec_mode) with type 1 (int32) defined in section org.codeaurora.qcamera3.instant_aec
+    0x80080001 (instant_aec_available_modes) with type 1 (int32) defined in section org.codeaurora.qcamera3.instant_aec
+    0x80090000 (awb_speed) with type 2 (float) defined in section org.codeaurora.qcamera3.awb_convergence_speed
+    0x800a0000 (mode) with type 0 (byte) defined in section org.codeaurora.qcamera3.ae_bracket
+    0x800a0001 (num_frames) with type 1 (int32) defined in section org.codeaurora.qcamera3.ae_bracket
+    0x800a0002 (exposure_values) with type 1 (int32) defined in section org.codeaurora.qcamera3.ae_bracket
+    0x800b0000 (enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.jpeg_encode_crop
+    0x800b0001 (rect) with type 1 (int32) defined in section org.codeaurora.qcamera3.jpeg_encode_crop
+    0x800b0002 (roi) with type 1 (int32) defined in section org.codeaurora.qcamera3.jpeg_encode_crop
+    0x800c0000 (dynamic_black_level_pattern) with type 2 (float) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0001 (is_mono_only) with type 0 (byte) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0002 (sensor_mode_index) with type 1 (int32) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0003 (EEPROMInformation) with type 0 (byte) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0004 (integration_information) with type 1 (int32) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0005 (mountAngle) with type 1 (int32) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0006 (cameraPosition) with type 1 (int32) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0007 (sensor_mode_info) with type 0 (byte) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0008 (sensor_pdaf_info) with type 0 (byte) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c0009 (current_mode) with type 1 (int32) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c000a (targetFPS) with type 1 (int32) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c000b (DepthConversionLibInfo) with type 0 (byte) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800c000c (sensorCaps) with type 0 (byte) defined in section org.codeaurora.qcamera3.sensor_meta_data
+    0x800d0000 (use_av_timer) with type 0 (byte) defined in section org.codeaurora.qcamera3.av_timer
+    0x800e0000 (enableShadingCorrection) with type 0 (byte) defined in section org.codeaurora.qcamera3.shadingCorrection
+    0x800f0000 (enableSWPDPC) with type 0 (byte) defined in section org.codeaurora.qcamera3.SWPDPC
+    0x80100000 (inSensorSHDRMode) with type 0 (byte) defined in section org.codeaurora.qcamera3.inSensorSHDRMode
+    0x80110000 (support4KRTBVideo) with type 0 (byte) defined in section org.codeaurora.qcamera3.support4KRTBVideo
+    0x80120000 (hvxSHDRSupported) with type 0 (byte) defined in section org.codeaurora.qcamera3.hvxSHDRMode
+    0x80120001 (isRawBuffersRequired) with type 0 (byte) defined in section org.codeaurora.qcamera3.hvxSHDRMode
+    0x80130000 (hvxMFHDRSupported) with type 0 (byte) defined in section org.codeaurora.qcamera3.hvxMFHDRMode
+    0x80140000 (AECStatsControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140001 (AWBStatsControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140002 (AFStatsControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140003 (AFDStatsControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140004 (IHistStatsControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140005 (AECFrameControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140006 (AWBFrameControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140007 (AFFrameControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140008 (DigitalGainControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140009 (AWBWarmstartGain) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x8014000a (AWBWarmstartCCT) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x8014000b (AWBFrameControlRGain) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x8014000c (AWBFrameControlGGain) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x8014000d (AWBFrameControlBGain) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x8014000e (AWBFrameControlCCT) with type 1 (int32) defined in section org.quic.camera2.statsconfigs
+    0x8014000f (AWBDecisionAfterTC) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80140010 (HistNodeLTCRatioIndex) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140011 (AECStartUpSensitivity) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80140012 (AECSensitivity) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80140013 (AECExposureTime) with type 3 (int64) defined in section org.quic.camera2.statsconfigs
+    0x80140014 (AECLinearGain) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80140015 (AECLuxIndex) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80140016 (FOVCFrameControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140017 (MultiCamera3ASyncType) with type 1 (int32) defined in section org.quic.camera2.statsconfigs
+    0x80140018 (QLLFrameControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x80140019 (QLLAWBSnapshotControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x8014001a (IFOVCFrameControl) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x8014001b (isAFLock) with type 0 (byte) defined in section org.quic.camera2.statsconfigs
+    0x8014001c (ratioLongtoShort) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x8014001d (ratioLongtoSafe) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x8014001e (ratioSafetoShort) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x8014001f (compenADRCGain) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80140020 (compenDarkBoostGain) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80140021 (snapshotExposureTime) with type 3 (int64) defined in section org.quic.camera2.statsconfigs
+    0x80140022 (snapshotLinearGain) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80140023 (snapshotSensitivity) with type 2 (float) defined in section org.quic.camera2.statsconfigs
+    0x80150000 (OEMIFEIQSetting) with type 0 (byte) defined in section org.quic.camera2.iqsettings
+    0x80150001 (OEMBPSIQSetting) with type 0 (byte) defined in section org.quic.camera2.iqsettings
+    0x80150002 (OEMIPEIQSetting) with type 0 (byte) defined in section org.quic.camera2.iqsettings
+    0x80160000 (HDRVideoMode) with type 0 (byte) defined in section org.quic.camera2.streamconfigs
+    0x80170000 (OEMJPEGLumaQuantizationTable) with type 0 (byte) defined in section org.quic.camera2.jpegquantizationtables
+    0x80170001 (OEMJPEGChromaQuantizationTable) with type 0 (byte) defined in section org.quic.camera2.jpegquantizationtables
+    0x80180000 (sensor_register_control) with type 1 (int32) defined in section org.quic.camera2.sensor_register_control
+    0x80190000 (ICAInPerspectiveTransform) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190001 (ICAInGridOut2InTransform) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190002 (ICAInGridIn2OutTransform) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190003 (ICAInInterpolationParams) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190004 (ICARefPerspectiveTransform) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190005 (ICARefGridTransform) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190006 (ICARefInterpolationParams) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190007 (ICAReferenceParams) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190008 (ICAReferenceParamsLookAhead) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190009 (ICAInPerspectiveTransformLookAhead) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x8019000a (ICAInGridTransformLookahead) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x8019000b (ExtraFrameworkBuffers) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x8019000c (AltExpToAnchorExpAlignmentTransform) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x8019000d (StdSumNormalized) with type 2 (float) defined in section org.quic.camera2.ipeicaconfigs
+    0x8019000e (BlendFactor) with type 2 (float) defined in section org.quic.camera2.ipeicaconfigs
+    0x8019000f (IsHeavyMotion) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x80190010 (SceneType) with type 0 (byte) defined in section org.quic.camera2.ipeicaconfigs
+    0x801a0000 (MFNRTotalNumFrames) with type 1 (int32) defined in section org.quic.camera2.mfnrconfigs
+    0x801a0001 (MFNRBlendFrameNum) with type 1 (int32) defined in section org.quic.camera2.mfnrconfigs
+    0x801a0002 (MultiframeRequestTimestamp) with type 3 (int64) defined in section org.quic.camera2.mfnrconfigs
+    0x801b0000 (MFSRTotalNumFrames) with type 1 (int32) defined in section org.quic.camera2.mfsrconfigs
+    0x801b0001 (MFSRBlendFrameNum) with type 1 (int32) defined in section org.quic.camera2.mfsrconfigs
+    0x801c0000 (DebugDataAll) with type 0 (byte) defined in section org.quic.camera.debugdata
+    0x801c0001 (DebugDataAEC) with type 0 (byte) defined in section org.quic.camera.debugdata
+    0x801c0002 (DebugDataAWB) with type 0 (byte) defined in section org.quic.camera.debugdata
+    0x801c0003 (DebugDataAF) with type 0 (byte) defined in section org.quic.camera.debugdata
+    0x801c0004 (DebugDataAFD) with type 0 (byte) defined in section org.quic.camera.debugdata
+    0x801c0005 (DebugDataSWEC) with type 0 (byte) defined in section org.quic.camera.debugdata
+    0x801c0006 (DebugDataSWFusion) with type 0 (byte) defined in section org.quic.camera.debugdata
+    0x801d0000 (TuningDataDump) with type 0 (byte) defined in section org.quic.camera.tuningdata
+    0x801e0000 (FocusValue) with type 2 (float) defined in section org.quic.camera.focusvalue
+    0x801f0000 (stats) with type 0 (byte) defined in section org.quic.camera.offlineRSstats
+    0x801f0001 (rsconfig) with type 0 (byte) defined in section org.quic.camera.offlineRSstats
+    0x80200000 (adrcData) with type 0 (byte) defined in section org.quic.camera.opeADRCInfoData
+    0x80210000 (TuningMode) with type 0 (byte) defined in section org.quic.camera2.tuning.mode
+    0x80220000 (Feature1Mode) with type 0 (byte) defined in section org.quic.camera2.tuning.feature
+    0x80220001 (Feature2Mode) with type 0 (byte) defined in section org.quic.camera2.tuning.feature
+    0x80230000 (OEMFDConfig) with type 0 (byte) defined in section org.quic.camera2.oemfdconfig
+    0x80240000 (OEMFDResults) with type 0 (byte) defined in section org.quic.camera2.oemfdresults
+    0x80250000 (Enable) with type 0 (byte) defined in section org.quic.camera2.objectTrackingConfig
+    0x80250001 (CmdTrigger) with type 1 (int32) defined in section org.quic.camera2.objectTrackingConfig
+    0x80250002 (RegisterROI) with type 1 (int32) defined in section org.quic.camera2.objectTrackingConfig
+    0x80260000 (TrackerEnable) with type 0 (byte) defined in section org.quic.camera2.objectTrackingResults
+    0x80260001 (TrackerStatus) with type 1 (int32) defined in section org.quic.camera2.objectTrackingResults
+    0x80260002 (ResultROI) with type 1 (int32) defined in section org.quic.camera2.objectTrackingResults
+    0x80260003 (TrackerScore) with type 1 (int32) defined in section org.quic.camera2.objectTrackingResults
+    0x80270000 (RefCropSize) with type 0 (byte) defined in section org.quic.camera2.ref.cropsize
+    0x80270001 (DisableZoomCrop) with type 1 (int32) defined in section org.quic.camera2.ref.cropsize
+    0x80280000 (color_temperature) with type 1 (int32) defined in section org.codeaurora.qcamera3.manualWB
+    0x80280001 (color_temperature_range) with type 1 (int32) defined in section org.codeaurora.qcamera3.manualWB
+    0x80280002 (gains) with type 2 (float) defined in section org.codeaurora.qcamera3.manualWB
+    0x80280003 (gains_range) with type 2 (float) defined in section org.codeaurora.qcamera3.manualWB
+    0x80280004 (partial_mwb_mode) with type 1 (int32) defined in section org.codeaurora.qcamera3.manualWB
+    0x80290000 (enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.temporal_denoise
+    0x80290001 (process_type) with type 1 (int32) defined in section org.codeaurora.qcamera3.temporal_denoise
+    0x802a0000 (ResidualCrop) with type 0 (byte) defined in section org.quic.camera.ifecropinfo
+    0x802a0001 (AppliedCrop) with type 0 (byte) defined in section org.quic.camera.ifecropinfo
+    0x802a0002 (SensorIFEAppliedCrop) with type 0 (byte) defined in section org.quic.camera.ifecropinfo
+    0x802a0003 (DeferCrop) with type 0 (byte) defined in section org.quic.camera.ifecropinfo
+    0x802a0004 (DeferredCropFactorLimit) with type 2 (float) defined in section org.quic.camera.ifecropinfo
+    0x802b0000 (Submitted) with type 0 (byte) defined in section org.quic.camera.ifeinitpacket
+    0x802c0000 (EISV3Enable) with type 0 (byte) defined in section org.quic.camera.eis3enable
+    0x802d0000 (preview) with type 0 (byte) defined in section org.quic.camera.streamTypePresent
+    0x802e0000 (Enabled) with type 0 (byte) defined in section org.quic.camera.eisrealtime
+    0x802e0001 (RequestedMargin) with type 0 (byte) defined in section org.quic.camera.eisrealtime
+    0x802e0002 (StabilizationMargins) with type 0 (byte) defined in section org.quic.camera.eisrealtime
+    0x802e0003 (AdditionalCropOffset) with type 0 (byte) defined in section org.quic.camera.eisrealtime
+    0x802e0004 (StabilizedOutputDims) with type 0 (byte) defined in section org.quic.camera.eisrealtime
+    0x802e0005 (MinimalTotalMargins) with type 0 (byte) defined in section org.quic.camera.eisrealtime
+    0x802e0006 (MotionIndication) with type 0 (byte) defined in section org.quic.camera.eisrealtime
+    0x802e0007 (EISOISMode) with type 0 (byte) defined in section org.quic.camera.eisrealtime
+    0x802f0000 (Enabled) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0001 (FrameDelay) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0002 (RequestedMargin) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0003 (StabilizationMargins) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0004 (AdditionalCropOffset) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0005 (StabilizedOutputDims) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0006 (MinimalTotalMargins) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0007 (DISMVStats) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0008 (ExtraHALBuffers) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x802f0009 (MOFAlignment) with type 0 (byte) defined in section org.quic.camera.eislookahead
+    0x80300000 (timestamp) with type 0 (byte) defined in section org.quic.camera.qtimer
+    0x80300001 (startOfExposure) with type 0 (byte) defined in section org.quic.camera.qtimer
+    0x80310000 (is_hdr_scene) with type 0 (byte) defined in section org.codeaurora.qcamera3.stats
+    0x80310001 (bsgc_available) with type 0 (byte) defined in section org.codeaurora.qcamera3.stats
+    0x80310002 (blink_detected) with type 0 (byte) defined in section org.codeaurora.qcamera3.stats
+    0x80310003 (blink_degree) with type 0 (byte) defined in section org.codeaurora.qcamera3.stats
+    0x80310004 (smile_degree) with type 0 (byte) defined in section org.codeaurora.qcamera3.stats
+    0x80310005 (smile_confidence) with type 0 (byte) defined in section org.codeaurora.qcamera3.stats
+    0x80310006 (gaze_angle) with type 0 (byte) defined in section org.codeaurora.qcamera3.stats
+    0x80310007 (gaze_direction) with type 1 (int32) defined in section org.codeaurora.qcamera3.stats
+    0x80310008 (gaze_degree) with type 0 (byte) defined in section org.codeaurora.qcamera3.stats
+    0x80310009 (contours) with type 1 (int32) defined in section org.codeaurora.qcamera3.stats
+    0x8031000a (contour_results) with type 1 (int32) defined in section org.codeaurora.qcamera3.stats
+    0x80320000 (is_qcfa_sensor) with type 0 (byte) defined in section org.codeaurora.qcamera3.quadra_cfa
+    0x80320001 (qcfa_dimension) with type 1 (int32) defined in section org.codeaurora.qcamera3.quadra_cfa
+    0x80330000 (enable) with type 1 (int32) defined in section org.quic.camera.resource
+    0x80330001 (res_type) with type 1 (int32) defined in section org.quic.camera.resource
+    0x80340000 (video_hdr_modes) with type 1 (int32) defined in section org.codeaurora.qcamera3.available_video_hdr_modes
+    0x80350000 (HDRModes) with type 1 (int32) defined in section org.codeaurora.qcamera3.supportedHDRmodes
+    0x80360000 (preview) with type 0 (byte) defined in section org.quic.camera.streamDimension
+    0x80360001 (video) with type 0 (byte) defined in section org.quic.camera.streamDimension
+    0x80360002 (snapshot) with type 0 (byte) defined in section org.quic.camera.streamDimension
+    0x80360003 (depth) with type 0 (byte) defined in section org.quic.camera.streamDimension
+    0x80370000 (SensorModeTable) with type 1 (int32) defined in section org.quic.camera2.sensormode.info
+    0x80380000 (duration) with type 1 (int32) defined in section org.quic.camera2.verticalOffset
+    0x80390000 (CustomHFRFpsTable) with type 1 (int32) defined in section org.quic.camera2.customhfrfps.info
+    0x803a0000 (StreamBasedFPSTable) with type 1 (int32) defined in section org.quic.camera2.streamBasedFPS.info
+    0x803a0001 (PreviewFPS) with type 1 (int32) defined in section org.quic.camera2.streamBasedFPS.info
+    0x803a0002 (VideoFPS) with type 1 (int32) defined in section org.quic.camera2.streamBasedFPS.info
+    0x803b0000 (VideoConfigurationsTable) with type 1 (int32) defined in section org.quic.camera2.VideoConfigurations.info
+    0x803b0001 (VideoConfigurationsTableSize) with type 1 (int32) defined in section org.quic.camera2.VideoConfigurations.info
+    0x803c0000 (GammaInfo) with type 0 (byte) defined in section org.quic.camera.gammainfo
+    0x803d0000 (shortgammainfo) with type 0 (byte) defined in section org.quic.camera.shortgammainfo
+    0x803e0000 (IPEGammaPreOutput) with type 0 (byte) defined in section org.quic.camera.ipegammapreoutput
+    0x803f0000 (IFEGTMInfo) with type 0 (byte) defined in section org.quic.camera.ifegtminfo
+    0x80400000 (BPSGTMInfo) with type 0 (byte) defined in section org.quic.camera.bpsgtminfo
+    0x80410000 (IFENRMConfigs) with type 0 (byte) defined in section org.quic.camera.ifenrmconfigs
+    0x80420000 (BPSNRMConfigs) with type 0 (byte) defined in section org.quic.camera.bpsnrmconfigs
+    0x80430000 (IntermediateDimension) with type 0 (byte) defined in section org.quic.camera.intermediateDimension
+    0x80440000 (endOfStream) with type 0 (byte) defined in section org.quic.camera.recording
+    0x80440001 (endOfStreamRequestId) with type 0 (byte) defined in section org.quic.camera.recording
+    0x80440002 (requestHasVideoBuffer) with type 0 (byte) defined in section org.quic.camera.recording
+    0x80450000 (disableFPSLimits) with type 0 (byte) defined in section org.quic.camera.manualExposure
+    0x80450001 (overrideSensorFrameDuration) with type 3 (int64) defined in section org.quic.camera.manualExposure
+    0x80450002 (overrideSensorAnalogGain) with type 2 (float) defined in section org.quic.camera.manualExposure
+    0x80450003 (overrideSensorDigitalGain) with type 2 (float) defined in section org.quic.camera.manualExposure
+    0x80460000 (EarlyPCRenable) with type 0 (byte) defined in section org.quic.camera.EarlyPCRenable
+    0x80470000 (burstfps) with type 0 (byte) defined in section org.quic.camera.BurstFPS
+    0x80470001 (isBurstShotSupported) with type 0 (byte) defined in section org.quic.camera.BurstFPS
+    0x80470002 (MaxBurstShotFPS) with type 2 (float) defined in section org.quic.camera.BurstFPS
+    0x80480000 (MaxPreviewSize) with type 1 (int32) defined in section org.quic.camera.MaxPreviewSize
+    0x80490000 (ScreenGrab) with type 0 (byte) defined in section org.quic.camera.ScreenGrab
+    0x804a0000 (isLiveshotSizeSameAsVideoSize) with type 0 (byte) defined in section org.quic.camera.LiveshotSize
+    0x804b0000 (isFDRenderingInCameraUISupported) with type 0 (byte) defined in section org.quic.camera.deviceCapabilities
+    0x804b0001 (deviceMemoryType) with type 0 (byte) defined in section org.quic.camera.deviceCapabilities
+    0x804c0000 (isFDRenderingInVideoUISupported) with type 0 (byte) defined in section org.quic.camera.FDRendering
+    0x804d0000 (isHWMFHDRSupported) with type 0 (byte) defined in section org.quic.camera.HWMFHDRSupported
+    0x804e0000 (CustomNoiseReduction) with type 0 (byte) defined in section org.quic.camera.CustomNoiseReduction
+    0x804f0000 (isFastShutterModeSupported) with type 0 (byte) defined in section org.quic.camera.SensorModeFS
+    0x804f0001 (SensorModeFS) with type 0 (byte) defined in section org.quic.camera.SensorModeFS
+    0x80500000 (IFEMaxLineWidth) with type 1 (int32) defined in section org.quic.camera.HWResourceInfo
+    0x80500001 (numIFEsforGivenTarget) with type 1 (int32) defined in section org.quic.camera.HWResourceInfo
+    0x80500002 (maxIFEsRequired) with type 1 (int32) defined in section org.quic.camera.HWResourceInfo
+    0x80510000 (AECDataPublisherPresent) with type 0 (byte) defined in section org.quic.camera.AECDataPublisherPresent
+    0x80520000 (AECData) with type 0 (byte) defined in section org.quic.camera.AECData
+    0x80520001 (sensor_register_control) with type 1 (int32) defined in section org.quic.camera.AECData
+    0x80530000 (OEMEXIFAppData1) with type 0 (byte) defined in section org.quic.camera.oemexifappdata
+    0x80540000 (isDepthFocus) with type 0 (byte) defined in section org.quic.camera.isDepthFocus
+    0x80550000 (logical_camera_type) with type 0 (byte) defined in section org.codeaurora.qcamera3.logicalCameraType
+    0x80560000 (IPEICACapabilities) with type 0 (byte) defined in section org.codeaurora.qcamera3.platformCapabilities
+    0x80560001 (ExtendedMaxZoom) with type 2 (float) defined in section org.codeaurora.qcamera3.platformCapabilities
+    0x80570000 (LCRRawformat) with type 0 (byte) defined in section org.quic.camera.LCRRawformat
+    0x80580000 (isValid) with type 0 (byte) defined in section org.codeaurora.qcamera3.exposuretable
+    0x80580001 (sensitivityCorrectionFactor) with type 2 (float) defined in section org.codeaurora.qcamera3.exposuretable
+    0x80580002 (kneeCount) with type 1 (int32) defined in section org.codeaurora.qcamera3.exposuretable
+    0x80580003 (gainKneeEntries) with type 2 (float) defined in section org.codeaurora.qcamera3.exposuretable
+    0x80580004 (expTimeKneeEntries) with type 3 (int64) defined in section org.codeaurora.qcamera3.exposuretable
+    0x80580005 (incrementPriorityKneeEntries) with type 1 (int32) defined in section org.codeaurora.qcamera3.exposuretable
+    0x80580006 (expIndexKneeEntries) with type 2 (float) defined in section org.codeaurora.qcamera3.exposuretable
+    0x80580007 (thresAntiBandingMinExpTimePct) with type 2 (float) defined in section org.codeaurora.qcamera3.exposuretable
+    0x80590000 (meteringTable) with type 2 (float) defined in section org.codeaurora.qcamera3.meteringtable
+    0x80590001 (meteringTableSize) with type 1 (int32) defined in section org.codeaurora.qcamera3.meteringtable
+    0x805a0000 (disable) with type 0 (byte) defined in section org.codeaurora.qcamera3.adrc
+    0x805b0000 (availableStreamMap) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0001 (overrideResourceCostValidation) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0002 (enableMFNR) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0003 (EnableSHDR) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0004 (EnableMFHDR) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0005 (numPCRsBeforeStreamOn) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0006 (EnableMCXMasterCb) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0007 (McxYuvCallbackInfo) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0008 (McxRawCallbackInfo) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0009 (HDRVideoMode) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b000a (dynamicFPSConfig) with type 2 (float) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b000b (RawCbSourceType) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b000c (ExtendedMaxZoom) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b000d (enableMCTFwithReferenceFrame) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b000e (enableQLL) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b000f (enableShadingCorrection) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0010 (enableSWPDPC) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0011 (contour_version) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0012 (inSensorSHDRMode) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0013 (enableHVXSHDRMode) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0014 (enablePerReqSync) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0015 (InducePortId) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0016 (enableSecureMode) with type 1 (int32) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0017 (enableHVXMFHDRMode) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805b0018 (enableMFNRAIDEMode) with type 0 (byte) defined in section org.codeaurora.qcamera3.sessionParameters
+    0x805c0000 (ltmDynamicContrastStrength) with type 2 (float) defined in section org.quic.camera.ltmDynamicContrast
+    0x805c0001 (ltmDarkBoostStrength) with type 2 (float) defined in section org.quic.camera.ltmDynamicContrast
+    0x805c0002 (ltmBrightSupressStrength) with type 2 (float) defined in section org.quic.camera.ltmDynamicContrast
+    0x805c0003 (ltmDynamicContrastStrengthRange) with type 2 (float) defined in section org.quic.camera.ltmDynamicContrast
+    0x805c0004 (ltmDarkBoostStrengthRange) with type 2 (float) defined in section org.quic.camera.ltmDynamicContrast
+    0x805c0005 (ltmBrightSupressStrengthRange) with type 2 (float) defined in section org.quic.camera.ltmDynamicContrast
+    0x805d0000 (csidbinninginfo) with type 0 (byte) defined in section org.quic.camera.ifecsidconfig
+    0x805e0000 (CVPMetaData) with type 0 (byte) defined in section org.quic.camera.cvpMetaData
+    0x805e0001 (CVPDownScaleRatio) with type 2 (float) defined in section org.quic.camera.cvpMetaData
+    0x805f0000 (size) with type 1 (int32) defined in section org.quic.camera.jpegdebugdata
+    0x80600000 (StreamCropInfo) with type 0 (byte) defined in section com.qti.camera.streamCropInfo
+    0x80600001 (RequestCropInfo) with type 0 (byte) defined in section com.qti.camera.streamCropInfo
+    0x80600002 (AllCropInfo) with type 0 (byte) defined in section com.qti.camera.streamCropInfo
+    0x80600003 (EnableAllCropInfo) with type 1 (int32) defined in section com.qti.camera.streamCropInfo
+    0x80600004 (EnableStreamCrop) with type 1 (int32) defined in section com.qti.camera.streamCropInfo
+    0x80610000 (DisableOfflineLSC) with type 0 (byte) defined in section com.qti.camera.offlineLSC
+    0x80620000 (StreamMap) with type 0 (byte) defined in section com.qti.camera.streamMapMeta
+    0x80630000 (isBurstShot) with type 0 (byte) defined in section org.quic.camera.burstshot
+    0x80640000 (GeoLibStillFrameConfigPrefilter) with type 0 (byte) defined in section org.quic.camera.geoLibStillFrameConfig
+    0x80640001 (GeoLibStillFrameConfigBlending) with type 0 (byte) defined in section org.quic.camera.geoLibStillFrameConfig
+    0x80640002 (GeoLibStillFrameConfigPostFiler) with type 0 (byte) defined in section org.quic.camera.geoLibStillFrameConfig
+    0x80650000 (StillOutputDimension) with type 0 (byte) defined in section org.quic.camera.snapshotOutputDimension
+    0x80650001 (DisplayOutputDimension) with type 0 (byte) defined in section org.quic.camera.snapshotOutputDimension
+    0x80660000 (smile_enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.facial_attr
+    0x80660001 (gaze_enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.facial_attr
+    0x80660002 (blink_enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.facial_attr
+    0x80660003 (contour_enable) with type 0 (byte) defined in section org.codeaurora.qcamera3.facial_attr
+    0x80670000 (ScratchBufferData) with type 0 (byte) defined in section org.quic.camera.scratchbufferdata
+    0x80680000 (numIFEsUsed) with type 1 (int32) defined in section org.quic.camera.ISPConfigData
+    0x80690000 (OverrideIPEScaleProfile) with type 0 (byte) defined in section org.quic.camera.overrideIPEScaleProfile
+    0x806a0000 (ADRCData) with type 0 (byte) defined in section org.quic.camera.IPEADRCInfo
+    0x806b0000 (isValidDarkBoostOffset) with type 0 (byte) defined in section org.codeaurora.qcamera3.tmcusercontrol
+    0x806b0001 (darkBoostOffset) with type 2 (float) defined in section org.codeaurora.qcamera3.tmcusercontrol
+    0x806b0002 (isValidFourthToneAnchor) with type 0 (byte) defined in section org.codeaurora.qcamera3.tmcusercontrol
+    0x806b0003 (fourthToneAnchor) with type 2 (float) defined in section org.codeaurora.qcamera3.tmcusercontrol
+    0x806c0000 (OverrideGPURotationUsecase) with type 0 (byte) defined in section org.quic.camera.overrideGPURotationUsecase
+    0x806d0000 (SWMCTFEnable) with type 0 (byte) defined in section org.quic.camera.swcapabilities
+    0x806d0001 (MFNRType) with type 1 (int32) defined in section org.quic.camera.swcapabilities
+    0x806d0002 (SWMCTFType) with type 0 (byte) defined in section org.quic.camera.swcapabilities
+    0x806d0003 (isQLLSupported) with type 0 (byte) defined in section org.quic.camera.swcapabilities
+    0x806d0004 (SWMCTFEnablefor60fps) with type 0 (byte) defined in section org.quic.camera.swcapabilities
+    0x806e0000 (HDRFeatureMode) with type 1 (int32) defined in section org.quic.camera.hdrfeaturemode
+    0x806e0001 (NumberOfSplits) with type 1 (int32) defined in section org.quic.camera.hdrfeaturemode
+    0x806e0002 (NumberOfExpFrames) with type 1 (int32) defined in section org.quic.camera.hdrfeaturemode
+    0x806f0000 (HVXFeatureMode) with type 1 (int32) defined in section org.quic.camera.hvxfeaturemode
+    0x80700000 (propertyID) with type 1 (int32) defined in section org.codeaurora.qcamera3.tintless
+    0x80700001 (stats) with type 0 (byte) defined in section org.codeaurora.qcamera3.tintless
+    0x80710000 (GeoLibEnableVSR) with type 0 (byte) defined in section org.quic.camera.enableVSR
+    0x80720000 (propertyID) with type 1 (int32) defined in section org.codeaurora.qcamera3.bhist
+    0x80720001 (stats) with type 0 (byte) defined in section org.codeaurora.qcamera3.bhist
+    0x80730000 (GeoLibInitMetadataVideo) with type 0 (byte) defined in section org.quic.camera.geoLibInit
+    0x80730001 (GeoLibInitMetadataDisplay) with type 0 (byte) defined in section org.quic.camera.geoLibInit
+    0x80740000 (propertyID) with type 1 (int32) defined in section org.codeaurora.qcamera3.awbbg
+    0x80740001 (stats) with type 0 (byte) defined in section org.codeaurora.qcamera3.awbbg
+    0x80750000 (propertyID) with type 1 (int32) defined in section org.codeaurora.qcamera3.hdrbhist
+    0x80750001 (stats) with type 0 (byte) defined in section org.codeaurora.qcamera3.hdrbhist
+    0x80760000 (propertyID) with type 1 (int32) defined in section org.codeaurora.qcamera3.hdrbe
+    0x80760001 (stats) with type 0 (byte) defined in section org.codeaurora.qcamera3.hdrbe
+    0x80770000 (statsNNSaliencyWidth) with type 0 (byte) defined in section org.quic.camera2.statsNNSaliNetResults
+    0x80770001 (statsNNSaliencyHeight) with type 0 (byte) defined in section org.quic.camera2.statsNNSaliNetResults
+    0x80770002 (statsNNSaliencyMapData) with type 0 (byte) defined in section org.quic.camera2.statsNNSaliNetResults
+    0x80770003 (statsNNSaliencyNumROI) with type 0 (byte) defined in section org.quic.camera2.statsNNSaliNetResults
+    0x80770004 (statsNNSaliencyROIData) with type 1 (int32) defined in section org.quic.camera2.statsNNSaliNetResults
+    0x80770005 (statsNNSaliencyROIWeight) with type 1 (int32) defined in section org.quic.camera2.statsNNSaliNetResults
+    0x80780000 (Enable) with type 0 (byte) defined in section org.quic.camera2.statsNNControl
+    0x80790000 (InSensorZoomState) with type 1 (int32) defined in section org.quic.camera.inSensorZoom
+    0x80790001 (SensorSwitched) with type 0 (byte) defined in section org.quic.camera.inSensorZoom
+    0x807a0000 (SkipGPUprocessingbasedonFD) with type 0 (byte) defined in section org.quic.camera.skipgpuprocessingbasedonfd
+    0x807b0000 (HEICEnabled) with type 0 (byte) defined in section org.quic.camera.HEICSupport
+    0x807c0000 (ADRCParams) with type 0 (byte) defined in section org.quic.camera.ADRCParam
+    0x807d0000 (GeoLibIfeFrameCfgMetadataPerPort) with type 0 (byte) defined in section org.quic.camera.geoLibFrameConfig
+    0x807e0000 (QCFASnapshot) with type 0 (byte) defined in section org.quic.camera.QCFASnapshot
+    0x807f0000 (CDSSnapshot) with type 0 (byte) defined in section org.quic.camera.CDSSnapshot
+    0x80800000 (maxLivePendingRequests) with type 0 (byte) defined in section com.qti.chi.maxlivependingrequests
+    0x80810000 (isReprocess) with type 1 (int32) defined in section org.quic.camera.isReprocess
+    0x80820000 (FOVCMargin) with type 2 (float) defined in section org.quic.camera.FOVCMetaData
+    0x80830000 (TfiInformation) with type 0 (byte) defined in section org.quic.camera.tfiInformation
+    0x80840000 (TfiInformationAggregated) with type 0 (byte) defined in section org.quic.camera.aggregatedTfiInformation
+    0x80850000 (ForceFullFOV) with type 0 (byte) defined in section org.quic.camera.forceFullFOV
+    0x80860000 (isQLLEnabled) with type 1 (int32) defined in section org.quic.camera.qll
+    0x80870000 (isSWMFEnabled) with type 0 (byte) defined in section org.quic.camera.SWMFandAIDenoiser
+    0x80870001 (isAIDEEnabled) with type 0 (byte) defined in section org.quic.camera.SWMFandAIDenoiser
+    0x80870002 (SWMFandAIDETuningParams) with type 0 (byte) defined in section org.quic.camera.SWMFandAIDenoiser
+    0x80880000 (isHWMFNREnabled) with type 0 (byte) defined in section org.quic.camera.HWMFNRandAIDenoiser
+    0x80880001 (isAIDE2Enabled) with type 0 (byte) defined in section org.quic.camera.HWMFNRandAIDenoiser
+    0x80880002 (HWMFNRandAIDE2TuningParams) with type 0 (byte) defined in section org.quic.camera.HWMFNRandAIDenoiser
+    0x80890000 (HDROfflinePipeline) with type 1 (int32) defined in section org.quic.camera.hdrofflinepipeline
+    0x808a0000 (isAIDESupported) with type 0 (byte) defined in section org.quic.camera.AIDESupported
+    0x808b0000 (isAIDE2Supported) with type 0 (byte) defined in section org.quic.camera.AIDE2Supported
+    0x808c0000 (PipelineSyncEnabled) with type 1 (int32) defined in section org.quic.camera.pipelineControl
+    0x808c0001 (isDisableSinkNoBuffer) with type 0 (byte) defined in section org.quic.camera.pipelineControl
+    0x808d0000 (clockFrequencyMHz) with type 1 (int32) defined in section org.quic.camera.opePerf
+    0x808e0000 (exposure_metering_mode) with type 1 (int32) defined in section org.codeaurora.qcamera3.exposure_metering
+    0x808e0001 (available_modes) with type 1 (int32) defined in section org.codeaurora.qcamera3.exposure_metering
+    0x808f0000 (mode_index) with type 1 (int32) defined in section com.qti.sensorbps
+    0x808f0001 (gain) with type 2 (float) defined in section com.qti.sensorbps
+    0x80900000 (reprocess_flags) with type 0 (byte) defined in section org.codeaurora.qcamera3.hal_private_data
+    0x80900001 (reprocess_data_blob) with type 0 (byte) defined in section org.codeaurora.qcamera3.hal_private_data
+    0x80900002 (exif_debug_data_blob) with type 0 (byte) defined in section org.codeaurora.qcamera3.hal_private_data
+    0x80900003 (debug_image_dump) with type 0 (byte) defined in section org.codeaurora.qcamera3.hal_private_data
+    0x80900004 (debug_image_dump_mask) with type 1 (int32) defined in section org.codeaurora.qcamera3.hal_private_data
+    0x80910000 (is_flash_snapshot) with type 1 (int32) defined in section com.qti.stats_control
+    0x80910001 (is_lls_needed) with type 1 (int32) defined in section com.qti.stats_control
+    0x80920000 (seamless_insensor_state) with type 1 (int32) defined in section com.qti.insensor_control
+    0x80930000 (CurrentMode) with type 1 (int32) defined in section com.qti.node.customhw
+    0x80940000 (enableMask) with type 0 (byte) defined in section com.oem.flash
+    0x80950000 (PointCloudCount) with type 3 (int64) defined in section com.qti.node.depth
+    0x80960000 (SupportedFeature) with type 1 (int32) defined in section com.qti.node.dummyrtb
+    0x80960001 (CurrentMode) with type 0 (byte) defined in section com.qti.node.dummyrtb
+    0x80960002 (ProcessedFrameNumber) with type 3 (int64) defined in section com.qti.node.dummyrtb
+    0x80960003 (FrameDimension) with type 1 (int32) defined in section com.qti.node.dummyrtb
+    0x80970000 (SupportedFeature) with type 1 (int32) defined in section com.qti.node.dummysat
+    0x80970001 (CurrentMode) with type 0 (byte) defined in section com.qti.node.dummysat
+    0x80970002 (ProcessedFrameNumber) with type 3 (int64) defined in section com.qti.node.dummysat
+    0x80970003 (FrameDimension) with type 1 (int32) defined in section com.qti.node.dummysat
+    0x80980000 (AlgoComplete) with type 0 (byte) defined in section com.qti.node.eisv2
+    0x80990000 (PerspectiveGridTransform) with type 0 (byte) defined in section com.qti.node.eisv3
+    0x80990001 (EIS3Handle) with type 0 (byte) defined in section com.qti.node.eisv3
+    0x80990002 (EISv3TimeIntervalSync) with type 0 (byte) defined in section com.qti.node.eisv3
+    0x809a0000 (SupportedFeature) with type 1 (int32) defined in section com.qti.node.gpu
+    0x809a0001 (CurrentMode) with type 0 (byte) defined in section com.qti.node.gpu
+    0x809a0002 (ProcessedFrameNumber) with type 3 (int64) defined in section com.qti.node.gpu
+    0x809a0003 (FrameDimension) with type 1 (int32) defined in section com.qti.node.gpu
+    0x809a0004 (FrameDimensionThumbnail) with type 1 (int32) defined in section com.qti.node.gpu
+    0x809a0005 (BypassCameraId) with type 1 (int32) defined in section com.qti.node.gpu
+    0x809b0000 (SupportedFeature) with type 1 (int32) defined in section com.qti.node.memcpy
+    0x809b0001 (CurrentMode) with type 0 (byte) defined in section com.qti.node.memcpy
+    0x809b0002 (ProcessedFrameNumber) with type 3 (int64) defined in section com.qti.node.memcpy
+    0x809b0003 (FrameDimension) with type 1 (int32) defined in section com.qti.node.memcpy
+    0x809c0000 (SupportedFeature) with type 1 (int32) defined in section com.qti.node.remosaic
+    0x809c0001 (CurrentMode) with type 0 (byte) defined in section com.qti.node.remosaic
+    0x809c0002 (ProcessedFrameNumber) with type 3 (int64) defined in section com.qti.node.remosaic
+    0x809c0003 (FrameDimension) with type 1 (int32) defined in section com.qti.node.remosaic
+    0x809d0000 (SupportedFeature) with type 1 (int32) defined in section com.qti.node.dummystich
+    0x809d0001 (CurrentMode) with type 0 (byte) defined in section com.qti.node.dummystich
+    0x809d0002 (ProcessedFrameNumber) with type 3 (int64) defined in section com.qti.node.dummystich
+    0x809d0003 (FrameDimension) with type 1 (int32) defined in section com.qti.node.dummystich
+    0x809e0000 (RegisterComplete) with type 0 (byte) defined in section com.qti.node.swmctf
+    0x809e0001 (ProcessComplete) with type 0 (byte) defined in section com.qti.node.swmctf
+    0x809e0002 (MaintainSequence) with type 0 (byte) defined in section com.qti.node.swmctf
+    0x809e0003 (ExtraHALBuffers) with type 0 (byte) defined in section com.qti.node.swmctf
+    0x809f0000 (SupportedFeature) with type 1 (int32) defined in section com.qti.node.swpreprocess
+    0x809f0001 (CurrentMode) with type 0 (byte) defined in section com.qti.node.swpreprocess
+    0x809f0002 (ProcessedFrameNumber) with type 3 (int64) defined in section com.qti.node.swpreprocess
+    0x809f0003 (FrameDimension) with type 1 (int32) defined in section com.qti.node.swpreprocess
+    0x80a00000 (horiCountTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00001 (vertCountTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00002 (widthRegionTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00003 (heightRegionTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00004 (horiOffsetTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00005 (vertOffsetTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00006 (ConfidenceMapTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00007 (DistanceMapTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00008 (AFSelectionMapTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a00009 (DefocusMapTag) with type 1 (int32) defined in section com.qti.stats.af
+    0x80a10000 (AWBGains) with type 2 (float) defined in section com.qti.stats.awbwrapper
+    0x80a10001 (AWBCCT) with type 1 (int32) defined in section com.qti.stats.awbwrapper
+    0x80a20000 (PDLibTag1) with type 4 (double) defined in section com.sonystatic.stats.pdlib
+    0x80a20001 (PDLibTag2) with type 1 (int32) defined in section com.sonystatic.stats.pdlib
+    0x80a30000 (VendorTag1) with type 4 (double) defined in section com.qtistatic.stats.aec
+    0x80a30001 (VendorTag2) with type 1 (int32) defined in section com.qtistatic.stats.aec
+    0x80a40000 (enableMask) with type 0 (byte) defined in section com.oem.flash
+    0x80a50000 (AFAlgoTag1) with type 4 (double) defined in section com.qtistatic.stats.af
+    0x80a50001 (AFAlgoTag2) with type 1 (int32) defined in section com.qtistatic.stats.af
+    0x80a60000 (AWBAlgoTag1) with type 4 (double) defined in section com.qtistatic.stats.awb
+    0x80a60001 (AWBAlgoTag2) with type 1 (int32) defined in section com.qtistatic.stats.awb
+    0x80a70000 (PDLibTag1) with type 4 (double) defined in section com.qtistatic.stats.pdlib
+    0x80a70001 (PDLibTag2) with type 1 (int32) defined in section com.qtistatic.stats.pdlib
+    0x80a80000 (use_saturation) with type 1 (int32) defined in section org.codeaurora.qcamera3.saturation
+    0x80a80001 (range) with type 1 (int32) defined in section org.codeaurora.qcamera3.saturation
+    0x80a90000 (override_tag1) with type 1 (int32) defined in section com.qti.chi.override
+    0x80a90001 (override_tag2) with type 0 (byte) defined in section com.qti.chi.override
+    0x80a90002 (override_tag3) with type 3 (int64) defined in section com.qti.chi.override
+    0x80a90003 (override_tag4) with type 3 (int64) defined in section com.qti.chi.override
+    0x80aa0000 (sensorsyncmodeconfig) with type 0 (byte) defined in section com.qti.chi.multicamerasensorconfig
+    0x80ab0000 (InputMetadataOpticalZoom) with type 0 (byte) defined in section com.qti.chi.multicamerainputmetadata
+    0x80ab0001 (InputMetadataBokeh) with type 0 (byte) defined in section com.qti.chi.multicamerainputmetadata
+    0x80ab0002 (InputMetadataForSwitchController) with type 0 (byte) defined in section com.qti.chi.multicamerainputmetadata
+    0x80ac0000 (OutputMetadataOpticalZoom) with type 0 (byte) defined in section com.qti.chi.multicameraoutputmetadata
+    0x80ac0001 (OutputMetadataBokeh) with type 0 (byte) defined in section com.qti.chi.multicameraoutputmetadata
+    0x80ad0000 (MultiCameraIds) with type 0 (byte) defined in section com.qti.chi.multicamerainfo
+    0x80ad0001 (MasterCamera) with type 0 (byte) defined in section com.qti.chi.multicamerainfo
+    0x80ad0002 (LowPowerMode) with type 0 (byte) defined in section com.qti.chi.multicamerainfo
+    0x80ad0003 (SyncMode) with type 0 (byte) defined in section com.qti.chi.multicamerainfo
+    0x80ad0004 (FPSMatch) with type 0 (byte) defined in section com.qti.chi.multicamerainfo
+    0x80ad0005 (ActiveCameraMask) with type 1 (int32) defined in section com.qti.chi.multicamerainfo
+    0x80ad0006 (ActiveCameraInfo) with type 0 (byte) defined in section com.qti.chi.multicamerainfo
+    0x80ae0000 (NumPhysicalCameras) with type 0 (byte) defined in section com.qti.chi.logicalcamerainfo
+    0x80ae0001 (OutputMetadataStreamMask) with type 3 (int64) defined in section com.qti.chi.logicalcamerainfo
+    0x80af0000 (crop_regions) with type 0 (byte) defined in section com.qti.cropregions
+    0x80af0001 (ChiNodeResidualCrop) with type 0 (byte) defined in section com.qti.cropregions
+    0x80b00000 (SWMFNRBlendConfidence) with type 2 (float) defined in section com.qti.camera.swmfnrBlendConfidence
+    0x80b00001 (SWMFNRBlendedFrames) with type 1 (int32) defined in section com.qti.camera.swmfnrBlendConfidence
+    0x80b00002 (SWMFNRAdjustmentFactor) with type 2 (float) defined in section com.qti.camera.swmfnrBlendConfidence
+    0x80b10000 (LLHDRSnapshot) with type 0 (byte) defined in section com.qti.camera.multiRAWLLHDR
+    0x80b20000 (MaintainSequence) with type 0 (byte) defined in section org.quic.camera.swfusionInfo
+    0x80b30000 (ScratchBufferData) with type 0 (byte) defined in section org.quic.camera.scratchbufferdata
+    0x80b40000 (SWBEStatsConfig) with type 0 (byte) defined in section org.quic.camera.swbestatsdata
+    0x80b40001 (SWBEStatsGenData) with type 0 (byte) defined in section org.quic.camera.swbestatsdata
+    0x80b50000 (AecLux) with type 2 (float) defined in section com.qti.chi.statsaec
+    0x80b60000 (skipFrame) with type 1 (int32) defined in section com.qti.chi.statsSkip
+    0x80b70000 (MetadataOwner) with type 0 (byte) defined in section com.qti.chi.metadataOwnerInfo
+    0x80b80000 (Feature2RequestInfo) with type 0 (byte) defined in section com.qti.chi.feature2RequestInfo
+    0x80b80001 (Feature2MccResult) with type 0 (byte) defined in section com.qti.chi.feature2RequestInfo
+    0x80b90000 (PhysicalCameraConfigs) with type 0 (byte) defined in section com.qti.chi.cameraconfiguration
+    0x80b90001 (PhysicalCameraInputConfig) with type 0 (byte) defined in section com.qti.chi.cameraconfiguration
+    0x80b90002 (PhysicalDifferentDimensionMap) with type 0 (byte) defined in section com.qti.chi.cameraconfiguration
+    0x80ba0000 (CaptureStart) with type 1 (int32) defined in section com.qti.chi.superslowmotionfrc
+    0x80ba0001 (CaptureComplete) with type 1 (int32) defined in section com.qti.chi.superslowmotionfrc
+    0x80ba0002 (ProcessingComplete) with type 1 (int32) defined in section com.qti.chi.superslowmotionfrc
+    0x80ba0003 (InterpolationFactor) with type 1 (int32) defined in section com.qti.chi.superslowmotionfrc
+    0x80bb0000 (cameraRunningOnBPS) with type 0 (byte) defined in section com.qti.chi.bpsrealtimecam
+    0x80bc0000 (ZSLTimeRange) with type 3 (int64) defined in section com.qti.chi.ZSLSettings
+    0x80bc0001 (lastZSLframe) with type 1 (int32) defined in section com.qti.chi.ZSLSettings
+    0x80bd0000 (enable) with type 1 (int32) defined in section com.qti.chi.livePreview
+    0x80be0000 (snapshotframeexposuretype) with type 1 (int32) defined in section com.qti.chi.snapshotframeexposuretype
+    0x80bf0000 (DebugDumpConfig) with type 0 (byte) defined in section org.quic.camera.debugDumpConfig
+    0x80c00000 (MetaBufferDelay) with type 1 (int32) defined in section com.qti.chi.offlinepipelineinfo
+    0x80c10000 (PixelShift) with type 0 (byte) defined in section com.qti.chi.pixelshift
+    0x80c20000 (AnchorFrame) with type 1 (int32) defined in section org.quic.camera.AnchorSync
+    0x80c30000 (MultiframeBurstLimit) with type 0 (byte) defined in section org.quic.camera.MultiFrame
+    0x80c30001 (MultiframeBurstEnable) with type 0 (byte) defined in section org.quic.camera.MultiFrame
+    0x80c40000 (InduceSleep) with type 1 (int32) defined in section org.quic.camera.induceSleepInChiNode
+    0x80c50000 (IdealRaw) with type 0 (byte) defined in section com.qti.chi.rawcbinfo
+    0x80c50001 (RawSize) with type 0 (byte) defined in section com.qti.chi.rawcbinfo
+    0x80c60000 (QLLConfiguration) with type 0 (byte) defined in section com.qti.chi.qllControl
+
+== Camera error traces (2): ==
+  
+  
+  ----- pid 1401 at 2026-12-03 20:08:33 -----
+  Cmd line: /system/bin/cameraserver
+  
+  "binder:1401_2" sysTid=1401
+      #00 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #01 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #02 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 00000000000bddc4  /system/bin/cameraserver (main.cfi+284) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 000000000006a6f8  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_1" sysTid=1798
+      #00 pc 0000000000098460  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007383c  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 0000000000083f88  /apex/com.android.runtime/lib64/bionic/libc.so (NonPI::MutexLockWithTimeout(pthread_mutex_internal_t*, bool, timespec const*)+344) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #03 pc 00000000001fb1fc  /system/bin/cameraserver (android::Camera3Device::flush(long*)+56) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 000000000019dfec  /system/bin/cameraserver (android::CameraDeviceClient::detachDevice()+2012) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #05 pc 0000000000174160  /system/bin/cameraserver (android::Camera2ClientBase<android::CameraDeviceClientBase>::disconnectImpl()+316) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #06 pc 000000000005adec  /system/lib64/libcamera_client.so (android::hardware::camera2::BnCameraDeviceUser::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+2936) (BuildId: 2df85670d744d71c3ecf95f82863e0c0)
+      #07 pc 00000000000617f4  /system/lib64/libbinder.so (android::BBinder::transact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+568) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #08 pc 000000000004aba8  /system/lib64/libbinder.so (android::IPCThreadState::executeCommand(int)+952) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #09 pc 000000000004a6f4  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+148) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #10 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #11 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #12 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #13 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #14 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #15 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_3" sysTid=2413
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_4" sysTid=2414
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_5" sysTid=8081
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_6" sysTid=10207
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_7" sysTid=15330
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "C3Dev-0-Status" sysTid=22314
+      #00 pc 0000000000098464  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+36) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007383c  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 0000000000081878  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_timedwait+136) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #03 pc 000000000023e720  /system/bin/cameraserver (android::camera3::StatusTracker::threadLoop()+256) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #05 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #06 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #07 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "C3Dev-0-ReqQueu" sysTid=22315
+      #00 pc 00000000000049c0  /system/lib64/libutilscallstack.so (android::CallStack::update(int, int)+248) (BuildId: f36c26a4c61c61dc50506bffcc2ce6fd)
+      #01 pc 00000000000057d0  /system/lib64/libutilscallstack.so (android::ProcessCallStack::update()+528) (BuildId: f36c26a4c61c61dc50506bffcc2ce6fd)
+      #02 pc 00000000002b98d0  /system/bin/cameraserver (android::camera3::CameraTraces::saveTrace()+200) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #03 pc 00000000001ff3d0  /system/bin/cameraserver (android::Camera3Device::setErrorStateLockedV(char const*, std::__va_list)+652) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 0000000000215c78  /system/bin/cameraserver (android::Camera3Device::setErrorStateV(char const*, std::__va_list)+132) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #05 pc 0000000000220860  /system/bin/cameraserver (android::Camera3Device::RequestThread::setErrorState(char const*, ...)+236) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #06 pc 000000000021f968  /system/bin/cameraserver (android::Camera3Device::RequestThread::sendRequestsBatch()+1592) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #07 pc 0000000000219940  /system/bin/cameraserver (android::Camera3Device::RequestThread::threadLoop()+3196) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #08 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #09 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #10 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #11 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "CameraServiceWa" sysTid=22316
+      #00 pc 0000000000098460  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007383c  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 00000000000817b4  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #03 pc 0000000000227450  /system/bin/cameraserver (android::CameraServiceWatchdog::threadLoop()+76) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #05 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #06 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #07 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "[err-unknown-tid-22317]" sysTid=22317
+  
+  ----- end 1401 -----
+  
+  
+  
+  ----- pid 1401 at 2026-12-03 20:02:53 -----
+  Cmd line: /system/bin/cameraserver
+  
+  "binder:1401_2" sysTid=1401
+      #00 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #01 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #02 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 00000000000bddc4  /system/bin/cameraserver (main.cfi+284) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 000000000006a6f8  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+124) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_1" sysTid=1798
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_3" sysTid=2413
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_4" sysTid=2414
+      #00 pc 0000000000098460  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007383c  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 0000000000083f88  /apex/com.android.runtime/lib64/bionic/libc.so (NonPI::MutexLockWithTimeout(pthread_mutex_internal_t*, bool, timespec const*)+344) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #03 pc 0000000000081890  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_timedwait+160) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #04 pc 0000000000203238  /system/bin/cameraserver (android::Camera3Device::waitUntilStateThenRelock(bool, long, bool)+512) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #05 pc 000000000020ae30  /system/bin/cameraserver (android::Camera3Device::submitRequestsHelper(android::List<android::List<android::CameraDeviceBase::PhysicalCameraSettings> const> const&, std::__1::list<std::__1::unordered_map<int, std::__1::vector<unsigned long, std::__1::allocator<unsigned long>>, std::__1::hash<int>, std::__1::equal_to<int>, std::__1::allocator<std::__1::pair<int const, std::__1::vector<unsigned long, std::__1::allocator<unsigned long>>>>>, std::__1::allocator<std::__1::unordered_map<int, std::__1::vector<unsigned long, std::__1::allocator<unsigned long>>, std::__1::hash<int>, std::__1::equal_to<int>, std::__1::allocator<std::__1::pair<int const, std::__1::vector<unsigned long, std::__1::allocator<unsigned long>>>>>>> const&, bool, long*)+428) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #06 pc 00000000001f6a64  /system/bin/cameraserver (android::Camera3Device::captureList(android::List<android::List<android::CameraDeviceBase::PhysicalCameraSettings> const> const&, std::__1::list<std::__1::unordered_map<int, std::__1::vector<unsigned long, std::__1::allocator<unsigned long>>, std::__1::hash<int>, std::__1::equal_to<int>, std::__1::allocator<std::__1::pair<int const, std::__1::vector<unsigned long, std::__1::allocator<unsigned long>>>>>, std::__1::allocator<std::__1::unordered_map<int, std::__1::vector<unsigned long, std::__1::allocator<unsigned long>>, std::__1::hash<int>, std::__1::equal_to<int>, std::__1::allocator<std::__1::pair<int const, std::__1::vector<unsigned long, std::__1::allocator<unsigned long>>>>>>> const&, long*)+112) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #07 pc 00000000001a14f0  /system/bin/cameraserver (android::CameraDeviceClient::submitRequestList(std::__1::vector<android::hardware::camera2::CaptureRequest, std::__1::allocator<android::hardware::camera2::CaptureRequest>> const&, bool, android::hardware::camera2::utils::SubmitInfo*)+11852) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #08 pc 000000000005ba18  /system/lib64/libcamera_client.so (android::hardware::camera2::BnCameraDeviceUser::onTransact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+6052) (BuildId: 2df85670d744d71c3ecf95f82863e0c0)
+      #09 pc 00000000000617f4  /system/lib64/libbinder.so (android::BBinder::transact(unsigned int, android::Parcel const&, android::Parcel*, unsigned int)+568) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #10 pc 000000000004aba8  /system/lib64/libbinder.so (android::IPCThreadState::executeCommand(int)+952) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #11 pc 000000000004a6f4  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+148) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #12 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #13 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #14 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #15 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #16 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #17 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_5" sysTid=8081
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_6" sysTid=10207
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "binder:1401_7" sysTid=15330
+      #00 pc 00000000000d6dcc  /apex/com.android.runtime/lib64/bionic/libc.so (__ioctl+12) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007d144  /apex/com.android.runtime/lib64/bionic/libc.so (ioctl+156) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 000000000004a2c8  /system/lib64/libbinder.so (android::IPCThreadState::talkWithDriver(bool)+244) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #03 pc 000000000004a680  /system/lib64/libbinder.so (android::IPCThreadState::getAndExecuteCommand()+32) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #04 pc 000000000004b0d8  /system/lib64/libbinder.so (android::IPCThreadState::joinThreadPool(bool)+108) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #05 pc 000000000005618c  /system/lib64/libbinder.so (android::PoolThread::threadLoop()+28) (BuildId: ab91b2bded0624715f090a13b25ed917)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "C3Dev-0-Status" sysTid=18931
+      #00 pc 00000000000049c0  /system/lib64/libutilscallstack.so (android::CallStack::update(int, int)+248) (BuildId: f36c26a4c61c61dc50506bffcc2ce6fd)
+      #01 pc 00000000000057d0  /system/lib64/libutilscallstack.so (android::ProcessCallStack::update()+528) (BuildId: f36c26a4c61c61dc50506bffcc2ce6fd)
+      #02 pc 00000000002b98d0  /system/bin/cameraserver (android::camera3::CameraTraces::saveTrace()+200) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #03 pc 00000000001ff3d0  /system/bin/cameraserver (android::Camera3Device::setErrorStateLockedV(char const*, std::__va_list)+652) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 00000000001fe634  /system/bin/cameraserver (android::Camera3Device::setErrorState(char const*, ...)+200) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #05 pc 0000000000214ee8  /system/bin/cameraserver (android::Camera3Device::notifyStatus(bool)+3216) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #06 pc 000000000023eed8  /system/bin/cameraserver (android::camera3::StatusTracker::threadLoop()+2232) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #07 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #09 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #10 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "C3Dev-0-ReqQueu" sysTid=18932
+      #00 pc 0000000000098464  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+36) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007383c  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 0000000000081878  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_timedwait+136) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #03 pc 00000000002402c8  /system/bin/cameraserver (android::camera3::StatusTracker::flushPendingStates()+300) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 00000000002156cc  /system/bin/cameraserver (android::Camera3Device::reconfigureCamera(android::CameraMetadata const&, int)+172) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #05 pc 00000000002195c8  /system/bin/cameraserver (android::Camera3Device::RequestThread::threadLoop()+2308) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "CameraServiceWa" sysTid=18933
+      #00 pc 0000000000098460  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+32) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007383c  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 00000000000817b4  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_wait+76) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #03 pc 0000000000227450  /system/bin/cameraserver (android::CameraServiceWatchdog::threadLoop()+76) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #05 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #06 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #07 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  "CDU-0-FrameProc" sysTid=18934
+      #00 pc 0000000000098464  /apex/com.android.runtime/lib64/bionic/libc.so (syscall+36) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #01 pc 000000000007383c  /apex/com.android.runtime/lib64/bionic/libc.so (__futex_wait_ex(void volatile*, bool, int, bool, timespec const*)+148) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #02 pc 0000000000081a30  /apex/com.android.runtime/lib64/bionic/libc.so (pthread_cond_clockwait+180) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #03 pc 000000000020f394  /system/bin/cameraserver (std::__1::cv_status std::__1::condition_variable::wait_for<long long, std::__1::ratio<1l, 1000000000l>>(std::__1::unique_lock<std::__1::mutex>&, std::__1::chrono::duration<long long, std::__1::ratio<1l, 1000000000l>> const&)+192) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #04 pc 00000000001f4838  /system/bin/cameraserver (android::Camera3Device::waitForNextFrame(long)+96) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #05 pc 00000000001774a0  /system/bin/cameraserver (android::camera2::FrameProcessorBase::threadLoop()+248) (BuildId: 155d3b4ac13da29c0cdfb2ab31c652aa)
+      #06 pc 0000000000011dfc  /system/lib64/libutils.so (android::Thread::_threadLoop(void*)+416) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #07 pc 0000000000011850  /system/lib64/libutils.so (libutil_thread_trampoline(void*) (.__uniq.226528677032898775202282855395389835431)+24) (BuildId: 48d3f1cd3f64b4f4e6b450257d353d27)
+      #08 pc 000000000008264c  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+184) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+      #09 pc 0000000000074aa8  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+68) (BuildId: 85a1677149dd58c9bc79f641cb77adea)
+  
+  ----- end 1401 -----
+  
+
+**********Dumpsys from previous open session**********
+
+**********End of Dumpsys from previous open session**********

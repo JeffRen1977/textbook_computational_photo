@@ -17,6 +17,8 @@
             android:directBootAware="true"
             android:showWhenLocked="true"
             android:turnScreenOn="true"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
             android:excludeFromRecents="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

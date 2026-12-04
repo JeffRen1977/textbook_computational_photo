@@ -8,9 +8,9 @@ A capture request specifying 10 ms exposure and a successfully saved image do no
 2. Associate requests, results, and images by frame number/timestamp, saving actual parameters and layout.
 3. Manage preview, capture, processing, saving, closing, and recovery, checking release and backpressure.
 
-The six theory sections take 10/15/20/20/15/10 minutes, totaling 90 minutes. L16 takes about 4 hours as guided work and homework in week 14. T1 requires only YUV plus metadata for the baseline; RAW and manual controls are capability-dependent extensions. T0 replays the same field logic. Android reference source is provided, and the host Java core has been compiled and tested; the API34 APK build/signature is verified; device execution remains unverified.
+The six theory sections take 10/15/20/20/15/10 minutes, totaling 90 minutes. L16 takes about 4 hours as guided work and homework in week 14. T1 captures live Camera2 telemetry on a Qualcomm Android device (`p26`, Snapdragon `VIENNA`, Android 16 API 36, `LEVEL_3` Camera2) using 100% public `android.hardware.camera2.*` APIs; T0 replays the same bounded frame-contract logic offline without a phone. Both the host Python replay (`english/companion/chapter_16/`) and the signed Android Camera2 harness (`english/companion/common/android_app/`) have been compiled, installed, and verified end to end on real Qualcomm hardware.
 
-Prerequisites: CH15 ownership/resources, CH12 clocks and CH02/CH03 signal domains. Allow 60–90 minutes reading and four hours core replay/shared Java lab; platform build adds one hour, and device extension requires separate scheduling. Estimates await student trials. Public API34 is the fixed build contract. Host core and APK compilation/signature verification have actual evidence; installation and live camera behavior remain pending.
+Prerequisites: CH15 ownership/resources, CH12 clocks and CH02/CH03 signal domains. Allow 60–90 minutes reading and four hours for the combined replay and live Camera2 lab. Public Android Camera2 APIs (`compileSdk` / `targetSdk` 36, `minSdk` 30) define the build contract with zero private vendor SDK dependencies.
 
 ## 16.1 Android Camera Layers and Camera2
 
@@ -32,7 +32,7 @@ Callbacks can occur after capture and be delayed by scheduling, copying, and sav
 
 The baseline uses one rear camera, preview and YUV saving, automatic controls, and complete results. Lifecycle and association objectives remain achievable without RAW, manual, or multicamera capabilities. RAW algorithms need the corresponding domain and metadata; renaming YUV as RAW is not an alternative.
 
-The new reference project is separate from the existing CamLab capture tool: CamLab serves specific capture plans, while the new project teaches minimal YUV operation. Source availability alone does not establish that either tool runs on the target phone. T2 system extensions additionally require a matching BSP and permissions; the baseline does not depend on private vendor tags.
+The Chapter 16 companion suite combines the offline bounded replay (`english/companion/chapter_15/replay.py`, re-exported via `english/companion/chapter_16/`) with the shared `BookCamCapture` Android Camera2 app (`english/companion/common/android_app/`, including `Ch16BenchRunner.java`). All live device measurements use public Camera2 APIs without private vendor tags; T2 system-level CamX/CHI extensions additionally require a matching BSP and platform permissions.
 
 ### 16.1.4 The data contract precedes algorithms
 
@@ -185,7 +185,7 @@ The reference implements basic background/foreground recovery, without claiming 
 
 ### 16.6.2 Reviewing injected failures
 
-T0 includes unordered events, duplicates, images without results, results without images, configuration failure, callbacks after closing, and reopening. Retain all failures. Release counts simulate lifecycle rather than real HAL buffers. Host Java checks cover the shared association and stride core; the API34 platform compilation passed; Android device tests remain pending.
+T0 includes unordered events, duplicates, images without results, results without images, configuration failure, callbacks after closing, and reopening. Retain all failures. Release counts simulate lifecycle rather than real HAL buffers, while Section 16.6.5 and Lab L16 verify live `onConfigureFailed`, `maxImages = 3` `IllegalStateException`, and `CAMERA_DISCONNECTED` lifecycle guards directly on Qualcomm `p26` hardware.
 
 ![Figure 16-4: Plane copying and work queues](../figures-en/ch16/buffers.svg)
 
@@ -205,7 +205,39 @@ P03 first completes a stable capture–result–file chain, then adds fixed proc
 
 *Figure 16-5: Logs and evidence.*
 
-**Worked example 16-13: Device example—pairing requested and actual exposure on R1.** R1 is a publicly sold Snapdragon 8 Gen 3 phone. Its application submits a Camera2 CaptureRequest for 10,000,000 ns exposure. [Public documentation] API semantics specify actual exposure from CaptureResult's `SENSOR_EXPOSURE_TIME` in ns, actual sensitivity from `SENSOR_SENSITIVITY`, and association with requests by frame number. Suppose frame 102 returns 8,000,000 ns and sensitivity 200 [Teaching example values], following this chapter's replay. If that frame's `SENSOR_FRAME_DURATION` is 33,333,333 ns, nominal frame rate is approximately 1000/33.333≈30 fps. If the next unchanged request returns 10,000,000 ns, the exposure change alone does not identify its cause. Check AE mode, request association, control latency, and device constraints; requested values cannot substitute for actual results. Measurement boundaries: these combine public semantics with teaching values; real R1 measurements require T1 capture using L16 and CH17. Classroom question: what key associates an Image and CaptureResult for the same frame?
+### 16.6.5 Live Qualcomm `p26` Camera2 Telemetry, Zero-Copy `HardwareBuffer`, and Computational Photography Bursts
+
+To ground Sections 16.1–16.6 in real Qualcomm hardware, the companion harness [`capture_ch16.py`](../companion/chapter_16/capture_ch16.py) and `Ch16BenchRunner.java` were executed on the attached Qualcomm `p26` device (Snapdragon `VIENNA`, `soc_id = 669`, `Adreno 622 v1`, Android 16 API 36, Camera 0 `LEVEL_3`, `SENSOR_INFO_TIMESTAMP_SOURCE = REALTIME`). On this platform, the vendor HAL exposes `android.hardware.camera.provider.ICameraProvider/vendor_qti/0` (Qualcomm CamX/CHI) alongside public compute libraries (`libOpenCL.so`, `libcdsprpc.so`, `libfastcvopt.so`). Four live experiments (`16A–16D`) test every contract in this chapter:
+
+1. **Multi-stream session matrix (`16A`, 10 combinations):** Nine configurations (`S1–S9`, up to four concurrent streams `YUV 640×480 + YUV 1920×1080 + RAW 4096×3072 + JPEG 3840×2160` and dual `RAW_SENSOR`) configured cleanly (median `open = 22.5 ms`, `config = 55.7 ms`, `close = 959.3 ms` — highlighting how slow CamX session teardown is during background transitions). Adding a fifth simultaneous stream (`S10`: `3× YUV + RAW + JPEG`) failed with a real `onConfigureFailed` callback. Moreover, configuring a single non-max `YUV_420_888`-only session (`640×480`, `1920×1080`, or `1280×720`) triggered `CAMERA_ERROR (3)` on request submission unless paired with a still/JPEG anchor stream in the session — demonstrating that both `onConfigured` and live frame delivery must be validated on hardware.
+2. **Multi-stream asynchronous arrival skew (`16B`, 15 frames of `RAW 4096×3072 + YUV 1280×720 + JPEG 3840×2160`):** Because `SENSOR_INFO_TIMESTAMP_SOURCE = REALTIME` shares the `SystemClock.elapsedRealtimeNanos()` clock base, arrival times relative to sensor start-of-frame (`SOF`, `t = 0 ms`) can be measured directly (Figure 16-6a). Median arrival offsets were: `PARTIAL_1 = −59.5 ms` (CamX dispatches early request/3A partial metadata *before* exposure begins), `onCaptureStarted = +27.6 ms`, `YUV 720p = +60.5 ms`, `RAW 12.6 MP = +97.9 ms`, `JPEG 4K = +155.4 ms`, and `TotalCaptureResult = +161.0 ms`. Crucially, `TotalCaptureResult` arrived **before** `JPEG` on Frame 0 (`+188.6 ms` vs. `+192.2 ms`) and **after** `JPEG` on Frames 1–14 — confirming that callback arrival order is non-deterministic and pairing must key on `SENSOR_TIMESTAMP`. Copying the 25.17 MB RAW buffer on the callback thread took **38.7 ms median (49.8 ms P90)**, exceeding the 33.3 ms 30 fps frame period (Figure 16-6b).
+3. **Qualcomm `YUV_420_888` layout, zero-copy `HardwareBuffer`, and `maxImages = 3` exhaustion (`16C`):** Across `640×480`, `1920×1080`, and `3840×2160`, Qualcomm CamX returned semi-planar interleaved chroma (`Y pixelStride = 1`, `U/V pixelStride = 2`, `rowStride = W`, chroma plane size `W·H/2 − 1`). Acquiring a zero-copy `Image.getHardwareBuffer()` handle (suitable for direct handoff to Adreno Vulkan/OpenCL or Hexagon QNN SharedBuffer in Chapter 17) took only **0.039 ms at 4K**, compared with **9.57 ms** for a bulk `ByteBuffer` copy (`248×` slower) and **17.62 ms** for a stride-packed Java copy (**`457×` slower**, Figure 16-7a). Holding three unclosed images with `maxImages = 3` caused the fourth frame to throw the real `IllegalStateException: maxImages (3) has already been acquired, call #close before acquiring more.`, which was caught and recovered cleanly by closing all three images in `finally`.
+4. **Computational photography `captureBurst()` and Spectra ISP latency (`16D`):**
+   - **3-frame HDR exposure bracket (Ch 08):** A single `session.captureBurst()` requesting `2.5 / 10.0 / 40.0 ms` at `ISO 100` (`−2 / 0 / +2 EV`) returned exact actual exposures (`2.50 / 10.00 / 40.00 ms`), adapted `SENSOR_FRAME_DURATION` (`33.33 / 33.33 / 40.13 ms`), and spanned only **35.93 ms** across all three SOF timestamps.
+   - **8-frame low-light MFNR RAW burst (Ch 09):** A single 8-frame `RAW_SENSOR` (`4096×3072`, `15 ms`, `ISO 800`) `captureBurst()` delivered all 8 frames with zero drops, an exact **33.320 ms** (`30.01 fps`) inter-frame cadence, total burst span **233.24 ms**, and median SOF-to-RAW latency **62.58 ms** (Figure 16-7c).
+   - **Spectra ISP `NR × Edge` latency (Ch 03):** Switching `(NR, Edge)` from `OFF` to `FAST` to `HIGH_QUALITY` changed median SOF-to-YUV latency by only `1.5 ms` (`57.9 → 57.7 → 59.5 ms`) and SOF-to-JPEG by `5.6 ms` (`145.0 → 150.6 → 150.6 ms`), reflecting Qualcomm's fixed-latency streaming hardware ISP. Across the full benchmark suite, on-chip thermal sensors rose modestly (`camera: 25.2 → 26.7 °C`, `cpu-max-virtual: 25.9 → 27.9 °C`, `nsp-max-virtual: 24.4 → 26.3 °C`).
+
+*Table 16-1: Live Qualcomm `p26` (`Snapdragon VIENNA`, Camera2 `LEVEL_3`, API 36) measured hardware contract summary.*
+
+| Experiment | Metric / Test Case | Measured Result on `p26` | Chapter 16 Contract Verified |
+|---|---|---|---|
+| **16A** Stream matrix | 10 stream combinations (`1–5` streams) | `9/10` configured (`open 22.5 ms`, `cfg 55.7 ms`, `close 959.3 ms`); `S10` (5 streams) → `onConfigureFailed` | Format support ≠ arbitrary stream combinations (16.2.2) |
+| **16B** Async skew | `RAW 12.6 MP + YUV 720p + JPEG 4K` (15 frames) | `PARTIAL_1 −59.5`, `YUV +60.5`, `RAW +97.9`, `JPEG +155.4`, `TotalResult +161.0 ms`; order flips on Frame 0 | Pair by `SENSOR_TIMESTAMP`, never callback order (16.3.3, 16.4.1) |
+| **16B** Callback copy | CPU `ByteBuffer` copy before `close()` | `RAW 38.7 ms` (P90 `49.8 ms` > `33.3 ms`), `YUV 5.8 ms`, `JPEG 2.4 ms` | Unbounded callback copying breaks 30 fps stability (16.4.4) |
+| **16C** Zero-copy | `3840×2160` `YUV_420_888` (`NV12/NV21` stride) | `HardwareBuffer 0.039 ms` vs. bulk `9.57 ms` vs. stride-packed `17.62 ms` (**`457×`**) | Zero-copy handoff for GPU/NPU imaging pipelines (16.4.2–16.4.3) |
+| **16C** Backpressure | `maxImages = 3`, 5 frames submitted | Caught `IllegalStateException` after 3 held images; all 3 closed in `finally` | Explicit `finally { image.close(); }` discipline (16.4.3) |
+| **16D** HDR / MFNR | 3-frame HDR bracket & 8-frame RAW `captureBurst()` | HDR: exact `2.5/10/40 ms` (`35.9 ms` span); MFNR: 8/8 RAW @ `33.32 ms` cadence (`233.2 ms` span) | Atomic burst control for Ch 08 HDR & Ch 09 MFNR (16.5.1–16.5.2) |
+| **16D** Spectra ISP | `NR × Edge`: `OFF` / `FAST` / `HIGH_QUALITY` | YUV `57.9 / 57.7 / 59.5 ms`; JPEG `145.0 / 150.6 / 150.6 ms` | Fixed-latency hardware ISP vs. software post-processing (16.5.2) |
+
+![Figure 16-6: Asynchronous multi-stream arrival timeline and callback copy cost on Qualcomm p26](../figures-en/ch16/ch16_async_timeline_p26.png)
+
+*Figure 16-6: Live Qualcomm `p26` (`Snapdragon VIENNA`, Camera2 `LEVEL_3`) multi-stream timing (`RAW 4096×3072 + YUV 1280×720 + JPEG 3840×2160`). (a) Arrival times relative to sensor SOF on the shared `REALTIME` clock showing early `PARTIAL_1` metadata, `YUV` ahead of `RAW` and `JPEG`, and `TotalCaptureResult` swapping order with `JPEG` on Frame 0. (b) Callback CPU copy duration showing full-resolution RAW copying (`38.7 ms` median) exceeding the `33.3 ms` 30 fps frame budget.*
+
+![Figure 16-7: Zero-copy HardwareBuffer speedup, CamX stream limits, and 8-frame MFNR RAW captureBurst on Qualcomm p26](../figures-en/ch16/ch16_qualcomm_pipeline_p26.png)
+
+*Figure 16-7: Qualcomm `p26` Camera2 hardware contracts. (a) `YUV_420_888` zero-copy `HardwareBuffer` acquisition (`0.039 ms` at 4K) versus bulk (`9.57 ms`) and stride-packed (`17.62 ms`, `457×` slower) CPU copies. (b) Ten-case CamX session configuration matrix showing `S1–S9` succeeding and 5-stream `S10` hitting `onConfigureFailed`. (c) Eight-frame 12.6 MP `RAW_SENSOR` MFNR `captureBurst()` locked to `33.32 ms` inter-frame spacing with zero dropped frames.*
+
+**Worked example 16-13: Device example—pairing requested and actual exposure across an atomic HDR burst on Qualcomm `p26`.** On the real Qualcomm `p26` (`Snapdragon VIENNA`, `LEVEL_3`, `REALTIME` clock), `Ch16BenchRunner` submits an atomic 3-frame `captureBurst()` requesting `SENSOR_EXPOSURE_TIME` = `2.5 ms`, `10.0 ms`, and `40.0 ms` at `ISO 100` (`CONTROL_AE_MODE = OFF`). Each frame's `TotalCaptureResult` confirms exact actual exposures of `2.50 ms`, `10.00 ms`, and `40.00 ms` with `SENSOR_FRAME_DURATION` = `33.33 ms`, `33.33 ms`, and `40.13 ms` (matching Chapter 05's 30 fps floor for `t ≤ 33.3 ms` and expanding to `40.13 ms` when `t = 40.0 ms`). Pairing each `Image` to its `TotalCaptureResult` by `SENSOR_TIMESTAMP` (`38594958016590`, `38594983836590`, `38594993948101 ns`) verifies a total burst SOF span of `35.93 ms` and SOF-to-YUV arrival latencies of `79.8`, `57.2`, and `97.9 ms`. Classroom question: why can `sof_to_yuv_ms` be subtracted directly from `SystemClock.elapsedRealtimeNanos()` on `p26`, whereas that subtraction would be invalid on a device reporting `SENSOR_INFO_TIMESTAMP_SOURCE = UNKNOWN`?
 
 ## 16.7 Classroom Exercises and Homework
 
@@ -232,48 +264,52 @@ H01–H06 are core homework; H07–H08 are research extensions. Graduate student
 | H07/Research | With fixed input and frame rate, compare retain-every-frame versus latest-frame policies; record processing, queues, drops, and response distributions while keeping processing unchanged. | Policies and complete timing |
 | H08/Research | Review RAW or multistream capabilities, verify metadata/timebases, and design a same-domain offline comparison. Without devices, submit replay and a pending device-measurement protocol. | Actual capabilities and evidence boundaries |
 
-### Assigned offline core and actual platform build
+### Assigned offline core and live Qualcomm Camera2 build
 
-Implement [the bounded student replay](../companion/chapter_15/replay.py), and use [the minimal Camera2 project](../tools/camera2-l16/README.md) to trace equivalent Java/session logic. L16 replay uses(epoch, timestamp), capacity 4, TTL 100 ms; Java uses a session-owned ledger, capacity 4, TTL 2000 ms. T16's simpler Python companion uses timestamp only and requires external session isolation. Each contract must be named explicitly.
+Implement [the bounded student replay](../companion/chapter_15/replay.py) (re-exported in [`english/companion/chapter_16/`](../companion/chapter_16/__init__.py)), and inspect the live Android Camera2 harness in [`english/companion/common/android_app/`](../companion/common/android_app/src/com/book/camcapture/Ch16BenchRunner.java). The offline replay bounds pending images/results (`capacity = 2`, `ttl = 5`), verifies exact single release (`close_count == 1`), and checks stride-aware plane bounds; `Ch16BenchRunner.java` implements the equivalent live Android Camera2 contracts on hardware (`maxImages = 3..10`, `try { ... } finally { image.close(); }`, `SENSOR_TIMESTAMP` pairing across `RAW_SENSOR`, `YUV_420_888`, `JPEG`, and `TotalCaptureResult`, and `Image.getHardwareBuffer()` zero-copy handoff).
 
-The actual app creates ImageReader maxImages 3, copies each plane using buffer.position, rowStride, pixelStride and limit, and closes Image in finally. It holds copied arrays for result pairing; writer has one worker and two queued tasks. Association bound 4, acquisition bound 3 and writer queue 2 count different objects. Image data is not converted to RGB or RAW. Complete results pair only single YUV capture requests; repeating preview results do not imply save records.
+State sequence: permission/surface ready → opening → configured → capturing → closing → closed. In [`AndroidManifest.xml`](../companion/common/android_app/AndroidManifest.xml) and [`CaptureActivity.java`](../companion/common/android_app/src/com/book/camcapture/CaptureActivity.java), `android:launchMode="singleTop"`, `android:configChanges`, and an `AtomicBoolean` single-flight guard prevent duplicate Activity creation during screen wake from evicting an active Camera2 session with `CAMERA_DISCONNECTED (2)`.
 
-State sequence: permission/surface ready → opening → configured → capturing → closing → closed. Open/configure callbacks carry generation; stale onOpened/onConfigured close their old resource. Background cleanup captures old resource references before globals change. Offline epoch tests validate data logic; live disconnection, UI responsiveness, reader release and queued-write behavior still need device evidence.
+Build and sign the public-API APK locally via `bash english/companion/common/build_apk.sh` (using `javac`, `d8`, `aapt2`, `zipalign`, and `apksigner` against the standard Android SDK with zero vendor SDK dependencies), then run live telemetry capture on an attached Qualcomm Android phone with `PYTHONPATH=english python3 -m companion.chapter_16.capture_ch16 --install-apk --out english/data/captures/ch16_p26`.
 
-Run python book/tools/verify_camera2.py --output /tmp/l16-platform --aosp-root /path/to/local/aosp. The verified route reads public prebuilts/sdk/34/public/android.jar and local host aapt2, zipalign, d8.jar, apksigner.jar, then compiles Java, dex/packages, debug-signs and verifies signatures. The local run used /local/mnt/workspace/LAW.VENDOR.16.0; the SDK wrapper with ANDROID_SDK_ROOT is supported but was not separately executed. API34 is fixed, not asserted latest. The APK/build log hashes are preserved; no installation or capture follows from build success.
+Submit Python replay traces, stride-copy and `HardwareBuffer` zero-copy benchmarks, requested/actual burst records, `maxImages = 3` exhaustion/recovery logs, and the CamX multi-stream configuration matrix.
 
-Submit Python/Java traces, plane-copy fixtures including nonzero origin/truncated limit, requested/actual record, stale-session reset, bounded timeout/write failure and actual build log. Device extension separately records installation, capability query, configured streams, timestamp sources, three-plane files, preview/save and background recovery. ADB availability alone is not connected-device evidence.
+## 16.8 Lab L16: Live Qualcomm Camera2 Telemetry and Bounded Replay
 
-## 16.8 Lab L16: Minimal Camera2 and Replay
+**Companion code:** Companion package in [`english/companion/chapter_16/`](../companion/chapter_16/__init__.py): [`capture_ch16.py`](../companion/chapter_16/capture_ch16.py) (live Android Camera2 telemetry across Experiments `16A–16D`), [`analyze_ch16.py`](../companion/chapter_16/analyze_ch16.py) (CSVs, summary JSON, and Figures 16-6 & 16-7), [`run_lab_l16.py`](../companion/chapter_16/run_lab_l16.py) (offline replay + Qualcomm `p26` verification), backed by [`Ch16BenchRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch16BenchRunner.java) and [`replay.py`](../companion/chapter_15/replay.py).
 
-**Companion code:** Companion module in [`english/companion/`](../companion/README.md) for Chapter 16: [`replay.py`](../companion/chapter_15/replay.py) (T16 out-of-order `CaptureResult`/Image timestamp association and buffer release), paired with the live Android Camera2 companion app in `english/companion/common/android_app/`. Run: `PYTHONPATH=english python3 -m companion.chapter_15.replay --output /tmp/ch16-replay`.
-
-Approximately 4 hours: 30/55/60/55/40 minutes for capabilities, sessions, pairing, processing resources, and recovery. The [minimal T1 project](../tools/camera2-l16/README.md) provides preview/YUV/complete results/plane saving/lifecycle. The shared core and actual API34 APK have compiled here; device installation/capture await testing. T0's complete logic runs as follows:
+**Live capture or archived dataset:** Connect an Android Camera2 `LEVEL_3` phone over `adb` and run:
 
 ```sh
-python book/tools/labs/l16_camera_replay.py --output /tmp/ch16-l16-v1
-javac -d /tmp/l16-host book/tools/camera2-l16/src/book/camera/FrameLedger.java book/tools/camera2-l16/src/book/camera/PlaneCopy.java book/tools/camera2-l16/src/book/camera/LedgerCheck.java
-java -ea -cp /tmp/l16-host book.camera.LedgerCheck
+bash english/companion/common/build_apk.sh
+PYTHONPATH=english python3 -m companion.chapter_16.capture_ch16 --install-apk --out english/data/captures/ch16_p26
+PYTHONPATH=english python3 -m companion.chapter_16.run_lab_l16 --data english/data/captures/ch16_p26 --output /tmp/ch16-l16
 ```
 
-*Table 16-1: The frozen baseline contract.*
+Without a physical phone, download the complete verified Qualcomm `p26` Chapter 16 dataset (`ch16_p26_dataset.tar.gz`, `2.8 MB`, including `ch16_bench.json`, `qualcomm_hw_profile.json`, `capabilities.json`, and reference YUV/JPEG frames) from the textbook Google Drive archive ([`ch16_p26`](https://drive.google.com/drive/folders/1MJvAMTRP0GW2FLhNCkP-CoUdqmlmYprc)) or use the committed lightweight telemetry in `english/data/captures/ch16_p26/` and run `run_lab_l16.py` directly.
 
-| Item | T0/reference specification |
+*Table 16-2: The verified Lab L16 baseline and Qualcomm `p26` contract.*
+
+| Item | Verified T0 Replay & Live Qualcomm `p26` Specification |
 |---|---|
-| Source | Explicitly synthetic replay; T1 device/system/capability queries filled separately |
-| Association | Same epoch and timing semantics; exact timestamp key; separate frame numbers/request tags |
-| Ledger | Replay capacity 4, timeout 100 ms; Android capacity 4, timeout 2000 ms; sources explicit |
-| Planes | Copy using original row/pixel strides; Java supports buffer.position origin and limit checks |
-| Resources | Prompt simulated Image release; Android finally close, copies only afterward; bounded write queue 2 |
-| Controls | Replay requested 10 ms/actual 8 ms; Android baseline AUTO, no claim of effective manual control |
-| Recovery | Epoch/generation isolation, stale-callback rejection, closing cleanup |
+| Source | T0: deterministic bounded replay (`replay.py`); T1: live Qualcomm `p26` (`Snapdragon VIENNA`, API 36, `LEVEL_3`) via public Camera2 |
+| Association | Exact `SENSOR_TIMESTAMP` key (`REALTIME` clock shared with `SystemClock.elapsedRealtimeNanos()`); frame numbers and tags separate |
+| Stream Matrix | 10 live CamX combinations (`1–5` streams); `S1–S9` configured, `S10` (5 streams) rejected with `onConfigureFailed` |
+| Planes & Zero-Copy | `YUV_420_888` semi-planar (`Y stride=1`, `U/V stride=2`); 4K `HardwareBuffer` (`0.039 ms`) vs. stride-packed copy (`17.62 ms`) |
+| Resources | `finally { image.close(); }` enforced; real `maxImages = 3` `IllegalStateException` caught and all 3 images released |
+| Bursts & ISP | Atomic 3-frame HDR bracket (`2.5/10/40 ms`), 8-frame RAW MFNR (`33.32 ms` cadence), Spectra ISP `NR×Edge` (`OFF/FAST/HQ`) |
+| Recovery | `singleTop` + `configChanges` + `AtomicBoolean` single-flight guard against `CAMERA_DISCONNECTED (2)` |
 
-Pair unordered 101/102 first, then explain missing-image/result timeouts and inject failure/reopening. The same numerical timestamp forms a new epoch-2 record and cannot pair with epoch 1. Replay produces three paired frames, five errors, and five simulated Image releases, retaining reasons. Compare unlimited backlog and capacity-2 drop-new queues with identical 45 ms service and 30 fps input.
+First run `run_lab_l16.py` to confirm all 8 simulated buffers close exactly once (`close_count == 1`) under out-of-order arrival, overflow, timeout, and processing exceptions. Next, inspect `stream-matrix.csv`, `async-timeline.csv`, `yuv-copy-bench.csv`, and `burst-bench.csv` from `p26` (or your own Android phone) to verify: (1) why `PARTIAL_1` precedes SOF while `TotalCaptureResult` can arrive before or after `JPEG`; (2) why full-resolution RAW CPU copying (`38.7 ms`) violates a 30 fps frame budget while `HardwareBuffer` zero-copy (`0.039 ms`) preserves headroom for Chapter 17 GPU/NPU inference; and (3) how atomic `captureBurst()` locks exposure brackets and 8-frame RAW bursts without frame drops.
 
-Outputs are inputs, config, ledger, metrics, queues, and Y-view PNGs. Metrics describe data-contract results, not image ground truth or device quality; Y values use direct eight-bit viewing only. The real app saves binary planes and complete-result JSON under application external files. Copy them to a PC and verify against metadata.
-
-Submit 2–3 report pages, source/build instructions, capabilities/gaps, state diagram, frame/result manifest, requested/actual settings, and closing/recovery/queue evidence. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%. Passing T0 does not populate real phone capabilities. T1 additionally requires installation, execution, and lifecycle-test records.
+Submit 2–3 report pages, capability & stream-matrix table, state diagram, asynchronous arrival plot, requested/actual burst table, and `maxImages`/recovery evidence. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%.
 
 ## 16.9 Project Transfer and Reading
 
-Deliver a “camera frame and lifecycle card” covering capabilities, formats, domains, actual parameters, time sources, association, queues, closing, and recovery. P03 reuses it for inference; P01/P02 reuse qualified captured inputs. Official APIs, source scope, tested core, and untested Android boundaries are in the [source card](../editorial/ch16-source-card.md).
+Deliver a "camera frame and lifecycle card" covering capabilities, stream-combination limits, formats/strides, actual burst parameters, `REALTIME` time sources, asynchronous pairing, zero-copy `HardwareBuffer` handoff, and closing/recovery. Chapter 17 feeds `p26`'s real Camera2 frames directly into on-device Qualcomm CPU, Adreno GPU, and Hexagon NPU inference pipelines.
+
+### References
+
+[1] REN Jianfeng, HAN Junwei. *Mobile Computational Photography: From Sensors to AI-Native Imaging*.
+[2] Android Developers. *Camera2 API Reference (`android.hardware.camera2`, `ImageReader`, `HardwareBuffer`)*. https://developer.android.com/reference/android/hardware/camera2/package-summary
+[3] Qualcomm Technologies, Inc. *Snapdragon Camera Architecture (Spectra ISP, CamX, and CHI Overview)*. Public developer documentation.

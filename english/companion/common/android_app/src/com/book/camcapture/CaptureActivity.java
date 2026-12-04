@@ -55,6 +55,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class CaptureActivity extends Activity {
     private static final String TAG = "BookCamCapture";
+    private static final java.util.concurrent.atomic.AtomicBoolean sJobRunning = new java.util.concurrent.atomic.AtomicBoolean(false);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,6 +68,11 @@ public class CaptureActivity extends Activity {
 
         if (session == null || session.isEmpty()) {
             Log.i(TAG, "Launched without session extra; idle.");
+            return;
+        }
+
+        if (!sJobRunning.compareAndSet(false, true)) {
+            Log.w(TAG, "Ignoring duplicate onCreate while capture job is already running for session=" + session);
             return;
         }
 
@@ -103,6 +109,10 @@ public class CaptureActivity extends Activity {
                     JSONObject report = runCaptureJob(cm, spec, outDir);
                     writeText(new File(outDir, "capture_ledger.json"), report.toString(2));
                     status.put("frames_captured", report.optJSONArray("frames") != null ? report.optJSONArray("frames").length() : 0);
+                } else if ("ch16_bench".equals(mode)) {
+                    JSONObject report = Ch16BenchRunner.run(cm, spec, outDir);
+                    writeText(new File(outDir, "ch16_bench.json"), report.toString(2));
+                    status.put("mode", "ch16_bench");
                 }
 
                 status.put("ok", true);
@@ -120,6 +130,7 @@ public class CaptureActivity extends Activity {
             } catch (Exception e) {
                 Log.e(TAG, "Failed writing status.json", e);
             }
+            sJobRunning.set(false);
             runOnUiThread(this::finish);
         }, "CaptureWorker").start();
     }
@@ -521,13 +532,45 @@ public class CaptureActivity extends Activity {
                         } else if (baselineWb != null) {
                             rb.set(CaptureRequest.COLOR_CORRECTION_GAINS, baselineWb);
                         }
-                        if (baselineCcm != null) {
+                        if (shot.has("ccm")) {
+                            JSONArray cmArr = shot.getJSONArray("ccm");
+                            int[] nums = new int[18];
+                            for (int cmIdx = 0; cmIdx < 9; cmIdx++) {
+                                nums[2 * cmIdx] = (int) Math.round(cmArr.getDouble(cmIdx) * 1000.0);
+                                nums[2 * cmIdx + 1] = 1000;
+                            }
+                            rb.set(CaptureRequest.COLOR_CORRECTION_TRANSFORM, new ColorSpaceTransform(nums));
+                            reqLog.put("ccm", cmArr);
+                        } else if (baselineCcm != null) {
                             rb.set(CaptureRequest.COLOR_CORRECTION_TRANSFORM, baselineCcm);
+                        }
+                    } else if ("AUTO_OVERRIDE_TEST".equals(awbMode)) {
+                        // Deliberately leave AWB=AUTO while passing manual gains to verify AWB overrides manual gains!
+                        rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_AUTO);
+                        rb.set(CaptureRequest.COLOR_CORRECTION_MODE, CameraMetadata.COLOR_CORRECTION_MODE_TRANSFORM_MATRIX);
+                        if (shot.has("wb_gains")) {
+                            JSONArray g = shot.getJSONArray("wb_gains");
+                            rb.set(CaptureRequest.COLOR_CORRECTION_GAINS, new RggbChannelVector(
+                                    (float) g.getDouble(0), (float) g.getDouble(1),
+                                    (float) g.getDouble(2), (float) g.getDouble(3)));
+                            reqLog.put("wb_gains", g);
                         }
                     } else if ("LOCK_BASELINE".equals(awbMode)) {
                         rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_AUTO);
                         rb.set(CaptureRequest.CONTROL_AWB_LOCK, true);
                         reqLog.put("awb_lock", true);
+                    } else if ("INCANDESCENT".equals(awbMode)) {
+                        rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_INCANDESCENT);
+                    } else if ("FLUORESCENT".equals(awbMode)) {
+                        rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_FLUORESCENT);
+                    } else if ("WARM_FLUORESCENT".equals(awbMode)) {
+                        rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_WARM_FLUORESCENT);
+                    } else if ("DAYLIGHT".equals(awbMode)) {
+                        rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_DAYLIGHT);
+                    } else if ("CLOUDY_DAYLIGHT".equals(awbMode)) {
+                        rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_CLOUDY_DAYLIGHT);
+                    } else if ("SHADE".equals(awbMode)) {
+                        rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_SHADE);
                     } else {
                         rb.set(CaptureRequest.CONTROL_AWB_MODE, CameraMetadata.CONTROL_AWB_MODE_AUTO);
                     }

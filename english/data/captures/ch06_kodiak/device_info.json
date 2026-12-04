@@ -1,0 +1,11 @@
+{
+  "serial": "63191FDDV0002C",
+  "ro.product.model": "Pixel 11 Pro XL",
+  "ro.product.device": "kodiak",
+  "ro.product.manufacturer": "Google",
+  "ro.hardware": "kodiak",
+  "ro.board.platform": "malibu",
+  "ro.build.version.release": "17",
+  "ro.build.version.sdk": "37",
+  "ro.build.fingerprint": "google/kodiak/kodiak:17/CKQ4.260813.001/16076131:userdebug/dev-keys"
+}
