@@ -369,7 +369,7 @@ def gen_ch11():
     save_fig(fig, "ch11/layer-order.svg")
 
     # 13. hidden-background.svg
-    fig, ax = diagram_canvas(7.2, 3.0, xlim=(0, 10), ylim=(0, 4.2), title="Visible Background vs. Occluded Region Behind Subject")
+    fig, ax = diagram_canvas(7.2, 3.6, xlim=(0, 10), ylim=(-0.9, 4.2), title="Visible Background vs. Occluded Region Behind Subject")
     # Background wall
     ax.add_patch(Rectangle((0.6, 0.7), 8.8, 2.6, facecolor="#E6F2FA", edgecolor=NAVY, lw=1.2))
     # Occluded region hatched
@@ -378,7 +378,8 @@ def gen_ch11():
     box(ax, 3.7, 1.0, 2.6, 2.0, "Foreground Subject\n($\\alpha = 1$)\nBlocks view of wall", fc=WARM_BG, ec=AMBER, bold=True)
     ax.text(2.0, 2.0, "Visible BG\n($\\alpha = 0$)", ha="center", va="center", fontsize=8.8, color=NAVY, fontweight="bold")
     ax.text(8.0, 2.0, "Visible BG\n($\\alpha = 0$)", ha="center", va="center", fontsize=8.8, color=NAVY, fontweight="bold")
-    ax.annotate("Hidden / occluded BG\n(unobserved in 1 frame;\nblur kernel overlaps here)", xy=(3.55, 3.15), xytext=(0.7, 3.45),
+    ax.annotate("Hidden / occluded background (hatched): not observed in a single frame,\nbut the blur kernel near the subject edge needs these pixels",
+                xy=(3.55, 0.8), xytext=(5.0, -0.5), ha="center", va="center",
                 fontsize=8.0, color=CRIMSON, arrowprops=dict(arrowstyle="->", color=CRIMSON))
     save_fig(fig, "ch11/hidden-background.svg")
 

@@ -48,7 +48,7 @@ def run_13a(serial: str, out_dir: Path) -> None:
             }
         ],
     }
-    run_capture_session(serial, "ch13_kodiak_13a_raw", spec_raw, raw_dir, timeout_s=120)
+    run_capture_session(serial, "ch13_google_13a_raw", spec_raw, raw_dir, timeout_s=120)
     ledger = json.loads((raw_dir / "capture_ledger.json").read_text())
     frames = ledger.get("frames", [])
     print(f"13A_wide_raw: {len(frames)} frames captured")
@@ -74,7 +74,7 @@ def run_13a(serial: str, out_dir: Path) -> None:
             {"label": "13A_wide_tele", "phys_a": "2", "phys_b": "4", "count": 3},
         ],
     }
-    run_capture_session(serial, "ch13_kodiak_13a_tele", spec_mc, mc_dir, timeout_s=120)
+    run_capture_session(serial, "ch13_google_13a_tele", spec_mc, mc_dir, timeout_s=120)
     mc_rep = json.loads((mc_dir / "ch10_multicam.json").read_text())
     for pr in mc_rep.get("pairs", []):
         print(f"13A_wide_tele ({pr['phys_a']}+{pr['phys_b']}): simultaneous={pr.get('simultaneous')} frames={len(pr.get('frames', []))}")
@@ -98,14 +98,14 @@ def run_13b(serial: str, out_dir: Path, countdown: int = 3) -> None:
         "dump_capabilities": False,
         "prompt": "Hold naturally by hand (2s sub-pixel SR burst)",
     }
-    run_capture_session(serial, "ch13_kodiak_13b_burst", spec, burst_dir, timeout_s=120)
+    run_capture_session(serial, "ch13_google_13b_burst", spec, burst_dir, timeout_s=120)
     summarize_take(burst_dir)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Capture Chapter 13 Super-Resolution dataset on Pixel 11 Pro XL.")
     parser.add_argument("--serial", default="63191FDDV0002C")
-    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch13_kodiak"))
+    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch13_google"))
     parser.add_argument("--take", choices=["13A", "13B"], required=True)
     parser.add_argument("--countdown", type=int, default=3)
     args = parser.parse_args()

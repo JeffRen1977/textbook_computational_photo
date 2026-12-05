@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze Chapter 10 real-device multi-camera dataset (Pixel 11 Pro XL kodiak):
+"""Analyze Chapter 10 real-device multi-camera dataset (Pixel 11 Pro XL):
   - Factory Camera2 calibration audit (Logical 0 -> Physical 2 Wide, 3 Ultrawide, 4 Telephoto)
   - Real APPROXIMATE inter-camera SENSOR_TIMESTAMP skew across simultaneous pairs (10A & 10B)
   - Empirical HAL scaler crop magnification (1.18x vs 2.01x active-array, Worked Example 10-3)
@@ -184,7 +184,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
     # Save compact offline rectified 256x192 stereo pair + calibration for offline run_lab_l10.py
     np.savez_compressed(
-        data_dir / "ch10_kodiak_rectified_pair.npz",
+        data_dir / "ch10_google_rectified_pair.npz",
         left_rot_256=L_256.astype(np.float32),
         right_rot_256=R_256.astype(np.float32),
         f_256=np.float32(f_256),
@@ -230,7 +230,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     (data_dir / "ch10_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # -------------------------------------------------------------------------
-    # Figure 10-7: Real kodiak Dual-Physical Stereo Rectification, 3-Layer Parallax & Metric Depth
+    # Figure 10-7: Real Pixel Dual-Physical Stereo Rectification, 3-Layer Parallax & Metric Depth
     # -------------------------------------------------------------------------
     plt.rcParams.update({"font.size": 8.6, "axes.titlesize": 9.4, "axes.labelsize": 8.5})
     fig, axes = plt.subplots(2, 2, figsize=(13.6, 8.2))
@@ -301,9 +301,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.set_title("(d) depth.py Metric Depth & 1/d² Uncertainty (Eqs. 10-4, 10-5)")
     ax.grid(True, axis="y", alpha=0.25)
 
-    fig.suptitle("Chapter 10 Real Multi-Camera Stereo (Pixel 11 Pro XL kodiak, Physical 2 Wide + Physical 3 Ultrawide, B = 16.81 mm)", fontsize=11.0, fontweight="bold")
+    fig.suptitle("Chapter 10 Real Multi-Camera Stereo (Pixel 11 Pro XL, Physical 2 Wide + Physical 3 Ultrawide, B = 16.81 mm)", fontsize=11.0, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.95])
-    fig.savefig(fig_dir / "ch10_real_kodiak_stereo_depth.png", dpi=220)
+    fig.savefig(fig_dir / "ch10_real_google_stereo_depth.png", dpi=220)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -354,7 +354,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
     # (c) Calibration Perturbation Propagation (+3% & +10% f, Ex 10-12 & T11 depth.py)
     ax = axes[2]
-    p_labs = ["T11\n(1.80 m)", "kodiak\nBottle", "kodiak\nChart", "kodiak\nOffice"]
+    p_labs = ["T11\n(1.80 m)", "Pixel\nBottle", "Pixel\nChart", "Pixel\nOffice"]
     xp = np.arange(4)
     bw = 0.26
     z_nom = [t11_res["median_depth_m"], l10_region_rows[0]["median_depth_m"], l10_region_rows[2]["median_depth_m"], l10_region_rows[3]["median_depth_m"]]
@@ -397,7 +397,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch10_kodiak"))
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch10_google"))
     p.add_argument("--figures", type=Path, default=Path("english/figures-en/ch10"))
     args = p.parse_args()
     analyze(args.data, args.figures)

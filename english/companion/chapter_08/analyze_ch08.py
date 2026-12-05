@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze Chapter 08 9-stop real-device HDR exposure bracket (Pixel 11 Pro XL kodiak),
+"""Analyze Chapter 08 9-stop real-device HDR exposure bracket (Pixel 11 Pro XL),
 linear vs. display-domain fusion, motion/ghosting fallback, and tone mapping."""
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from .motion import experiment as run_t08_motion
 from .registration import experiment as run_reg_exp, remap
 
 
-def decode_kodiak_rgb(raw_path: Path, raw_meta: dict, black: float = 256.0, white: float = 4095.0) -> np.ndarray:
+def decode_google_rgb(raw_path: Path, raw_meta: dict, black: float = 256.0, white: float = 4095.0) -> np.ndarray:
     w, h = raw_meta["width"], raw_meta["height"]
     rs = raw_meta["row_stride"] // 2
     raw = np.fromfile(raw_path, dtype=np.uint16).reshape(h, rs)[:, :w]
@@ -75,7 +75,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
     # Pick a fixed dark shadow ROI and bright highlight ROI in half-res (1532 x 2040)
     # First load frame 0 (2 ms) and frame 4 (32 ms) to locate exact highlight & shadow ROIs deterministically
-    rgb_32 = decode_kodiak_rgb(data_dir / frames_meta[4]["files"]["raw16"], frames_meta[4]["files"]["raw_meta"], black, white)
+    rgb_32 = decode_google_rgb(data_dir / frames_meta[4]["files"]["raw16"], frames_meta[4]["files"]["raw_meta"], black, white)
     g32 = rgb_32[..., 1]
     # Find bright unsaturated tile at 32 ms (high percentile, below 0.90) and deep dark tile
     best_hi = (-1.0, 0, 0)
@@ -106,8 +106,8 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
         exp_ms = fa["actual"]["SENSOR_EXPOSURE_TIME_ns"] / 1e6
         iso = int(fa["actual"]["SENSOR_SENSITIVITY"])
         dt_ms = (fa["actual"]["SENSOR_TIMESTAMP_ns"] - t0_ns) / 1e6
-        rgb_a = decode_kodiak_rgb(data_dir / fa["files"]["raw16"], fa["files"]["raw_meta"], black, white)
-        rgb_b = decode_kodiak_rgb(data_dir / fb["files"]["raw16"], fb["files"]["raw_meta"], black, white)
+        rgb_a = decode_google_rgb(data_dir / fa["files"]["raw16"], fa["files"]["raw_meta"], black, white)
+        rgb_b = decode_google_rgb(data_dir / fb["files"]["raw16"], fb["files"]["raw_meta"], black, white)
 
         # Whole-frame validity under Chapter 08 L08 contract (0.02, 0.99) across all 3 RGB channels
         valid_a = (rgb_a > 0.02).all(axis=-1) & (rgb_a < 0.99).all(axis=-1)
@@ -153,7 +153,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
     # Auto-AE reference frame (index 12)
     fae = frames_meta[12]
-    rgb_ae = decode_kodiak_rgb(data_dir / fae["files"]["raw16"], fae["files"]["raw_meta"], black, white)
+    rgb_ae = decode_google_rgb(data_dir / fae["files"]["raw16"], fae["files"]["raw_meta"], black, white)
     ae_valid = (rgb_ae > 0.02).all(axis=-1) & (rgb_ae < 0.99).all(axis=-1)
     ae_sat = (rgb_ae >= 0.99).any(axis=-1)
     ae_low = (rgb_ae <= 0.02).any(axis=-1) & (~ae_sat)
@@ -224,8 +224,8 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     # Use full-res dark ROI pairs (0..9)
     dark_a_list, dark_b_list, dark_t_list = [], [], []
     for _, ia, ib in bracket_pairs[:5]:
-        ra = decode_kodiak_rgb(data_dir / frames_meta[ia]["files"]["raw16"], frames_meta[ia]["files"]["raw_meta"], black, white)[lo_slice]
-        rb = decode_kodiak_rgb(data_dir / frames_meta[ib]["files"]["raw16"], frames_meta[ib]["files"]["raw_meta"], black, white)[lo_slice]
+        ra = decode_google_rgb(data_dir / frames_meta[ia]["files"]["raw16"], frames_meta[ia]["files"]["raw_meta"], black, white)[lo_slice]
+        rb = decode_google_rgb(data_dir / frames_meta[ib]["files"]["raw16"], frames_meta[ib]["files"]["raw_meta"], black, white)[lo_slice]
         t_ms = frames_meta[ia]["actual"]["SENSOR_EXPOSURE_TIME_ns"] / 1e6
         dark_a_list.append(ra)
         dark_b_list.append(rb)
@@ -283,7 +283,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
         for s in stack_arr
     ], axis=0)
 
-    # 5) Real-RAW Ghosting & Reference Fallback test on kodiak 32 ms + 128 ms high-texture curtain crop (48 x 64)
+    # 5) Real-RAW Ghosting & Reference Fallback test on Pixel 32 ms + 128 ms high-texture curtain crop (48 x 64)
     # Express exposures in scaled units [2.0, 8.0] (1 unit = 16 ms, exact 1:4 ratio) matching registration.py's scale!
     crop_32 = small_stack[2, 20:68, 10:74].astype(np.float64)
     crop_128 = small_stack[3, 20:68, 10:74].astype(np.float64)
@@ -319,7 +319,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     tmp_dir.rmdir()
 
     np.savez_compressed(
-        data_dir / "ch08_kodiak_hdr_bracket.npz",
+        data_dir / "ch08_google_hdr_bracket.npz",
         frames=small_stack,
         times_ms=times_arr.astype(np.float32),
         wb_gains=wb.astype(np.float32),
@@ -356,7 +356,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
             "per_channel_reinhard": color_drift_per_ch,
             "luminance_preserving_reinhard": color_drift_lum,
         },
-        "real_kodiak_motion_ablation_32_128ms": real_motion_ablation,
+        "real_google_motion_ablation_32_128ms": real_motion_ablation,
         "synthetic_t09_hdr": {
             "static": {k: {m: round(v[m], 6) for m in ("linear_radiance_rmse", "encoded_display_rmse", "valid_fraction", "rejected_samples")} for k, v in t09_res["static"].items()},
             "motion": {k: {m: round(v[m], 6) for m in ("linear_radiance_rmse", "encoded_display_rmse", "valid_fraction", "rejected_samples")} for k, v in t09_res["motion"].items()},
@@ -366,7 +366,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     (data_dir / "ch08_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # -------------------------------------------------------------------------
-    # Figure 8-4: Real kodiak 9-Stop HDR Bracket, Coverage Map, Linearity & Shadow Noise
+    # Figure 8-4: Real Pixel 9-Stop HDR Bracket, Coverage Map, Linearity & Shadow Noise
     # -------------------------------------------------------------------------
     plt.rcParams.update({"font.size": 8.8, "axes.titlesize": 9.6, "axes.labelsize": 8.6})
     fig = plt.figure(figsize=(14.0, 7.6))
@@ -432,9 +432,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax_ns.grid(True, which="both", alpha=0.25)
     ax_ns.legend(loc="lower left", fontsize=6.8, framealpha=0.95)
 
-    fig.suptitle("Chapter 08 Real-Device 9-Stop HDR Bracket (Pixel 11 Pro XL kodiak, 12-bit GBRG RAW, ISO 100)", fontsize=11.2, fontweight="bold")
+    fig.suptitle("Chapter 08 Real-Device 9-Stop HDR Bracket (Pixel 11 Pro XL, 12-bit GBRG RAW, ISO 100)", fontsize=11.2, fontweight="bold")
     fig.subplots_adjust(top=0.92, bottom=0.08, left=0.04, right=0.98)
-    fig.savefig(fig_dir / "ch08_real_kodiak_hdr_bracket.png", dpi=220)
+    fig.savefig(fig_dir / "ch08_real_google_hdr_bracket.png", dpi=220)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -442,9 +442,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     # -------------------------------------------------------------------------
     fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.4))
 
-    # (a) Synthetic T09 & Real kodiak Motion/Ghosting Fallback Ablation
+    # (a) Synthetic T09 & Real Pixel Motion/Ghosting Fallback Ablation
     ax = axes[0]
-    cats = ["Static\n(T09)", "Motion\n(T09)", "Real RAW\n(kodiak 32/128)"]
+    cats = ["Static\n(T09)", "Motion\n(T09)", "Real RAW\n(Pixel 32/128)"]
     xc = np.arange(len(cats))
     bw = 0.25
     # Normalize each group to Direct = 100% so all 3 experiments share one clean comparative scale, annotate exact RMSEs!
@@ -469,7 +469,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.grid(True, axis="y", alpha=0.25)
     ax.legend(loc="upper right", fontsize=7.0, framealpha=0.95)
 
-    # (b) Real kodiak Shadow Noise Reduction & Clipping Rejection (Worked Ex 8-3 & 8-4)
+    # (b) Real Pixel Shadow Noise Reduction & Clipping Rejection (Worked Ex 8-3 & 8-4)
     ax = axes[1]
     m_labs = ["Single\n32 ms", "Equal-Wt\n32–512 ms", "Precision-Wt\n32–512 ms"]
     xm = np.arange(3)
@@ -489,7 +489,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.set_title("(b) Real Shadow SNR: Equal vs. Precision Weights")
     ax.grid(True, axis="y", alpha=0.25)
 
-    # (c) Tone Mapping Color-Ratio Preservation (Worked Ex 8-10 on real kodiak HDR)
+    # (c) Tone Mapping Color-Ratio Preservation (Worked Ex 8-10 on real Pixel HDR)
     ax = axes[2]
     b_labs = ["0.25–0.5", "0.5–1", "1–2", "2–4", "4–8"]
     xb = np.arange(len(b_labs))
@@ -521,7 +521,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 2. **Linearity & Clipping Collapse (`Eq 8-1`, `Ex 8-3`):** On the bright highlight ROI, linear 12-bit RAW `y/t` stays flat across `2–32 ms` (`{bracket_rows[0]['hi_roi_rad_per_ms']:.5f}` → `{bracket_rows[2]['hi_roi_rad_per_ms']:.5f} /ms`) before collapsing once `128 ms` clips. Naive unmasked fusion across the 6 exposures underestimates clipped highlights by **`{naive_hi_bias_pct:.2f}%`**. Meanwhile, sRGB JPEG fails linear `4×` scaling immediately.
 3. **Normalized Shadow Noise & Precision Weights (`Sec 8.2.5`, `Ex 8-4`):** Merging `32–512 ms` reduces dark-ROI normalized noise `σ_L` by **`+{shadow_snr_gain_eq_db:.2f} dB`** with equal weights and **`+{shadow_snr_gain_prec_db:.2f} dB`** with empirical inverse-variance precision weights.
 4. **Capture Span vs. Integration Time (`Sec 8.1.3`):** Consecutive `2 ms → 8 ms` Camera2 frames (`10 ms` exposure sum) are separated by **`{dt_2_to_8_ms} ms`** in `SENSOR_TIMESTAMP`; the full 6-exposure sequence spans **`{dt_total_6exp_ms} ms`**.
-5. **Alignment & Motion Fallback (`Sec 8.4.3`):** On both synthetic `hdr.py` (`motion`: `0.0198 → 0.0141 → 0.00099`) and real `kodiak` `32/128 ms` RAW (`{real_motion_ablation['direct']['linear_radiance_rmse']} → {real_motion_ablation['aligned']['linear_radiance_rmse']} → {real_motion_ablation['fallback']['linear_radiance_rmse']}`), global alignment plus per-pixel reference fallback eliminates both shift blur and moving-object ghosting.
+5. **Alignment & Motion Fallback (`Sec 8.4.3`):** On both synthetic `hdr.py` (`motion`: `0.0198 → 0.0141 → 0.00099`) and real `Pixel` `32/128 ms` RAW (`{real_motion_ablation['direct']['linear_radiance_rmse']} → {real_motion_ablation['aligned']['linear_radiance_rmse']} → {real_motion_ablation['fallback']['linear_radiance_rmse']}`), global alignment plus per-pixel reference fallback eliminates both shift blur and moving-object ghosting.
 6. **Tone-Map Color Ratio Preservation (`Ex 8-10`):** In bright regions (`u ∈ [4, 8)`), per-channel Reinhard `T(u)` distorts linear `R/G` channel ratios by **`{color_drift_per_ch[-1]:.1f}%`**, whereas luminance-scaled Reinhard keeps drift at **`{color_drift_lum[-1]:.1f}%`**.
 """
     (data_dir / "CH08_REPORT.md").write_text(report)
@@ -531,7 +531,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch08_kodiak"))
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch08_google"))
     p.add_argument("--figures", type=Path, default=Path("english/figures-en/ch08"))
     args = p.parse_args()
     analyze(args.data, args.figures)

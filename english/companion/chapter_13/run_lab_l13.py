@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Offline & real-device Lab L13 verification runner for Chapter 13.
 
-Verifies all Chapter 13 contracts on the Google Pixel 11 Pro XL (kodiak) dataset
+Verifies all Chapter 13 contracts on the Google Pixel 11 Pro XL dataset
 (13A linear RAW + Wide/Tele optical pair, 13B handheld sub-pixel burst) without
 requiring the ~215 MB raw .raw16 / I420 .bin files (runs purely on lightweight
-CSVs, JSON summaries, and ch13_kodiak_compact.npz).
+CSVs, JSON summaries, and ch13_google_compact.npz).
 
 Usage:
   PYTHONPATH=english python3 -m companion.chapter_13.run_lab_l13 \
-      --data-dir english/data/captures/ch13_kodiak
+      --data-dir english/data/captures/ch13_google
 """
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from companion.chapter_13.analyze_ch13 import keys_bicubic_2x, interior_metrics
 
 def run_lab(data_dir: Path) -> bool:
     summary = json.loads((data_dir / "ch13_summary.json").read_text())
-    compact = np.load(data_dir / "ch13_kodiak_compact.npz")
+    compact = np.load(data_dir / "ch13_google_compact.npz")
     si_rows = list(csv.DictReader((data_dir / "ch13_single_image_sr.csv").open()))
     mf_rows = list(csv.DictReader((data_dir / "ch13_multiframe_sr.csv").open()))
 
@@ -56,7 +56,7 @@ def run_lab(data_dir: Path) -> bool:
         f"const_err={ex3_err:.1e}, mem={cb['input_rgb_f32_mib']:.2f}->{cb['output_rgb_f32_mib']:.2f} MiB, MACs={cb['linear40_total_macs']:,} (4x={cb['scale4x_linear_total_macs']:,})",
     ))
 
-    # 2. Live single-image 2x SR on real kodiak linear-RAW test ROIs (matched blur p00)
+    # 2. Live single-image 2x SR on real Pixel linear-RAW test ROIs (matched blur p00)
     W_lin = compact["W_lin"]
     mlp = {"W1": compact["mlp_W1"], "W2": compact["mlp_W2"]}
     text_hr = compact["text_hr"].astype(np.float64)
@@ -72,7 +72,7 @@ def run_lab(data_dir: Path) -> bool:
     _, p_lin_x, _ = interior_metrics(assemble(patches(lr_x) @ W_lin, lr_x.shape), tex_hr)
     in_domain_ok = (p_lin_t > p_bic_t + 0.8) and (p_lin_x > p_bic_x + 2.0) and (abs(p_mlp_t - p_lin_t) < 0.3)
     checks.append((
-        "2. Real kodiak Linear-RAW in-domain 2x SR (sr.py & learning.py)",
+        "2. Real Pixel Linear-RAW in-domain 2x SR (sr.py & learning.py)",
         in_domain_ok,
         f"text: bic={p_bic_t:.2f} lin40={p_lin_t:.2f} mlp={p_mlp_t:.2f} dB | fabric: bic={p_bic_x:.2f} lin40={p_lin_x:.2f} dB (+{p_lin_x-p_bic_x:.2f})",
     ))
@@ -175,7 +175,7 @@ def run_lab(data_dir: Path) -> bool:
     ))
 
     all_ok = True
-    print("\n=== Lab L13 Verification Summary (kodiak real-device + T14/T15 offline) ===")
+    print("\n=== Lab L13 Verification Summary (Pixel real-device + T14/T15 offline) ===")
     for title, ok, detail in checks:
         tag = "[PASS]" if ok else "[FAIL]"
         all_ok = all_ok and ok
@@ -185,8 +185,8 @@ def run_lab(data_dir: Path) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run offline Lab L13 verification on kodiak dataset.")
-    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch13_kodiak"))
+    parser = argparse.ArgumentParser(description="Run offline Lab L13 verification on Pixel dataset.")
+    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch13_google"))
     args = parser.parse_args()
     return 0 if run_lab(args.data_dir) else 1
 

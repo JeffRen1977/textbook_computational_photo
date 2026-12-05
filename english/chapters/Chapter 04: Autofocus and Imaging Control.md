@@ -15,7 +15,7 @@ Prerequisites are the imaging blur and sensor concepts in Chapter 2, and the dat
 **Chapter resources**
 
 - **Companion code:** [`english/companion/chapter_04/`](../companion/chapter_04/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_04)) — core modules [`autofocus.py`](../companion/chapter_04/autofocus.py), [`control.py`](../companion/chapter_04/control.py); lab runner [`run_lab_l04.py`](../companion/chapter_04/run_lab_l04.py); device capture and analysis [`analyze_ch04.py`](../companion/chapter_04/analyze_ch04.py) and [`capture_ch04.py`](../companion/chapter_04/capture_ch04.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
-- **Captured data (in this repository):** [`english/data/captures/ch04_p26/`](../data/captures/ch04_p26/) — lightweight summaries, CSVs, and metadata from the Qualcomm `p26` reference phone; read the [Chapter 4 real-device report](../data/captures/ch04_p26/CH04_REPORT.md) first.
+- **Captured data (in this repository):** [`english/data/captures/ch04_p26/`](../data/captures/ch04_p26/) — lightweight summaries, CSVs, and metadata from the `p26` Android reference phone; read the [Chapter 4 real-device report](../data/captures/ch04_p26/CH04_REPORT.md) first.
 - **Captured data (Google Drive):** [Chapter 4 dataset folder (`ch04_p26`)](https://drive.google.com/drive/folders/1_smNEBoFP_8A9ZtL7O3wGjcmerwVuPqC) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 4.1 Imaging Blur and Sharpness Metrics
@@ -237,20 +237,7 @@ The basic implementation keeps only one unfinished move at a time. This is easy 
 
 ### 4.4.3 Search, Lock, Restart, and Failure
 
-```mermaid
-flowchart TD
-    I["Idle"] --> S["Search: select an unmeasured position"]
-    S --> W["Issue command and wait for stabilization"]
-    W --> M["Valid observation and frame pairing"]
-    M --> U["Update cache and candidate"]
-    U -->|"Search still needed and budget sufficient"| S
-    U -->|"Search complete"| C["Return candidate and independently confirm"]
-    C -->|"Evidence meets protocol"| L["Teaching lock"]
-    C -->|"Insufficient evidence"| F["Hold or report failure"]
-    S -->|"Budget exhausted"| F
-    L -->|"Subject changes or persistent invalidity"| R["Restart and clear expired cache"]
-    R --> S
-```
+![Minimal teaching state machine](../figures-en/ch04/ch04_af_teaching_state_machine.png)
 
 *Figure 4-3: Minimal teaching state machine. Teaching lock is an output of the declared protocol, not a Camera2 state enumeration.*
 
@@ -344,7 +331,7 @@ In the result, `CONTROL_AF_STATE` is the algorithm state. `ACTIVE_SCAN` and `PAS
 
 It is recommended to put the request ID, AF mode and trigger, result frame number, `SENSOR_TIMESTAMP`, AF/AE/AWB states, exposure time, sensitivity, focus distance, `LENS_STATE`, white balance gains, and image timestamp in the same observation table. A position-stable field supports only a check of execution state; it does not prove that the face image is sharp. Mark missing results as missing; do not replace them with zero.
 
-### 4.6.4 Qualcomm Practice Entry Point
+### 4.6.4 Android Practice Entry Point
 
 The companion script [`capture_ch04.py`](../companion/chapter_04/capture_ch04.py) (driving the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/)) logs the requested diopters, returned `LENS_FOCUS_DISTANCE`, `LENS_STATE`, `SENSOR_TIMESTAMP`, and per-frame sharpness. It is a good observation entry point; however, if your task requires strict causal pairing of every request with its result, first confirm that each request identifier and trigger is logged—a CSV without them cannot be treated as evidence of a complete control chain.
 
@@ -355,15 +342,15 @@ cd book/tools/camlab
 ./capture.sh ch04-af-observation mode=log seconds=10 save_every=5 af_trigger_ms=2000
 ```
 
-Fix the static texture, weak texture, and foreground/background targets separately; observe the state and image before and after triggering, and save the device and application versions. Do not count Y-plane screenshots as real dual-channel PDAF data, and do not infer a motor strategy or speed ranking from a single successful state. Qualcomm internal statistics, PD layout, calibration tables, and algorithm extensions are covered in Chapter 15—Chapter 17; the basic L04 does not depend on access to these.
+Fix the static texture, weak texture, and foreground/background targets separately; observe the state and image before and after triggering, and save the device and application versions. Do not count Y-plane screenshots as real dual-channel PDAF data, and do not infer a motor strategy or speed ranking from a single successful state. Vendor-internal statistics, PD layout, calibration tables, and algorithm extensions are covered in Chapter 15—Chapter 17; the basic L04 does not depend on access to these.
 
 **Worked example 4-13: Device example—relate Camera2 state to a teaching CDAF search.** On the reference device R1 (a publicly sold retail phone on the Snapdragon 8 Gen 3 platform), the application can use Camera2 to read `CONTROL_AF_MODE`, `CONTROL_AF_STATE`, and `LENS_FOCUS_DISTANCE` [Public documentation]: capture results associate these values with a frame. When focus-distance calibration is available, `LENS_FOCUS_DISTANCE` is expressed in diopters (reciprocal meters), not meters; uncalibrated values must not be interpreted as metric distance. The search performed internally by the HAL is implementation-specific, so observing these fields does not reveal the autofocus algorithm. Using the CDAF curve in this chapter, do a hand calculation [Teaching example values]: fine search measures scores 16, 25, and 18 at position indices 3, 4, and 5. The vertex offset of the three-point parabola is (16−18)/(2×(16−2×25+18)) = −2/−32 = 0.0625; the vertex is at p = 4.06, and the rounded candidate remains 4. Measurement boundary: the scores and vertex are constructed for teaching; the actual motor travel, wait frames, and state timing on R1 need to be measured on T1/T2 devices according to L04 and Chapter 15—Chapter 17. Classroom question: if `CONTROL_AF_STATE` still reports a scanning state on frame 3, which position should the score read on frame 4 be attributed to (compare Worked example 4-9)?
 
-### 4.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
+### 4.6.5 Real-Device Verification on T1 (`p26` Android Reference Phone)
 
 **In plain terms.** The lens was moved through 14 focus positions and made to jump between near and far focus while every frame was logged. The lens always needs at least one frame to move, so the frame captured right after a focus command still shows the old focus. Even after the lens reports that it is stationary, a large jump may need two more frames to settle. The region you measure decides which object ends up sharp, and a coarse-to-fine search found the same best focus while reading 29% fewer frames.
 
-This section tests contrast-detection curves, dual-depth ROI competition, weak-texture rejection, and real VCM actuator settling time on hardware. We captured a 37-frame `RAW_SENSOR` + `JPEG` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) using standard public Android Camera2 controls (`CONTROL_AF_MODE_OFF`, `LENS_FOCUS_DISTANCE` from `0.0 D` to `9.5 D`, `LENS_STATE`, and locked manual `20 ms / ISO 100 / WB / CCM`). The session recorded three parts: (1) an auto-AF baseline (`LENS_FOCUS_DISTANCE = 2.62 D`); (2) a 14-position diopter sweep (`count = 2` per position, allowing direct inspection of both the `LENS_STATE = MOVING` lag frame and the settled `LENS_STATE = STATIONARY` frame); and (3) abrupt `6.5 D` step jumps (`9.52 D → 3.00 D` and `3.00 D → 9.52 D`, 4 consecutive frames each). All scripts live in [`english/companion/chapter_04/`](../companion/chapter_04/capture_ch04.py), and the complete archive is backed up on Google Drive (`ch04_p26`). Table 4-5 summarizes the real-device autofocus and VCM measurements.
+This section tests contrast-detection curves, dual-depth ROI competition, weak-texture rejection, and real VCM actuator settling time on hardware. We captured a 37-frame `RAW_SENSOR` + `JPEG` dataset on our T1 `p26` Android test device (Android 16, Camera 0) using standard public Android Camera2 controls (`CONTROL_AF_MODE_OFF`, `LENS_FOCUS_DISTANCE` from `0.0 D` to `9.5 D`, `LENS_STATE`, and locked manual `20 ms / ISO 100 / WB / CCM`). The session recorded three parts: (1) an auto-AF baseline (`LENS_FOCUS_DISTANCE = 2.62 D`); (2) a 14-position diopter sweep (`count = 2` per position, allowing direct inspection of both the `LENS_STATE = MOVING` lag frame and the settled `LENS_STATE = STATIONARY` frame); and (3) abrupt `6.5 D` step jumps (`9.52 D → 3.00 D` and `3.00 D → 9.52 D`, 4 consecutive frames each). All scripts live in [`english/companion/chapter_04/`](../companion/chapter_04/capture_ch04.py), and the complete archive is backed up on Google Drive (`ch04_p26`). Table 4-5 summarizes the real-device autofocus and VCM measurements.
 
 *Table 4-5: Real-device Chapter 4 Autofocus and VCM verification summary on T1 (`p26`, Camera 0). Gradient-energy focus scores (Equation 4-2, scaled by $`10^4`$) are computed on linear `BGGR` green samples unless noted.*
 
@@ -434,7 +421,7 @@ This lab takes approximately 2 hours and uses **real Android Camera2 manual focu
 
 ### L04.1 Acquiring the Real Focus-Stack Dataset (Two Routes)
 
-Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our Qualcomm `p26` test device (Route B).
+Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our `p26` Android test device (Route B).
 
 #### Route A: Capture a Live Focus Sweep & VCM Step Sequence on Android (`adb`)
 
@@ -450,7 +437,7 @@ python3 english/companion/chapter_04/analyze_ch04.py
 
 #### Route B: Download the Archived `p26` Dataset from Google Drive
 
-If you do not have a manual-focus Android device attached, download the verified 37-frame `p26` archive (`ch04_p26_dataset.tar.gz`) from Google Drive:
+If you do not have a manual-focus Android device attached, download the verified 37-frame `p26` archive (the `.tar.gz` archive in the `ch04_google` folder) from Google Drive:
 
 - **Chapter 4 Drive folder (`ch04_p26`):** <https://drive.google.com/drive/folders/1_smNEBoFP_8A9ZtL7O3wGjcmerwVuPqC>
 - **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx>

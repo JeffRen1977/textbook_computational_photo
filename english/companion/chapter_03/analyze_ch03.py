@@ -186,7 +186,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
         ("Fault A: Wrong Black\n(b=128 vs 64; 1st err: Stage 1)", np.clip(f_blk_v["display_rgb"], 0, 1), None),
         ("Fault B: Wrong Phase\n(RGGB vs BGGR; 1st err: Stage 2)", np.clip(f_pha_v["display_rgb"], 0, 1), None),
         ("Fault C: Skip sRGB\n(linear display; 1st err: Stage 5)", np.clip(base_v["linear_output_rgb"], 0, 1), None),
-        ("Qualcomm HW ISP JPEG\n(same shot, NR=OFF, Edge=OFF)", hw_im[0:512, 2240:2752], None),
+        ("Hardware ISP JPEG\n(same shot, NR=OFF, Edge=OFF)", hw_im[0:512, 2240:2752], None),
     ]
     for ax, (title, img_arr, cmap) in zip(axes[0], top_panels):
         ax.imshow(img_arr, cmap=cmap)
@@ -258,7 +258,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
             (fig_out_dir / src_p.name).write_bytes(src_p.read_bytes())
 
     summary = {
-        "device": "p26 (AEOTS / Qualcomm vienna, Android 16 API 36)",
+        "device": "p26 (Android 16 API 36)",
         "frames_captured": len(frames),
         "wb_gains_rgb": [round(g, 4) for g in gains],
         "ccm_3x3": np.round(ccm, 4).tolist(),

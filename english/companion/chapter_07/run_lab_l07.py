@@ -12,8 +12,8 @@ from .iqa_tuning import mse_psnr, process_six_grid, run_l07_synthetic
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Run Lab L07 synthetic tuning, paired bootstrap, and real kodiak RAW checks.")
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch07_kodiak"))
+    p = argparse.ArgumentParser(description="Run Lab L07 synthetic tuning, paired bootstrap, and real Pixel RAW checks.")
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch07_google"))
     p.add_argument("--output", type=Path, default=Path("/tmp/ch07-l07"))
     args = p.parse_args()
 
@@ -26,8 +26,8 @@ def main() -> int:
     # 2. 12-scene paired bootstrap (T07)
     run_t07_bootstrap(args.output / "bootstrap")
 
-    # 3. Real kodiak 12-bit RAW crop verification (ISO 3200 denoising vs sharpening + 1-px shift check)
-    crops = args.data / "ch07_kodiak_crops.npz"
+    # 3. Real Pixel 12-bit RAW crop verification (ISO 3200 denoising vs sharpening + 1-px shift check)
+    crops = args.data / "ch07_google_crops.npz"
     if crops.exists():
         d = np.load(crops)
         ref = d["ref_iso50_avg"].astype(np.float64)
@@ -38,10 +38,10 @@ def main() -> int:
         _, p_sm = mse_psnr(sm, ref)
         _, p_sh = mse_psnr(sh, ref)
         assert p_sm > p_raw > p_sh, f"Expected smoothing to beat raw and sharpening on ISO 3200: {p_sm:.2f} > {p_raw:.2f} > {p_sh:.2f}"
-        print(f"\n[PASS] Real kodiak ISO 3200 RAW verified: s1_a0.0 ({p_sm:.2f} dB) > raw ({p_raw:.2f} dB) > s0_a1.0 ({p_sh:.2f} dB).")
+        print(f"\n[PASS] Real Pixel ISO 3200 RAW verified: s1_a0.0 ({p_sm:.2f} dB) > raw ({p_raw:.2f} dB) > s0_a1.0 ({p_sh:.2f} dB).")
         print("[PASS] Lab L07 synthetic + paired bootstrap + real-device verification PASSED.")
     else:
-        print(f"\n[WARN] {crops} not found; synthetic & bootstrap checks passed. Capture via capture_ch07.py or download ch07_kodiak from Google Drive.")
+        print(f"\n[WARN] {crops} not found; synthetic & bootstrap checks passed. Capture via capture_ch07.py or download ch07_google from Google Drive.")
     return 0
 
 

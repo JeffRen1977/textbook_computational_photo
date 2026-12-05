@@ -13,7 +13,7 @@ Allow 60–90 minutes of reading, 90 minutes of discussion and approximately 2 h
 **Chapter resources**
 
 - **Companion code:** [`english/companion/chapter_05/`](../companion/chapter_05/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_05)) — core modules [`ae_control.py`](../companion/chapter_05/ae_control.py); lab runner [`run_lab_l05.py`](../companion/chapter_05/run_lab_l05.py); device capture and analysis [`analyze_ch05.py`](../companion/chapter_05/analyze_ch05.py) and [`capture_ch05.py`](../companion/chapter_05/capture_ch05.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
-- **Captured data (in this repository):** [`english/data/captures/ch05_p26/`](../data/captures/ch05_p26/) — lightweight summaries, CSVs, and metadata from the Qualcomm `p26` reference phone; read the [Chapter 5 real-device report](../data/captures/ch05_p26/CH05_REPORT.md) first.
+- **Captured data (in this repository):** [`english/data/captures/ch05_p26/`](../data/captures/ch05_p26/) — lightweight summaries, CSVs, and metadata from the `p26` Android reference phone; read the [Chapter 5 real-device report](../data/captures/ch05_p26/CH05_REPORT.md) first.
 - **Captured data (Google Drive):** [Chapter 5 dataset folder (`ch05_p26`)](https://drive.google.com/drive/folders/1UESlbp69Vu2x3IhFnJrfUAXo8jBtQa4u) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 5.1 Brightness Statistics and Metering Regions
@@ -325,17 +325,17 @@ The companion script [`capture_ch05.py`](../companion/chapter_05/capture_ch05.py
 
 ### 5.6.4 Connection to Subsequent Systems
 
-When porting to a Qualcomm system, specific evidence is needed for the statistics source, gain path, control application timing, and resource budget. Ordinary application logs cannot identify all internal AE strategies, proprietary flash procedures, or analog/digital allocation; these access topics are continued in Chapter 15—Chapter 17.
+When porting to a production Android camera system, specific evidence is needed for the statistics source, gain path, control application timing, and resource budget. Ordinary application logs cannot identify all internal AE strategies, proprietary flash procedures, or analog/digital allocation; these access topics are continued in Chapter 15—Chapter 17.
 
 This chapter delivers an interpretable protocol: what to measure, how to update, how to constrain, which frame to verify, and how to report when the target cannot be met. System extensions preserve this evidence chain, then add real noise, calibration, and joint control, rather than writing offline simulator parameters directly to a device.
 
 **Worked example 5-13: Device example—AE Lock and Result Verification on R1.** In a Camera2 session on reference device R1 (a publicly sold retail phone on the Snapdragon 8 Gen 3 platform), enable AE and request a lock: AE lock retains the latest calculated AE settings. Because requests are in flight, wait for a result confirming the lock before copying its settings for manual use [3] [Public documentation]. The subsequent frame result metadata is returned paired with the request according to CaptureResult: let this frame’s `SENSOR_EXPOSURE_TIME` be 8 000 000 ns, `SENSOR_SENSITIVITY` be 100, and `SENSOR_FRAME_DURATION` be 33 333 333 ns [Teaching example values]. The reported sensor frame duration is 33 333 333 ns ≈ 33.3 ms, whereas exposure is only 8 ms; these fields describe different intervals. For twice the brightness, use this frame’s actual 8 ms as the baseline (as in Worked example 5-9): the linear model predicts 16 ms at unchanged gain. Applying that manual setting requires supported manual control and the appropriate AE mode; writing an exposure value while AE remains enabled and locked does not establish that it will take effect. Check the actual result. The values above are teaching examples; the actual usable exposure/sensitivity ranges and AE modes for R1 must be queried on a real device according to 5.6.3 and recorded. Device measurements fall within the scope of Chapters 15–17 and their labs. Classroom question: If 16 ms is requested directly while AE lock is active, will the result metadata change?
 
-### 5.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
+### 5.6.5 Real-Device Verification on T1 (`p26` Android Reference Phone)
 
 **In plain terms.** A scene containing a bright lamp, a white card, and a dark card was captured at many exposures to test auto-exposure rules. Brightness must be measured on linear RAW values, because JPEG brightness does not double when exposure doubles. Exposure time and frame duration are separate settings: exposures longer than about 33 ms slow the frame rate. Trading a long exposure for a higher ISO keeps the brightness but adds noise. A controller that updates from the exposure actually applied converges without overshoot, and in a backlit scene no single exposure can satisfy both the dark subject and the bright background.
 
-To test metering domains, `CONTROL_AE_LOCK`, `SENSOR_EXPOSURE_TIME` versus `SENSOR_FRAME_DURATION`, time-priority ISO allocation, backlit clipping limits, and delayed closed-loop convergence on live hardware, we captured a 28-frame `RAW_SENSOR` + `JPEG` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) using standard public Android Camera2 AE controls. The framed scene naturally spans a high dynamic range: an overhead ceiling light fixture at the left edge, a bright white test-target square, and a 4.65× darker matte black target square. All capture and analysis scripts live in [`english/companion/chapter_05/`](../companion/chapter_05/capture_ch05.py), and the complete archive is backed up on Google Drive (`ch05_p26`). Table 5-4 summarizes the real-device auto-exposure measurements.
+To test metering domains, `CONTROL_AE_LOCK`, `SENSOR_EXPOSURE_TIME` versus `SENSOR_FRAME_DURATION`, time-priority ISO allocation, backlit clipping limits, and delayed closed-loop convergence on live hardware, we captured a 28-frame `RAW_SENSOR` + `JPEG` dataset on our T1 `p26` Android test device (Android 16, Camera 0) using standard public Android Camera2 AE controls. The framed scene naturally spans a high dynamic range: an overhead ceiling light fixture at the left edge, a bright white test-target square, and a 4.65× darker matte black target square. All capture and analysis scripts live in [`english/companion/chapter_05/`](../companion/chapter_05/capture_ch05.py), and the complete archive is backed up on Google Drive (`ch05_p26`). Table 5-4 summarizes the real-device auto-exposure measurements.
 
 *Table 5-4: Real-device Chapter 5 Auto Exposure verification summary on T1 (`p26`, Camera 0). Linear RAW values are normalized 10-bit `BGGR` green samples (`black = 64`, `white = 1023`).*
 
@@ -405,7 +405,7 @@ This lab takes approximately 2 hours and uses **real Android Camera2 AE captures
 
 ### L05.1 Acquiring the Real AE Dataset (Two Routes)
 
-Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our Qualcomm `p26` test device (Route B).
+Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our `p26` Android test device (Route B).
 
 #### Route A: Capture Live AE Sweeps & Lock Traces on Android (`adb`)
 

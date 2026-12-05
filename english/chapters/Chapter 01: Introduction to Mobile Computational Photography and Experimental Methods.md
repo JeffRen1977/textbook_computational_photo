@@ -12,12 +12,12 @@ By the end of this chapter, you should be able to:
 
 **Prerequisites and scope.** Use arithmetic, means, basic arrays, and Python (NumPy/Pillow). Core reading and discussion are estimated at 90 minutes, Lab L01 at 60–90 minutes, and independent reading/exercises at 1–2 hours. These are planning estimates, not observed student timings. Lab L01 uses **real Android Camera2 RAW/JPEG data**—either captured directly from your own Android device via `adb` or downloaded from the book's Google Drive real-device dataset archive (`ch01_p26_dataset.tar.gz`). Graduate extensions examine identifiability, correlated errors, and unsupported reconstruction detail.
 
-Reading this chapter requires only basic knowledge of arrays and arithmetic. Passages marked “Graduate discussion” provide further analysis of assumptions and evaluation boundaries. Small arithmetic examples inside Sections 1.1–1.5 illustrate concepts analytically, while Section 1.6.5 and Lab L01 use measured T1 captures from a Qualcomm `p26` (`AEOTS` / `vienna`) device.
+Reading this chapter requires only basic knowledge of arrays and arithmetic. Passages marked “Graduate discussion” provide further analysis of assumptions and evaluation boundaries. Small arithmetic examples inside Sections 1.1–1.5 illustrate concepts analytically, while Section 1.6.5 and Lab L01 use measured T1 captures from the `p26` Android reference phone.
 
 **Chapter resources**
 
 - **Companion code:** [`english/companion/chapter_01/`](../companion/chapter_01/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_01)) — core modules [`foundations.py`](../companion/chapter_01/foundations.py); lab runner [`run_lab_l01.py`](../companion/chapter_01/run_lab_l01.py); device capture and analysis [`analyze_ch01.py`](../companion/chapter_01/analyze_ch01.py) and [`capture_ch01.py`](../companion/chapter_01/capture_ch01.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
-- **Captured data (in this repository):** [`english/data/captures/ch01_p26/`](../data/captures/ch01_p26/) — lightweight summaries, CSVs, and metadata from the Qualcomm `p26` reference phone; read the [Chapter 1 real-device report](../data/captures/ch01_p26/CH01_REPORT.md) first.
+- **Captured data (in this repository):** [`english/data/captures/ch01_p26/`](../data/captures/ch01_p26/) — lightweight summaries, CSVs, and metadata from the `p26` Android reference phone; read the [Chapter 1 real-device report](../data/captures/ch01_p26/CH01_REPORT.md) first.
 - **Captured data (Google Drive):** [Chapter 1 dataset folder (`ch01_p26`)](https://drive.google.com/drive/folders/1gYwpctOUONuYf9PrxxoJPai1jmPfJm4a) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 1.1 Physical Constraints of Mobile Imaging
@@ -87,18 +87,7 @@ In this book, computational photography is understood as the joint design of dat
 
 Returning to the portrait by a window, the same RAW image can undergo different color or tone processing; the same processing method can also be applied to inputs captured at different exposures. These two kinds of change have different implications. The former changes how already acquired information is used; the latter changes what information the system acquires in the first place. When comparing results, state whether the change occurred in the capture or processing stage. Figure 1-2 shows how capture and computation are designed jointly.
 
-```mermaid
-flowchart LR
-    G["Task and constraints"] --> C["Capture design<br/>Exposure, frame count, viewpoint, timing"]
-    C --> Y["Captured data and metadata"]
-    Y --> R["Model and processing method"]
-    P["Parameters or learned prior"] --> R
-    G --> R
-    R --> O["Target image or photographic function"]
-    O --> E["Evaluation: benefits, failures, and costs"]
-    E -.-> C
-    E -.-> R
-```
+![Joint design of capture and computation](../figures-en/ch01/ch01_joint_capture_computation.png)
 
 *Figure 1-2: Joint design of capture and computation. Dashed lines indicate that the design is adjusted based on evaluation results; they do not represent a real-time control interface on the device.*
 
@@ -262,11 +251,11 @@ From the application perspective, observing a camera also requires distinguishin
 
 ### 1.4.3 The System Role of a Mobile Platform
 
-This book uses Qualcomm platforms as the main thread for engineering practice, while establishing explainable teaching methods on ordinary computers. Platform resources help us understand how algorithms enter a system; the correctness of an algorithm still needs to be verified through its inputs, assumptions, and outputs.
+This book uses Android phones and the public Camera2 API as the main thread for engineering practice, while establishing explainable teaching methods on ordinary computers. Platform resources help us understand how algorithms enter a system; the correctness of an algorithm still needs to be verified through its inputs, assumptions, and outputs.
 
-Qualcomm’s Spectra materials provide examples of ISP processing and imaging capabilities; some product documents also explicitly distinguish hardware capabilities from actual end-to-end software support [7]. Therefore, the presence of a feature in chip documentation does not mean that ordinary applications can directly access all of its configurations. Chapter 15 further explains system layers and capability boundaries.
+SoC vendor documentation (for example, Qualcomm’s Spectra ISP materials) provides examples of ISP processing and imaging capabilities; some product documents also explicitly distinguish hardware capabilities from actual end-to-end software support [7]. Therefore, the presence of a feature in chip documentation does not mean that ordinary applications can directly access all of its configurations. Chapter 15 further explains system layers and capability boundaries.
 
-A CPU can handle control, general-purpose computation, and application logic. A GPU can serve computation or image tasks suited to its execution model. Public-source information on Qualcomm AI Engine Direct lists accelerator interfaces such as the Kryo CPU, Adreno GPU, and Hexagon NPU; the QNN toolchain involves model conversion, quantization, optimization, and deployment [8]. These describe platform roles and tool entry points; whether a specific model can run on a given backend also depends on the target device, runtime, and operator support.
+A CPU can handle control, general-purpose computation, and application logic. A GPU can serve computation or image tasks suited to its execution model. On the `p26` reference phone, the vendor runtime (Qualcomm AI Engine Direct) lists accelerator interfaces such as the CPU, the Adreno GPU, and the Hexagon NPU; the QNN toolchain involves model conversion, quantization, optimization, and deployment [8]. These describe platform roles and tool entry points; whether a specific model can run on a given backend also depends on the target device, runtime, and operator support.
 
 When learning about a platform, we first create an offline reference, then check device capabilities, and finally compare actual outputs and runtime resources. Camera2 provides camera feature queries and request/result interfaces [5]; RAW and other outputs, as well as manual control capabilities, have corresponding capability declarations that must be queried for the actual camera [6]. There is no need to install an SDK for this chapter; for now, it is enough to be able to clearly diagram the data flow and access layers.
 
@@ -278,15 +267,7 @@ Evaluation methods should start from the question. If the question is “How doe
 
 Fair comparison does not require that all tasks be exactly the same. When comparing two complete camera systems, each may use its own processing, but the capture task, scene conditions, and output evaluation method should be specified consistently. When comparing algorithm modules, inputs and other modules should be held as constant as possible. First clarify the level of comparison, then decide which factors need to remain consistent. Figure 1-4 illustrates a controlled design in which only one factor changes.
 
-```mermaid
-flowchart LR
-    X["Same input, same evaluation regions"] --> A["Baseline: setting A"]
-    X --> B["Change: vary only the target factor"]
-    A --> D["Standardize crop, display, and evaluation"]
-    B --> D
-    D --> E["Report benefits, degradations, and limitations by region"]
-    U["If input, exposure, or scaling also changes"] -.-> C["Confounding variables arise<br/>Differences cannot all be attributed to the target factor"]
-```
+![Controlled design for a single change](../figures-en/ch01/ch01_controlled_single_change.png)
 
 *Figure 1-4: Controlled design for a single change. A confounding variable is another change that may jointly explain the result with the target factor.*
 
@@ -325,17 +306,17 @@ If a performance metric has not been measured, write “not measured”; caches 
 
 **Classroom exercise E04: Check the fairness of a comparison.** Two photos were taken using different exposures and different denoising parameters, and the second was also displayed at a smaller size. Someone concludes from this that “stronger denoising preserves more detail.” List the confounding variables, then design one comparison of algorithm modules and one comparison of complete camera systems.
 
-## 1.6 Learning Path Through the Book and Qualcomm Practice Levels
+## 1.6 Learning Path Through the Book and Android Practice Levels
 
 ### 1.6.1 From Fundamentals to Reconstruction and Systems
 
-The book proceeds from “understanding data” to “control and evaluation, ” then to “making use of complementary information” and “entering the system.” Chapters 2 and 3 introduce optics, sensors, RAW, and the ISP; Chapters 4–7 discuss focus, exposure, color, and evaluation; Chapters 8–14 apply these fundamentals to HDR, low light, multi-camera imaging, bokeh, video, super-resolution, and learning-based ISPs; Chapters 15–18 connect these topics to Qualcomm systems, camera applications, on-device AI, and integrated design. Figure 1-5 shows the learning path through the book.
+The book proceeds from “understanding data” to “control and evaluation, ” then to “making use of complementary information” and “entering the system.” Chapters 2 and 3 introduce optics, sensors, RAW, and the ISP; Chapters 4–7 discuss focus, exposure, color, and evaluation; Chapters 8–14 apply these fundamentals to HDR, low light, multi-camera imaging, bokeh, video, super-resolution, and learning-based ISPs; Chapters 15–18 connect these topics to Android camera systems, camera applications, on-device AI, and integrated design. Figure 1-5 shows the learning path through the book.
 
 ```mermaid
 flowchart LR
     F["Part One: Chapters 1–3<br/>Problems, sensors, RAW, ISP"] --> C["Part Two: Chapters 4–7<br/>3A, color, evaluation, and tuning"]
     C --> R["Part Three: Chapters 8–14<br/>Multi-frame, geometry, video, and learning"]
-    R --> S["Part Four: Chapters 15–18<br/>Qualcomm, applications, deployment, and projects"]
+    R --> S["Part Four: Chapters 15–18<br/>Android systems, applications, deployment, and projects"]
     F -.-> A["Learning throughout: assumptions, controls, failures, and resources"]
     C -.-> A
     R -.-> A
@@ -363,7 +344,7 @@ When studying, there is no need to treat each chapter as an isolated function. A
 
 ### 1.6.2 Three Levels of Practice
 
-This book uses three levels of practice. **T0 Offline algorithms** use interpretable inputs on an ordinary computer to help check the mathematics and data domains. **T1 Applications and inference** examine capture, processing, and output on Android devices whose capabilities have been verified (in this book, a Qualcomm Snapdragon reference phone and a Google Pixel), and validate on-device results. **T2 System extensions** involve low-level observation or extension when the BSP, source code, device, and permissions are all available and compatible; details depend on the platform.
+This book uses three levels of practice. **T0 Offline algorithms** use interpretable inputs on an ordinary computer to help check the mathematics and data domains. **T1 Applications and inference** examine capture, processing, and output on Android devices whose capabilities have been verified (in this book, an Android reference phone (`p26`) and a Google Pixel), and validate on-device results. **T2 System extensions** involve low-level observation or extension when the BSP, source code, device, and permissions are all available and compatible; details depend on the platform.
 
 Each level provides different evidence. An offline experiment can show that an implementation processed the input according to the specified rules; it cannot directly establish performance on a phone. A device experiment can record behavior under specific conditions; it cannot be used to infer behavior across all products in the same series. When reporting results, state which level they belong to.
 
@@ -373,29 +354,29 @@ The undergraduate path emphasizes core concepts and foundational experiments, wh
 
 ### 1.6.3 Devices and Datasets Used in This Book
 
-All real-device (T1) experiments in this book use two Android phones through the public Camera2 API, driven by the shared capture app in [`companion/common/android_app/`](../companion/common/android_app/). The **Qualcomm `p26` reference phone** (Snapdragon `vienna` platform, Android 16, Camera 0 `LEVEL_3`, 10-bit `BGGR` RAW at 4096 × 3072) is used where the Qualcomm camera stack and AI accelerators matter. The **Google Pixel 11 Pro XL (`kodiak`)** (Android 17, Camera 0 `FULL`, 12-bit `GBRG` RAW at 4080 × 3064, plus Wide/Tele cameras and hardware OIS/EIS) is used for color, multi-frame, multi-camera, video, and learning chapters. Table 1-5 maps each chapter to its device and dataset. Each dataset has lightweight summaries in `english/data/captures/<dataset>/` and full RAW/JPEG/video files in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
+All real-device (T1) experiments in this book use two Android phones through the public Camera2 API, driven by the shared capture app in [`companion/common/android_app/`](../companion/common/android_app/). The **`p26` Android reference phone** (Android 16, Camera 0 `LEVEL_3`, 10-bit `BGGR` RAW at 4096 × 3072) is used for the sensor, ISP, 3A, camera-application, and on-device AI chapters. The **Google Pixel 11 Pro XL** (Android 17, Camera 0 `FULL`, 12-bit `GBRG` RAW at 4080 × 3064, plus Wide/Tele cameras and hardware OIS/EIS) is used for color, multi-frame, multi-camera, video, and learning chapters. Table 1-5 maps each chapter to its device and dataset. Each dataset has lightweight summaries in `english/data/captures/<dataset>/` and full RAW/JPEG/video files in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 *Table 1-5: Devices and datasets used in each chapter.*
 
 | Chapter | Device | Dataset | What was captured |
 |---|---|---|---|
-| 1 | Qualcomm `p26` | `ch01_p26` | 12 frames of a gray-and-color test chart: requested versus returned exposure, clamping, and gain |
-| 2 | Qualcomm `p26` | `ch02_p26` | 33 full-resolution RAW frames: dark and flat pairs for the noise model at ISO 100 and 400 |
-| 3 | Qualcomm `p26` | `ch03_p26` | 7 multi-stream captures (RAW, DNG, JPEG, YUV) for the stage-by-stage ISP |
-| 4 | Qualcomm `p26` | `ch04_p26` | 37-frame focus sweep, dual-depth ROIs, weak texture, and lens-actuator timing |
-| 5 | Qualcomm `p26` | `ch05_p26` | 28 frames: AE lock, exposure sweep, time/gain allocation, flicker, and a step response |
-| 6 | Pixel 11 Pro XL | `ch06_kodiak` | 17 RAW + JPEG pairs: white balance, black-level offset, and CCM comparison with `p26` |
-| 7 | Pixel 11 Pro XL | `ch07_kodiak` | 21 frames of a controlled scene for image-quality metrics and ISP tuning |
-| 8 | Pixel 11 Pro XL | `ch08_kodiak` | 14-frame manual exposure bracket for HDR fusion and tone mapping |
-| 9 | Pixel 11 Pro XL | `ch09_kodiak` | 23-frame locked low-light burst for multi-frame averaging |
-| 10 | Pixel 11 Pro XL | `ch10_kodiak` | Simultaneous physical-camera streams for calibration, stereo depth, and zoom fusion |
-| 11 | Pixel 11 Pro XL | `ch11_kodiak` | Optical depth-of-field series at f/1.68 and synthetic bokeh inputs |
-| 12 | Pixel 11 Pro XL | `ch12_kodiak` | Four 30 fps handheld clips with 396 Hz gyroscope data, OIS/EIS off and on |
-| 13 | Pixel 11 Pro XL | `ch13_kodiak` | Linear-RAW crops and a handheld burst for single- and multi-frame super-resolution |
-| 14 | Pixel 11 Pro XL | `ch14_kodiak` | 12-frame exposure ladder for training and testing a learned ISP |
+| 1 | `p26` | `ch01_p26` | 12 frames of a gray-and-color test chart: requested versus returned exposure, clamping, and gain |
+| 2 | `p26` | `ch02_p26` | 33 full-resolution RAW frames: dark and flat pairs for the noise model at ISO 100 and 400 |
+| 3 | `p26` | `ch03_p26` | 7 multi-stream captures (RAW, DNG, JPEG, YUV) for the stage-by-stage ISP |
+| 4 | `p26` | `ch04_p26` | 37-frame focus sweep, dual-depth ROIs, weak texture, and lens-actuator timing |
+| 5 | `p26` | `ch05_p26` | 28 frames: AE lock, exposure sweep, time/gain allocation, flicker, and a step response |
+| 6 | Pixel 11 Pro XL | `ch06_google` | 17 RAW + JPEG pairs: white balance, black-level offset, and CCM comparison with `p26` |
+| 7 | Pixel 11 Pro XL | `ch07_google` | 21 frames of a controlled scene for image-quality metrics and ISP tuning |
+| 8 | Pixel 11 Pro XL | `ch08_google` | 14-frame manual exposure bracket for HDR fusion and tone mapping |
+| 9 | Pixel 11 Pro XL | `ch09_google` | 23-frame locked low-light burst for multi-frame averaging |
+| 10 | Pixel 11 Pro XL | `ch10_google` | Simultaneous physical-camera streams for calibration, stereo depth, and zoom fusion |
+| 11 | Pixel 11 Pro XL | `ch11_google` | Optical depth-of-field series at f/1.68 and synthetic bokeh inputs |
+| 12 | Pixel 11 Pro XL | `ch12_google` | Four 30 fps handheld clips with 396 Hz gyroscope data, OIS/EIS off and on |
+| 13 | Pixel 11 Pro XL | `ch13_google` | Linear-RAW crops and a handheld burst for single- and multi-frame super-resolution |
+| 14 | Pixel 11 Pro XL | `ch14_google` | 12-frame exposure ladder for training and testing a learned ISP |
 | 15 | — | — | No capture; Lab L15 is an offline buffer and queue simulation |
-| 16 | Qualcomm `p26` | `ch16_p26` | Camera2 stream combinations, callback timing, buffers, and capture bursts |
-| 17 | Qualcomm `p26` | `ch17_p26` | On-device model deployment with ONNX Runtime and QNN: latency, accuracy, and temperature |
+| 16 | `p26` | `ch16_p26` | Camera2 stream combinations, callback timing, buffers, and capture bursts |
+| 17 | `p26` | `ch17_p26` | On-device model deployment with ONNX Runtime and QNN: latency, accuracy, and temperature |
 | 18 | — | — | No new capture; the chapter reuses the datasets above |
 
 Results from one phone describe that phone under the recorded conditions. When you repeat a lab on your own device, record its model, Android version, camera ID, and hardware level the same way, and expect different numbers.
@@ -410,15 +391,15 @@ An undergraduate project might ask, “How does smoothing strength affect flat r
 
 **Worked example 1-13: Device example—requested exposure and returned exposure are two different values.** In a Camera2 teaching scenario based on public API semantics, the request sent by the app and the returned result are paired asynchronously: results are matched to requests by frame number, and the exposure that actually took effect is read from `SENSOR_EXPOSURE_TIME` (nanoseconds) [Public documentation]. Suppose that, in the teaching scenario, the app requests an exposure of 10 ms [Teaching example values], while the result returns `SENSOR_EXPOSURE_TIME = 8000000` ns, or 8 ms [teaching values based on the semantics of public-source information]. Students can calculate immediately: the actual exposure is only $`8/10=0.8`$ times the requested value; to recover the same expected output level under a linear, unclipped gain model, gain would need to increase by a factor of $`10/8=1.25`$. This scales the recorded signal; it does not restore the photons lost to the shorter exposure or its signal-to-noise ratio. This difference illustrates the principle of fair comparison in Section 1.5: when reporting conditions, state the “actual value in effect, ” not “what I requested.” It also corresponds to the layered perspective in Section 1.6: in the T0 teaching simulation, the request takes effect according to the model, whereas on a T1 device, the returned capture metadata must be checked. This number is a teaching example, not a measurement from any device; measurements must be taken on T1/T2 devices. See Chapters 15–17 and their labs for the recording procedure. Class discussion question: If requests and results are not paired correctly, at which stage will a multi-frame algorithm first go wrong?
 
-### 1.6.5 T1 Real-Device Evidence: Measuring Exposure, Clamping, and Gain on Qualcomm `p26`
+### 1.6.5 T1 Real-Device Evidence: Measuring Exposure, Clamping, and Gain on `p26`
 
 **In plain terms.** Twelve photos of a test chart, taken with exposure time and ISO set by hand, show three things. The phone silently changes settings it cannot honor, so record what the camera reports it actually used, not what you asked for. RAW values double when exposure doubles, until pixels saturate and highlight detail is lost. Raising ISO brightens the image without collecting more light.
 
-To connect the T0 models in this chapter directly to T1 hardware behavior, we captured a controlled 12-frame dataset of a printed neutral-gray and color test chart on a Qualcomm `vienna` device (`AEOTS` / `p26`, Android 16, API 36) using the Android Camera2 API (`LEVEL_3`, rear Camera 0). Querying `CameraCharacteristics` establishes the exact input contract before processing: active array 4096 × 3072, Bayer `BGGR`, black level 64, white level 1023 (10-bit RAW), hardware exposure range 0.0340 ms (34,016 ns) to 278.53 ms (278,527,260 ns), and sensitivity range ISO 50–3100.
+To connect the T0 models in this chapter directly to T1 hardware behavior, we captured a controlled 12-frame dataset of a printed neutral-gray and color test chart on the `p26` Android reference phone (Android 16, API 36) using the Android Camera2 API (`LEVEL_3`, rear Camera 0). Querying `CameraCharacteristics` establishes the exact input contract before processing: active array 4096 × 3072, Bayer `BGGR`, black level 64, white level 1023 (10-bit RAW), hardware exposure range 0.0340 ms (34,016 ns) to 278.53 ms (278,527,260 ns), and sensitivity range ISO 50–3100.
 
 Every shot recorded simultaneous `RAW_SENSOR` (`.raw16` and `.dng`) and `JPEG` frames together with its paired `CaptureRequest` and returned `TotalCaptureResult`. Focus (3.268 diopters) and white balance were locked to the auto-3A baseline across all manual shots so that only exposure time or ISO varied. Table 1-6 compares requested and actual Camera2 metadata, together with linear RAW statistics, for every shot.
 
-*Table 1-6: Measured Camera2 request-versus-result metadata and linear RAW statistics from the Chapter 1 T1 capture on Qualcomm `p26` (`AEOTS`, Android 16). Linear RAW mean is computed as (DN − 64) / 959 across the full 4096 × 3072 sensor array; RAW Sat (%) reports the fraction of pixels at white level 1023.*
+*Table 1-6: Measured Camera2 request-versus-result metadata and linear RAW statistics from the Chapter 1 T1 capture on `p26` (Android 16). Linear RAW mean is computed as (DN − 64) / 959 across the full 4096 × 3072 sensor array; RAW Sat (%) reports the fraction of pixels at white level 1023.*
 
 | # | Shot (AE Mode) | Req Exp (ms) | Act Exp (ms) | Δ Exp (%) | Act ISO | RAW Mean | RAW Sat (%) | JPEG Luma |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|
@@ -437,9 +418,9 @@ Every shot recorded simultaneous `RAW_SENSOR` (`.raw16` and `.dng`) and `JPEG` f
 
 Figure 1-6 compares the real-device test-chart captures.
 
-![Real-device test-chart comparison captured on Qualcomm p26 (AEOTS / vienna)](../figures-en/ch01/p26-ch01-comparison.png)
+![Real-device test-chart comparison captured on p26](../figures-en/ch01/p26-ch01-comparison.png)
 
-*Figure 1-6: Real-device test-chart comparison captured on Qualcomm `p26` (`AEOTS` / `vienna`). Top and middle rows show the Auto-3A baseline (1A) and manual exposure sweep at fixed ISO 200 (1B), illustrating how the neutral step wedge and color patches brighten smoothly from 1 ms to 50 ms before 49.75% highlight clipping washes out bright patches at 278.51 ms. Bottom row (1C) compares single-factor exposure scaling (5 / 10 / 20 ms at ISO 50) against an iso-brightness exposure/gain trade-off (5 ms at ISO 100).*
+*Figure 1-6: Real-device test-chart comparison captured on the `p26` Android reference phone. Top and middle rows show the Auto-3A baseline (1A) and manual exposure sweep at fixed ISO 200 (1B), illustrating how the neutral step wedge and color patches brighten smoothly from 1 ms to 50 ms before 49.75% highlight clipping washes out bright patches at 278.51 ms. Bottom row (1C) compares single-factor exposure scaling (5 / 10 / 20 ms at ISO 50) against an iso-brightness exposure/gain trade-off (5 ms at ISO 100).*
 
 Figure 1-7 plots the quantitative verification of requested versus actual settings.
 
@@ -487,13 +468,13 @@ Undergraduates complete H01–H06; graduate students complete the basic comprehe
 
 **Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 1: [`foundations.py`](../companion/chapter_01/foundations.py) (explicit linear operators, contract validation, convolution, and DFT), paired with the real-device capture harness in `english/companion/chapter_01/` (`capture_ch01.py`, `run_lab_l01.py`). Run: `PYTHONPATH=english python3 -m companion.chapter_01.foundations --output /tmp/ch01-foundations`.
 
-This lab takes about 60–90 minutes and operates entirely on **real Android Camera2 RAW and JPEG captures**—no synthetic toy arrays are required. You can complete it using **either** live captures from a connected Android device via `adb` (Route A) **or** the verified Qualcomm `p26` test-chart dataset archived on Google Drive (Route B). The goal is to practice freezing the input contract, auditing requested versus actual hardware metadata, and comparing local averaging and exposure/gain trade-offs region by region on real sensor data.
+This lab takes about 60–90 minutes and operates entirely on **real Android Camera2 RAW and JPEG captures**—no synthetic toy arrays are required. You can complete it using **either** live captures from a connected Android device via `adb` (Route A) **or** the verified `p26` test-chart dataset archived on Google Drive (Route B). The goal is to practice freezing the input contract, auditing requested versus actual hardware metadata, and comparing local averaging and exposure/gain trade-offs region by region on real sensor data.
 
 ### L01.1 Obtaining the Real-Device Dataset (Android `adb` or Google Drive)
 
 #### Route A: Capture Live Data from an Android Device (`adb`)
 
-Use any Android device that supports Camera2 `RAW_SENSOR` and `MANUAL_SENSOR` (such as Qualcomm `p26` / `AEOTS`, Android 16, `LEVEL_3`). Place a printed neutral-gray and color test chart (or a well-lit static textured scene with sharp dark-to-light boundaries) at a fixed distance in front of the rear camera.
+Use any Android device that supports Camera2 `RAW_SENSOR` and `MANUAL_SENSOR` (such as `p26`, Android 16, `LEVEL_3`). Place a printed neutral-gray and color test chart (or a well-lit static textured scene with sharp dark-to-light boundaries) at a fixed distance in front of the rear camera.
 
 **Step 1 — Verify `adb` connection and Camera2 capabilities:**
 
@@ -520,7 +501,7 @@ The capture script records 12 simultaneous `RAW_SENSOR` (`.raw16` + `.dng`) and 
 
 #### Route B: Use the Archived Real-Device Dataset from Google Drive
 
-If you do not have an Android `LEVEL_3` device connected locally, download the verified Qualcomm `p26` Chapter 1 dataset (`CH01-P26-20261203`, 12 frames, `4096 × 3072` `BGGR` 10-bit RAW + DNG + JPEG + full Camera2 ledgers) from Google Drive:
+If you do not have an Android `LEVEL_3` device connected locally, download the verified `p26` Chapter 1 dataset (`CH01-P26-20261203`, 12 frames, `4096 × 3072` `BGGR` 10-bit RAW + DNG + JPEG + full Camera2 ledgers) from Google Drive:
 
 - **Chapter 1 Drive Folder:** <https://drive.google.com/drive/folders/1gYwpctOUONuYf9PrxxoJPai1jmPfJm4a>
 - **Dataset Archive (`ch01_p26_dataset.tar.gz`, 229.6 MB):** <https://drive.google.com/file/d/1EWYvWOjnkaofZybSf9al066Nq15R-pqL/view>

@@ -7,126 +7,126 @@
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
       "title": "Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods",
       "level": 1,
-      "sha256": "95e71f25faeef168d453828ac38abda09fbfb62e4d27185b761cb2f07a6b9c8b"
+      "sha256": "0e1e18131f0bd3f5de3532c99c34b581c41d739321bf7fae89b63dc46bf1e2cd"
     },
     {
       "chapter": 2,
       "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
       "title": "Chapter 02: Optics, Image Sensors, and RAW",
       "level": 1,
-      "sha256": "a662df647ecc6a864e8ca836776aaa1a681c1716a53952c636a14676e12cf491"
+      "sha256": "cf3ec449a36ece5732a0cfdf67679aa8d7119ea112e6951d6c340da7d2289067"
     },
     {
       "chapter": 3,
       "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
       "title": "Chapter 03: From RAW to Image: An Interpretable ISP",
       "level": 1,
-      "sha256": "839ac38441228176236a41306ca345ea7444ff9589302a3cc346559215749113"
+      "sha256": "df7c691cfc59df0b5d8cd7bfd236539c478caafa55b71a4d480e73fe0d392a69"
     },
     {
       "chapter": 4,
       "source": "english/chapters/Chapter 04: Autofocus and Imaging Control.md",
       "title": "Chapter 04: Autofocus and Imaging Control",
       "level": 1,
-      "sha256": "f54aef26ec5040ea2a21090aea4571b52dfc94037c68a96263341abd05eb8838"
+      "sha256": "b23d44c14f13c690435af96493d054166d3c15f51d5db54077c71e85732498fc"
     },
     {
       "chapter": 5,
       "source": "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md",
       "title": "Chapter 05: Auto Exposure and Dynamic Scenes",
       "level": 1,
-      "sha256": "033b9cf34a08933d7f7fa3a05fe48891852c435a246af61defab32ca242bc0a8"
+      "sha256": "0e56a07e483d4b1d4f007ce0ed9cc9f99e723d98d616c0d620e4e42422d788cb"
     },
     {
       "chapter": 6,
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
       "title": "Chapter 06: Automatic White Balance and Color Science",
       "level": 1,
-      "sha256": "12a9ed585b154407479f952a5d40c3dd04ec91ca1bb143df670e4f1c0c7936e5"
+      "sha256": "ff1a6354b095d8ea92354864ac968f0890a6643b1325f2bcc76efdb1cb72bee9"
     },
     {
       "chapter": 7,
       "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
       "title": "Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning",
       "level": 1,
-      "sha256": "3670a95b9230dd8fb9362bcb372f4f8755f88200c6e43ff3b364f23c8ef9a939"
+      "sha256": "885ec2f0356507270e03fbecdadc2f4a95f7f6ecbee7f33f4ed362996c53910f"
     },
     {
       "chapter": 8,
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
       "title": "Chapter 08: HDR Imaging and Tone Mapping",
       "level": 1,
-      "sha256": "ed6d71396315e99fbde8af353a42e900c116ab1df847e85ba3d722cb6c1c8d2d"
+      "sha256": "156e4396dd62163628146c6fb63cd2877da09111e4e08c22ae5fb0c38ad7a758"
     },
     {
       "chapter": 9,
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
       "title": "Chapter 09: Low-Light Imaging and Multi-Frame Denoising",
       "level": 1,
-      "sha256": "8c867f5862e60b51400a469b154a4e488879a6e2432ccb65ed9638ff0070ffc4"
+      "sha256": "76c2bb2a39b9e3b4e3570d4161804eaf0db03143ab472ccf574bf6862327dbc9"
     },
     {
       "chapter": 10,
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
       "title": "Chapter 10: Multi-Camera Calibration, Depth, and Fusion",
       "level": 1,
-      "sha256": "312130f7af50eb4da13de0dff167f12c16756acd46fbe8c3e17503488f0fc610"
+      "sha256": "d093b2d68ea8dd2a9be2ce249d0783a0a0ca82a119650cb33146644735c49c34"
     },
     {
       "chapter": 11,
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
       "title": "Chapter 11: Portraits, Depth of Field, and Image Video Bokeh",
       "level": 1,
-      "sha256": "608166e7b13cab8f4f29e318670f48868287c28e572f2901a7b1b259f1ed4727"
+      "sha256": "d3b3fa48d07c9ce576275a38e5b6ceedef8ed4b16a130caae86a6ede40a75233"
     },
     {
       "chapter": 12,
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
       "title": "Chapter 12: Video Stabilization and Temporal Consistency",
       "level": 1,
-      "sha256": "7198059dcd731328e9b5079187dd102b5a8e99f3365a88aeb28c4b9c0fc19f18"
+      "sha256": "5555b3cc100feccd6223f8610987ea39b7cf5f2ba3086290cc19c2d1a7fabf88"
     },
     {
       "chapter": 13,
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
       "title": "Chapter 13: Image and Video Super-Resolution",
       "level": 1,
-      "sha256": "9967460f260bd581d8ee397dd00f923f8f4d26980e224fa51d702a63e783f28a"
+      "sha256": "a46ccc59ceda7aff478550be87e59b74c15d4d65ed459b9673aa4283573cce3b"
     },
     {
       "chapter": 14,
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
       "title": "Chapter 14: Learning-Based ISP and Neural Imaging",
       "level": 1,
-      "sha256": "a8519daef8e298b89b9deea0ec01a9675bb7662b4e6143d5c6f5eada6530a8ae"
+      "sha256": "b064bae508f6149044e3f48242b5a08f17244107e60101005fa6fa6a79746cf2"
     },
     {
       "chapter": 15,
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
-      "title": "Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
+      "title": "Chapter 15: Mobile Imaging System Architecture and Resource Budgets",
       "level": 1,
-      "sha256": "24f5586fe7bbfad405d5e497664a5f3f242b2e9b4ac3cb0dfaf5552a60adf3d8"
+      "sha256": "7a2ceb7272a6c2f234e7257730149aed009303616e92ee3d347b2629fe69f7fe"
     },
     {
       "chapter": 16,
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
-      "title": "Chapter 16: Android Camera Applications and Qualcomm Practice",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
+      "title": "Chapter 16: Android Camera Applications in Practice",
       "level": 1,
-      "sha256": "9cd2f6316de17179f90bf5ad5dfb3f76d74195d1cc58b9f86ba37436257349b1"
+      "sha256": "324f93c522885fedd8f47a01b5f9004852b1461be71352ce1457f10fe29d9150"
     },
     {
       "chapter": 17,
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
-      "title": "Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
+      "title": "Chapter 17: Edge AI Deployment and Performance Analysis on Android",
       "level": 1,
-      "sha256": "ec97ddb795748e0cd0d1c73cf771b4d14ef31b86907450cc8e37e12ade903b77"
+      "sha256": "1dade2b941e8147239984863e51145b65675bd9ed745237188d3f792917cdca0"
     },
     {
       "chapter": 18,
       "source": "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md",
       "title": "Chapter 18: Emerging Topics, Research Methods, and Integrated Design",
       "level": 1,
-      "sha256": "5bd3962cc2debe7cfa19f469c29f7721d8cf9f6e88478ec3c405470e804b30be"
+      "sha256": "e7813c9af158999c0a409121f61f2406936a778f22f5f08bb6139fe0320c3b54"
     },
     {
       "appendix": "A",
@@ -164,103 +164,106 @@
     }
   ],
   "inputs": {
-    "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md": "95e71f25faeef168d453828ac38abda09fbfb62e4d27185b761cb2f07a6b9c8b",
+    "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md": "0e1e18131f0bd3f5de3532c99c34b581c41d739321bf7fae89b63dc46bf1e2cd",
+    "english/figures-en/ch01/ch01_joint_capture_computation.png": "0526d6b7667da1278a430343d2677cae98d3e2e79a02b09f9bd8851b2309f3d8",
+    "english/figures-en/ch01/ch01_controlled_single_change.png": "89951880bec173f7d6586836c845324d08a3a423b66808840b2893814f1dc910",
     "english/figures-en/ch01/p26-ch01-comparison.png": "f356581ef559fdf3e73cb54554fd347110d7dcd778f9fdc18c18e9ead02324b2",
     "english/figures-en/ch01/p26-ch01-exp-verification.png": "7657035876b6ca6d064915be50383f7622a84bca14f653171015f55690ed248c",
-    "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md": "a662df647ecc6a864e8ca836776aaa1a681c1716a53952c636a14676e12cf491",
+    "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md": "cf3ec449a36ece5732a0cfdf67679aa8d7119ea112e6951d6c340da7d2289067",
     "english/figures-en/ch02/ch02_ptc_p26.png": "200695c8c792430726e32478944be26997a241056a212b57c11bd0da32190e0a",
     "english/figures-en/ch02/ch02_same_brightness_p26.png": "496d3c968a02e1ee0774af19efe541c53a85ad9a47367aa7a9ee3344a4b2f0e5",
-    "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md": "839ac38441228176236a41306ca345ea7444ff9589302a3cc346559215749113",
+    "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md": "df7c691cfc59df0b5d8cd7bfd236539c478caafa55b71a4d480e73fe0d392a69",
     "english/figures-en/ch03/ch03_rggb_layout.png": "120e1d6cde5cef2d55065a76f17a98fee947a7dff374c5d484aaa0caad5d91a8",
-    "english/figures-en/ch03/ch03_isp_stages_p26.png": "51ba5e5b061d8cdf7f69e793fac64d3557050444924a5df701c011538f47d0a8",
+    "english/figures-en/ch03/ch03_isp_stages_p26.png": "237c1df37f2c4153191a4aca584081440791412c76b717119bb6ca319c1340d4",
     "english/figures-en/ch03/ch03_hw_isp_ablation_p26.png": "92fef7767aa60b8e021f2306fe90079e6db91fcbf445ae9be7a39d0830742e32",
-    "english/chapters/Chapter 04: Autofocus and Imaging Control.md": "f54aef26ec5040ea2a21090aea4571b52dfc94037c68a96263341abd05eb8838",
+    "english/chapters/Chapter 04: Autofocus and Imaging Control.md": "b23d44c14f13c690435af96493d054166d3c15f51d5db54077c71e85732498fc",
+    "english/figures-en/ch04/ch04_af_teaching_state_machine.png": "066666e80a76b7bbc6c678168ab98c31ca956d8438c975ae5e0553f0a34a4e1c",
     "english/figures-en/ch04/ch04_af_curves_p26.png": "29ca7dab820aae2ee742178040ed86cae3658eee51fb7a1e07bf228635741387",
     "english/figures-en/ch04/ch04_af_crops_p26.png": "454da2373a7c4e3d802caa22ab7dc65835c3d3cea5518c18d7c2bc53a316e677",
-    "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md": "033b9cf34a08933d7f7fa3a05fe48891852c435a246af61defab32ca242bc0a8",
+    "english/chapters/Chapter 05: Auto Exposure and Dynamic Scenes.md": "0e56a07e483d4b1d4f007ce0ed9cc9f99e723d98d616c0d620e4e42422d788cb",
     "english/figures-en/ch05/ch05_ae_metering_p26.png": "876dd81a103ab747c26e3f2e6f124453bcb46c8063cdb98bff5238d5148b89ec",
     "english/figures-en/ch05/ch05_ae_control_p26.png": "623d8c257dbac408ceeff49ee6b43bcd7e02073f94ad433f0c45ccd1772203d9",
-    "english/chapters/Chapter 06: Automatic White Balance and Color Science.md": "12a9ed585b154407479f952a5d40c3dd04ec91ca1bb143df670e4f1c0c7936e5",
-    "english/figures-en/ch06/ch06_awb_presets_manual_kodiak.png": "7d585f80b8873ea3ef4c9f351169c9341ac074fd317142ff9295875ce92923b3",
-    "english/figures-en/ch06/ch06_awb_theory_and_real_kodiak.png": "e817437af444f31e11dfd88f6e51ab8ff162f936e436432b935df41dd4eec4cb",
-    "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md": "3670a95b9230dd8fb9362bcb372f4f8755f88200c6e43ff3b364f23c8ef9a939",
+    "english/chapters/Chapter 06: Automatic White Balance and Color Science.md": "ff1a6354b095d8ea92354864ac968f0890a6643b1325f2bcc76efdb1cb72bee9",
+    "english/figures-en/ch06/ch06_awb_presets_manual_google.png": "e43ef03e4152322d02624456d350f275570e06fb7de6e5727e37d2cef3c81c8a",
+    "english/figures-en/ch06/ch06_awb_theory_and_real_google.png": "7c4cc725c2786ab490afd622d2f2e13eb0ae770ba506d248a33733af1376b0c5",
+    "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md": "885ec2f0356507270e03fbecdadc2f4a95f7f6ecbee7f33f4ed362996c53910f",
     "english/figures-en/ch07/ch07_six_grid_and_validation.png": "86cef25643cf85aa2dc79c7a8e174ec3b26f1a34b7c093477c318c6390ebfa1b",
-    "english/figures-en/ch07/ch07_real_kodiak_iqa_tuning.png": "2601b59ebc2e17fb3ac877f39d8104be9f90d9f5ef6ee2ce42e6cb981d50193e",
-    "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md": "ed6d71396315e99fbde8af353a42e900c116ab1df847e85ba3d722cb6c1c8d2d",
+    "english/figures-en/ch07/ch07_real_google_iqa_tuning.png": "b907eaf64473a2116908e507b89103a6299cb7e35d19daadb67abea0c40efaf7",
+    "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md": "156e4396dd62163628146c6fb63cd2877da09111e4e08c22ae5fb0c38ad7a758",
     "english/figures-en/ch08/tone-curve.png": "963312c2f2e43a1a13e06318cea6358042c3ae4e26c52ca501529c04e5190316",
-    "english/figures-en/ch08/ch08_real_kodiak_hdr_bracket.png": "38ddf751ad2cbafa04ec7b03bf8e0be346a5940b4b90bb38e203c6a07dfde1e5",
-    "english/figures-en/ch08/ch08_hdr_fusion_ghosting_tonemap.png": "f3d260e8432c54b0142f4217180e0359f9c422cf04e08fa5d4d7f0616443002a",
-    "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md": "8c867f5862e60b51400a469b154a4e488879a6e2432ccb65ed9638ff0070ffc4",
+    "english/figures-en/ch08/ch08_real_google_hdr_bracket.png": "3c1095fb2bf3649fdc06a53f6fc9313c50f280c2c642f2c22214ffcbba57e50c",
+    "english/figures-en/ch08/ch08_hdr_fusion_ghosting_tonemap.png": "b631ac3a90f60b5ff1915fbcd6f5435977dad246a6b4f85c4f762e88d9f19a66",
+    "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md": "76c2bb2a39b9e3b4e3570d4161804eaf0db03143ab472ccf574bf6862327dbc9",
     "english/figures-en/ch09/variance-frames.png": "46c9f8e558c8375db49aac2b369b8a81dce1292bd11083e5b5254f609feb1bf2",
     "english/figures-en/ch09/motion-edge.png": "a60b6194eb0f1bf211a1bf0794d5d7c81ad85dcc98c7f15839a71f1e1b1acac1",
     "english/figures-en/ch09/frame-budget.png": "df6ab8c2053ca25de2cd6d6eaeab0fa952f1bdc87ca8991bb76763d8b21bff8f",
-    "english/figures-en/ch09/ch09_real_kodiak_burst_scaling.png": "1df338c3edf07c7c50d167e3949ae70e012587e1820cc108617684afe468194d",
-    "english/figures-en/ch09/ch09_burst_motion_fallback_and_budget.png": "1cbdf0d1207345af21b4f34a064ac7b0102e2adaea150709950054840770651c",
-    "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md": "312130f7af50eb4da13de0dff167f12c16756acd46fbe8c3e17503488f0fc610",
+    "english/figures-en/ch09/ch09_real_google_burst_scaling.png": "b1ce37d19eb092b67ec511a55c11ca96681c3739a3d8ce07f82455382920c0f5",
+    "english/figures-en/ch09/ch09_burst_motion_fallback_and_budget.png": "f0b004d83e51d89a9e2a5b3829315bdfe44b75d7db21f008a0d8ef14f7312eb8",
+    "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md": "d093b2d68ea8dd2a9be2ce249d0783a0a0ca82a119650cb33146644735c49c34",
     "english/figures-en/ch10/stereo-geometry.png": "4971e96ea768d61f58ac6c672b1e9e79fd3f0af1c20de10924e2ff0595d7ad9f",
     "english/figures-en/ch10/rectification.png": "e60fd68e95dd66dcd649b5bc1b8cd2688e33a20ea76aa510e115571b61acbcf1",
     "english/figures-en/ch10/matching-cost.png": "da5f045abb7711f4a2d44cba52121996f99db8d3c98d06e6371617d80fb0373c",
     "english/figures-en/ch10/depth-disparity.png": "69f3ab7eff7b4694226280d9943c3361aba4ad99b5115e6fb639ec2f4f516707",
     "english/figures-en/ch10/two-layer-fusion.png": "0106ca5c23834dec95d77b1e6da11356231d63393f27b31225fa98211dec8948",
-    "english/figures-en/ch10/ch10_real_kodiak_stereo_depth.png": "376178f273630eb83463372d031fadd070bd75db031024544233022c22270c76",
+    "english/figures-en/ch10/ch10_real_google_stereo_depth.png": "b82f5ee4477c7d8575e115633b9d650afacd21867103506007a6edcee81bd8d6",
     "english/figures-en/ch10/ch10_multicam_zoom_sync_and_ablation.png": "79b1cfb84c3cb548a881842a85a0664d75701b3ad8cd696f6076a0c4f625ac60",
-    "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md": "608166e7b13cab8f4f29e318670f48868287c28e572f2901a7b1b259f1ed4727",
+    "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md": "d3b3fa48d07c9ce576275a38e5b6ceedef8ed4b16a130caae86a6ede40a75233",
     "english/figures-en/ch11/label-information.png": "9e5a169314b0b4227b4a14293bf101bcbb4910335da7e64476e800cdf68394ad",
     "english/figures-en/ch11/depth-radius.png": "6dbd8a5415f9ab953625fc3b16fbe25808b089c23db96d73b9ba8e9117ca6d70",
     "english/figures-en/ch11/layer-order.png": "917d08a33fee95d491aada641481d6fbe771543364b70912ccf49ef2c0ca5bdc",
-    "english/figures-en/ch11/hidden-background.png": "c01424dd35e3f39aefdb019d3d05894da31bb1150b4f397fe84ee60f46eeddef",
+    "english/figures-en/ch11/hidden-background.png": "cf7c52a742e902810cc95a5018b85e6cc96368c02e8029abc44eb6a9ef023883",
     "english/figures-en/ch11/temporal-boundary.png": "7e301f331f87d57e45dbf30d3b82e63440e5e59026cd9d2606ef67b6f2b6fcef",
-    "english/figures-en/ch11/ch11_real_kodiak_optical_dof_and_bokeh.png": "843f6cdf7317fe1a64ceaa097dc525a0fbbb024ee28dbd848757f13ff66a0bac",
-    "english/figures-en/ch11/ch11_bokeh_depth_buckets_and_temporal.png": "b97224169e64dc5daeaeab56cf22d2db982872e97fb8ba11a2fc984df7a043e8",
-    "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md": "7198059dcd731328e9b5079187dd102b5a8e99f3365a88aeb28c4b9c0fc19f18",
+    "english/figures-en/ch11/ch11_real_google_optical_dof_and_bokeh.png": "f9cff8937d288ed6bd6ffa04d5e0daac206016e4bd02910962cc8ce167f13791",
+    "english/figures-en/ch11/ch11_bokeh_depth_buckets_and_temporal.png": "68310dd07973bc3e7477fd0a6af45074cf55e3b4f7aad466b95261cd44943152",
+    "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md": "5555b3cc100feccd6223f8610987ea39b7cf5f2ba3086290cc19c2d1a7fabf88",
     "english/figures-en/ch12/motion-sources.png": "3f75b84acac8c9820200252e80a6f049910d0d08a4001013d6452503a3e7d9aa",
     "english/figures-en/ch12/trajectory.png": "41d54d77345978eb753ea00caa10e7b37b17cb17fab5e4abab3de78ca7ad7d43",
     "english/figures-en/ch12/lookahead.png": "45f21f78ed937d7ef162d627d6db330b39b8a872a0e1c31ab56c453e511aae23",
     "english/figures-en/ch12/common-crop.png": "ebede1dc844394e7b4482561f8110838159dd126df43008116eea56a96722adb",
     "english/figures-en/ch12/row-time.png": "80557a1ab2b67712dc9425093083deecbd5f5265925b358f4492a3532b50e885",
-    "english/figures-en/ch12/ch12_real_kodiak_trajectories_and_smoothing.png": "ecb8b5201ace70c88a1234d97a7a6dd2870133cb19896f41b6a259d92d1b2abd",
+    "english/figures-en/ch12/ch12_real_google_trajectories_and_smoothing.png": "d5a00496a366675582ebc21ae11728f08d97df70bf2e4046c26112aae66dcf0c",
     "english/figures-en/ch12/ch12_gyro_sync_clock_and_fg_mismatch.png": "c98074a6a507f0bf2c4ac591805f91557bdc922f8fa9152e45988b2dacc78c41",
-    "english/chapters/Chapter 13: Image and Video Super-Resolution.md": "9967460f260bd581d8ee397dd00f923f8f4d26980e224fa51d702a63e783f28a",
+    "english/chapters/Chapter 13: Image and Video Super-Resolution.md": "a46ccc59ceda7aff478550be87e59b74c15d4d65ed459b9673aa4283573cce3b",
     "english/figures-en/ch13/nonunique.png": "61e8817afc7b771378cec6eeda45a878bd695f6e2d90772ba6815aec32716c74",
     "english/figures-en/ch13/sampling.png": "464aa655d3a42179960c868db1ee307deaceaa6293a33c15ee7644d47495066a",
     "english/figures-en/ch13/learning.png": "4058c02bcb89c89c203b87ff76d4ad982c8141eb13f5e2176c674ba58d4809ad",
     "english/figures-en/ch13/time.png": "79e935e71287b30ca4dcc50defda49d4c6365de0f57a7533e6598ea6e8fe14fc",
     "english/figures-en/ch13/evidence.png": "5946b1cf1b08cfef4bbdad0a5d0d5c045a5abfa3b31269ac70a8a68ee9569c85",
-    "english/figures-en/ch13/ch13_real_kodiak_single_image_sr_and_mismatch.png": "6b4c200d189e084a4fbd528e8024b092f5dc6ebc6c5da49fc33ff18ce15081d3",
-    "english/figures-en/ch13/ch13_real_kodiak_multiframe_sr_and_temporal.png": "f4cb060e6a4571fd0eb5339dec0bfd866fafd797d2d0da80beed672f03d1122e",
-    "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md": "a8519daef8e298b89b9deea0ec01a9675bb7662b4e6143d5c6f5eada6530a8ae",
+    "english/figures-en/ch13/ch13_real_google_single_image_sr_and_mismatch.png": "6b4c200d189e084a4fbd528e8024b092f5dc6ebc6c5da49fc33ff18ce15081d3",
+    "english/figures-en/ch13/ch13_real_google_multiframe_sr_and_temporal.png": "f4cb060e6a4571fd0eb5339dec0bfd866fafd797d2d0da80beed672f03d1122e",
+    "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md": "b064bae508f6149044e3f48242b5a08f17244107e60101005fa6fa6a79746cf2",
     "english/figures-en/ch14/pipelines.png": "1f48c68a28bb6011d780296c4979473adce864ec8331841cff2c8c7cd9c3d912",
     "english/figures-en/ch14/raw-contract.png": "22866f6a007f33f23865a39b85e5d2f94c6366a7a36b6effb745d22cc7c0c5f7",
     "english/figures-en/ch14/model-loss.png": "ab921284c62f7baeb489cf87f0c47a38e39e4244e3f76ca79a315b8974d0affd",
     "english/figures-en/ch14/splits.png": "b429e64a463da48a52d651c2053713bee10da4635801468b087ad5689005ba3d",
     "english/figures-en/ch14/transfer.png": "719ca831f3c311ae7ea2a8be9472a555d30951947cb3f290362c0faa98597631",
-    "english/figures-en/ch14/ch14_real_kodiak_isp_models_and_ablations.png": "9ad6a4dafbbf9f20297dd0236aafaeeeb0ea4dfd028f8d7775f3935cbc2aeec7",
+    "english/figures-en/ch14/ch14_real_google_isp_models_and_ablations.png": "9ad6a4dafbbf9f20297dd0236aafaeeeb0ea4dfd028f8d7775f3935cbc2aeec7",
     "english/figures-en/ch14/ch14_contract_failures_illum_and_memory.png": "d3f2f496b10992f066b990560f4ebe07484d2f09ee4f5bdf87bd6bc271486291",
     "english/models/l14-raw/learning-curve.png": "1af54050f4b3536fe0a35660f48a93f9e1958413f19485c49826f13036e861fa",
-    "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md": "24f5586fe7bbfad405d5e497664a5f3f242b2e9b4ac3cb0dfaf5552a60adf3d8",
+    "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md": "7a2ceb7272a6c2f234e7257730149aed009303616e92ee3d347b2629fe69f7fe",
     "english/figures-en/ch15/layers.png": "94956862c98be3c215d18071d559d39c1f60d8c5e9083edba0d7ea9ccf6fd67e",
     "english/figures-en/ch15/layout.png": "901af4428e75333f7f5e406ccf635111f290c3c4680d52526e2559fff7e942cf",
     "english/figures-en/ch15/timing.png": "0260b59ceb26e29f030f32650b615f301df2d1475f3bceec42b5ce2f2a0cbf3a",
     "english/figures-en/ch15/queue.png": "405f53241aeec765b147f20d13133a90120615f116365b0d2d5426a71a9911e6",
     "english/figures-en/ch15/budget.png": "31859a6604f1d92866aaaf27d038feb2e558ace7cbbb78a191387dc46426797e",
-    "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md": "9cd2f6316de17179f90bf5ad5dfb3f76d74195d1cc58b9f86ba37436257349b1",
+    "english/chapters/Chapter 16: Android Camera Applications in Practice.md": "324f93c522885fedd8f47a01b5f9004852b1461be71352ce1457f10fe29d9150",
     "english/figures-en/ch16/objects.png": "d4c4faeb8821d3813cb7fa8b001981f3532dc2f68f452cc2a058a89bba93eebf",
     "english/figures-en/ch16/lifecycle.png": "bee095bfea22bfce1144b9efb7992ed976e15a3c20d720f330678136f70cd025",
     "english/figures-en/ch16/pairing.png": "2fb6413ab4155b4228064227b4dd3b45db1607340ba52fd324ccadb1371e45c9",
     "english/figures-en/ch16/buffers.png": "8f67c3a92b563e3baf0b7c169200d5500a1538fa4c7af0532f03aa0b8edf44d7",
     "english/figures-en/ch16/logging.png": "9adbce4daca339cf42e8627e5666c27d81eb185c44c297e4b4b3e805b26bb23e",
-    "english/figures-en/ch16/ch16_async_timeline_p26.png": "c6dbae0f9ee8893872cc27643ce97f308987f376ffe4dca83efb6c36dae451ab",
-    "english/figures-en/ch16/ch16_qualcomm_pipeline_p26.png": "a5891378f1dde87ce31949d3fef248bb57c13f877addb9bcf09664d35605119e",
-    "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md": "ec97ddb795748e0cd0d1c73cf771b4d14ef31b86907450cc8e37e12ade903b77",
+    "english/figures-en/ch16/ch16_async_timeline_p26.png": "949a1f8fd6f199ec9f9246c0b7ee349aafbcb521b435f5f0a8e11ba4f3cc088e",
+    "english/figures-en/ch16/ch16_android_pipeline_p26.png": "66561316cf8925c7fe6ffed1effede463d883c3dd3507c84acb8b8d4af9eedd9",
+    "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md": "1dade2b941e8147239984863e51145b65675bd9ed745237188d3f792917cdca0",
     "english/figures-en/ch17/reference.png": "f86aa2aa9b23f9d1f83400058d9685c47d500ca855f9db5af03ffeb96a13daf6",
     "english/figures-en/ch17/quantization.png": "9b90d9270e5a63ab1f31d364fd9190e44fc591f67ac012fd637cc00d13683d3f",
     "english/figures-en/ch17/calibration.png": "fbda2dfdefe3f75454c2a46b29aeee5b3e726f88217f55c6a2c0ed3319e6fcd0",
-    "english/figures-en/ch17/ch17_qnn_backends_p26.png": "e646ec2828500f63cf62fca670bbc553405d595e47e6a21940d7bd321bde8804",
-    "english/figures-en/ch17/ch17_quant_fidelity_p26.png": "907a1a8d714c5046ea8b1365b2537e466488d7c3c6d3eac8a88fcda5a6f58e3a",
-    "english/figures-en/ch17/ch17_thermal_sustained_p26.png": "d343f0cb7285f1077ee4b5a4eb4c5564fdb2150354600cc6ca3736e04fb4cb37",
+    "english/figures-en/ch17/ch17_qnn_backends_p26.png": "05466cf1f42c5392bea09537ffdc8413f73734c149e4794f0189c84a8452fb18",
+    "english/figures-en/ch17/ch17_quant_fidelity_p26.png": "78bfbe30998eb9695dac20ff91e0b4ee55161e167e3b7815cd13ad25e5b9442b",
+    "english/figures-en/ch17/ch17_thermal_sustained_p26.png": "ed895c3a9a649e2290624581077463e0c4e2b684a15dd5e104b672cf0eba1c93",
     "english/figures-en/ch17/latency.png": "f1b72b70e8c6298c452abff068e8542b04c2dd3c1a385d3c981d99429383231e",
     "english/figures-en/ch17/timing.png": "22e93e11ceeeece307c06a23925d6ab63283ac5c655776a7faf4d019fb23eadc",
-    "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md": "5bd3962cc2debe7cfa19f469c29f7721d8cf9f6e88478ec3c405470e804b30be",
+    "english/chapters/Chapter 18: Emerging Topics, Research Methods, and Integrated Design.md": "e7813c9af158999c0a409121f61f2406936a778f22f5f08bb6139fe0320c3b54",
     "english/figures-en/ch18/ch18_frontier_domains_operating_envelopes.png": "90dbc9c5e398ce009eb852f41f0a489e01a0b5f74e92a4341ad66e28e03af4b0",
     "english/figures-en/ch18/model-tasks.png": "8f322a7848854ade29c4a6b2b8f1974d6173003edd0c385aabbc1ffbfd2f5948",
     "english/figures-en/ch18/ch18_frontier_architectures_xr_wearable_av_physical_ai.png": "9fcc85760fa9fb83d71c04806153276a8c9ca5891f3668d648f986480432b53b",
@@ -273,9 +276,9 @@
     "english/projects/P04: Research Reproduction and Testable Improvement.md": "96c87cb49c6578d01baa7d1d33819efafde1e6b7ce1ad4a546c6021162dc1582"
   },
   "scripts": {
-    "english/export/export.py": "c76884d89eb00f504da5eccab21f23154c5d7b24b9aa641d6d67aaf74cc2a0ec",
-    "english/export/render_diagrams.py": "71d445ceb649e7bca99c7753d9ae5ff637e1e6bc6dafa3739267cbb1d3c79950",
-    "english/export/generate_figures.py": "9e257bf2fb2676633536e2c0e7bb3bba9d1bc26a04550fad32279399e10f15de"
+    "english/export/export.py": "11e1377318381b08d0fb4be49e93028a3746dbf5c136c08ba15521be8f8cafa4",
+    "english/export/render_diagrams.py": "111a0af37d7e02114d184b9b2dbe119f3248e43e4effae8f5f64d50c79fda564",
+    "english/export/generate_figures.py": "7ead9df8f135bdbd0517c965d6b994585b0eb25c02220f219a2794544d21ec91"
   },
   "template": {
     "path": "english/export/reference.docx",
@@ -292,11 +295,11 @@
   },
   "expected_content": {
     "code_lines": 220,
-    "diagrams": 20,
+    "diagrams": 17,
     "display_equations": 95,
-    "inline_tex": 408,
+    "inline_tex": 409,
     "tables": 92,
-    "ordered_lists": 62,
+    "ordered_lists": 59,
     "images": 105
   },
   "verification": {
@@ -307,15 +310,15 @@
     "appendix_sections": 4,
     "worked_examples": 234,
     "omml_display_equations": 95,
-    "omml_inline_formulas": 408,
+    "omml_inline_formulas": 409,
     "embedded_pictures": 105,
     "tables": 92,
-    "pdf_pages": 359,
+    "pdf_pages": 360,
     "contents_docx": "live Word TOC field (auto-updates on open in Word/LibreOffice)",
     "contents_pdf": "typeset clickable Table of Contents with exact page numbers",
     "instructor_solution_separation": "passed",
     "code_lines_preserved": 220,
-    "independent_ordered_lists": 62,
+    "independent_ordered_lists": 59,
     "pdf_text_bounds_violations": 0,
     "pdf_renderer": "Pandoc + XeLaTeX (Georgia / Helvetica Neue / Menlo, native AMS math)"
   },
@@ -323,13 +326,13 @@
     {
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
       "description": "Flowchart diagram: Portrait by a window: dim interior, bright outdoors, moving hand; Face region Needs discernible brightness, color, and detail; Outdoor region",
-      "sha256": "009a6d3fd9b8a71487cbd57358c9dd2049e239d1b8cefd91a0a6eb8c8fe30a18",
+      "sha256": "0cb299af028d6fee759d8a23a9ffb26766658fead40e00151a10d90f4ea4f33d",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
-      "description": "Flowchart diagram: Task and constraints; Capture design Exposure, frame count, viewpoint, timing; Captured data and metadata; Model and processing method; Param",
-      "sha256": "9c1d37e683b27ad1bd7f6d4d3fcc41daa08aa2fa672a7c32a2fa7527c9571dcf",
+      "description": "Joint design of capture and computation",
+      "sha256": "0526d6b7667da1278a430343d2677cae98d3e2e79a02b09f9bd8851b2309f3d8",
       "inline": false
     },
     {
@@ -340,19 +343,19 @@
     },
     {
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
-      "description": "Flowchart diagram: Same input, same evaluation regions; Baseline: setting A; Change: vary only the target factor; Standardize crop, display, and evaluation; Rep",
-      "sha256": "db4aaa9680bcb23f51442725e7f066eb68ccbbbcb04c2b2dbc5d0230207c546f",
+      "description": "Controlled design for a single change",
+      "sha256": "89951880bec173f7d6586836c845324d08a3a423b66808840b2893814f1dc910",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
       "description": "Flowchart diagram: Part One: Chapters 1\u20133 Problems, sensors, RAW, ISP; Part Two: Chapters 4\u20137 3A, color, evaluation, and tuning; Part Three: Chapters 8\u201314 Multi",
-      "sha256": "afc1371101a842c78d42ec2d94ed378173794b1443f46764d7833cd069a0c515",
+      "sha256": "bcb21b41fc40064c1ea63db62d46d9a499f76cf346e74c744c295e953d051dd5",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 01: Introduction to Mobile Computational Photography and Experimental Methods.md",
-      "description": "Real-device test-chart comparison captured on Qualcomm p26 (AEOTS / vienna)",
+      "description": "Real-device test-chart comparison captured on p26",
       "sha256": "f356581ef559fdf3e73cb54554fd347110d7dcd778f9fdc18c18e9ead02324b2",
       "inline": false
     },
@@ -370,8 +373,8 @@
     },
     {
       "source": "english/chapters/Chapter 02: Optics, Image Sensors, and RAW.md",
-      "description": "Flowchart diagram: Upper limit: min( full-well capacity FWC, ADC limit / K ); Usable signal range Dynamic range \u2248 FWC / read noise; Lower limit: read noise \u03c3r; ",
-      "sha256": "134d0a03da1d36079c1d00f69e5749b540f237a95dad61f19a25d6c21f27d868",
+      "description": "Flowchart diagram: Upper limit: min(full-well capacity FWC, ADC limit / K ); Usable signal range Dynamic range \u2248 FWC / read noise; Lower limit: read noise \u03c3r; I",
+      "sha256": "4db9da041301b314d9941f61decbd5ecb9de5b072528ee6b40e92bdb0909079e",
       "inline": false
     },
     {
@@ -407,12 +410,12 @@
     {
       "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
       "description": "Stage-by-stage interpretable minimal ISP executed on a real 512\u00d7512 p26 RAW_SENSOR crop (25 ms, ISO 200)",
-      "sha256": "51ba5e5b061d8cdf7f69e793fac64d3557050444924a5df701c011538f47d0a8",
+      "sha256": "237c1df37f2c4153191a4aca584081440791412c76b717119bb6ca319c1340d4",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 03: From RAW to Image: An Interpretable ISP.md",
-      "description": "Real Qualcomm p26 hardware ISP NR \u00d7 Edge ablation at identical manual exposure (25 ms), ISO (200), focus, WB gains, and CCM",
+      "description": "Real p26 hardware ISP NR \u00d7 Edge ablation at identical manual exposure (25 ms), ISO (200), focus, WB gains, and CCM",
       "sha256": "92fef7767aa60b8e021f2306fe90079e6db91fcbf445ae9be7a39d0830742e32",
       "inline": false
     },
@@ -425,13 +428,13 @@
     {
       "source": "english/chapters/Chapter 04: Autofocus and Imaging Control.md",
       "description": "Flowchart diagram: Same subject texture; One side of the aperture Teaching left channel L; The other side of the aperture Teaching right channel R; Texture matc",
-      "sha256": "908ea863d2da8e452b33758bb23a50bbbb5ac8548c05acab96e504651cc26fcf",
+      "sha256": "fedab503f5a3eeb192cc40ecff2a5608bc5a255bfc359b66522f26c007c46e27",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 04: Autofocus and Imaging Control.md",
-      "description": "Flowchart diagram: Idle; Search: select an unmeasured position; Issue command and wait for stabilization; Valid observation and frame pairing; Update cache and ",
-      "sha256": "c47ad6cd6616cb881bc018eca8f3cb834907785bf92fce9f7e36a5e3c87fb6c4",
+      "description": "Minimal teaching state machine",
+      "sha256": "066666e80a76b7bbc6c678168ab98c31ca956d8438c975ae5e0553f0a34a4e1c",
       "inline": false
     },
     {
@@ -467,19 +470,19 @@
     {
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
       "description": "Flowchart diagram: Unbalanced linear RGB and common mask; Gray-world / specified neutral ROI; Relative gains D and validity; Apply fixed-stage WB; Fixed CCM; Ta",
-      "sha256": "56671050ac17c965b21c3458a07ce99ad6f63af2fddfe7bc3734db998da2a461",
+      "sha256": "350cb575ec2a9c7832db494599a2072ce3f8f17761298bd83eb2b78408f8e9f9",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
-      "description": "Live 17-frame Android Camera2 AWB capture on Pixel 11 Pro XL (kodiak, 12-bit GBRG RAW, API 37)",
-      "sha256": "7d585f80b8873ea3ef4c9f351169c9341ac074fd317142ff9295875ce92923b3",
+      "description": "Live 17-frame Android Camera2 AWB capture on Pixel 11 Pro XL (Pixel, 12-bit GBRG RAW, API 37)",
+      "sha256": "e43ef03e4152322d02624456d350f275570e06fb7de6e5727e37d2cef3c81c8a",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
       "description": "Chapter 6 color-science contracts",
-      "sha256": "e817437af444f31e11dfd88f6e51ab8ff162f936e436432b935df41dd4eec4cb",
+      "sha256": "7c4cc725c2786ab490afd622d2f2e13eb0ae770ba506d248a33733af1376b0c5",
       "inline": false
     },
     {
@@ -496,8 +499,8 @@
     },
     {
       "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
-      "description": "Real-device Pixel 11 Pro XL (kodiak) equal-brightness ISO scaling, six-grid linear RAW trade-off, and hardware ISP NR \u00d7 Edge ablation",
-      "sha256": "2601b59ebc2e17fb3ac877f39d8104be9f90d9f5ef6ee2ce42e6cb981d50193e",
+      "description": "Real-device Pixel 11 Pro XL equal-brightness ISO scaling, six-grid linear RAW trade-off, and hardware ISP NR \u00d7 Edge ablation",
+      "sha256": "b907eaf64473a2116908e507b89103a6299cb7e35d19daadb67abea0c40efaf7",
       "inline": false
     },
     {
@@ -509,7 +512,7 @@
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
       "description": "Flowchart diagram: Exposure images and metadata; Range check and linear scale; Alignment to reference coordinates; Linear valid-sample fusion; Fixed tone mappin",
-      "sha256": "f42872671ed232f19423798546048250600cd3a5b6bda1908a6ec9cece312caa",
+      "sha256": "a332adf073a5a9696764069fbb9f4f3c4c039c8a6854a88fefd06ffb6e2a15e9",
       "inline": false
     },
     {
@@ -520,14 +523,14 @@
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
-      "description": "Real Pixel 11 Pro XL (kodiak) 9-stop linear HDR bracket, multi-exposure coverage map, linearity audit, and empirical shadow noise scaling",
-      "sha256": "38ddf751ad2cbafa04ec7b03bf8e0be346a5940b4b90bb38e203c6a07dfde1e5",
+      "description": "Real Pixel 11 Pro XL 9-stop linear HDR bracket, multi-exposure coverage map, linearity audit, and empirical shadow noise scaling",
+      "sha256": "3c1095fb2bf3649fdc06a53f6fc9313c50f280c2c642f2c22214ffcbba57e50c",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
       "description": "Motion-fallback ablation, real-RAW precision weighting, and color-ratio-preserving tone mapping",
-      "sha256": "f3d260e8432c54b0142f4217180e0359f9c422cf04e08fa5d4d7f0616443002a",
+      "sha256": "b631ac3a90f60b5ff1915fbcd6f5435977dad246a6b4f85c4f762e88d9f19a66",
       "inline": false
     },
     {
@@ -551,7 +554,7 @@
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
       "description": "Flowchart diagram: Same-exposure input; Reference-coordinate estimation and coverage; Candidate-sample residuals; Fixed rejection or weighting; Effective count ",
-      "sha256": "a5fa508291fe0ba4d131e4313223d7d14e14651b310c27ba83b333fe96e9c071",
+      "sha256": "2361af21f24739833f37bea7e0e10bbe67e8e4e3f155970e31e52683d1514a08",
       "inline": false
     },
     {
@@ -562,14 +565,14 @@
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
-      "description": "Real Pixel 11 Pro XL (kodiak) low-light burst crops, \u03c3\u00b2/N vs. bias-floor verification, equal-integration readout test, and negative-sample clipping bias",
-      "sha256": "1df338c3edf07c7c50d167e3949ae70e012587e1820cc108617684afe468194d",
+      "description": "Real Pixel 11 Pro XL low-light burst crops, \u03c3\u00b2/N vs. bias-floor verification, equal-integration readout test, and negative-sample clipping bias",
+      "sha256": "b1ce37d19eb092b67ec511a55c11ca96681c3739a3d8ce07f82455382920c0f5",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
       "description": "Motion-fallback ablation, real-RAW effective frame count N_eff map, and measured quality\u2013span\u2013buffer trade-off",
-      "sha256": "1cbdf0d1207345af21b4f34a064ac7b0102e2adaea150709950054840770651c",
+      "sha256": "f0b004d83e51d89a9e2a5b3829315bdfe44b75d7db21f008a0d8ef14f7312eb8",
       "inline": false
     },
     {
@@ -610,8 +613,8 @@
     },
     {
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
-      "description": "Real Pixel 11 Pro XL (kodiak) dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and depth.py\u2026",
-      "sha256": "376178f273630eb83463372d031fadd070bd75db031024544233022c22270c76",
+      "description": "Real Pixel 11 Pro XL dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and depth.py\u2026",
+      "sha256": "b82f5ee4477c7d8575e115633b9d650afacd21867103506007a6edcee81bd8d6",
       "inline": false
     },
     {
@@ -641,7 +644,7 @@
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
       "description": "Hidden region and reference",
-      "sha256": "c01424dd35e3f39aefdb019d3d05894da31bb1150b4f397fe84ee60f46eeddef",
+      "sha256": "cf7c52a742e902810cc95a5018b85e6cc96368c02e8029abc44eb6a9ef023883",
       "inline": false
     },
     {
@@ -652,14 +655,14 @@
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
-      "description": "Real Pixel 11 Pro XL (kodiak) f/1.68 optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison",
-      "sha256": "843f6cdf7317fe1a64ceaa097dc525a0fbbb024ee28dbd848757f13ff66a0bac",
+      "description": "Real Pixel 11 Pro XL f/1.68 optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison",
+      "sha256": "f9cff8937d288ed6bd6ffa04d5e0daac206016e4bd02910962cc8ce167f13791",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
       "description": "Boundary halo reduction, inverse-depth radius role-swap with invalid fallback, and causal temporal jitter-vs.-lag trade-off",
-      "sha256": "b97224169e64dc5daeaeab56cf22d2db982872e97fb8ba11a2fc984df7a043e8",
+      "sha256": "68310dd07973bc3e7477fd0a6af45074cf55e3b4f7aad466b95261cd44943152",
       "inline": false
     },
     {
@@ -694,13 +697,13 @@
     },
     {
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
-      "description": "Real-device video stabilization on Google Pixel 11 Pro XL (kodiak, 640\u00d7480 @ 29.993 fps)",
-      "sha256": "ecb8b5201ace70c88a1234d97a7a6dd2870133cb19896f41b6a259d92d1b2abd",
+      "description": "Real-device video stabilization on Google Pixel 11 Pro XL (Pixel, 640\u00d7480 @ 29.993 fps)",
+      "sha256": "d5a00496a366675582ebc21ae11728f08d97df70bf2e4046c26112aae66dcf0c",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
-      "description": "Gyroscope synchronization, clock-offset audit, foreground mismatch, and real Camera2 timing on Pixel 11 Pro XL (kodiak)",
+      "description": "Gyroscope synchronization, clock-offset audit, foreground mismatch, and real Camera2 timing on Pixel 11 Pro XL",
       "sha256": "c98074a6a507f0bf2c4ac591805f91557bdc922f8fa9152e45988b2dacc78c41",
       "inline": false
     },
@@ -736,7 +739,7 @@
     },
     {
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
-      "description": "Real-device single-image 2\u00d7 SR and degradation mismatch on Google Pixel 11 Pro XL (kodiak)",
+      "description": "Real-device single-image 2\u00d7 SR and degradation mismatch on Google Pixel 11 Pro XL",
       "sha256": "6b4c200d189e084a4fbd528e8024b092f5dc6ebc6c5da49fc33ff18ce15081d3",
       "inline": false
     },
@@ -778,13 +781,13 @@
     },
     {
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
-      "description": "Real-device Learning-Based ISP evaluation on Google Pixel 11 Pro XL (kodiak, 12-bit GBRG RAW)",
+      "description": "Real-device Learning-Based ISP evaluation on Google Pixel 11 Pro XL (Pixel, 12-bit GBRG RAW)",
       "sha256": "9ad6a4dafbbf9f20297dd0236aafaeeeb0ea4dfd028f8d7775f3935cbc2aeec7",
       "inline": false
     },
     {
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
-      "description": "RAW contract diagnostics, cross-illumination transfer, teacher-target domain audit, and full-resolution memory on Pixel 11 Pro XL (kodiak)",
+      "description": "RAW contract diagnostics, cross-illumination transfer, teacher-target domain audit, and full-resolution memory on Pixel 11 Pro XL",
       "sha256": "d3f2f496b10992f066b990560f4ebe07484d2f09ee4f5bdf87bd6bc271486291",
       "inline": false
     },
@@ -795,121 +798,121 @@
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "description": "Camera system layers",
       "sha256": "94956862c98be3c215d18071d559d39c1f60d8c5e9083edba0d7ea9ccf6fd67e",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "description": "Three ways to store the same 4000 \u00d7 3000 12-bit frame: tightly packed RAW12 (18.00 MB), a 16-bit container that pads every pixel by 4 bits (24.00 MB), and\u2026",
       "sha256": "901af4428e75333f7f5e406ccf635111f290c3c4680d52526e2559fff7e942cf",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "description": "Serial versus pipelined execution of three stages (10, 20, and 15 ms)",
       "sha256": "0260b59ceb26e29f030f32650b615f301df2d1475f3bceec42b5ce2f2a0cbf3a",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "description": "A finite queue feeding shared resources",
       "sha256": "405f53241aeec765b147f20d13133a90120615f116365b0d2d5426a71a9911e6",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "description": "The four columns of a resource budget: quality, latency and frame rate, peak memory, and memory traffic",
       "sha256": "31859a6604f1d92866aaaf27d038feb2e558ace7cbbb78a191387dc46426797e",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "description": "Camera2 objects",
       "sha256": "d4c4faeb8821d3813cb7fa8b001981f3532dc2f68f452cc2a058a89bba93eebf",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "description": "Camera lifecycle and recovery",
       "sha256": "bee095bfea22bfce1144b9efb7992ed976e15a3c20d720f330678136f70cd025",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "description": "Pairing results and images that arrive out of order",
       "sha256": "2fb6413ab4155b4228064227b4dd3b45db1607340ba52fd324ccadb1371e45c9",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "description": "Safe buffer handling",
       "sha256": "8f67c3a92b563e3baf0b7c169200d5500a1538fa4c7af0532f03aa0b8edf44d7",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "description": "Fields of a reproducible capture log, grouped as identity, requested settings, actual result values, clocks, and pipeline health",
       "sha256": "9adbce4daca339cf42e8627e5666c27d81eb185c44c297e4b4b3e805b26bb23e",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
-      "description": "Live Qualcomm p26 (Snapdragon VIENNA, Camera2 LEVEL_3) multi-stream timing (RAW 4096\u00d73072 + YUV 1280\u00d7720 + JPEG 3840\u00d72160)",
-      "sha256": "c6dbae0f9ee8893872cc27643ce97f308987f376ffe4dca83efb6c36dae451ab",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
+      "description": "Live p26 (Camera2 LEVEL_3) multi-stream timing (RAW 4096\u00d73072 + YUV 1280\u00d7720 + JPEG 3840\u00d72160)",
+      "sha256": "949a1f8fd6f199ec9f9246c0b7ee349aafbcb521b435f5f0a8e11ba4f3cc088e",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
-      "description": "Qualcomm p26 Camera2 hardware contracts",
-      "sha256": "a5891378f1dde87ce31949d3fef248bb57c13f877addb9bcf09664d35605119e",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
+      "description": "p26 Camera2 hardware contracts",
+      "sha256": "66561316cf8925c7fe6ffed1effede463d883c3dd3507c84acb8b8d4af9eedd9",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "description": "Two different comparisons for a deployed model",
       "sha256": "f86aa2aa9b23f9d1f83400058d9685c47d500ca855f9db5af03ffeb96a13daf6",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "description": "Uniform quantization, drawn with a coarse step for visibility",
       "sha256": "9b90d9270e5a63ab1f31d364fd9190e44fc591f67ac012fd637cc00d13683d3f",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "description": "Why calibration data must be representative",
       "sha256": "fbda2dfdefe3f75454c2a46b29aeee5b3e726f88217f55c6a2c0ed3319e6fcd0",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
-      "description": "Real Qualcomm p26 (Snapdragon VIENNA, ORT 1.29.0 + QNN 2.42.0) performance measurements",
-      "sha256": "e646ec2828500f63cf62fca670bbc553405d595e47e6a21940d7bd321bde8804",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
+      "description": "Real p26 (ORT 1.29.0 + QNN 2.42.0) performance measurements",
+      "sha256": "05466cf1f42c5392bea09537ffdc8413f73734c149e4794f0189c84a8452fb18",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "description": "Numerical and visual fidelity verified on pulled on-device p26 float32 output tensors",
-      "sha256": "907a1a8d714c5046ea8b1365b2537e466488d7c3c6d3eac8a88fcda5a6f58e3a",
+      "sha256": "78bfbe30998eb9695dac20ff91e0b4ee55161e167e3b7815cd13ad25e5b9442b",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
-      "description": "Sustained 45-second QuickSRNet-2\u00d7 execution on Qualcomm p26",
-      "sha256": "d343f0cb7285f1077ee4b5a4eb4c5564fdb2150354600cc6ca3736e04fb4cb37",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
+      "description": "Sustained 45-second QuickSRNet-2\u00d7 execution on p26",
+      "sha256": "ed895c3a9a649e2290624581077463e0c4e2b684a15dd5e104b672cf0eba1c93",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "description": "The limit on end-to-end speedup (Worked example 17-12)",
       "sha256": "f1b72b70e8c6298c452abff068e8542b04c2dd3c1a385d3c981d99429383231e",
       "inline": false
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "description": "A trustworthy timing protocol: record the cold first call separately, run untimed warmups, time 100\u20131000 calls and report P50 and P90, and record the actual\u2026",
       "sha256": "22e93e11ceeeece307c06a23925d6ab63283ac5c655776a7faf4d019fb23eadc",
       "inline": false
@@ -1594,12 +1597,12 @@
     },
     {
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
-      "href": "../data/captures/ch06_kodiak/",
+      "href": "../data/captures/ch06_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 06: Automatic White Balance and Color Science.md",
-      "href": "../data/captures/ch06_kodiak/CH06_REPORT.md",
+      "href": "../data/captures/ch06_google/CH06_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -1714,12 +1717,12 @@
     },
     {
       "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
-      "href": "../data/captures/ch07_kodiak/",
+      "href": "../data/captures/ch07_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
-      "href": "../data/captures/ch07_kodiak/CH07_REPORT.md",
+      "href": "../data/captures/ch07_google/CH07_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -1819,7 +1822,7 @@
     },
     {
       "source": "english/chapters/Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning.md",
-      "href": "../data/captures/ch07_kodiak/CH07_REPORT.md",
+      "href": "../data/captures/ch07_google/CH07_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -1874,12 +1877,12 @@
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
-      "href": "../data/captures/ch08_kodiak/",
+      "href": "../data/captures/ch08_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
-      "href": "../data/captures/ch08_kodiak/CH08_REPORT.md",
+      "href": "../data/captures/ch08_google/CH08_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -1974,7 +1977,7 @@
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
-      "href": "../data/captures/ch08_kodiak/CH08_REPORT.md",
+      "href": "../data/captures/ch08_google/CH08_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -1989,7 +1992,7 @@
     },
     {
       "source": "english/chapters/Chapter 08: HDR Imaging and Tone Mapping.md",
-      "href": "../data/captures/ch08_kodiak/CH08_REPORT.md",
+      "href": "../data/captures/ch08_google/CH08_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2034,12 +2037,12 @@
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
-      "href": "../data/captures/ch09_kodiak/",
+      "href": "../data/captures/ch09_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
-      "href": "../data/captures/ch09_kodiak/CH09_REPORT.md",
+      "href": "../data/captures/ch09_google/CH09_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2144,7 +2147,7 @@
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
-      "href": "../data/captures/ch09_kodiak/CH09_REPORT.md",
+      "href": "../data/captures/ch09_google/CH09_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2159,7 +2162,7 @@
     },
     {
       "source": "english/chapters/Chapter 09: Low-Light Imaging and Multi-Frame Denoising.md",
-      "href": "../data/captures/ch09_kodiak/CH09_REPORT.md",
+      "href": "../data/captures/ch09_google/CH09_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2204,12 +2207,12 @@
     },
     {
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
-      "href": "../data/captures/ch10_kodiak/",
+      "href": "../data/captures/ch10_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
-      "href": "../data/captures/ch10_kodiak/CH10_REPORT.md",
+      "href": "../data/captures/ch10_google/CH10_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2329,7 +2332,7 @@
     },
     {
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
-      "href": "../data/captures/ch10_kodiak/CH10_REPORT.md",
+      "href": "../data/captures/ch10_google/CH10_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2344,7 +2347,7 @@
     },
     {
       "source": "english/chapters/Chapter 10: Multi-Camera Calibration, Depth, and Fusion.md",
-      "href": "../data/captures/ch10_kodiak/CH10_REPORT.md",
+      "href": "../data/captures/ch10_google/CH10_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2389,12 +2392,12 @@
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
-      "href": "../data/captures/ch11_kodiak/",
+      "href": "../data/captures/ch11_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
-      "href": "../data/captures/ch11_kodiak/CH11_REPORT.md",
+      "href": "../data/captures/ch11_google/CH11_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2494,7 +2497,7 @@
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
-      "href": "../data/captures/ch11_kodiak/CH11_REPORT.md",
+      "href": "../data/captures/ch11_google/CH11_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2509,7 +2512,7 @@
     },
     {
       "source": "english/chapters/Chapter 11: Portraits, Depth of Field, and Image Video Bokeh.md",
-      "href": "../data/captures/ch11_kodiak/CH11_REPORT.md",
+      "href": "../data/captures/ch11_google/CH11_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2554,12 +2557,12 @@
     },
     {
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
-      "href": "../data/captures/ch12_kodiak/",
+      "href": "../data/captures/ch12_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
-      "href": "../data/captures/ch12_kodiak/CH12_REPORT.md",
+      "href": "../data/captures/ch12_google/CH12_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2654,7 +2657,7 @@
     },
     {
       "source": "english/chapters/Chapter 12: Video Stabilization and Temporal Consistency.md",
-      "href": "../data/captures/ch12_kodiak/CH12_REPORT.md",
+      "href": "../data/captures/ch12_google/CH12_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2699,12 +2702,12 @@
     },
     {
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
-      "href": "../data/captures/ch13_kodiak/",
+      "href": "../data/captures/ch13_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
-      "href": "../data/captures/ch13_kodiak/CH13_REPORT.md",
+      "href": "../data/captures/ch13_google/CH13_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2734,7 +2737,7 @@
     },
     {
       "source": "english/chapters/Chapter 13: Image and Video Super-Resolution.md",
-      "href": "../data/captures/ch13_kodiak/CH13_REPORT.md",
+      "href": "../data/captures/ch13_google/CH13_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2809,12 +2812,12 @@
     },
     {
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
-      "href": "../data/captures/ch14_kodiak/",
+      "href": "../data/captures/ch14_google/",
       "disposition": "separate companion material"
     },
     {
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
-      "href": "../data/captures/ch14_kodiak/CH14_REPORT.md",
+      "href": "../data/captures/ch14_google/CH14_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2839,7 +2842,7 @@
     },
     {
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
-      "href": "../data/captures/ch14_kodiak/CH14_REPORT.md",
+      "href": "../data/captures/ch14_google/CH14_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2889,7 +2892,7 @@
     },
     {
       "source": "english/chapters/Chapter 14: Learning-Based ISP and Neural Imaging.md",
-      "href": "../data/captures/ch14_kodiak/CH14_REPORT.md",
+      "href": "../data/captures/ch14_google/CH14_REPORT.md",
       "disposition": "separate companion material"
     },
     {
@@ -2898,332 +2901,332 @@
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "../companion/chapter_15/",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_15",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "../companion/chapter_15/replay.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "../companion/chapter_15/replay.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "../companion/projects/project_systems.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "../companion/README.md",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "../companion/chapter_15/replay.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "../companion/projects/project_systems.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "https://source.android.com/docs/core/camera",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 15: Qualcomm Mobile Imaging Systems and Resource Budgets.md",
+      "source": "english/chapters/Chapter 15: Mobile Imaging System Architecture and Resource Budgets.md",
       "href": "../companion/README.md",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_16",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/run_lab_l16.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/analyze_ch16.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/capture_ch16.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/common/android_app/",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../data/captures/ch16_p26/",
       "disposition": "separate companion material"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../data/captures/ch16_p26/CH16_REPORT.md",
       "disposition": "separate companion material"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "https://drive.google.com/drive/folders/1MJvAMTRP0GW2FLhNCkP-CoUdqmlmYprc",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/capture_ch16.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_15/replay.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/__init__.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/common/android_app/src/com/book/camcapture/Ch16BenchRunner.java",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/common/android_app/AndroidManifest.xml",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/common/android_app/src/com/book/camcapture/CaptureActivity.java",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/__init__.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/capture_ch16.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/analyze_ch16.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_16/run_lab_l16.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/common/android_app/src/com/book/camcapture/Ch16BenchRunner.java",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "../companion/chapter_15/replay.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "https://drive.google.com/drive/folders/1MJvAMTRP0GW2FLhNCkP-CoUdqmlmYprc",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 16: Android Camera Applications and Qualcomm Practice.md",
+      "source": "english/chapters/Chapter 16: Android Camera Applications in Practice.md",
       "href": "https://developer.android.com/reference/android/hardware/camera2/package-summary",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_17",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/deployment.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/export_imaging_models.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/native_backend.cpp",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/native_conversion.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/run_qnn_p26.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/run_lab_l17.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/analyze_ch17.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../data/captures/ch17_p26/",
       "disposition": "separate companion material"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../data/captures/ch17_p26/CH17_REPORT.md",
       "disposition": "separate companion material"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "https://drive.google.com/drive/folders/1sUz571wc0aiI8ZkW03UxcY_hYPzKpcaN",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/export_imaging_models.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/run_qnn_p26.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/deployment.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/deployment.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/native_conversion.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/__init__.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/deployment.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/native_conversion.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/native_backend.cpp",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/export_imaging_models.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/android_qnn_bench/build_qnn_apk.sh",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/run_qnn_p26.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/analyze_ch17.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "../companion/chapter_17/run_lab_l17.py",
       "disposition": "repository companion code"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "https://drive.google.com/drive/folders/1sUz571wc0aiI8ZkW03UxcY_hYPzKpcaN",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "https://docs.qualcomm.com/",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "https://onnxruntime.ai/docs/execution-providers/QNN-ExecutionProvider.html",
       "disposition": "external"
     },
     {
-      "source": "english/chapters/Chapter 17: Qualcomm Edge AI Deployment and Performance Analysis.md",
+      "source": "english/chapters/Chapter 17: Edge AI Deployment and Performance Analysis on Android.md",
       "href": "https://aihub.qualcomm.com/",
       "disposition": "external"
     },
@@ -3370,12 +3373,12 @@
   ],
   "outputs": {
     "mobile-computational-photography.docx": {
-      "sha256": "c67faac423fe2f4ce4fd90eaeb7aae5e29b6b747e9b71ec323af74d8ffc99167",
-      "bytes": 30745067
+      "sha256": "2e032d6dc524ec1de4dc3f1662379a10217b8d0af9c4917063cae219704e3243",
+      "bytes": 29652595
     },
     "mobile-computational-photography.pdf": {
-      "sha256": "abdbc9c4c0c58d7d5582051975e05cdfa43aa544a4da24a96d77fb9bab87f00f",
-      "bytes": 30849673
+      "sha256": "9c3d505714d4a0ed0d8a284e2094a61452791ef96763de40ff77f323ea76e754",
+      "bytes": 30814466
     }
   }
 }

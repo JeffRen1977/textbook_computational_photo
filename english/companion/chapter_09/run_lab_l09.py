@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline Lab L09 verification harness: synthetic burst/correlation checks (Worked Examples 9-1..9-9)
-plus offline verification on compact real Pixel 11 Pro XL (kodiak) low-light burst crops."""
+plus offline verification on compact real Pixel 11 Pro XL low-light burst crops."""
 from __future__ import annotations
 
 import argparse
@@ -14,8 +14,8 @@ from .burst import experiment as run_t10_burst, noise_trials, reconstruct
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Verify Lab L09 burst averaging, correlation, and real kodiak crops offline.")
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch09_kodiak"))
+    p = argparse.ArgumentParser(description="Verify Lab L09 burst averaging, correlation, and real Pixel crops offline.")
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch09_google"))
     p.add_argument("--output", type=Path, default=Path("/tmp/ch09-l09"))
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -44,8 +44,8 @@ def main() -> int:
     mot_n9 = {r["method"]: r for r in t10["comparisons"] if r["scene"] == "motion" and r["N"] == 9}
     assert mot_n9["robust"]["moving_region_mse"] < mot_n9["aligned"]["moving_region_mse"] * 0.1
 
-    # 3. Offline verification on compact real kodiak 16-frame ISO 3200 burst crops
-    npz_path = args.data / "ch09_kodiak_burst_crops.npz"
+    # 3. Offline verification on compact real Pixel 16-frame ISO 3200 burst crops
+    npz_path = args.data / "ch09_google_burst_crops.npz"
     if npz_path.exists():
         d = np.load(npz_path)
         dark16 = d["burst_dark_16"].astype(np.float64)
@@ -60,7 +60,7 @@ def main() -> int:
         mse_n4 = float(np.mean((dark16[:4].mean(axis=0) - ref_dark) ** 2))
         mse_l4 = float(np.mean((long4_dark - ref_dark) ** 2))
         assert mse_l4 < mse_n4
-        print(f"\n[PASS] Real kodiak dark temporal variance ratio N=8: {ratio_8:.2f}x (theory 8.00x); Long4x beats 4xShort in shadows.")
+        print(f"\n[PASS] Real Pixel dark temporal variance ratio N=8: {ratio_8:.2f}x (theory 8.00x); Long4x beats 4xShort in shadows.")
 
     print("[PASS] Lab L09 hand-checked examples, correlated noise trials & real-device burst verification PASSED.")
     return 0

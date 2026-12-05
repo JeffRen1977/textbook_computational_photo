@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture Chapter 04 real-device Autofocus & VCM Step-Response dataset on p26 (AEOTS / Qualcomm vienna).
+"""Capture Chapter 04 real-device Autofocus & VCM Step-Response dataset on p26 (Android reference phone).
 
 Uses standard Android Camera2 APIs (`CONTROL_AF_MODE_OFF`, `LENS_FOCUS_DISTANCE`, `LENS_STATE`,
 `CONTROL_AF_STATE`, `RAW_SENSOR` + `JPEG`) to capture 37 full-resolution frames:

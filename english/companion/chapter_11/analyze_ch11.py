@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Analyze Chapter 11 real-device optical DoF focus sweep, layered bokeh & temporal alpha smoothing
-(Pixel 11 Pro XL kodiak, f/1.68, 6.90 mm):
+(Pixel 11 Pro XL, f/1.68, 6.90 mm):
   - 11A: 8-position manual LENS_FOCUS_DISTANCE sweep (0.256 D -> 5.486 D) quantifying real 3-layer
          optical DoF role-swap (Near Bat 4.52 D, Mid Chart 3.00 D, Far Office 0.26 D — Worked Ex 11-13)
   - Real-photo Naive Whole-Image Blur + Mask (dark brown halo bleed into white chart, Ex 11-7) vs.
@@ -172,7 +172,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
     # Save compact offline artifact (256x192 sharp bat, mid chart, far office, alpha mask) for offline run_lab_l11.py
     np.savez_compressed(
-        data_dir / "ch11_kodiak_bokeh_layers.npz",
+        data_dir / "ch11_google_bokeh_layers.npz",
         lin_bat_256=cv2.resize(lin_bat.astype(np.float32), (256, 192), interpolation=cv2.INTER_AREA),
         lin_mid_256=cv2.resize(lin_mid_m.astype(np.float32), (256, 192), interpolation=cv2.INTER_AREA),
         lin_far_256=cv2.resize(lin_far.astype(np.float32), (256, 192), interpolation=cv2.INTER_AREA),
@@ -291,9 +291,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax_p.grid(True, alpha=0.25)
     ax_p.legend(loc="lower left", fontsize=6.5, framealpha=0.95)
 
-    fig.suptitle("Chapter 11 Real-Device Optical DoF & Layered Bokeh (Pixel 11 Pro XL kodiak, f/1.68, 6.90 mm)", fontsize=11.0, fontweight="bold")
+    fig.suptitle("Chapter 11 Real-Device Optical DoF & Layered Bokeh (Pixel 11 Pro XL, f/1.68, 6.90 mm)", fontsize=11.0, fontweight="bold")
     fig.subplots_adjust(top=0.92, bottom=0.08, left=0.05, right=0.98)
-    fig.savefig(fig_dir / "ch11_real_kodiak_optical_dof_and_bokeh.png", dpi=220)
+    fig.savefig(fig_dir / "ch11_real_google_optical_dof_and_bokeh.png", dpi=220)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -301,9 +301,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     # -------------------------------------------------------------------------
     fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.45))
 
-    # (a) Boundary Color-Bleed Error (T12 synthetic + Real kodiak white-chart band)
+    # (a) Boundary Color-Bleed Error (T12 synthetic + Real Pixel white-chart band)
     ax = axes[0]
-    cats = ["T12 Synth\nBoundary RMSE", "kodiak White-Chart\nMAE vs. f/1.68", "kodiak White-Chart\nLum. Drop (%)"]
+    cats = ["T12 Synth\nBoundary RMSE", "Pixel White-Chart\nMAE vs. f/1.68", "Pixel White-Chart\nLum. Drop (%)"]
     xc = np.arange(3)
     bw = 0.34
     nv = [t12_res["naive_background_boundary_rmse"], mae_naive_vs_opt_wb, abs(lum_drop_naive_pct) / 100.0]
@@ -339,7 +339,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
         ax.axvline(zp, color=col_z, ls="-.", lw=0.9, alpha=0.5)
     ax.text(0.55, 1.3, "Invalid depth z≤0:\nsharp fallback (r=NaN)", fontsize=7.2, color="#5b2c6f", fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.25", fc="#f5eef8", ec="#5b2c6f", lw=0.8))
-    ax.set_xlabel("Scene Depth z (m, kodiak 3-plane scale κ=2 px·m)")
+    ax.set_xlabel("Scene Depth z (m, Pixel 3-plane scale κ=2 px·m)")
     ax.set_ylabel("Synthetic Blur Radius r(z) (px)")
     ax.set_xlim(0.15, 4.2)
     ax.set_ylim(-0.3, 9.6)
@@ -389,7 +389,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch11_kodiak"))
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch11_google"))
     p.add_argument("--figures", type=Path, default=Path("english/figures-en/ch11"))
     args = p.parse_args()
     analyze(args.data, args.figures)

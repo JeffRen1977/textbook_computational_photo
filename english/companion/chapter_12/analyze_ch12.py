@@ -2,20 +2,20 @@
 """Real-device Chapter 12 analysis: handheld video stabilization, gyro synchronization,
 rolling-shutter timing, hardware OIS+EIS vs. software EIS, and foreground mismatch.
 
-Analyzes the 4 Pixel 11 Pro XL (kodiak) 30 fps YUV_420_888 + 396 Hz gyroscope clips:
+Analyzes the 4 Pixel 11 Pro XL 30 fps YUV_420_888 + 396 Hz gyroscope clips:
   - 12A_static_off      (OIS OFF, EIS OFF — natural handheld jitter)
   - 12B_pan_off         (OIS OFF, EIS OFF — steady handheld pan + jitter)
   - 12C_static_ois_eis  (OIS ON, EIS PREVIEW_STABILIZATION — hardware stabilization)
   - 12D_fg_motion_off   (OIS OFF, EIS OFF — independently moving foreground hand)
 
 Produces:
-  - english/data/captures/ch12_kodiak/ch12_summary.json
-  - english/data/captures/ch12_kodiak/ch12_trajectories.csv
-  - english/data/captures/ch12_kodiak/ch12_smoothing_ablation.csv
-  - english/data/captures/ch12_kodiak/ch12_clock_offset_sweep.csv
-  - english/data/captures/ch12_kodiak/ch12_kodiak_compact.npz
-  - english/data/captures/ch12_kodiak/CH12_REPORT.md
-  - english/figures-en/ch12/ch12_real_kodiak_trajectories_and_smoothing.png
+  - english/data/captures/ch12_google/ch12_summary.json
+  - english/data/captures/ch12_google/ch12_trajectories.csv
+  - english/data/captures/ch12_google/ch12_smoothing_ablation.csv
+  - english/data/captures/ch12_google/ch12_clock_offset_sweep.csv
+  - english/data/captures/ch12_google/ch12_google_compact.npz
+  - english/data/captures/ch12_google/CH12_REPORT.md
+  - english/figures-en/ch12/ch12_real_google_trajectories_and_smoothing.png
   - english/figures-en/ch12/ch12_gyro_sync_clock_and_fg_mismatch.png
 """
 from __future__ import annotations
@@ -432,7 +432,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
         wtr.writerows(clock_rows)
 
     np.savez_compressed(
-        data_dir / "ch12_kodiak_compact.npz",
+        data_dir / "ch12_google_compact.npz",
         sub_chk_12a=sub_chk.astype(np.float32),
         blank_pair_12a=blank_pair.astype(np.float32),
         q_12a=takes_data["12A_static_off"]["q"].astype(np.float32),
@@ -453,7 +453,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
     )
 
     summary = {
-        "device": "Google Pixel 11 Pro XL (kodiak)",
+        "device": "Google Pixel 11 Pro XL",
         "camera_id": "0",
         "clips": clip_summaries,
         "ois_eis_comparison": ois_eis_comparison,
@@ -466,7 +466,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
     (data_dir / "ch12_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # =========================================================================
-    # FIGURE 12-6: Real kodiak trajectories, pan lag vs. centered, FoV Pareto, scenes
+    # FIGURE 12-6: Real Pixel trajectories, pan lag vs. centered, FoV Pareto, scenes
     # =========================================================================
     plt.rcParams.update({"font.size": 9.5, "axes.titlesize": 10.5, "axes.labelsize": 9.5})
     fig, axes = plt.subplots(2, 2, figsize=(13.2, 8.8), dpi=170)
@@ -582,10 +582,10 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
     ax.grid(True, alpha=0.28)
     ax.legend(loc="lower left", fontsize=8.0, framealpha=0.92)
 
-    # Panel (d): 2x2 mosaic of the 4 real kodiak takes (with 12B common crop box)
+    # Panel (d): 2x2 mosaic of the 4 real Pixel takes (with 12B common crop box)
     ax = axes[1, 1]
     ax.axis("off")
-    ax.set_title("(d) Real Pixel 11 Pro XL (kodiak) 30 fps Capture Conditions", fontweight="bold", pad=8)
+    ax.set_title("(d) Real Pixel 11 Pro XL 30 fps Capture Conditions", fontweight="bold", pad=8)
     sub_gs = ax.get_subplotspec().subgridspec(1, 4, wspace=0.06)
     mosaic_items = [
         ("12A: Static\nOIS/EIS OFF", takes_data["12A_static_off"]["rgb_mid_upright"], None),
@@ -608,13 +608,13 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
         sax.set_yticks([])
 
     fig.suptitle(
-        "Chapter 12 Real-Device Video Stabilization on Google Pixel 11 Pro XL (kodiak, 640×480 @ 29.993 fps)",
+        "Chapter 12 Real-Device Video Stabilization on Google Pixel 11 Pro XL (640×480 @ 29.993 fps)",
         fontsize=12,
         fontweight="bold",
         y=0.985,
     )
     fig.tight_layout(rect=[0, 0, 1, 0.955])
-    fig1_path = fig_dir / "ch12_real_kodiak_trajectories_and_smoothing.png"
+    fig1_path = fig_dir / "ch12_real_google_trajectories_and_smoothing.png"
     fig.savefig(fig1_path)
     plt.close(fig)
 
@@ -757,9 +757,9 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
 
     # Write markdown report
     report_lines = [
-        "# Chapter 12 Real-Device Video Stabilization Report (`ch12_kodiak`)",
+        "# Chapter 12 Real-Device Video Stabilization Report (`ch12_google`)",
         "",
-        "- **Device:** Google Pixel 11 Pro XL (`kodiak`), Camera `0`, `640×480` lossless `I420` (`YUV_420_888`), locked `[30, 30]` fps, `SENSOR_INFO_TIMESTAMP_SOURCE = REALTIME`.",
+        "- **Device:** Google Pixel 11 Pro XL, Camera `0`, `640×480` lossless `I420` (`YUV_420_888`), locked `[30, 30]` fps, `SENSOR_INFO_TIMESTAMP_SOURCE = REALTIME`.",
         "- **Gyroscope:** Hardware `Sensor.TYPE_GYROSCOPE` @ **`396.1 Hz`** on shared `CLOCK_BOOTTIME` clock.",
         "",
         "## 1. Per-Clip Summary",
@@ -791,7 +791,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Analyze Chapter 12 real-device stabilization clips.")
-    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch12_kodiak"))
+    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch12_google"))
     parser.add_argument("--fig-dir", type=Path, default=Path("english/figures-en/ch12"))
     args = parser.parse_args()
     analyze_all(args.data_dir, args.fig_dir)

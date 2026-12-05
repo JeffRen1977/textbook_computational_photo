@@ -196,7 +196,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
             (fig_out_dir / p.name).write_bytes(p.read_bytes())
 
     summary = {
-        "device": "p26 (AEOTS / Qualcomm vienna, Android 16 API 36)",
+        "device": "p26 (Android 16 API 36)",
         "frames_captured": len(frames),
         "ae_lock_5a": lock_5a,
         "equal_product_5c": alloc_5c,

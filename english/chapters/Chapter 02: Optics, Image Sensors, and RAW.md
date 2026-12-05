@@ -17,7 +17,7 @@ Reading this chapter requires basic concepts of expectation and variance, as wel
 **Chapter resources**
 
 - **Companion code:** [`english/companion/chapter_02/`](../companion/chapter_02/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_02)) — core modules [`raw_data.py`](../companion/chapter_02/raw_data.py), [`sensor.py`](../companion/chapter_02/sensor.py); lab runner [`run_lab_l02.py`](../companion/chapter_02/run_lab_l02.py); device capture and analysis [`analyze_ch02.py`](../companion/chapter_02/analyze_ch02.py) and [`capture_ch02.py`](../companion/chapter_02/capture_ch02.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
-- **Captured data (in this repository):** [`english/data/captures/ch02_p26/`](../data/captures/ch02_p26/) — lightweight summaries, CSVs, and metadata from the Qualcomm `p26` reference phone; read the [Chapter 2 real-device report](../data/captures/ch02_p26/CH02_REPORT.md) first.
+- **Captured data (in this repository):** [`english/data/captures/ch02_p26/`](../data/captures/ch02_p26/) — lightweight summaries, CSVs, and metadata from the `p26` Android reference phone; read the [Chapter 2 real-device report](../data/captures/ch02_p26/CH02_REPORT.md) first.
 - **Captured data (Google Drive):** [Chapter 2 dataset folder (`ch02_p26`)](https://drive.google.com/drive/folders/1YPYGoAM_I2UE_sb-fslUjiK2MhoxOzvN) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 2.1 Focal Length, Aperture, Depth of Field, Diffraction, and Sampling
@@ -131,7 +131,7 @@ Full-well capacity (FWC) is the maximum number of electrons a pixel can hold. Re
 
 ```mermaid
 flowchart TB
-    T["Upper limit: min( full-well capacity FWC, ADC limit / K )"]
+    T["Upper limit: min(full-well capacity FWC, ADC limit / K )"]
     M["Usable signal range<br/>Dynamic range ≈ FWC / read noise"]
     B["Lower limit: read noise σr"]
     T --> M --> B
@@ -284,7 +284,7 @@ $$
 
 Here, SNR is the ratio of the signal mean to the total noise standard deviation, is dimensionless, and is commonly expressed in dB as $`20 \log_{10}(\mathrm{SNR})`$. Equation (2-10) has two limits: when $`\mu \ll \sigma_r^2`$, $`\mathrm{SNR} \approx \mu /\sigma_r`$, increasing linearly with the signal; when $`\mu \gg \sigma_r^2`$, $`\mathrm{SNR} \approx \sqrt{\mu }`$, increasing with the square root of the signal. The point where the two are equal is $`\mu = \sigma_r^2`$.
 
-**Worked example 2-7: Why low-light scenes are harder to see.** Take $`\sigma_r^2 = 25`$ ( $`\sigma_r = 5 \mathrm{e^-}`$). Table 2-5 compares the SNR at 100 and 400 mean photoelectrons.
+**Worked example 2-7: Why low-light scenes are harder to see.** Take $`\sigma_r^2 = 25`$ ($`\sigma_r = 5 \mathrm{e^-}`$). Table 2-5 compares the SNR at 100 and 400 mean photoelectrons.
 
 *Table 2-5: Comparison of SNR for 100 and 400 mean photoelectrons.*
 
@@ -422,11 +422,11 @@ Chapter 8 addresses multi-frame HDR. Some sensors achieve a similar effect withi
 
 **Worked example 2-13: Device example—exposure and gain in a Camera2 RAW scenario.** For a device selected after querying its capabilities, first verify that RAW output and manual sensor control are supported, then select the `RAW_SENSOR` output format and configure a manual capture. `RAW_SENSOR` is a format name, not the manual-control capability. Capture results report the settings used for each frame; `SENSOR_EXPOSURE_TIME` gives the actual exposure time in nanoseconds, and `SENSOR_SENSITIVITY` gives the actual sensitivity [Public documentation]. Suppose one result returns an exposure of 33,333,333 ns (i.e., 1/30 s) and sensitivity 800; another returns 8,333,333 ns (1/120 s) and sensitivity 3200. Using the teaching values from Worked example 2-10, with the scene unchanged, the first has a mean of 400 e⁻ and the second 100 e⁻; taking $`\sigma_r = 5\,\mathrm{e^-}`$, their SNRs are approximately 19.4 and 8.9, respectively [Teaching example values]. The metadata fields themselves have only API semantics; $`\mu`$ and $`\sigma_r`$ in the model in this chapter remain teaching assumptions. The actual noise parameters of R1 need to be measured on the T1/T2 device using the recording methods in Chapters 15–17 and their labs. Classroom question: If the difference in sensitivity between the two captures comes only from digital gain, does the SNR calculation still hold?
 
-### 2.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
+### 2.6.5 Real-Device Verification on T1 (`p26` Android Reference Phone)
 
 **In plain terms.** Photographing a still target many times at different exposures and ISO settings lets you measure the sensor's noise directly. Four results stand out. Raising ISO from 100 to 400 lowers the read noise but reduces how much light a pixel can hold before it saturates. Saturated pixels must be removed before fitting the noise model, or the fit is badly wrong. The noise values the phone reports about itself do not exactly match the measured ones. Finally, some fixed-pattern noise remains no matter how many frames you average.
 
-To test this chapter's sensor, RAW contract, photon transfer curve (PTC), saturation, and FPN models on real hardware, we captured a 33-frame full-resolution `4096×3072` `RAW_SENSOR` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Back Camera 0: `f = 3.98 mm`, `f/1.7`, 10-bit `BGGR`, `SENSOR_DYNAMIC_BLACK_LEVEL = [64, 64, 64, 64]`, `white = 1023`, usable span $`W = 959\,\mathrm{DN}`$, `SENSOR_ROLLING_SHUTTER_SKEW = 13.06 ms`, or $`4.25\,\mu\mathrm{s/row}`$ across 3072 active rows) aimed at a stationary printed test target. The session recorded three groups of frames: (1) temporal frame pairs (`count = 2` per exposure) from $`0.034\,\mathrm{ms}`$ near-dark through mid-tones to highlight clipping at both **ISO 100** and **ISO 400**, (2) a same-brightness exposure/ISO triad (**ISO 100 @ 40 ms**, **ISO 400 @ 10 ms**, and **ISO 1600 @ 2.5 ms**), and (3) an $`N = 8`$ repeated-capture burst at **ISO 400 @ 10 ms** to separate fixed-pattern noise from random temporal noise. All capture/analysis code lives in [`english/companion/chapter_02/`](../companion/chapter_02/capture_ch02.py), and the complete 33-frame archive is stored on Google Drive (`ch02_p26`). Table 2-10 summarizes the measured sensor characterization results.
+To test this chapter's sensor, RAW contract, photon transfer curve (PTC), saturation, and FPN models on real hardware, we captured a 33-frame full-resolution `4096×3072` `RAW_SENSOR` dataset on our T1 `p26` Android test device (Android 16, Back Camera 0: `f = 3.98 mm`, `f/1.7`, 10-bit `BGGR`, `SENSOR_DYNAMIC_BLACK_LEVEL = [64, 64, 64, 64]`, `white = 1023`, usable span $`W = 959\,\mathrm{DN}`$, `SENSOR_ROLLING_SHUTTER_SKEW = 13.06 ms`, or $`4.25\,\mu\mathrm{s/row}`$ across 3072 active rows) aimed at a stationary printed test target. The session recorded three groups of frames: (1) temporal frame pairs (`count = 2` per exposure) from $`0.034\,\mathrm{ms}`$ near-dark through mid-tones to highlight clipping at both **ISO 100** and **ISO 400**, (2) a same-brightness exposure/ISO triad (**ISO 100 @ 40 ms**, **ISO 400 @ 10 ms**, and **ISO 1600 @ 2.5 ms**), and (3) an $`N = 8`$ repeated-capture burst at **ISO 400 @ 10 ms** to separate fixed-pattern noise from random temporal noise. All capture/analysis code lives in [`english/companion/chapter_02/`](../companion/chapter_02/capture_ch02.py), and the complete 33-frame archive is stored on Google Drive (`ch02_p26`). Table 2-10 summarizes the measured sensor characterization results.
 
 *Table 2-10: Real-device Chapter 2 sensor characterization summary captured on T1 (`p26`, Camera 0, 10-bit `BGGR` `RAW_SENSOR`). Temporal pair variance cancels spatial non-uniformity; clean ROIs exclude pixels with ≥0.1% saturation or >2 DN inter-frame drift.*
 
@@ -504,7 +504,7 @@ This lab takes approximately 2 hours and uses **real Android Camera2 `RAW_SENSOR
 
 ### L02.1 Acquiring the Real RAW Dataset (Two Routes)
 
-Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our Qualcomm `p26` test device (Route B). Both routes produce the exact same directory layout, `capture_ledger.json`, `temporal-pairs.csv`, and `frame-statistics.csv`.
+Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our `p26` Android test device (Route B). Both routes produce the exact same directory layout, `capture_ledger.json`, `temporal-pairs.csv`, and `frame-statistics.csv`.
 
 #### Route A: Capture Live Data on an Android Camera2 Device (`adb`)
 

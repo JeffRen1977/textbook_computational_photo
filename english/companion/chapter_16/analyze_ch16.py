@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze Chapter 16 Qualcomm p26 Camera2 telemetry and generate CSVs, report, and figures."""
+"""Analyze Chapter 16 Android p26 Camera2 telemetry and generate CSVs, report, and figures."""
 from __future__ import annotations
 
 import argparse
@@ -222,7 +222,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax2.grid(True, axis="y", alpha=0.25)
     ax2.legend(loc="upper right", fontsize=8, framealpha=0.92)
 
-    fig.suptitle("Qualcomm p26 (Snapdragon VIENNA, Camera2 LEVEL_3): Asynchronous Multi-Stream Arrival & Buffer Copy", fontsize=11, fontweight="bold")
+    fig.suptitle("Android p26 (Camera2 LEVEL_3): Asynchronous Multi-Stream Arrival & Buffer Copy", fontsize=11, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(fig_dir / "ch16_async_timeline_p26.png", dpi=220)
     plt.close(fig)
@@ -289,13 +289,13 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.grid(True, alpha=0.25)
     ax.legend(loc="upper left", fontsize=7.5, framealpha=0.92)
 
-    fig.suptitle("Qualcomm p26 Camera2 Hardware Contracts: Zero-Copy Buffers, Stream Limits & Atomic Bursts", fontsize=11, fontweight="bold")
+    fig.suptitle("Android p26 Camera2 Hardware Contracts: Zero-Copy Buffers, Stream Limits & Atomic Bursts", fontsize=11, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
-    fig.savefig(fig_dir / "ch16_qualcomm_pipeline_p26.png", dpi=220)
+    fig.savefig(fig_dir / "ch16_android_pipeline_p26.png", dpi=220)
     plt.close(fig)
 
     # Write concise report
-    report_md = f"""# Chapter 16 Qualcomm p26 Real-Device Camera2 Report
+    report_md = f"""# Chapter 16 Android p26 Real-Device Camera2 Report
 
 - **Device:** `{dev.get('ro.product.manufacturer')}` `{dev.get('ro.product.model')}` (`{dev.get('ro.product.device')}`), Android `{dev.get('ro.build.version.release')}` (API `{dev.get('ro.build.version.sdk')}`)
 - **Qualcomm SoC:** `{hw.get('soc_family')} {hw.get('soc_machine')}` (`soc_id={hw.get('soc_id')}`), GPU `{hw.get('gpu_model')}`

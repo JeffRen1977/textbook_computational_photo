@@ -1,4 +1,4 @@
-# Chapter 01 Real-Device Capture Report (`p26` / Qualcomm `vienna`)
+# Chapter 01 Real-Device Capture Report (`p26` Android reference phone)
 
 ## 1. Device & Camera2 Contract
 - **Device:** `AEOTS` (`p26`, serial `G0B68K0263540013`)

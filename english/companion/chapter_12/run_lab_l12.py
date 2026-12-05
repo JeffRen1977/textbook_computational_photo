@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Offline & real-device Lab L12 verification runner for Chapter 12.
 
-Reproduces and verifies all Chapter 12 contracts on the Google Pixel 11 Pro XL (kodiak)
+Reproduces and verifies all Chapter 12 contracts on the Google Pixel 11 Pro XL
 dataset (12A static OFF, 12B pan OFF, 12C static OIS+EIS ON, 12D moving foreground OFF)
 without requiring the ~212 MB raw I420 binary clips (runs purely on lightweight CSVs,
-JSON summaries, and the compact ~0.8 MB ch12_kodiak_compact.npz crop pack).
+JSON summaries, and the compact ~0.8 MB ch12_google_compact.npz crop pack).
 
 Usage:
   PYTHONPATH=english python3 -m companion.chapter_12.run_lab_l12 \
-      --data-dir english/data/captures/ch12_kodiak
+      --data-dir english/data/captures/ch12_google
 """
 from __future__ import annotations
 
@@ -35,7 +35,7 @@ def _J_2d(q: np.ndarray) -> float:
 
 def run_lab(data_dir: Path) -> bool:
     summary = json.loads((data_dir / "ch12_summary.json").read_text())
-    compact = np.load(data_dir / "ch12_kodiak_compact.npz")
+    compact = np.load(data_dir / "ch12_google_compact.npz")
     ablation_rows = list(csv.DictReader((data_dir / "ch12_smoothing_ablation.csv").open()))
     clock_rows = list(csv.DictReader((data_dir / "ch12_clock_offset_sweep.csv").open()))
 
@@ -65,7 +65,7 @@ def run_lab(data_dir: Path) -> bool:
         f"sign_peak={recovered[8,10,0]:.2f}, J_raw=36.0, J_cent={_J_1d(s_cent):.4f}, J_caus={_J_1d(s_caus):.6f}, FoV={fov_inter:.6f}",
     ))
 
-    # 2. Real kodiak frame duration & rolling-shutter readout (Worked Ex. 12-12 & 12-13)
+    # 2. Real Pixel frame duration & rolling-shutter readout (Worked Ex. 12-12 & 12-13)
     c12a = summary["clips"]["12A_static_off"]
     c12c = summary["clips"]["12C_static_ois_eis"]
     timing_ok = (
@@ -76,7 +76,7 @@ def run_lab(data_dir: Path) -> bool:
         and 3.0 < c12a["rolling_shutter_skew_ms"] < 5.0
     )
     checks.append((
-        "2. Real kodiak 30 fps frame spacing & rolling-shutter span (Ex. 12-12/13)",
+        "2. Real Pixel 30 fps frame spacing & rolling-shutter span (Ex. 12-12/13)",
         timing_ok,
         f"fps={c12a['measured_fps']:.3f}, dt={c12a['dt_mean_ms']:.4f}±{c12a['dt_std_ms']:.5f} ms, RS={c12a['rolling_shutter_skew_ms']:.3f} ms ({c12a['row_interval_us']:.2f} µs/row)",
     ))
@@ -144,7 +144,7 @@ def run_lab(data_dir: Path) -> bool:
         f"full_L1 r={fg['full_l1_corr_y']:+.3f} (end {fg['full_l1_end_y_px']:+.0f}px), trim70 r={fg['trim70_l1_corr_y']:+.3f} (end {fg['trim70_l1_end_y_px']:+.0f}px), gyro J={fg['gyro_true_J_2d']:.3f}",
     ))
 
-    # 7. Live companion video.stabilize() & registration.estimate() on real kodiak crops
+    # 7. Live companion video.stabilize() & registration.estimate() on real Pixel crops
     sub_chk = compact["sub_chk_12a"]
     blank_pair = compact["blank_pair_12a"]
     _, v_c, rep_c = stabilize(sub_chk, lookahead=0)
@@ -185,7 +185,7 @@ def run_lab(data_dir: Path) -> bool:
         ))
 
     all_ok = True
-    print("\n=== Lab L12 Verification Summary (kodiak real-device + T13 offline) ===")
+    print("\n=== Lab L12 Verification Summary (Pixel real-device + T13 offline) ===")
     for title, ok, detail in checks:
         tag = "[PASS]" if ok else "[FAIL]"
         all_ok = all_ok and ok
@@ -195,8 +195,8 @@ def run_lab(data_dir: Path) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run offline Lab L12 verification on kodiak dataset.")
-    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch12_kodiak"))
+    parser = argparse.ArgumentParser(description="Run offline Lab L12 verification on Pixel dataset.")
+    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch12_google"))
     args = parser.parse_args()
     return 0 if run_lab(args.data_dir) else 1
 

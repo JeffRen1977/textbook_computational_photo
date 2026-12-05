@@ -1,4 +1,4 @@
-# Chapter 16 Qualcomm p26 Real-Device Camera2 Report
+# Chapter 16 Android p26 Real-Device Camera2 Report
 
 - **Device:** `Amazon` `AEOTS` (`p26`), Android `16` (API `36`)
 - **Qualcomm SoC:** `Snapdragon VIENNA` (`soc_id=669`), GPU `Adreno622v1`

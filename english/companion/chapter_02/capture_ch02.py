@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture Chapter 02 real-device sensor/RAW/noise dataset on p26 (AEOTS / Qualcomm vienna).
+"""Capture Chapter 02 real-device sensor/RAW/noise dataset on p26 (Android reference phone).
 
 Experiments captured (33 full-resolution 4096x3072 RAW_SENSOR frames + verification JPEGs):
   2A. Auto-3A baseline + full Camera2 characteristics & SENSOR_NOISE_PROFILE dump (1 frame)

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Offline & real-device Lab L14 verification runner for Chapter 14.
 
-Verifies all Chapter 14 contracts on the Google Pixel 11 Pro XL (kodiak) paired
+Verifies all Chapter 14 contracts on the Google Pixel 11 Pro XL paired
 12-bit GBRG RAW + Teacher JPEG dataset (14A_primary) without requiring the ~319 MB
 raw .raw16 / .jpg binaries (runs purely on lightweight CSVs, JSON summaries, and
-ch14_kodiak_compact.npz).
+ch14_google_compact.npz).
 
 Usage:
   PYTHONPATH=english python3 -m companion.chapter_14.run_lab_l14 \
-      --data-dir english/data/captures/ch14_kodiak
+      --data-dir english/data/captures/ch14_google
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from companion.chapter_14.analyze_ch14 import (
 
 def run_lab(data_dir: Path) -> bool:
     summary = json.loads((data_dir / "ch14_summary.json").read_text())
-    compact = np.load(data_dir / "ch14_kodiak_compact.npz")
+    compact = np.load(data_dir / "ch14_google_compact.npz")
     cmp_rows = list(csv.DictReader((data_dir / "ch14_model_comparison.csv").open()))
     con_rows = list(csv.DictReader((data_dir / "ch14_contract_and_transfer.csv").open()))
 
@@ -59,7 +59,7 @@ def run_lab(data_dir: Path) -> bool:
         f"u=0.500 vs 0.46875, MAE=1/15 MSE=1/150, weights=180 B vs 12.5MP 3ch={mb['output_3ch_f32_mb']} MB / 64ch={mb['conv64ch_f32_mb']} MB",
     ))
 
-    # 2. Real kodiak RAW contract & zero-saturation exposure linearity
+    # 2. Real Pixel RAW contract & zero-saturation exposure linearity
     rc = summary["raw_contract"]
     shots = rc["shots"]
     lin_errs = [abs(v["ev_ratio_empirical"] - v["ev_ratio_meta"]) / v["ev_ratio_meta"] for v in shots.values()]
@@ -71,7 +71,7 @@ def run_lab(data_dir: Path) -> bool:
         and max(lin_errs) < 0.03
     )
     checks.append((
-        "2. Real kodiak 12-bit GBRG RAW contract & EV linearity",
+        "2. Real Pixel 12-bit GBRG RAW contract & EV linearity",
         raw_ok,
         f"4080x3064 GBRG, bl={rc['black_level']}, wl={rc['white_level']}, sat=0.0%, max EV linearity err={max(lin_errs)*100:.2f}%",
     ))
@@ -204,7 +204,7 @@ def run_lab(data_dir: Path) -> bool:
     ))
 
     all_ok = True
-    print("\n=== Lab L14 Verification Summary (kodiak real-device + L14-RAW offline) ===")
+    print("\n=== Lab L14 Verification Summary (Pixel real-device + L14-RAW offline) ===")
     for title, ok, detail in checks:
         tag = "[PASS]" if ok else "[FAIL]"
         all_ok = all_ok and ok
@@ -214,8 +214,8 @@ def run_lab(data_dir: Path) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run offline Lab L14 verification on kodiak dataset.")
-    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch14_kodiak"))
+    parser = argparse.ArgumentParser(description="Run offline Lab L14 verification on Pixel dataset.")
+    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch14_google"))
     args = parser.parse_args()
     return 0 if run_lab(args.data_dir) else 1
 

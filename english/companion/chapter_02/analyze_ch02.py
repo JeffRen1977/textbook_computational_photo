@@ -334,7 +334,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
     cam0 = caps["cameras"][0]
     rs_ms_val = round(frames[0]["actual"]["SENSOR_ROLLING_SHUTTER_SKEW_ns"] / 1e6, 2)
     summary = {
-        "device": "p26 (AEOTS / Qualcomm vienna, Android 16 API 36)",
+        "device": "p26 (Android 16 API 36)",
         "camera_id": "0",
         "raw_resolution": "4096x3072",
         "cfa": "BGGR",

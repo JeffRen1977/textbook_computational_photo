@@ -301,7 +301,13 @@ def render_mermaid(code: str, dest: Path, dpi: int = 220) -> str:
         rad = 0.0
         lbl_dx, lbl_dy = 0.0, 0.0
         if not is_vertical:
-            if abs(y1 - y2) < 0.15 and x2 > x1:
+            forward_col = (layer.get(v, 0) == layer.get(u, 0) + 1) and x2 - x1 > (w1 + w2) / 2.0
+            if forward_col and abs(y1 - y2) >= 0.15 and v not in aux_nodes and u not in aux_nodes:
+                # Adjacent columns at different heights: straight right-edge -> left-edge link
+                p1 = (x1 + w1 / 2.0 + 0.05, y1)
+                p2 = (x2 - w2 / 2.0 - 0.05, y2)
+                lbl_dy = 0.2
+            elif abs(y1 - y2) < 0.15 and x2 > x1:
                 if layer[v] - layer[u] > 1:
                     # Skip edge over intermediate box(es): connect top-to-top
                     p1 = (x1, y1 + h1 / 2.0 + 0.05)
@@ -357,7 +363,7 @@ def render_mermaid(code: str, dest: Path, dpi: int = 220) -> str:
             p1, p2,
             connectionstyle=f"arc3,rad={rad}",
             arrowstyle="-|>,head_length=5.5,head_width=3.2",
-            color=color, linewidth=1.25, linestyle=style, zorder=2
+            color=color, linewidth=1.25, linestyle=style, zorder=2, clip_on=False
         )
         ax.add_patch(arrow)
 

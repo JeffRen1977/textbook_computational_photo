@@ -96,7 +96,7 @@ def build_ch09_spec(ev_prod: float, camera_id: str = "0") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Capture Chapter 09 low-light multi-frame burst dataset.")
     parser.add_argument("--serial", default="63191FDDV0002C")
-    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch09_kodiak"))
+    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch09_google"))
     parser.add_argument("--camera-id", default="0")
     parser.add_argument("--ev-prod", type=float, default=0.0, help="Optional manual E=exp_ms*ISO override; 0 = auto-probe")
     parser.add_argument("--install-apk", action="store_true")
@@ -115,7 +115,7 @@ def main() -> int:
         ev_prod, _, _ = probe_scene_ev(args.serial, args.camera_id)
 
     spec = build_ch09_spec(ev_prod, args.camera_id)
-    run_capture_session(args.serial, "ch09_kodiak", spec, args.out, timeout_s=240)
+    run_capture_session(args.serial, "ch09_google", spec, args.out, timeout_s=240)
     ledger = json.loads((args.out / "capture_ledger.json").read_text())
     print(f"Captured {len(ledger.get('frames', []))} Chapter 09 frames into {args.out}")
     return 0

@@ -19,7 +19,7 @@ from ..common.capture_common import adb, get_device_info, run_capture_session
 
 
 def build_ch07_spec(camera_id: str = "0") -> dict:
-    # Constant exposure product E = 6000 ms*ISO (well exposed on kodiak's f/1.68 lens, 0% sat):
+    # Constant exposure product E = 6000 ms*ISO (well exposed on Pixel's f/1.68 lens, 0% sat):
     # ISO 50 -> 120 ms; ISO 200 -> 30 ms; ISO 800 -> 7.5 ms; ISO 1600 -> 3.75 ms; ISO 3200 -> 1.875 ms
     shots = [
         # 7A: 10-frame low-noise empirical reference burst at ISO 50 / 120 ms (all locked!)
@@ -50,7 +50,7 @@ def build_ch07_spec(camera_id: str = "0") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Capture Chapter 07 controlled IQA & ISP tuning dataset.")
     parser.add_argument("--serial", default="63191FDDV0002C")
-    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch07_kodiak"))
+    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch07_google"))
     parser.add_argument("--camera-id", default="0")
     parser.add_argument("--install-apk", action="store_true")
     args = parser.parse_args()
@@ -64,7 +64,7 @@ def main() -> int:
     (args.out / "device_info.json").write_text(json.dumps(dev_info, indent=2) + "\n")
 
     spec = build_ch07_spec(args.camera_id)
-    run_capture_session(args.serial, "ch07_kodiak", spec, args.out, timeout_s=240)
+    run_capture_session(args.serial, "ch07_google", spec, args.out, timeout_s=240)
     ledger = json.loads((args.out / "capture_ledger.json").read_text())
     print(f"Captured {len(ledger.get('frames', []))} Chapter 07 frames into {args.out}")
     return 0

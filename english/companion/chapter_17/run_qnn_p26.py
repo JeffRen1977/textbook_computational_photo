@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deploy and benchmark Chapter 17 ONNX computational photography models on Qualcomm p26
+"""Deploy and benchmark Chapter 17 ONNX computational photography models on Android p26
 across ARM64 CPU, Adreno 622 GPU (libQnnGpu.so), and Hexagon HTP NPU (libQnnHtp.so)."""
 from __future__ import annotations
 
@@ -113,7 +113,7 @@ def main() -> int:
     adb(args.serial, "shell", f"rm -rf {remote_dir}", check=False)
     adb(args.serial, "shell", "content", "delete", "--uri", f"{AUTHORITY}/ch17_out", check=False)
 
-    print("\n=== Chapter 17 Qualcomm p26 QNN Summary ===")
+    print("\n=== Chapter 17 Android p26 QNN Summary ===")
     for row in bench.get("exp17a_quicksr_matrix", []):
         print(f"  17A {row['case']:24s} | ok={row.get('ok')} | {row.get('actual_backend','?'):34s} | med={row.get('median_ms', -1):7.2f} ms | init={row.get('init_ms', -1):7.1f} ms")
     for row in bench.get("exp17b_lowlight_matrix", []):

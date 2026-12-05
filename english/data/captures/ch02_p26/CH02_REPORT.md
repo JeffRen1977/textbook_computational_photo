@@ -1,6 +1,6 @@
 # Chapter 02 Real-Device Sensor & Noise Characterization Report (`p26`)
 
-- **Device:** `p26 (AEOTS / Qualcomm vienna, Android 16 API 36)` (`4096×3072`, `10-bit BGGR`, `black=64`, `white=1023`, `W=959 DN`)
+- **Device:** `p26 (Android 16 API 36)` (`4096×3072`, `10-bit BGGR`, `black=64`, `white=1023`, `W=959 DN`)
 - **Optics & Readout:** `f = 3.9800000190734863 mm`, `f/1.850000023841858`, rolling-shutter skew `= 13.06 ms` (`4.25 µs/row` across 3072 rows)
 - **Dataset:** 33 full-resolution `RAW_SENSOR` frames (temporal pairs at ISO 100 & ISO 400, same-brightness triad up to ISO 1600, and an `N=8` FPN burst)
 

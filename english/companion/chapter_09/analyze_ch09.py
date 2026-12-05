@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze Chapter 09 real-device low-light multi-frame burst (Pixel 11 Pro XL kodiak):
+"""Analyze Chapter 09 real-device low-light multi-frame burst (Pixel 11 Pro XL):
   - Pure temporal variance sigma^2/N (Eq. 9-2) vs. fixed dark-current/FPN bias floor (Eq. 9-3)
   - Unclipped vs. zero-clipped dark-shadow estimation bias (Sec. 9.1.1)
   - Equal-integration 4x short frames (ISO 3200) vs. 1x long frame (ISO 800) read-noise test (Sec. 9.1.5)
@@ -25,7 +25,7 @@ from ..chapter_08.registration import remap
 from .burst import experiment as run_t10_burst, noise_trials, reconstruct
 
 
-def decode_kodiak_rgb_unclipped(raw_path: Path, raw_meta: dict, black: float = 256.0, white: float = 4095.0) -> np.ndarray:
+def decode_google_rgb_unclipped(raw_path: Path, raw_meta: dict, black: float = 256.0, white: float = 4095.0) -> np.ndarray:
     """Decode 12-bit GBRG RAW to UNCLIPPED linear half-res RGB (retaining negative noise per Sec. 9.1.1)."""
     w, h = raw_meta["width"], raw_meta["height"]
     rs = raw_meta["row_stride"] // 2
@@ -50,9 +50,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
     frames_meta = ledger["frames"]
     # Indices: 0..3 = ISO 50 ref (4), 4..5 = ISO 800 long4x (2), 6..21 = ISO 3200 burst (16), 22 = HW ISP HQ (1)
-    ref_raws = [decode_kodiak_rgb_unclipped(data_dir / frames_meta[i]["files"]["raw16"], frames_meta[i]["files"]["raw_meta"], black, white) for i in range(4)]
-    long4_raw = decode_kodiak_rgb_unclipped(data_dir / frames_meta[4]["files"]["raw16"], frames_meta[4]["files"]["raw_meta"], black, white)
-    burst_raws = [decode_kodiak_rgb_unclipped(data_dir / frames_meta[i]["files"]["raw16"], frames_meta[i]["files"]["raw_meta"], black, white) for i in range(6, 22)]
+    ref_raws = [decode_google_rgb_unclipped(data_dir / frames_meta[i]["files"]["raw16"], frames_meta[i]["files"]["raw_meta"], black, white) for i in range(4)]
+    long4_raw = decode_google_rgb_unclipped(data_dir / frames_meta[4]["files"]["raw16"], frames_meta[4]["files"]["raw_meta"], black, white)
+    burst_raws = [decode_google_rgb_unclipped(data_dir / frames_meta[i]["files"]["raw16"], frames_meta[i]["files"]["raw_meta"], black, white) for i in range(6, 22)]
 
     ref_avg = np.mean(ref_raws, axis=0)
     burst_global_mean = float(np.mean([b.mean() for b in burst_raws]))
@@ -149,7 +149,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     r_clip_bias_pct = float((r_clip_mean - r_unclip_mean) / max(r_unclip_mean, 1e-9) * 100.0)
     r_dark_current_offset = float(r_unclip_mean - r_ref_mean)
 
-    # 4) Real-RAW 9-frame stationary-mount moving-object fallback on kodiak color-edge crop (64 x 80)
+    # 4) Real-RAW 9-frame stationary-mount moving-object fallback on Pixel color-edge crop (64 x 80)
     # Also verify Sec 9.4.3 low-texture registration ambiguity gate transparently!
     real_burst_9 = np.stack([burst_raws[k][1188:1252, 560:640] for k in range(9)], axis=0)
     real_ref_64 = ref_m[1188:1252, 560:640]
@@ -185,7 +185,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
     # Save compact offline real-RAW burst artifact (64x80 edge+weave crop x 16 frames + dark ROI x 16 frames + ref + long4x)
     np.savez_compressed(
-        data_dir / "ch09_kodiak_burst_crops.npz",
+        data_dir / "ch09_google_burst_crops.npz",
         burst_edge_16=np.stack([b[1188:1252, 560:640].astype(np.float32) for b in burst_raws], axis=0),
         ref_edge=real_ref_64.astype(np.float32),
         burst_dark_16=dark_stack[:, :80, :120].astype(np.float32),
@@ -230,13 +230,13 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
             "dark_long4x_psnr_db": sweep_rows[6]["dark_psnr_db"],
             "dark_read_noise_advantage_db": round(sweep_rows[6]["dark_psnr_db"] - sweep_rows[2]["dark_psnr_db"], 2),
         },
-        "real_kodiak_motion_ablation_N9": real_motion_rows,
+        "real_google_motion_ablation_N9": real_motion_rows,
         "t10_noise_trials": t10_res["noise_trials"],
     }
     (data_dir / "ch09_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # -------------------------------------------------------------------------
-    # Figure 9-6: Real kodiak Low-Light Burst Crops, 1/N vs Bias Floor, 4-Short vs 1-Long & Neg Clipping
+    # Figure 9-6: Real Pixel Low-Light Burst Crops, 1/N vs Bias Floor, 4-Short vs 1-Long & Neg Clipping
     # -------------------------------------------------------------------------
     awb = frames_meta[6]["actual"].get("COLOR_CORRECTION_GAINS", [2.0, 1.0, 1.0, 1.5])
     wb = np.array([awb[0], 0.5 * (awb[1] + awb[2]), awb[3]], dtype=np.float64)
@@ -329,9 +329,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax_neg.grid(True, alpha=0.25)
     ax_neg.legend(loc="upper right", fontsize=6.6, framealpha=0.95)
 
-    fig.suptitle("Chapter 09 Real-Device Low-Light Burst (Pixel 11 Pro XL kodiak, 12-bit GBRG RAW, 16× ISO 3200 / 5.76 ms)", fontsize=11.0, fontweight="bold")
+    fig.suptitle("Chapter 09 Real-Device Low-Light Burst (Pixel 11 Pro XL, 12-bit GBRG RAW, 16× ISO 3200 / 5.76 ms)", fontsize=11.0, fontweight="bold")
     fig.subplots_adjust(top=0.92, bottom=0.08, left=0.05, right=0.98)
-    fig.savefig(fig_dir / "ch09_real_kodiak_burst_scaling.png", dpi=220)
+    fig.savefig(fig_dir / "ch09_real_google_burst_scaling.png", dpi=220)
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -339,11 +339,11 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     # -------------------------------------------------------------------------
     fig, axes = plt.subplots(1, 3, figsize=(13.8, 4.45))
 
-    # (a) T10 (camera shift + motion) & Real kodiak N=9 Motion Fallback Ablation (log-scale MSE!)
+    # (a) T10 (camera shift + motion) & Real Pixel N=9 Motion Fallback Ablation (log-scale MSE!)
     ax = axes[0]
     t10_m9 = {r["method"]: r for r in t10_res["comparisons"] if r["scene"] == "motion" and r["N"] == 9}
     t10_m1 = [r for r in t10_res["comparisons"] if r["scene"] == "motion" and r["N"] == 1][0]
-    m_labs = ["T10 N=1", "T10 Direct\nN=9", "T10 Align\nN=9", "T10 Robust\nN=9", "kodiak\nAvg N=9", "kodiak\nRob. N=9"]
+    m_labs = ["T10 N=1", "T10 Direct\nN=9", "T10 Align\nN=9", "T10 Robust\nN=9", "Pixel\nAvg N=9", "Pixel\nRob. N=9"]
     xm = np.arange(len(m_labs))
     bw = 0.36
     stat_mses = [
@@ -374,12 +374,12 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.grid(True, which="both", axis="y", alpha=0.25)
     ax.legend(loc="upper right", fontsize=6.9, framealpha=0.95)
 
-    # (b) Effective Frame Count N_eff map on real kodiak N=9 robust burst (Ex 9-9 & Fig 9-4)
+    # (b) Effective Frame Count N_eff map on real Pixel N=9 robust burst (Ex 9-9 & Fig 9-4)
     ax = axes[1]
     im_ne = ax.imshow(neff_map, cmap="viridis", vmin=1, vmax=9)
     cb = fig.colorbar(im_ne, ax=ax, fraction=0.044, pad=0.03)
     cb.set_label("Accepted frames N_eff (1..9)", fontsize=8.0)
-    ax.set_title(f"(b) Real kodiak N_eff Map (Static {real_motion_rows['robust_N9']['static_neff_mean']:.2f}, Motion {real_motion_rows['robust_N9']['motion_neff_mean']:.2f})")
+    ax.set_title(f"(b) Real Pixel N_eff Map (Static {real_motion_rows['robust_N9']['static_neff_mean']:.2f}, Motion {real_motion_rows['robust_N9']['motion_neff_mean']:.2f})")
     ax.set_xticks([])
     ax.set_yticks([])
 
@@ -419,7 +419,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 2. **Fixed Dark-Current / FPN Bias Floor (`Eq. 9-3`, `Ex. 9-5`):** Total dark-ROI MSE against the `ISO 50` reference slows from `+5.24 dB` (`N=1 → 4`) to `+9.22 dB` (`N=1 → 16`, `44.99 → 54.21 dB`) because of an irreducible floor **`b² = {bias_floor_b2:.3e}` (`b = {summary['dark_bias_floor_b']}`)** — including a `+0.00118` high-ISO dark-current offset in the red channel.
 3. **Unclipped Linear Estimation (`Sec. 9.1.1`):** In the dark-navy red channel, **`{neg_pct_r:.2f}%`** of black-level-subtracted raw samples are `< 0.0`; clipping early to `≥ 0` introduces a **`+{r_clip_bias_pct:.2f}%`** upward mean bias.
 4. **Equal-Integration Test: 4 Short Frames vs. 1 Long Frame (`Sec. 9.1.5`):** On the bright fabric weave (shot-noise dominated), `N=4` short frames (`{sweep_rows[2]['weave_psnr_db']} dB`) nearly tie `1×` long frame (`{sweep_rows[6]['weave_psnr_db']} dB`). In deep shadows (read-noise dominated), `1×` long frame (`{sweep_rows[6]['dark_psnr_db']} dB`) beats `N=4` short frames (`{sweep_rows[2]['dark_psnr_db']} dB`) by **`+{summary['equal_integration_4short_vs_1long']['dark_read_noise_advantage_db']:.2f} dB`** (1 readout vs. 4 readouts).
-5. **Real-RAW Motion Fallback & Effective Frame Count (`Sec. 9.5`, `Ex. 9-9`):** On the 9-frame `kodiak` `ISO 3200` burst with a moving foreground object, unscreened averaging cuts static MSE `8.44×` (`1.14e-4 → 1.35e-5`) while exploding motion MSE `301×` (`3.31e-2`), whereas `robust` (`τ=0.06`) keeps `N_eff = {real_motion_rows['robust_N9']['static_neff_mean']}` on static fabric (`1.35e-5`) and falls back to `N_eff = {real_motion_rows['robust_N9']['motion_neff_mean']}` on the moving object (`1.10e-4`, `301×` ghost reduction).
+5. **Real-RAW Motion Fallback & Effective Frame Count (`Sec. 9.5`, `Ex. 9-9`):** On the 9-frame `Pixel` `ISO 3200` burst with a moving foreground object, unscreened averaging cuts static MSE `8.44×` (`1.14e-4 → 1.35e-5`) while exploding motion MSE `301×` (`3.31e-2`), whereas `robust` (`τ=0.06`) keeps `N_eff = {real_motion_rows['robust_N9']['static_neff_mean']}` on static fabric (`1.35e-5`) and falls back to `N_eff = {real_motion_rows['robust_N9']['motion_neff_mean']}` on the moving object (`1.10e-4`, `301×` ghost reduction).
 6. **Real Device Span & Buffer Budget (`Sec. 9.6.3`):** Packed `RAW16` (`4080×3064`) requires `23.84 MiB/frame`: `N=4` spans `{sweep_rows[2]['capture_span_ms']} ms` (`95.4 MiB`), `N=9` spans `{sweep_rows[3]['capture_span_ms']} ms` (`214.6 MiB`), and `N=16` spans `{sweep_rows[4]['capture_span_ms']} ms` (`381.4 MiB`).
 """
     (data_dir / "CH09_REPORT.md").write_text(report)
@@ -429,7 +429,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch09_kodiak"))
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch09_google"))
     p.add_argument("--figures", type=Path, default=Path("english/figures-en/ch09"))
     args = p.parse_args()
     analyze(args.data, args.figures)

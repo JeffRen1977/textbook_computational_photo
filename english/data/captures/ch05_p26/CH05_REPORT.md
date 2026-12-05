@@ -1,6 +1,6 @@
 # Chapter 05 Real-Device Auto Exposure & Dynamic Scene Report (`p26`)
 
-- **Device:** `p26 (AEOTS / Qualcomm vienna, Android 16 API 36)` (`28` full-resolution `RAW_SENSOR` + `JPEG` frames via standard Camera2 AE controls)
+- **Device:** `p26 (Android 16 API 36)` (`28` full-resolution `RAW_SENSOR` + `JPEG` frames via standard Camera2 AE controls)
 - **Auto-AE & AE-Lock (`5A`):** Converged at `10.00 ms / ISO 50` with `SENSOR_FRAME_DURATION = 33.3 ms` (`CONTROL_AE_STATE: 2 -> 3`, `CONTROL_AE_LOCK = 1`, `raw` constant at `0.0146`).
 - **Measured Scene Radiance Ratio (`5B`):** Bright white card is `4.65×` brighter than dark target square; overhead ceiling lamp clips starting at `10 ms` (`4.8%`) and reaches `38.0%` saturation at `250 ms` while the white card hits `100%` saturation at `250 ms`.
 

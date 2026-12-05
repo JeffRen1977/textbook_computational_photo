@@ -174,7 +174,7 @@ def create_template(path: Path):
         document.styles[name].paragraph_format.space_after = Pt(3)
 
     header = section.header.paragraphs[0]
-    hrun = header.add_run("MOBILE COMPUTATIONAL PHOTOGRAPHY · ENGLISH EDITION")
+    hrun = header.add_run("COMPUTATIONAL PHOTOGRAPHY ON ANDROID SYSTEMS · ENGLISH EDITION")
     hrun.font.name = "Helvetica Neue"
     hrun.font.size = Pt(8)
     hrun.font.color.rgb = RGBColor.from_string("718096")
@@ -187,8 +187,8 @@ def create_template(path: Path):
     settings.set(qn("w:val"), "true")
     document.settings.element.append(settings)
 
-    document.core_properties.title = "Mobile Computational Photography"
-    document.core_properties.author = "Mobile Computational Photography Textbook Project"
+    document.core_properties.title = "Computational Photography on Android Systems"
+    document.core_properties.author = "Computational Photography on Android Systems Textbook Project"
     document.core_properties.created = datetime(2026, 12, 3, tzinfo=timezone.utc)
     document.save(path)
 
@@ -399,6 +399,55 @@ def normalize_tex_for_omml(raw_tex: str) -> str:
     return tex
 
 
+OMML_STOP_TOKENS = {"=", ",", "+", "-", "\u2212", "<", ">", "\u2264", "\u2265", "\u2248", "\u2260", "\u221d", ";", ".", "\u2261"}
+
+
+def clean_pandoc_omml(el):
+    """Fix two Pandoc OMML habits that Word renders badly.
+
+    1. Zero-width-space runs (from ``\\!`` and from hidden n-ary superscripts) show up in Word as
+       stray gaps or placeholder boxes; drop them.
+    2. Pandoc puts only the first factor of a sum inside the n-ary body (``\\sum_i w_i x_i`` becomes
+       Σ(w_i) x_i). Move the rest of the summand, up to the next relation or separator, into the body.
+    """
+    mr, mt, me = f"{{{OMML_NS}}}r", f"{{{OMML_NS}}}t", f"{{{OMML_NS}}}e"
+    for r in list(el.iter(mr)):
+        t = r.find(mt)
+        if t is not None and (t.text or "").strip("\u200b") == "" and "\u200b" in (t.text or ""):
+            r.getparent().remove(r)
+
+    def run_text(node):
+        if node.tag != mr:
+            return None
+        t = node.find(mt)
+        return (t.text or "") if t is not None else ""
+
+    for nary in list(el.iter(f"{{{OMML_NS}}}nary")):
+        body = nary.find(me)
+        if body is None:
+            continue
+        parent = nary.getparent()
+        idx = list(parent).index(nary)
+        # Pandoc may emit "(" and ")" as plain runs (even leaving only "(" in the body), so track nesting
+        body_text = "".join(body.itertext())
+        depth = body_text.count("(") + body_text.count("[") - body_text.count(")") - body_text.count("]")
+        while idx + 1 < len(parent):
+            nxt = parent[idx + 1]
+            txt = run_text(nxt)
+            if depth == 0:
+                wide_space = txt is not None and txt.strip() == "" and not set(txt) <= set("\u2009\u200a\u2006\u2005")
+                if txt is not None and (txt.strip() in OMML_STOP_TOKENS or wide_space):
+                    break
+                if nxt.tag == f"{{{OMML_NS}}}nary":
+                    break
+            all_text = "".join(nxt.itertext())
+            depth += all_text.count("(") + all_text.count("[") - all_text.count(")") - all_text.count("]")
+            body.append(nxt)  # lxml moves the node
+            if depth < 0:
+                break
+    return el
+
+
 def style_omml_runs(el, size_half_pt: int = 21, color_hex: str | None = None):
     """Apply Cambria Math font, size (half-points), and optional text color to all m:r runs."""
     for mr in el.iter(f"{{{OMML_NS}}}r"):
@@ -465,13 +514,13 @@ def latex_batch_to_omml(formulas: list[tuple[bool, str]], work: Path) -> list[et
                 if i + 1 < len(paras):
                     mp = paras[i + 1].find(f"{{{OMML_NS}}}oMathPara")
                     if mp is not None:
-                        results[idx] = copy.deepcopy(mp)
+                        results[idx] = clean_pandoc_omml(copy.deepcopy(mp))
                         i += 2
                         continue
             else:
                 om = p.find(f"{{{OMML_NS}}}oMath")
                 if om is not None:
-                    results[idx] = copy.deepcopy(om)
+                    results[idx] = clean_pandoc_omml(copy.deepcopy(om))
         i += 1
 
     missing = [idx for idx, el in enumerate(results) if el is None]
@@ -1155,7 +1204,7 @@ def build_pdf_xelatex(combined_md: Path, out_pdf: Path, work: Path):
 % Clean headers and footers
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\sffamily\color{SubText} MOBILE COMPUTATIONAL PHOTOGRAPHY}
+\fancyhead[L]{\footnotesize\sffamily\color{SubText} COMPUTATIONAL PHOTOGRAPHY ON ANDROID SYSTEMS}
 \fancyhead[R]{\footnotesize\sffamily\color{SubText} \leftmark}
 \fancyfoot[R]{\footnotesize\sffamily\color{SubText} \thepage}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -1223,7 +1272,7 @@ def build_pdf_xelatex(combined_md: Path, out_pdf: Path, work: Path):
         r"""\begin{titlepage}
 \thispagestyle{empty}
 \vspace*{1.6in}
-{\sffamily\Huge\bfseries\color{NavyHead} Mobile Computational Photography\par}
+{\sffamily\Huge\bfseries\color{NavyHead} Computational Photography\\[4pt] on Android Systems\par}
 \vspace{0.25in}
 {\sffamily\Large\color{SubText} Principles, Algorithms, and Mobile Imaging Practice\par}
 \vspace{0.35in}
@@ -1446,7 +1495,7 @@ def run(output: Path, reference: Path):
                 document.element.body.remove(child)
 
         # Title page
-        p_t = document.add_paragraph("Mobile Computational Photography", style="Title")
+        p_t = document.add_paragraph("Computational Photography on Android Systems", style="Title")
         p_t.paragraph_format.space_before = Pt(72)
         document.add_paragraph("Principles, Algorithms, and Mobile Imaging Practice", style="Subtitle")
         document.add_paragraph(

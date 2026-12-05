@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze Chapter 07 controlled IQA & ISP tuning dataset (Pixel 11 Pro XL kodiak)
+"""Analyze Chapter 07 controlled IQA & ISP tuning dataset (Pixel 11 Pro XL)
 alongside Lab L07 six-configuration sweep and paired scene bootstrap."""
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from .iqa_tuning import (
 )
 
 
-def decode_kodiak_rgb(raw_path: Path, raw_meta: dict, black: float = 256.0, white: float = 4095.0) -> np.ndarray:
+def decode_google_rgb(raw_path: Path, raw_meta: dict, black: float = 256.0, white: float = 4095.0) -> np.ndarray:
     w, h = raw_meta["width"], raw_meta["height"]
     rs = raw_meta["row_stride"] // 2
     raw = np.fromfile(raw_path, dtype=np.uint16).reshape(h, rs)[:, :w]
@@ -53,7 +53,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ref_means = []
     for i in range(10):
         fr = frames[i]
-        rgb = decode_kodiak_rgb(data_dir / fr["files"]["raw16"], fr["files"]["raw_meta"], black, white)
+        rgb = decode_google_rgb(data_dir / fr["files"]["raw16"], fr["files"]["raw_meta"], black, white)
         crop = rgb[y0:y1, x0:x1]
         ref_means.append(float(crop.mean()))
         ref_crops.append(crop)
@@ -77,7 +77,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     iso3200_crop = None
     for iso_val, fi in iso_indices:
         fr = frames[fi]
-        rgb = decode_kodiak_rgb(data_dir / fr["files"]["raw16"], fr["files"]["raw_meta"], black, white)
+        rgb = decode_google_rgb(data_dir / fr["files"]["raw16"], fr["files"]["raw_meta"], black, white)
         crop = rgb[y0:y1, x0:x1]
         # Mean-match small ambient drift (<1%) transparently
         scale = float(ref_avg.mean() / max(crop.mean(), 1e-9))
@@ -104,21 +104,21 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     # measured on the strongest real high-gradient edge ROI (y:[576, 704), x:[1020, 1148))
     ey0, ey1, ex0, ex1 = 576, 704, 1020, 1148
     edge_refs = [
-        decode_kodiak_rgb(data_dir / frames[i]["files"]["raw16"], frames[i]["files"]["raw_meta"], black, white)[ey0:ey1, ex0:ex1]
+        decode_google_rgb(data_dir / frames[i]["files"]["raw16"], frames[i]["files"]["raw_meta"], black, white)[ey0:ey1, ex0:ex1]
         for i in range(10)
     ]
     edge_means = [float(c.mean()) for c in edge_refs]
     edge_ref_avg = np.mean([c * (edge_means[-1] / max(m, 1e-9)) for c, m in zip(edge_refs, edge_means)], axis=0)
-    iso200_edge = decode_kodiak_rgb(data_dir / frames[10]["files"]["raw16"], frames[10]["files"]["raw_meta"], black, white)[ey0:ey1, ex0:ex1]
+    iso200_edge = decode_google_rgb(data_dir / frames[10]["files"]["raw16"], frames[10]["files"]["raw_meta"], black, white)[ey0:ey1, ex0:ex1]
     iso200_edge = iso200_edge * float(edge_ref_avg.mean() / max(iso200_edge.mean(), 1e-9))
     _, psnr_aligned = mse_psnr(iso200_edge[4:-4, 4:-4], edge_ref_avg[4:-4, 4:-4])
     _, psnr_shift1 = mse_psnr(np.roll(iso200_edge, 1, axis=1)[4:-4, 4:-4], edge_ref_avg[4:-4, 4:-4])
     _, psnr_shift3 = mse_psnr(np.roll(iso200_edge, 3, axis=1)[4:-4, 4:-4], edge_ref_avg[4:-4, 4:-4])
 
-    iso200_rgb = decode_kodiak_rgb(data_dir / frames[10]["files"]["raw16"], frames[10]["files"]["raw_meta"], black, white)[y0:y1, x0:x1]
+    iso200_rgb = decode_google_rgb(data_dir / frames[10]["files"]["raw16"], frames[10]["files"]["raw_meta"], black, white)[y0:y1, x0:x1]
     iso200_m = iso200_rgb * float(ref_avg.mean() / max(iso200_rgb.mean(), 1e-9))
 
-    # 3. Run Chapter 07's 6-configuration (s, alpha) grid on real kodiak ISO 3200 linear RAW crop!
+    # 3. Run Chapter 07's 6-configuration (s, alpha) grid on real Pixel ISO 3200 linear RAW crop!
     real_grid_rows = []
     for cfg_name, s, a in SIX_SETTINGS:
         cand, reads = process_six_grid(iso3200_crop, s, a)
@@ -146,9 +146,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
     real_nd = pareto_nondominated([(r["setting"], r["dark_mse"], float(r["reads"])) for r in real_grid_rows])
 
-    # Save compact real kodiak crops (128x192) for offline Lab L07 verification
+    # Save compact real Pixel crops (128x192) for offline Lab L07 verification
     np.savez_compressed(
-        data_dir / "ch07_kodiak_crops.npz",
+        data_dir / "ch07_google_crops.npz",
         ref_iso50_avg=cv2.resize(ref_avg.astype(np.float32), (192, 128), interpolation=cv2.INTER_AREA),
         obs_iso3200=cv2.resize(iso3200_crop.astype(np.float32), (192, 128), interpolation=cv2.INTER_AREA),
         obs_iso200=cv2.resize(iso200_m.astype(np.float32), (192, 128), interpolation=cv2.INTER_AREA),
@@ -333,7 +333,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     plt.close(fig)
 
     # -------------------------------------------------------------------------
-    # Figure 7-3: Real kodiak 12-bit RAW IQA, Six-Grid Trade-Off & Hardware ISP
+    # Figure 7-3: Real Pixel 12-bit RAW IQA, Six-Grid Trade-Off & Hardware ISP
     # -------------------------------------------------------------------------
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.4))
 
@@ -358,7 +358,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.grid(True, alpha=0.25)
     ax.legend(loc="lower left", fontsize=6.7, framealpha=0.95)
 
-    # (b) Real kodiak ISO 3200 six-configuration (s, alpha) dark vs edge PSNR
+    # (b) Real Pixel ISO 3200 six-configuration (s, alpha) dark vs edge PSNR
     ax = axes[1]
     rg_names = [r["setting"] for r in real_grid_rows]
     rg_dark_p = [r["dark_psnr_db"] for r in real_grid_rows]
@@ -416,9 +416,9 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.grid(True, axis="y", alpha=0.25)
     ax.legend(loc="upper right", fontsize=7.2, framealpha=0.94)
 
-    fig.suptitle("Chapter 07 Real-Device Evaluation (Pixel 11 Pro XL kodiak, 12-bit GBRG RAW): ISO Sweep, 6-Grid & HW ISP", fontsize=11, fontweight="bold")
+    fig.suptitle("Chapter 07 Real-Device Evaluation (Pixel 11 Pro XL, 12-bit GBRG RAW): ISO Sweep, 6-Grid & HW ISP", fontsize=11, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
-    fig.savefig(fig_dir / "ch07_real_kodiak_iqa_tuning.png", dpi=220)
+    fig.savefig(fig_dir / "ch07_real_google_iqa_tuning.png", dpi=220)
     plt.close(fig)
 
     report = f"""# Chapter 07 Real-Device IQA & Experimental Design Report
@@ -440,7 +440,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch07_kodiak"))
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch07_google"))
     p.add_argument("--figures", type=Path, default=Path("english/figures-en/ch07"))
     args = p.parse_args()
     analyze(args.data, args.figures)

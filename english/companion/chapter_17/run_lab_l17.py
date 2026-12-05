@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lab L17 end-to-end verification runner (T0 quantization unit check + Qualcomm p26 QNN telemetry)."""
+"""Lab L17 end-to-end verification runner (T0 quantization unit check + Android p26 QNN telemetry)."""
 from __future__ import annotations
 
 import argparse
@@ -45,7 +45,7 @@ def run_host_quant_check(out_dir: Path) -> dict:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Run Lab L17 host quantization checks and Qualcomm p26 QNN verification.")
+    p = argparse.ArgumentParser(description="Run Lab L17 host quantization checks and Android p26 QNN verification.")
     p.add_argument("--data", type=Path, default=Path("english/data/captures/ch17_p26"))
     p.add_argument("--output", type=Path, default=Path("/tmp/ch17-l17"))
     args = p.parse_args()
@@ -60,7 +60,7 @@ def main() -> int:
         assert fb["speedup"] > 2.5, f"Expected >2.5x speedup from eliminating CPU fallback, got {fb['speedup']}"
         assert s["sustained_45s"]["sustained_throughput_ratio"] > 2.0
         assert s["htp_access_boundary"]["actual_backend"] == "UNAVAILABLE_PERMISSION_BOUNDARY"
-        print("[PASS] Lab L17 host quantization + Qualcomm p26 QNN verification PASSED.")
+        print("[PASS] Lab L17 host quantization + Android p26 QNN verification PASSED.")
     else:
         print(f"[WARN] {summary_file} not found; ran T0 host quantization only. Run run_qnn_p26.py or download ch17_p26 from Google Drive.")
     return 0

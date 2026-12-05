@@ -17,7 +17,7 @@ This chapter requires the array, black and white level, Bayer phase, and noise c
 **Chapter resources**
 
 - **Companion code:** [`english/companion/chapter_03/`](../companion/chapter_03/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_03)) — core modules [`isp.py`](../companion/chapter_03/isp.py); lab runner [`run_lab_l03.py`](../companion/chapter_03/run_lab_l03.py); device capture and analysis [`analyze_ch03.py`](../companion/chapter_03/analyze_ch03.py) and [`capture_ch03.py`](../companion/chapter_03/capture_ch03.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
-- **Captured data (in this repository):** [`english/data/captures/ch03_p26/`](../data/captures/ch03_p26/) — lightweight summaries, CSVs, and metadata from the Qualcomm `p26` reference phone; read the [Chapter 3 real-device report](../data/captures/ch03_p26/CH03_REPORT.md) first.
+- **Captured data (in this repository):** [`english/data/captures/ch03_p26/`](../data/captures/ch03_p26/) — lightweight summaries, CSVs, and metadata from the `p26` Android reference phone; read the [Chapter 3 real-device report](../data/captures/ch03_p26/CH03_REPORT.md) first.
 - **Captured data (Google Drive):** [Chapter 3 dataset folder (`ch03_p26`)](https://drive.google.com/drive/folders/1OlbfDwMdv0XwVZIZoncQ0QHjA0dj2x1S) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 3.1 Data domains from RAW to displayed image
@@ -383,21 +383,21 @@ The reason is that every missing color is a weighted sum of samples of the same 
 
 CCM and WB present another ordering issue: $`MD`$ and $`DM`$ are generally not equal. Using $`r=(0.4,0.3,0.1)`$, the matrix in Equation (3-7), and fixed gains gives $`MDr=(0.63,0.29,0.19)`$, $`DMr=(0.615,0.305,0.16)`$. Therefore, “both operations are linear” does not prove that they commute. H07 and H08 should provide specific operators and counterexamples, not just state the conclusion.
 
-### 3.6.4 From a Teaching Pipeline to a Qualcomm System
+### 3.6.4 From a Teaching Pipeline to a Production Android Camera System
 
 The floating-point sequence in this chapter serves explanation and verification; device implementations may fuse modules, use finite precision, run in parallel, or add adaptive processing. Reference [1] organizes a camera pipeline into front ends and back ends built from Frame/Node/Graph/Flow abstractions. We first retain the stage contracts; complex graph engines and multi-frame management are covered in later chapters according to task.
 
-Building on Chapter 1, Qualcomm practice first establishes an offline reference, then checks the ISP's role, application requests and results, accessible parameters, and resource budget for the target platform. The system entry points follow the source list used throughout the book; this chapter does not claim that any particular device has a particular internal processing order or performance. Chapters 15—17 document the target device, software version, and interface; the experiments in this chapter do not prove device power consumption, latency, or real-world color accuracy.
+Building on Chapter 1, Android practice first establishes an offline reference, then checks the ISP's role, application requests and results, accessible parameters, and resource budget for the target platform. The system entry points follow the source list used throughout the book; this chapter does not claim that any particular device has a particular internal processing order or performance. Chapters 15—17 document the target device, software version, and interface; the experiments in this chapter do not prove device power consumption, latency, or real-world color accuracy.
 
 **Worked example 3-13: Device example—manually calculate one normalization step from RAW code values.** In an illustrative Camera2 RAW scenario, each RAW image must be associated with its capture result, which contains frame-level keys such as `SENSOR_EXPOSURE_TIME` and `SENSOR_SENSITIVITY` [Public documentation]; however, intermediate values for the ISP's internal stages between RAW code values and the final JPEG are not exposed through result metadata [Public documentation]. Therefore, following the data domain of 3.1, we can only manually calculate the same step externally for a known code value. Take a red sample with raw code value 1000 DN, black level 64 DN, and white level 4095 DN [Teaching example values]; subtracting black and normalizing gives (1000−64)/4031 ≈ 0.232200. Measurement boundary: 64 and 4095 are teaching settings; the actual black and white levels must be obtained from the applicable camera characteristics and available per-frame metadata, while the sample representation must be checked against the RAW format and layout. ISP internal values can only be checked on the target device using the device procedures in Chapters 15–17 and their labs. Classroom question: Why can't this 0.232200 be inferred from R1's final JPEG alone?
 
-### 3.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
+### 3.6.5 Real-Device Verification on T1 (`p26` Android Reference Phone)
 
 **In plain terms.** The chapter's minimal ISP was run on real RAW captures while the phone's own noise-reduction and sharpening switches were toggled. Each injected fault leaves every stage before it unchanged, so comparing stage outputs pinpoints where a problem enters. White balance and the color matrix can push values above 1 or below 0 even when the RAW is not saturated. Sharpening doubles edge steepness but adds overshoot and about four times the noise in flat areas, and the phone's switches affect more than one internal stage.
 
-To test both our interpretable minimal teaching ISP (`english/companion/chapter_03/isp.py`) and real on-device ISP module toggles, we captured a 7-frame multi-stream dataset (`4096×3072` 10-bit `BGGR` `RAW_SENSOR` + `DNG` + `3840×2160` `JPEG` + `1280×720` `YUV_420_888`) on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) aimed at the stationary printed test target. The Camera2 capture ledger recorded locked white-balance gains `COLOR_CORRECTION_GAINS = (1.458, 1.000, 1.532)` and a row-normalized 3×3 `COLOR_CORRECTION_TRANSFORM` matrix whose rows sum to `1.000`, `1.000`, and `0.992` (with off-diagonal terms reaching `−1.281` and `−1.508`). All capture and analysis scripts live in [`english/companion/chapter_03/`](../companion/chapter_03/capture_ch03.py), and the complete multi-stream archive is backed up on Google Drive (`ch03_p26`). Table 3-4 summarizes the real-device verification results.
+To test both our interpretable minimal teaching ISP (`english/companion/chapter_03/isp.py`) and real on-device ISP module toggles, we captured a 7-frame multi-stream dataset (`4096×3072` 10-bit `BGGR` `RAW_SENSOR` + `DNG` + `3840×2160` `JPEG` + `1280×720` `YUV_420_888`) on our T1 `p26` Android test device (Android 16, Camera 0) aimed at the stationary printed test target. The Camera2 capture ledger recorded locked white-balance gains `COLOR_CORRECTION_GAINS = (1.458, 1.000, 1.532)` and a row-normalized 3×3 `COLOR_CORRECTION_TRANSFORM` matrix whose rows sum to `1.000`, `1.000`, and `0.992` (with off-diagonal terms reaching `−1.281` and `−1.508`). All capture and analysis scripts live in [`english/companion/chapter_03/`](../companion/chapter_03/capture_ch03.py), and the complete multi-stream archive is backed up on Google Drive (`ch03_p26`). Table 3-4 summarizes the real-device verification results.
 
-*Table 3-4: Real-device Chapter 3 verification summary on T1 (`p26`, Camera 0). Top: exact first-stage fault localization across the minimal Python ISP on real `BGGR` RAW. Middle: Qualcomm hardware ISP `NOISE_REDUCTION_MODE` × `EDGE_MODE` ablations at locked `25 ms / ISO 200 / WB / CCM`. Bottom: separation of sensor RAW saturation from linear WB/CCM over-range.*
+*Table 3-4: Real-device Chapter 3 verification summary on T1 (`p26`, Camera 0). Top: exact first-stage fault localization across the minimal Python ISP on real `BGGR` RAW. Middle: hardware ISP `NOISE_REDUCTION_MODE` × `EDGE_MODE` ablations at locked `25 ms / ISO 200 / WB / CCM`. Bottom: separation of sensor RAW saturation from linear WB/CCM over-range.*
 
 | Test Group / Condition | First Difference Stage / Hardware Modes | Key Stage / Image Metric | Empirical Finding on Real `p26` |
 |---|---|---|---|
@@ -415,13 +415,13 @@ Figure 3-4 shows each stage of the minimal ISP applied to a real RAW crop.
 
 ![Stage-by-stage interpretable minimal ISP executed on a real 512×512 p26 RAW_SENSOR crop (25 ms, ISO 200)](../figures-en/ch03/ch03_isp_stages_p26.png)
 
-*Figure 3-4: Stage-by-stage interpretable minimal ISP executed on a real `512×512` `p26` `RAW_SENSOR` crop (`25 ms, ISO 200`). Top row: (1) normalized `BGGR` mosaic, (2) bilinear demosaic exhibiting raw sensor green bias, (3) white balance using live `p26` Camera2 gains, and (4) 3×3 CCM + sRGB output matching the neutral tone of the Qualcomm hardware ISP. Bottom row: single-setting fault injections (`wrong_black_128`, `wrong_phase_RGGB`, `skip_srgb_gamma`) compared against the same-shot Qualcomm hardware ISP JPEG.*
+*Figure 3-4: Stage-by-stage interpretable minimal ISP executed on a real `512×512` `p26` `RAW_SENSOR` crop (`25 ms, ISO 200`). Top row: (1) normalized `BGGR` mosaic, (2) bilinear demosaic exhibiting raw sensor green bias, (3) white balance using live `p26` Camera2 gains, and (4) 3×3 CCM + sRGB output matching the neutral tone of the hardware ISP. Bottom row: single-setting fault injections (`wrong_black_128`, `wrong_phase_RGGB`, `skip_srgb_gamma`) compared against the same-shot hardware ISP JPEG.*
 
 Figure 3-5 shows the hardware ISP noise-reduction and edge-enhancement ablation.
 
-![Real Qualcomm p26 hardware ISP NR × Edge ablation at identical manual exposure (25 ms), ISO (200), focus, WB gains, and CCM](../figures-en/ch03/ch03_hw_isp_ablation_p26.png)
+![Real p26 hardware ISP NR × Edge ablation at identical manual exposure (25 ms), ISO (200), focus, WB gains, and CCM](../figures-en/ch03/ch03_hw_isp_ablation_p26.png)
 
-*Figure 3-5: Real Qualcomm `p26` hardware ISP `NR` × `Edge` ablation at identical manual exposure (`25 ms`), ISO (`200`), focus, WB gains, and CCM. Left: horizontal luminance profiles across the black-to-white target edge showing both the HAL's alternate low-contrast path when both `NR=OFF` and `Edge=OFF` and the unsharp-mask overshoot spike (`+3.5 DN`) when `Edge=HQ` is enabled. Right: flat white-patch noise σ versus maximum step-edge gradient and overshoot across all four hardware configurations.*
+*Figure 3-5: Real `p26` hardware ISP `NR` × `Edge` ablation at identical manual exposure (`25 ms`), ISO (`200`), focus, WB gains, and CCM. Left: horizontal luminance profiles across the black-to-white target edge showing both the HAL's alternate low-contrast path when both `NR=OFF` and `Edge=OFF` and the unsharp-mask overshoot spike (`+3.5 DN`) when `Edge=HQ` is enabled. Right: flat white-patch noise σ versus maximum step-edge gradient and overshoot across all four hardware configurations.*
 
 Four practical ISP engineering lessons emerge directly from these `p26` measurements:
 
@@ -468,7 +468,7 @@ This lab takes approximately 3 hours and uses **real Android Camera2 multi-strea
 
 ### L03.1 Acquiring the Real Multi-Stream ISP Dataset (Two Routes)
 
-Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our Qualcomm `p26` test device (Route B).
+Choose **either** live device capture (Route A) **or** the archived reference dataset captured on our `p26` Android test device (Route B).
 
 #### Route A: Capture Live Multi-Stream Data on an Android Camera2 Device (`adb`)
 
@@ -484,7 +484,7 @@ python3 english/companion/chapter_03/analyze_ch03.py
 
 #### Route B: Download the Archived `p26` Dataset from Google Drive
 
-If you do not have an Android Camera2 device attached, download the verified 7-frame multi-stream `p26` archive (`ch03_p26_dataset.tar.gz`) from Google Drive:
+If you do not have an Android Camera2 device attached, download the verified 7-frame multi-stream `p26` archive (the `.tar.gz` archive in the `ch03_google` folder) from Google Drive:
 
 - **Chapter 3 Drive folder (`ch03_p26`):** <https://drive.google.com/drive/folders/1OlbfDwMdv0XwVZIZoncQ0QHjA0dj2x1S>
 - **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx>
@@ -514,7 +514,7 @@ $$
 
 **Step 3 — Single-Setting Fault Ablations and Restoration (40 minutes).** Execute the four fault injections in `run_lab_l03.py` (`wrong_black_128`, `wrong_phase_RGGB`, `skip_wb_ccm`, `skip_srgb_gamma`), build the stage-by-stage MAE table (`normalized_mosaic`, `camera_rgb`, `balanced_rgb`, `linear_output_rgb`, `display_rgb`), verify the diagonal staircase of first-difference stages, and confirm that restoring the baseline parameters returns MAE to exactly `0.0`.
 
-**Step 4 — Hardware ISP Ablation and Over-Range Audit (40 minutes).** Inspect `hw-isp-ablation.csv` (and the four `3B_*` JPEGs when the full archive is extracted) to compare Qualcomm's hardware `NOISE_REDUCTION_MODE` × `EDGE_MODE` trade-off across flat-patch noise σ, step-edge gradient, and overshoot. On `3C_iso200_30ms_clean` versus `3C_iso200_180ms_overrange`, separate sensor RAW saturation (`= 1023`) from linear WB/CCM processing over-range (`> 1.0`) and negative CCM values (`< 0.0`).
+**Step 4 — Hardware ISP Ablation and Over-Range Audit (40 minutes).** Inspect `hw-isp-ablation.csv` (and the four `3B_*` JPEGs when the full archive is extracted) to compare the phone's hardware `NOISE_REDUCTION_MODE` × `EDGE_MODE` trade-off across flat-patch noise σ, step-edge gradient, and overshoot. On `3C_iso200_30ms_clean` versus `3C_iso200_180ms_overrange`, separate sensor RAW saturation (`= 1023`) from linear WB/CCM processing over-range (`> 1.0`) and negative CCM values (`< 0.0`).
 
 **Step 5 — Report (20 minutes).** Compile your contract card, stage visual strips, fault-localization table, hardware NR/Edge findings, and limitations.
 
@@ -535,7 +535,7 @@ Device, session ID / SHA-256, resolution, bit depth, CFA phase, black/white leve
 Run commands, stage-by-stage MAE table, same-crop stage comparison, and exact restoration check (MAE = 0.0).
 
 ## Hardware ISP and over-range audit
-Qualcomm NR x Edge trade-off (flat noise vs. edge slope & overshoot); RAW saturation vs. WB/CCM over-range and negative CCM pixels.
+Hardware NR × Edge trade-off (flat noise vs. edge slope & overshoot); RAW saturation vs. WB/CCM over-range and negative CCM pixels.
 
 ## Failures and limitations
 Demosaic zippering on fine edges, HAL tone-path coupling when NR=OFF/Edge=OFF, and scope limits of bilinear interpolation.

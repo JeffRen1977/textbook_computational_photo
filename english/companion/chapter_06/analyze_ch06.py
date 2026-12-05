@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Analyze Chapter 06 real-device AWB & Color Science capture (Pixel 11 Pro XL kodiak)
-plus cross-sensor Qualcomm p26 CCM comparison and Chapter 06 theory benchmarks."""
+"""Analyze Chapter 06 real-device AWB & Color Science capture (Pixel 11 Pro XL)
+plus cross-sensor Android p26 CCM comparison and Chapter 06 theory benchmarks."""
 from __future__ import annotations
 
 import argparse
@@ -44,7 +44,7 @@ SHOT_NAMES = [
 ]
 
 
-def load_kodiak_raw_rgb(raw_path: Path, raw_meta: dict, black: float = 256.0, white: float = 4095.0) -> tuple[np.ndarray, np.ndarray, float]:
+def load_pixel_raw_rgb(raw_path: Path, raw_meta: dict, black: float = 256.0, white: float = 4095.0) -> tuple[np.ndarray, np.ndarray, float]:
     """Decode stride-padded 12-bit GBRG RAW into half-res linear RGB (with and without black subtraction)."""
     w, h = raw_meta["width"], raw_meta["height"]
     rs = raw_meta["row_stride"] // 2
@@ -80,7 +80,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     for idx, fr in enumerate(frames):
         name = SHOT_NAMES[idx] if idx < len(SHOT_NAMES) else fr["stem"]
         fmap = fr["files"]
-        rgb, rgb_nobl, sat_pct = load_kodiak_raw_rgb(data_dir / fmap["raw16"], fmap["raw_meta"], black, white)
+        rgb, rgb_nobl, sat_pct = load_pixel_raw_rgb(data_dir / fmap["raw16"], fmap["raw_meta"], black, white)
         raw_mean = rgb.mean(axis=(0, 1))
 
         jpg_bgr = cv2.imread(str(data_dir / fmap["jpeg"]))
@@ -101,13 +101,13 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
             thumb_lin = cv2.resize(rgb.astype(np.float32), (128, 96), interpolation=cv2.INTER_AREA)
             thumb_nobl = cv2.resize(rgb_nobl.astype(np.float32), (128, 96), interpolation=cv2.INTER_AREA)
             np.savez_compressed(
-                data_dir / "ch06_kodiak_raw_thumb.npz",
+                data_dir / "ch06_google_raw_thumb.npz",
                 linear_rgb=thumb_lin,
                 unsubtracted_rgb=thumb_nobl,
                 black_level=black,
                 white_level=white,
                 auto_wb_gains=ref_wb,
-                ccm_kodiak=ref_ccm,
+                ccm_pixel=ref_ccm,
             )
 
         rows.append({
@@ -142,7 +142,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     raw_g_vals = [r["raw_g"] for r in fixed_exp]
     raw_invariance_cv_pct = float(np.std(raw_g_vals) / np.mean(raw_g_vals) * 100.0)
 
-    # Estimator comparison on real kodiak linear RAW (003_shot_1_f01)
+    # Estimator comparison on real Pixel linear RAW (003_shot_1_f01)
     H, W, _ = ref_rgb.shape
     mask_all = np.ones((H, W), dtype=bool)
     mask_wood = np.zeros((H, W), dtype=bool)
@@ -184,17 +184,17 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
         w.writeheader()
         w.writerows(est_rows)
 
-    # Cross-sensor CCM comparison: Pixel 11 Pro XL (kodiak, 12-bit GBRG) vs Qualcomm p26 (vienna, 10-bit BGGR)
+    # Cross-sensor CCM comparison: Pixel 11 Pro XL (12-bit GBRG) vs Android p26 (vienna, 10-bit BGGR)
     p26_npz = Path("english/data/captures/ch03_p26/ch03_raw_crop_256.npz")
     ccm_p26 = np.load(p26_npz)["ccm"].astype(np.float64) if p26_npz.exists() else np.eye(3)
     # Cross-sensor transfer error on 24 synthetic linear WB patches
     rng = np.random.default_rng(606)
     patches_24 = rng.uniform(0.05, 0.80, (24, 3))
-    target_kodiak = patches_24 @ ref_ccm.T
-    fitted_kodiak = fit_ccm(patches_24, target_kodiak)
+    target_pixel = patches_24 @ ref_ccm.T
+    fitted_pixel = fit_ccm(patches_24, target_pixel)
     cross_sensor_out = patches_24 @ ccm_p26.T
-    cross_rmse = float(np.sqrt(np.mean((cross_sensor_out - target_kodiak) ** 2)))
-    self_rmse = float(np.sqrt(np.mean((patches_24 @ fitted_kodiak.T - target_kodiak) ** 2)))
+    cross_rmse = float(np.sqrt(np.mean((cross_sensor_out - target_pixel) ** 2)))
+    self_rmse = float(np.sqrt(np.mean((patches_24 @ fitted_pixel.T - target_pixel) ** 2)))
 
     # Run Chapter 06 synthetic benchmark & temporal occlusion
     synth = run_awb_synth(data_dir / "synth_tmp")
@@ -212,8 +212,8 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
         },
         "raw_invariance_cv_pct_across_15_awb_states": round(raw_invariance_cv_pct, 4),
         "awb_sweep": rows,
-        "estimators_on_real_kodiak_raw": est_rows,
-        "ccm_kodiak": np.round(ref_ccm, 4).tolist(),
+        "estimators_on_real_google_raw": est_rows,
+        "ccm_pixel": np.round(ref_ccm, 4).tolist(),
         "ccm_p26": np.round(ccm_p26, 4).tolist(),
         "ccm_self_fit_rmse": self_rmse,
         "ccm_cross_sensor_transfer_rmse": round(cross_rmse, 4),
@@ -222,7 +222,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     (data_dir / "ch06_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # -------------------------------------------------------------------------
-    # Figure 6-2: Real Camera2 AWB Presets, Manual Gains & RAW Invariance (kodiak)
+    # Figure 6-2: Real Camera2 AWB Presets, Manual Gains & RAW Invariance
     # -------------------------------------------------------------------------
     plt.rcParams.update({"font.size": 9.0, "axes.titlesize": 10.0, "axes.labelsize": 9.0})
     fig = plt.figure(figsize=(13.2, 7.6))
@@ -285,8 +285,8 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax2.grid(True, alpha=0.25)
     ax2.legend(loc="lower left", fontsize=7.2, framealpha=0.92)
 
-    fig.suptitle("Chapter 06 Live Android Camera2 Capture (Pixel 11 Pro XL kodiak, 12-bit GBRG RAW): Presets, Manual Gains & Override", fontsize=11, fontweight="bold")
-    fig.savefig(fig_dir / "ch06_awb_presets_manual_kodiak.png", dpi=220, bbox_inches="tight")
+    fig.suptitle("Chapter 06 Live Android Camera2 Capture (Pixel 11 Pro XL, 12-bit GBRG RAW): Presets, Manual Gains & Override", fontsize=11, fontweight="bold")
+    fig.savefig(fig_dir / "ch06_awb_presets_manual_google.png", dpi=220, bbox_inches="tight")
     plt.close(fig)
 
     # -------------------------------------------------------------------------
@@ -294,7 +294,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     # -------------------------------------------------------------------------
     fig, axes = plt.subplots(1, 3, figsize=(13.4, 4.4))
 
-    # (a) Real kodiak RAW estimators (highlighting black-level offset collapse!)
+    # (a) Real Pixel RAW estimators (highlighting black-level offset collapse!)
     ax = axes[0]
     e_labs = ["Auto-AWB\n(Camera2)", "Neutral Desk\nROI (BL=256)", "Whole-Frame\nGray World", "Desk ROI\nNO Black Sub!"]
     sel_e = [est_rows[0], est_rows[1], est_rows[2], est_rows[4]]
@@ -311,7 +311,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.set_xticklabels(e_labs, fontsize=7.7)
     ax.set_ylabel("Green-Normalized Gain ($g_G = 1$)")
     ax.set_ylim(0, 3.25)
-    ax.set_title("(a) Real kodiak RAW Estimators & Offset Trap")
+    ax.set_title("(a) Real Pixel RAW Estimators & Offset Trap")
     ax.grid(True, axis="y", alpha=0.25)
     ax.legend(loc="upper left", fontsize=8.0)
 
@@ -332,7 +332,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.grid(True, alpha=0.25)
     ax.legend(loc="upper right", fontsize=7.2, framealpha=0.94)
 
-    # (c) Cross-sensor 3x3 CCM difference (Pixel 11 Pro XL kodiak vs Qualcomm p26 vienna)
+    # (c) Cross-sensor 3x3 CCM difference (Pixel 11 Pro XL vs Android p26 vienna)
     ax = axes[2]
     diff_ccm = ref_ccm - ccm_p26
     im = ax.imshow(diff_ccm, cmap="RdBu_r", vmin=-1.6, vmax=1.6)
@@ -344,11 +344,11 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     ax.set_xticklabels(["R_cam", "G_cam", "B_cam"], fontsize=8.2)
     ax.set_yticks([0, 1, 2])
     ax.set_yticklabels(["R_lin", "G_lin", "B_lin"], fontsize=8.2)
-    ax.set_title(f"(c) Cross-Sensor CCM (kodiak vs p26)\nTransfer RMSE = {cross_rmse:.3f}")
+    ax.set_title(f"(c) Cross-Sensor CCM (Pixel vs p26)\nTransfer RMSE = {cross_rmse:.3f}")
 
     fig.suptitle("Chapter 06 Color Science Contracts: Black-Level Offset Bias, Temporal Hold & Cross-Sensor CCMs", fontsize=11, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
-    fig.savefig(fig_dir / "ch06_awb_theory_and_real_kodiak.png", dpi=220)
+    fig.savefig(fig_dir / "ch06_awb_theory_and_real_google.png", dpi=220)
     plt.close(fig)
 
     report = f"""# Chapter 06 Real-Device AWB & Color Science Report
@@ -361,7 +361,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 2. **Camera2 AWB Presets (`6B`):** `INCANDESCENT [1.492, 1, 2.380]`, `FLUORESCENT [2.155, 1, 2.368]`, `DAYLIGHT [2.177, 1, 1.599]`, `CLOUDY [2.230, 1, 1.540]`, `SHADE [2.475, 1, 1.335]`.
 3. **Worked Example 6-13 Verified (`6C`):** Sub-unity `[0.625, 1.0, 1.0, 1.429]` applied without clamping (`JPG = (0.415, 0.609, 0.171)`); `1.6×` rescaled `[1.0, 1.6, 1.6, 2.286]` preserved chromaticity direction while raising JPEG brightness (`JPG = (0.528, 0.737, 0.262)`); `AUTO_OVERRIDE_TEST` (req `[2.8, 1, 1, 1]` with `AWB=AUTO`) was completely overridden to `[1.314, 1.0, 1.0, 2.473]`.
 4. **Warm Wood-Wall & Black-Level Offset Trap on Real 12-bit RAW:** Neutral-Desk ROI (`BL=256`) gave `(1.213, 1.000, 2.690)` (`{est_rows[1]['angle_vs_auto_deg']}°` vs. Auto-AWB), Whole-Frame Gray-World shifted to `(1.177, 1.000, 2.774)` (`{est_rows[2]['angle_vs_auto_deg']}°`), and skipping black-level subtraction (`BL=0`) collapsed dark-desk gains to **`(1.048, 1.000, 1.198)` (`{est_rows[4]['angle_vs_auto_deg']}°` error!)**.
-5. **Cross-Sensor 3×3 CCM (`kodiak` vs. `p26`):** Applying Qualcomm `p26`'s CCM directly to `kodiak` linear WB patches yields transfer `RMSE = {cross_rmse:.4f}` (vs. `{self_rmse:.2e}` self-fit).
+5. **Cross-Sensor 3×3 CCM (`Pixel` vs. `p26`):** Applying Qualcomm `p26`'s CCM directly to `Pixel` linear WB patches yields transfer `RMSE = {cross_rmse:.4f}` (vs. `{self_rmse:.2e}` self-fit).
 """
     (data_dir / "CH06_REPORT.md").write_text(report)
     print(json.dumps(summary, indent=2))
@@ -370,7 +370,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch06_kodiak"))
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch06_google"))
     p.add_argument("--figures", type=Path, default=Path("english/figures-en/ch06"))
     args = p.parse_args()
     analyze(args.data, args.figures)

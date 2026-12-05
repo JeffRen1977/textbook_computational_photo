@@ -111,7 +111,7 @@ def main() -> int:
     bench_path = args.out / "ch16_bench.json"
     if bench_path.exists():
         data = json.loads(bench_path.read_text())
-        print("\n=== Chapter 16 Qualcomm p26 Capture Summary ===")
+        print("\n=== Chapter 16 Android p26 Capture Summary ===")
         print(f"16A stream combinations tested: {len(data.get('exp16a_stream_matrix', []))}")
         print(f"16B async timeline frames: {len(data.get('exp16b_async_timeline', {}).get('frames', []))}")
         print(f"16C YUV resolutions tested: {len(data.get('exp16c_stride_and_copy', {}).get('yuv_resolutions', []))}")

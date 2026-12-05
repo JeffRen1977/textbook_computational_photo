@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline Lab L10 verification harness: Worked Examples 10-2..10-12, T11 depth.py checks,
-and offline verification on real Pixel 11 Pro XL (kodiak) rectified Wide+Ultrawide pair."""
+and offline verification on real Pixel 11 Pro XL rectified Wide+Ultrawide pair."""
 from __future__ import annotations
 
 import argparse
@@ -14,8 +14,8 @@ from .depth import depth_from_disparity, experiment as run_t11_depth, stereo
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Verify Lab L10 stereo calibration, depth & real kodiak pair offline.")
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch10_kodiak"))
+    p = argparse.ArgumentParser(description="Verify Lab L10 stereo calibration, depth & real Pixel pair offline.")
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch10_google"))
     p.add_argument("--output", type=Path, default=Path("/tmp/ch10-l10"))
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -41,8 +41,8 @@ def main() -> int:
     t11 = json.loads((args.output / "depth.json").read_text())
     assert np.isclose(t11["median_depth_m"], 1.8) and np.isclose(t11["wrong_focal_depth_m"], 1.98)
 
-    # 3. Offline verification on real kodiak rectified Wide+Ultrawide pair
-    npz_path = args.data / "ch10_kodiak_rectified_pair.npz"
+    # 3. Offline verification on real Pixel rectified Wide+Ultrawide pair
+    npz_path = args.data / "ch10_google_rectified_pair.npz"
     if npz_path.exists():
         d = np.load(npz_path)
         L = d["left_rot_256"].astype(np.float64)
@@ -58,7 +58,7 @@ def main() -> int:
         z_far = float(np.median(z_land[25:140, 5:55][v_land[25:140, 5:55]]))
         desk_val_pct = float(v_land[165:190, 20:220].mean() * 100.0)
         assert z_bottle < z_chart < z_far and desk_val_pct < 3.0
-        print(f"\n[PASS] Real kodiak Wide+UW depth ordering verified: Bottle {z_bottle:.2f}m < Chart {z_chart:.2f}m < Office {z_far:.2f}m; flat desk valid={desk_val_pct:.1f}%.")
+        print(f"\n[PASS] Real Pixel Wide+UW depth ordering verified: Bottle {z_bottle:.2f}m < Chart {z_chart:.2f}m < Office {z_far:.2f}m; flat desk valid={desk_val_pct:.1f}%.")
 
     print("[PASS] Lab L10 hand-checked examples, T11 stereo & real multi-camera verification PASSED.")
     return 0

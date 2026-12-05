@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lab L16 end-to-end verification runner (offline replay + Qualcomm p26 telemetry verification)."""
+"""Lab L16 end-to-end verification runner (offline replay + Android p26 telemetry verification)."""
 from __future__ import annotations
 
 import argparse
@@ -22,7 +22,7 @@ def main() -> int:
     replay_report = json.loads((args.output / "replay" / "replay.json").read_text())
     assert all(c == 1 for c in replay_report["close_counts"]), "Every buffer must be released exactly once"
 
-    # 2. Real Qualcomm p26 Camera2 telemetry verification (T1)
+    # 2. Real Android p26 Camera2 telemetry verification (T1)
     bench_file = args.data / "ch16_bench.json"
     if bench_file.exists():
         summary = analyze(args.data, args.output / "figures")
@@ -32,7 +32,7 @@ def main() -> int:
         assert summary["exp16c"]["max_images_exhaustion"]["released_in_finally"] == 3
         assert len(summary["exp16d"]["hdr_exps_ms"]) == 3
         assert summary["exp16d"]["mfnr_median_dt_ms"] > 30.0
-        print("\n[PASS] Lab L16 offline replay + real Qualcomm p26 Camera2 verification PASSED.")
+        print("\n[PASS] Lab L16 offline replay + real Android p26 Camera2 verification PASSED.")
     else:
         print(f"\n[WARN] {bench_file} not found; ran T0 replay only. Capture via capture_ch16.py or download ch16_p26 from Google Drive.")
     return 0

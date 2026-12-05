@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture Chapter 03 real-device interpretable ISP dataset on p26 (AEOTS / Qualcomm vienna).
+"""Capture Chapter 03 real-device interpretable ISP dataset on p26 (Android reference phone).
 
 Experiments captured (7 multi-stream frames: RAW_SENSOR + DNG + JPEG + YUV_420_888):
   3A. Auto-3A baseline (1 frame): locks exposure, ISO, focus, WB gains, and CCM for manual runs

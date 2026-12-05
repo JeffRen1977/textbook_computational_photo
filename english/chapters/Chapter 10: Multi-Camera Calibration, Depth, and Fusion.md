@@ -13,8 +13,8 @@ Allocate 10/20/20/15/15/10 minutes to the six theory sections, totaling 90 minut
 **Chapter resources**
 
 - **Companion code:** [`english/companion/chapter_10/`](../companion/chapter_10/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_10)) — core modules [`depth.py`](../companion/chapter_10/depth.py); lab runner [`run_lab_l10.py`](../companion/chapter_10/run_lab_l10.py); device capture and analysis [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py) and [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
-- **Captured data (in this repository):** [`english/data/captures/ch10_kodiak/`](../data/captures/ch10_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 10 real-device report](../data/captures/ch10_kodiak/CH10_REPORT.md) first.
-- **Captured data (Google Drive):** [Chapter 10 dataset folder (`ch10_kodiak`)](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
+- **Captured data (in this repository):** [`english/data/captures/ch10_google/`](../data/captures/ch10_google/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL ; read the [Chapter 10 real-device report](../data/captures/ch10_google/CH10_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 10 dataset folder (`ch10_google`)](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 10.1 Multi-Camera Tasks and Field of View
 
@@ -103,7 +103,7 @@ Lens distortion describes the deviation of image locations from the chosen ideal
 
 ### 10.2.4 Calibration, Scaling, and Error
 
-Calibration estimates parameters from known geometry and image correspondences, then checks them using reprojection residuals. See [R10-1] for an introduction to planar calibration; L10 provides known parameters and does not implement full optimization. Low reprojection residuals on training or calibration samples only show that the data and model fit well. If distance, temperature, focus, or the active region changes, the parameters may still need to be revalidated.
+Calibration estimates parameters from known geometry and image correspondences, then checks them using reprojection residuals. See [1] for an introduction to planar calibration; L10 provides known parameters and does not implement full optimization. Low reprojection residuals on training or calibration samples only show that the data and model fit well. If distance, temperature, focus, or the active region changes, the parameters may still need to be revalidated.
 
 **Worked example 10-3: Scaling and cropping.** Using the continuous-coordinate convention u'=s(u−a), v'=s(v−b), we obtain f'_x=sf_x and c'_x=s(c_x−a), with the analogous expressions vertically. For f_x=800, c_x=320, first crop 20 pixels from the left and then halve the size, yielding f'_x=400 and c'_x=150. If the software uses a half-pixel mapping based on pixel centers, update according to the actual mapping rather than mixing it with this simplified formula. If the focal length changes but disparity is not transformed in the same coordinate system, depth will no longer be consistent.
 
@@ -304,9 +304,9 @@ A research group can also perturb the baseline, vertical rectification, color, a
 
 ### 10.6.3 Devices and Public Interfaces
 
-Camera2 official multi-camera materials [R10-2] distinguish logical cameras from their physical cameras, and provide verification points such as capabilities, physical IDs, request keys, and synchronization types. The existence of a public API does not mean that all phones expose all lenses, nor that arbitrary combinations of dual-stream configurations can run simultaneously. An application should first enumerate the target device, check the required capabilities and valid sessions, and then measure actual exposure and timing relationships.
+Camera2 official multi-camera materials [2] distinguish logical cameras from their physical cameras, and provide verification points such as capabilities, physical IDs, request keys, and synchronization types. The existence of a public API does not mean that all phones expose all lenses, nor that arbitrary combinations of dual-stream configurations can run simultaneously. An application should first enumerate the target device, check the required capabilities and valid sessions, and then measure actual exposure and timing relationships.
 
-**Worked example 10-13: Device example—real multi-camera physical IDs, calibration, and disparity (`Pixel 11 Pro XL`, `kodiak`).** Querying Logical Camera `0` on an attached `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37) via standard public Camera2 APIs (`Ch10MultiCamRunner.java`) returns `sensorSyncType = APPROXIMATE` and three physical camera IDs: **`2` (Wide, `6.90 mm`, `f = 2837.45 px`, `4080×3064`, origin)**, **`3` (Ultrawide, `2.02 mm`, `f = 1410.63 px`, `4032×3024`, `poseTranslation = [-16.79, +0.06, +0.87] mm`, baseline `B = 16.81 mm`)**, and **`4` (Telephoto, `19.52 mm`, `f = 12356.70 px`, `4032×3024`, `poseTranslation = [-30.05, -2.35, +5.76] mm`, baseline `B = 30.69 mm`)**. Capturing `Physical 2` and `Physical 3` simultaneously in one `SessionConfiguration` (`10A_wide_uw`), rectifying to `256×192` (`f = 178.04 px`, `fB = 2.993 px·m`), and running `depth.py`'s `stereo()` recovers median disparities **`d = 13 px`** on the near MIT bottle (`Z = 2.993 / 13 = 0.230 m`), **`d = 8 px`** on the mid focus chart (`Z = 0.374 m`), and **`d = 1 px`** on the far office (`Z = 2.993 m`, where a `0.5 px` error produces `±1.50 m` uncertainty via Eq. 10-5!). Simultaneously, `TotalCaptureResult.getPhysicalCameraTotalResults()` reveals real `APPROXIMATE` inter-camera timestamp skew of `−0.64` to `−6.11 ms` on Wide+UW and up to `+12.50 ms` on Wide+Tele during AE convergence. Classroom follow-up: if an application obtains only two physical IDs (`2`, `3`) and ignores both `poseTranslation` and the Logical-0 `1.18×` HAL crop scale, can it still report trustworthy metric depth?
+**Worked example 10-13: Device example—real multi-camera physical IDs, calibration, and disparity (`Pixel 11 Pro XL`, `Pixel`).** Querying Logical Camera `0` on an attached `Google Pixel 11 Pro XL` (Android 17, API 37) via standard public Camera2 APIs (`Ch10MultiCamRunner.java`) returns `sensorSyncType = APPROXIMATE` and three physical camera IDs: **`2` (Wide, `6.90 mm`, `f = 2837.45 px`, `4080×3064`, origin)**, **`3` (Ultrawide, `2.02 mm`, `f = 1410.63 px`, `4032×3024`, `poseTranslation = [-16.79, +0.06, +0.87] mm`, baseline `B = 16.81 mm`)**, and **`4` (Telephoto, `19.52 mm`, `f = 12356.70 px`, `4032×3024`, `poseTranslation = [-30.05, -2.35, +5.76] mm`, baseline `B = 30.69 mm`)**. Capturing `Physical 2` and `Physical 3` simultaneously in one `SessionConfiguration` (`10A_wide_uw`), rectifying to `256×192` (`f = 178.04 px`, `fB = 2.993 px·m`), and running `depth.py`'s `stereo` recovers median disparities **`d = 13 px`** on the near MIT bottle (`Z = 2.993 / 13 = 0.230 m`), **`d = 8 px`** on the mid focus chart (`Z = 0.374 m`), and **`d = 1 px`** on the far office (`Z = 2.993 m`, where a `0.5 px` error produces `±1.50 m` uncertainty via Eq. 10-5!). Simultaneously, `TotalCaptureResult.getPhysicalCameraTotalResults` reveals real `APPROXIMATE` inter-camera timestamp skew of `−0.64` to `−6.11 ms` on Wide+UW and up to `+12.50 ms` on Wide+Tele during AE convergence. Classroom follow-up: if an application obtains only two physical IDs (`2`, `3`) and ignores both `poseTranslation` and the Logical-0 `1.18×` HAL crop scale, can it still report trustworthy metric depth?
 The classroom device card records the system version, camera IDs, stream dimensions, formats, whether the required fields are readable, and the actual results. Documentation supports interface semantics, device logs support the current configuration, and real data supports algorithm performance; keep these three types of evidence separate. **Classroom exercise E05:** Audit a report that says only “dual-camera synchronization succeeded, ” and identify missing information about camera grouping, calibration, stream combinations, timestamps, and evaluation references.
 
 ### 10.6.4 Resources, Failures, and Transfer
@@ -327,11 +327,11 @@ Validation files should preserve calibration coordinate conventions and versions
 
 Null values for invalid matches must also be consistent across files: use null in JSON, empty fields in CSV, an explicit color in visualizations, and retain the reason in the application card. Do not retain null values at one stage and then default them to extremely distant depth at the next. Checking propagation from matching to depth and then to the application can reveal many apparent bokeh errors that actually originate in the loss of invalid states. This interface check is part of this chapter's acceptance criteria, alongside depth MAE.
 
-### 10.6.6 Real-Device Dual-Physical-Camera Stereo, Sync Skew, and Zoom Fusion (`Pixel 11 Pro XL`, `kodiak`)
+### 10.6.6 Real-Device Dual-Physical-Camera Stereo, Sync Skew, and Zoom Fusion (`Pixel 11 Pro XL`, `Pixel`)
 
 **In plain terms.** Two of the phone's physical cameras were streamed at the same time to test calibration, stereo depth, and zoom fusion. The two cameras were not perfectly synchronized (up to about 12 ms apart when their exposure times differed). The image the HAL delivers is cropped, so the calibration matrix must be adjusted to match it. Stereo matching recovered depth for textured objects but correctly refused the plain white desk, and the wide and telephoto cameras recorded different colors for the same gray fabric, so zoom fusion needs color matching as well as geometric alignment.
 
-To verify Chapter 10's three-step device evidence procedure (documentation → capability/calibration query → real dual-physical capture), we extended `BookCamCapture` with [`Ch10MultiCamRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch10MultiCamRunner.java) using 100% public `OutputConfiguration.setPhysicalCameraId(...)` and `TotalCaptureResult.getPhysicalCameraTotalResults()` APIs, capturing simultaneous dual-physical streams (`ch10_kodiak`) of a three-layer indoor scene (near MIT bottle + notebook, mid focus/color chart on cubicle wall, far office partition, plus flat white desk) via [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py) and analyzing them with [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py). The complete 11 MB archive is backed up in [Google Drive `ch10_kodiak`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW), with compact rectified stereo pairs and CSVs retained in `english/data/captures/ch10_kodiak/`.
+To verify Chapter 10's three-step device evidence procedure (documentation → capability/calibration query → real dual-physical capture), we extended `BookCamCapture` with [`Ch10MultiCamRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch10MultiCamRunner.java) using 100% public `OutputConfiguration.setPhysicalCameraId(...)` and `TotalCaptureResult.getPhysicalCameraTotalResults` APIs, capturing simultaneous dual-physical streams (`ch10_google`) of a three-layer indoor scene (near MIT bottle + notebook, mid focus/color chart on cubicle wall, far office partition, plus flat white desk) via [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py) and analyzing them with [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py). The complete 11 MB archive is backed up in [Google Drive `ch10_google`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW), with compact rectified stereo pairs and CSVs retained in `english/data/captures/ch10_google/`.
 
 - **Simultaneous physical streaming & `APPROXIMATE` sync skew (`Sec. 10.1.3`, `10.6.5`):** Logical Camera `0` (`sensorSyncType = APPROXIMATE`) streamed **both `10A` Wide+Ultrawide (`2+3`, 5 frames)** and **`10B` Wide+Telephoto (`2+4`, 3 frames)** simultaneously at `2048×1536`. Measured `SENSOR_TIMESTAMP` skew ranged from **`−0.64` to `−6.11 ms`** on `10A` and **`+11.99 / +12.50 ms`** on `10B` frames 1–2 (while Wide exposure `10.3–11.3 ms` differed from Tele `23.7–23.9 ms`), dropping to **`−0.84 ms`** once both exposures converged to `33.3 ms`.
 - **HAL scaler crop vs. active-array intrinsics (`Sec. 10.2.4`, `Ex. 10-3`):** Full active-array focal ratio is `f_wide / f_uw = 2837.45 / 1410.63 = 2.01×`, yet Logical-0 `1×` streams crop Ultrawide so empirical magnification is **`1.18×`** — demonstrating why uncropped static `K` must be updated by `K' = A K` before rectification.
@@ -341,9 +341,9 @@ To verify Chapter 10's three-step device evidence procedure (documentation → c
 
 Table 10-2 summarizes the real-device calibration, synchronization, depth, and color-seam measurements.
 
-*Table 10-2: Real-device `Pixel 11 Pro XL` (`kodiak`) physical-camera calibration, `APPROXIMATE` sync skew, `depth.py` metric stereo depth & uncertainty, and Wide+Tele FoV/color seam audit (`ch10_kodiak`).*
+*Table 10-2: Real-device `Pixel 11 Pro XL`  physical-camera calibration, `APPROXIMATE` sync skew, `depth.py` metric stereo depth & uncertainty, and Wide+Tele FoV/color seam audit (`ch10_google`).*
 
-| Physical Camera / Region (`kodiak` Logical `0`) | Focal / Scale or ROI | Valid Coverage | Measured Parallax or `d` | Metric Depth `Z` (m) | `σ_Z` (`0.5 px`) / `+3% f` | Key Multi-Camera Finding |
+| Physical Camera / Region (`Pixel` Logical `0`) | Focal / Scale or ROI | Valid Coverage | Measured Parallax or `d` | Metric Depth `Z` (m) | `σ_Z` (`0.5 px`) / `+3% f` | Key Multi-Camera Finding |
 |---|---|---:|---:|---:|---:|---|
 | Physical `2` Wide (Primary origin) | `6.90 mm` (`f=2837.5 px`) | `100%` target | `B = 0.00 mm` | — | — | Reference coordinate frame (`PRIMARY_CAMERA`) |
 | Physical `3` Ultrawide (`10A` sim. `2+3`) | `2.02 mm` (`f=1410.6 px`) | `1.18×` HAL crop | `B = 16.81 mm` | — | Skew `−0.6..−6.1 ms` | Vertical baseline along sensor Y axis |
@@ -354,9 +354,9 @@ Table 10-2 summarizes the real-device calibration, synchronization, depth, and c
 | `10A` Far Left Office (`depth.py`) | Distant partition | `6.7%` | `d = 1 px` | **`2.993 m`** | **`±1.497 m`** / `3.083 m` | `1/d²` uncertainty explodes `167×` vs. bottle |
 | `10A` Flat White Desk (`depth.py`) | Low-texture plane | **`1.5%`** | — | — | **`98.5%` rejected** | Low-texture ambiguity gate working cleanly |
 
-![Real Pixel 11 Pro XL (kodiak) dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and depth.py…](../figures-en/ch10/ch10_real_kodiak_stereo_depth.png)
+![Real Pixel 11 Pro XL dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and depth.py…](../figures-en/ch10/ch10_real_google_stereo_depth.png)
 
-*Figure 10-7: Real `Pixel 11 Pro XL` (`kodiak`) dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and `depth.py` metric depth uncertainty.*
+*Figure 10-7: Real `Pixel 11 Pro XL`  dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and `depth.py` metric depth uncertainty.*
 
 ![Real Wide+Telephoto FoV/color seam, measured APPROXIMATE sensor timestamp skew, and focal-length scale-error propagation](../figures-en/ch10/ch10_multicam_zoom_sync_and_ablation.png)
 
@@ -391,7 +391,7 @@ Advanced undergraduates may choose H01–H06; graduate students add H07–H08. F
 
 ## Lab L10: Known Calibration, Disparity, and Depth
 
-**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 10: [`depth.py`](../companion/chapter_10/depth.py) (rectified disparity matching, left-right consistency, and depth uncertainty), [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py) (simultaneous Android Camera2 dual-physical capture via [`Ch10MultiCamRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch10MultiCamRunner.java)), [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py) (real multi-camera rectification, `Z = fB/d`, sync skew, zoom seam, and Figures 10-7/10-8), and [`run_lab_l10.py`](../companion/chapter_10/run_lab_l10.py) (offline Lab L10 verification), plus [`registration.py`](../companion/chapter_08/registration.py) and [`data_pack.py`](../companion/chapter_18/data_pack.py). Full `Pixel 11 Pro XL` (`kodiak`) dual-physical dataset (`11 MB`): [Google Drive `ch10_kodiak`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW).
+**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 10: [`depth.py`](../companion/chapter_10/depth.py) (rectified disparity matching, left-right consistency, and depth uncertainty), [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py) (simultaneous Android Camera2 dual-physical capture via [`Ch10MultiCamRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch10MultiCamRunner.java)), [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py) (real multi-camera rectification, `Z = fB/d`, sync skew, zoom seam, and Figures 10-7/10-8), and [`run_lab_l10.py`](../companion/chapter_10/run_lab_l10.py) (offline Lab L10 verification), plus [`registration.py`](../companion/chapter_08/registration.py) and [`data_pack.py`](../companion/chapter_18/data_pack.py). Full `Pixel 11 Pro XL`  dual-physical dataset (`11 MB`): [Google Drive `ch10_google`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW).
 
 ### L10.1 Input and Fixed Configuration
 
@@ -405,19 +405,19 @@ Implement [the stereo/depth interfaces](../companion/chapter_10/depth.py): posit
 
 The assigned [`depth.py`](../companion/chapter_10/depth.py) route uses 24×32 scalar images, f = 120, B = 0.06, d≤6 and a 0.5-pixel consistency threshold; original L10 uses RGB, d=1..8, f = 80 and a one-pixel threshold. Do not combine their result scales. For transfer, increase only the conversion focal length from 120 to 132: the same matched d = 4 yields 1.98 m. Keep truth and matching fixed to isolate calibration scale error.
 
-Submit source/target coordinate diagrams, disparity/validity/costs, fixed-region error and coverage, one mismatch ablation and an occlusion failure. The real-device `ch10_kodiak` captures verify physical calibration queries, dual-stream `APPROXIMATE` sync skew, three-layer stereo depth, and Wide+Tele FoV/color seams; full automatic multi-camera calibration optimization and continuous zoom blending remain advanced projects.
+Submit source/target coordinate diagrams, disparity/validity/costs, fixed-region error and coverage, one mismatch ablation and an occlusion failure. The real-device `ch10_google` captures verify physical calibration queries, dual-stream `APPROXIMATE` sync skew, three-layer stereo depth, and Wide+Tele FoV/color seams; full automatic multi-camera calibration optimization and continuous zoom blending remain advanced projects.
 
 ### L10.2 Four-Hour Procedure
 
 1. Contract and hand calculations, 25 minutes: draw coordinates and verify positive disparity, meters, and pixels.
 2. Rectification checks, 55 minutes: compare the original and rectified right images; inspect row differences, masks, and intrinsic parameters.
 3. Matching and depth, 65 minutes: run direct matching and uniqueness/consistency rejection, retaining costs and null values.
-4. Error ablation, 60 minutes: evaluate textured/low-texture/occluded regions separately; increase only the f used for depth conversion by 3% (and 10%), then validate on real `ch10_kodiak` rectified Wide+Ultrawide pairs.
+4. Error ablation, 60 minutes: evaluate textured/low-texture/occluded regions separately; increase only the f used for depth conversion by 3% (and 10%), then validate on real `ch10_google` rectified Wide+Ultrawide pairs.
 5. Report, 35 minutes: submit geometry diagrams, stages, regional coverage and error, failures, and resources.
 
 ```sh
-# 1. Run end-to-end offline Lab L10 checks (Worked Examples 10-2..10-12, T11 stereo & real kodiak Wide+UW pair):
-PYTHONPATH=english python3 -m companion.chapter_10.run_lab_l10 --data english/data/captures/ch10_kodiak --output /tmp/ch10-l10
+# 1. Run end-to-end offline Lab L10 checks (Worked Examples 10-2..10-12, T11 stereo & real Pixel Wide+UW pair):
+PYTHONPATH=english python3 -m companion.chapter_10.run_lab_l10 --data english/data/captures/ch10_google --output /tmp/ch10-l10
 
 # 2. Run standalone T11 synthetic stereo & focal-perturbation module:
 PYTHONPATH=english python3 -m companion.chapter_10.depth --output /tmp/ch10-depth
@@ -433,7 +433,7 @@ The companion scripts write `depth.json`, `stereo.npz`, `ch10-sync-skew.csv`, `c
 
 Submit a 2–3-page report, rectification comparisons, a coordinate and calibration card, disparity/depth/confidence statistics, valid coverage and false acceptance of occlusions, one ablation, and failures. Grading weights are problem 15%, method 25%, reproduction 20%, evaluation 25%, and limitations 15%. Graduate students may replace some operations with rectification perturbation or fusion, but must still state the basic depth conditions clearly.
 
-Complete real-device calibration tables, timestamp skew logs, and stereo depth metrics are archived in [`CH10_REPORT.md`](../data/captures/ch10_kodiak/CH10_REPORT.md) and [Google Drive `ch10_kodiak`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW). Full multi-view bundle adjustment and learned stereo networks remain research extensions.
+Complete real-device calibration tables, timestamp skew logs, and stereo depth metrics are archived in [`CH10_REPORT.md`](../data/captures/ch10_google/CH10_REPORT.md) and [Google Drive `ch10_google`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW). Full multi-view bundle adjustment and learned stereo networks remain research extensions.
 
 ## Project Starting Point and Key Terms
 
@@ -460,8 +460,8 @@ Table 10-4 lists the key terms and abbreviations introduced in this chapter.
 
 ## References and Further Reading
 
-[R10-1] Zhang, *A Flexible New Technique for Camera Calibration*, IEEE TPAMI, 2000; author's technical report MSR-TR-98-71. Used as an introduction to calibration tasks and projection.
+[1] ZHANG Z. *A Flexible New Technique for Camera Calibration*. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2000. Technical report: MSR-TR-98-71. Used as an introduction to calibration tasks and projection.
 
-[R10-2] Android Developers, *Multi-camera API*. An entry point for logical/physical cameras and capability verification; specific devices require separate testing.
+[2] Android Developers. *Multi-camera API*. An entry point for logical/physical cameras and capability verification; specific devices require separate testing.
 
-See the [Companion Code Index](../companion/README.md), the [Chapter 10 Real-Device Multi-Camera Report](../data/captures/ch10_kodiak/CH10_REPORT.md), and the [Chapter 10 Google Drive Dataset Archive (`ch10_kodiak`)](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW) for complete calibration dumps, sync skew logs, and raw dual-physical pairs.
+See the [Companion Code Index](../companion/README.md), the [Chapter 10 Real-Device Multi-Camera Report](../data/captures/ch10_google/CH10_REPORT.md), and the [Chapter 10 Google Drive Dataset Archive (`ch10_google`)](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW) for complete calibration dumps, sync skew logs, and raw dual-physical pairs.

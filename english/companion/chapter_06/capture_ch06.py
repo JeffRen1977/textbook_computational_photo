@@ -61,7 +61,7 @@ def build_ch06_spec(camera_id: str = "0") -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Capture Chapter 06 AWB & Color Science dataset on Qualcomm p26.")
+    parser = argparse.ArgumentParser(description="Capture Chapter 06 AWB & Color Science dataset on Android p26.")
     parser.add_argument("--serial", default="G0B68K0263540013")
     parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch06_p26"))
     parser.add_argument("--camera-id", default="0")

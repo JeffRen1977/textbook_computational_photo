@@ -23,7 +23,7 @@ from ..common.capture_common import adb, get_device_info, run_capture_session
 
 
 def build_ch08_spec(camera_id: str = "0") -> dict:
-    # Fixed ISO 100 (well inside analog sensitivity <= 376 on kodiak), locked AF & AWB gains.
+    # Fixed ISO 100 (well inside analog sensitivity <= 376 on Pixel), locked AF & AWB gains.
     # 6 exposures spanning 9 stops (1:512): 2, 8, 32, 128, 512, 1024 ms (2 frames each = 12 frames).
     shots = [
         {"label": "8A_exp_2ms",    "ae_mode": "OFF", "exposure_ns":     2_000_000, "iso": 100, "af_mode": "LOCK_BASELINE", "awb_mode": "LOCK_BASELINE", "nr_mode": 0, "edge_mode": 0, "count": 2},
@@ -50,7 +50,7 @@ def build_ch08_spec(camera_id: str = "0") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Capture Chapter 08 HDR exposure bracket dataset.")
     parser.add_argument("--serial", default="63191FDDV0002C")
-    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch08_kodiak"))
+    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch08_google"))
     parser.add_argument("--camera-id", default="0")
     parser.add_argument("--install-apk", action="store_true")
     args = parser.parse_args()
@@ -64,7 +64,7 @@ def main() -> int:
     (args.out / "device_info.json").write_text(json.dumps(dev_info, indent=2) + "\n")
 
     spec = build_ch08_spec(args.camera_id)
-    run_capture_session(args.serial, "ch08_kodiak", spec, args.out, timeout_s=240)
+    run_capture_session(args.serial, "ch08_google", spec, args.out, timeout_s=240)
     ledger = json.loads((args.out / "capture_ledger.json").read_text())
     print(f"Captured {len(ledger.get('frames', []))} Chapter 08 frames into {args.out}")
     return 0

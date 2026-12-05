@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Train, export (PyTorch -> ONNX), and statically quantize (W8A8 / W8A16 / dark-cal)
-real computational photography models on Qualcomm p26 captured imagery for Chapter 17.
+real computational photography models on Android p26 captured imagery for Chapter 17.
 
 Models exported to /tmp/ch17_models (or --out):
   1. quicksr_fp32.onnx          : 2x Super-Resolution CNN (256x256 -> 512x512, DepthToSpace CRD)

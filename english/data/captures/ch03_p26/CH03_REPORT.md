@@ -1,6 +1,6 @@
 # Chapter 03 Real-Device Interpretable ISP & Hardware Ablation Report (`p26`)
 
-- **Device:** `p26 (AEOTS / Qualcomm vienna, Android 16 API 36)` (`4096×3072` `10-bit BGGR` `RAW_SENSOR` + `DNG` + `3840×2160` `JPEG` + `1280×720` `YUV_420_888`)
+- **Device:** `p26 (Android 16 API 36)` (`4096×3072` `10-bit BGGR` `RAW_SENSOR` + `DNG` + `3840×2160` `JPEG` + `1280×720` `YUV_420_888`)
 - **Locked Camera2 Color Contract:** `WB gains (R, G, B) = [1.458, 1.0, 1.5322]`, `CCM row sums = [1.0, 1.0, 0.9922]`
 
 ## 1. Teaching ISP Single-Setting Fault Diagnosis (Real `p26` RAW Crop)

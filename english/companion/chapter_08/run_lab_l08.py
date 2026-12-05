@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline Lab L08 verification harness: synthetic HDR fusion/motion/registration checks
-plus offline real-device Pixel 11 Pro XL (kodiak) 9-stop HDR bracket verification."""
+plus offline real-device Pixel 11 Pro XL 9-stop HDR bracket verification."""
 from __future__ import annotations
 
 import argparse
@@ -17,8 +17,8 @@ from .registration import experiment as run_reg_exp
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Verify Lab L08 HDR fusion, motion fallback & real kodiak bracket offline.")
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch08_kodiak"))
+    p = argparse.ArgumentParser(description="Verify Lab L08 HDR fusion, motion fallback & real Pixel bracket offline.")
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch08_google"))
     p.add_argument("--output", type=Path, default=Path("/tmp/ch08-l08"))
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -58,8 +58,8 @@ def main() -> int:
     assert hdr_res["motion"]["fallback"]["linear_radiance_rmse"] < hdr_res["motion"]["aligned"]["linear_radiance_rmse"] * 0.15
     assert hdr_res["motion"]["fallback"]["rejected_samples"] == 48
 
-    # 3. Offline verification on compact real kodiak 6-exposure HDR bracket
-    npz_path = args.data / "ch08_kodiak_hdr_bracket.npz"
+    # 3. Offline verification on compact real Pixel 6-exposure HDR bracket
+    npz_path = args.data / "ch08_google_hdr_bracket.npz"
     if npz_path.exists():
         d = np.load(npz_path)
         frames = d["frames"].astype(np.float64)
@@ -68,7 +68,7 @@ def main() -> int:
         valid = (frames > 0.02).all(axis=-1) & (frames < 0.99).all(axis=-1)
         hdr_cov = float((valid.sum(axis=0) > 0).mean() * 100.0)
         assert hdr_cov > 90.0 and hdr_cov > ae_cov + 40.0
-        print(f"\n[PASS] Real kodiak 6-exp HDR coverage ({hdr_cov:.2f}%) >> single-frame Auto-AE ({ae_cov:.2f}%).")
+        print(f"\n[PASS] Real Pixel 6-exp HDR coverage ({hdr_cov:.2f}%) >> single-frame Auto-AE ({ae_cov:.2f}%).")
 
     print("[PASS] Lab L08 hand-checked examples, motion fallback & real-device HDR verification PASSED.")
     return 0

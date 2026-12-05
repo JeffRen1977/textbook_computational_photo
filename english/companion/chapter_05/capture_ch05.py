@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture Chapter 05 real-device Auto Exposure & Dynamic Scene dataset on p26 (AEOTS / Qualcomm vienna).
+"""Capture Chapter 05 real-device Auto Exposure & Dynamic Scene dataset on p26 (Android reference phone).
 
 Uses standard public Android Camera2 APIs (`CONTROL_AE_MODE`, `CONTROL_AE_LOCK`,
 `SENSOR_EXPOSURE_TIME`, `SENSOR_SENSITIVITY`, `SENSOR_FRAME_DURATION`, `RAW_SENSOR` + `JPEG`)

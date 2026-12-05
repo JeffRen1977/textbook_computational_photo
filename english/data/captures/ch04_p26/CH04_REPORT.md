@@ -1,6 +1,6 @@
 # Chapter 04 Real-Device Autofocus & VCM Control Report (`p26`)
 
-- **Device:** `p26 (AEOTS / Qualcomm vienna, Android 16 API 36)` (`4096×3072` `RAW_SENSOR` + `3840×2160` `JPEG`, manual `LENS_FOCUS_DISTANCE` `0.0–10.0 D`)
+- **Device:** `p26 (Android 16 API 36)` (`4096×3072` `RAW_SENSOR` + `3840×2160` `JPEG`, manual `LENS_FOCUS_DISTANCE` `0.0–10.0 D`)
 - **Hardware Auto-AF Converged Position:** `2.62 D` (locked onto closer mid-frame woven fabric plane)
 - **Dataset:** 37 frames (`1` auto-AF baseline, `14×2 = 28` focus sweep frames, `8` VCM step-jump frames)
 

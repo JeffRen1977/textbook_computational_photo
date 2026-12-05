@@ -1,4 +1,4 @@
-# Chapter 17 Qualcomm p26 On-Device Edge AI Report
+# Chapter 17 Android p26 On-Device Edge AI Report
 
 - **Device:** `Amazon` `AEOTS` (`p26`), Android `16` (API `36`), Snapdragon `VIENNA` (`soc_id=669`), `Adreno 622 v1`
 - **Runtime:** ONNX Runtime Android QNN `1.29.0` + Qualcomm QNN Runtime `2.42.0` (`libQnnGpu.so`, `libQnnHtp.so` + `libQnnHtpV81Stub.so`)

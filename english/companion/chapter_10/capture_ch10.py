@@ -39,7 +39,7 @@ def build_ch10_spec(logical_id: str = "0") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Capture Chapter 10 multi-camera stereo & zoom dataset.")
     parser.add_argument("--serial", default="63191FDDV0002C")
-    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch10_kodiak"))
+    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch10_google"))
     parser.add_argument("--logical-id", default="0")
     parser.add_argument("--install-apk", action="store_true")
     args = parser.parse_args()
@@ -53,7 +53,7 @@ def main() -> int:
     (args.out / "device_info.json").write_text(json.dumps(dev_info, indent=2) + "\n")
 
     spec = build_ch10_spec(args.logical_id)
-    run_capture_session(args.serial, "ch10_kodiak", spec, args.out, timeout_s=180)
+    run_capture_session(args.serial, "ch10_google", spec, args.out, timeout_s=180)
     rep = json.loads((args.out / "ch10_multicam.json").read_text())
     for pr in rep.get("pairs", []):
         print(f"Pair {pr['label']} ({pr['phys_a']}+{pr['phys_b']}): simultaneous={pr.get('simultaneous')} frames={len(pr.get('frames', []))}")

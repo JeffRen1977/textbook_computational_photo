@@ -170,7 +170,7 @@ def summarize_take(take_dir: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Capture Chapter 12 handheld video stabilization takes.")
     parser.add_argument("--serial", default="63191FDDV0002C")
-    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch12_kodiak"))
+    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch12_google"))
     parser.add_argument("--take", choices=list(TAKES.keys()), required=True)
     parser.add_argument("--camera-id", default="0")
     parser.add_argument("--width", type=int, default=640)
@@ -201,7 +201,7 @@ def main() -> int:
         **cfg,
         "countdown_sec": args.countdown,
     }
-    session_name = f"ch12_kodiak_{args.take.lower()}"
+    session_name = f"ch12_google_{args.take.lower()}"
     run_capture_session(args.serial, session_name, spec, take_dir, timeout_s=90)
     summarize_take(take_dir)
     return 0

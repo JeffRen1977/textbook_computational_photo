@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Analyze Chapter 17 Qualcomm p26 ONNX Runtime + QNN 2.42.0 results, verify exact
+"""Analyze Chapter 17 Android p26 ONNX Runtime + QNN 2.42.0 results, verify exact
 numerical fidelity on pulled on-device output tensors, and generate CSVs, report, and figures."""
 from __future__ import annotations
 
@@ -234,7 +234,7 @@ def analyze(data_dir: Path, models_dir: Path, fig_dir: Path) -> dict:
     (data_dir / "ch17_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # -------------------------------------------------------------------------
-    # Figure 17-4: Qualcomm p26 Backends, Fallback Surgery & End-to-End Budget
+    # Figure 17-4: Android p26 Backends, Fallback Surgery & End-to-End Budget
     # -------------------------------------------------------------------------
     plt.rcParams.update({"font.size": 9.2, "axes.titlesize": 10.2, "axes.labelsize": 9.2})
     fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.4))
@@ -307,7 +307,7 @@ def analyze(data_dir: Path, models_dir: Path, fig_dir: Path) -> dict:
     ax.grid(True, axis="y", alpha=0.25)
     ax.legend(loc="upper right", fontsize=7.2, framealpha=0.92)
 
-    fig.suptitle("Qualcomm p26 (Snapdragon VIENNA, ORT 1.29 + QNN 2.42): Backends, Fallback Surgery & Amdahl Limit", fontsize=11, fontweight="bold")
+    fig.suptitle("Android p26 (ORT 1.29 + QNN 2.42): Backends, Fallback Surgery & Amdahl Limit", fontsize=11, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(fig_dir / "ch17_qnn_backends_p26.png", dpi=220)
     plt.close(fig)
@@ -398,7 +398,7 @@ def analyze(data_dir: Path, models_dir: Path, fig_dir: Path) -> dict:
         axes[1, 2].set_title(f"(f) LowLightUNet W8A16 Output\nPSNR vs FP32 = {ll_by_case['ll_cpu_4t_w8a16']['psnr_vs_fp32_db']:.1f} dB (vs W8A8 {ll_by_case['ll_cpu_4t_w8a8']['psnr_vs_fp32_db']:.1f} dB)", fontsize=9.5)
         axes[1, 2].axis("off")
 
-        fig.suptitle("Qualcomm p26 On-Device Numerical Fidelity: FP32, Adreno 622 QNN GPU, W8A16, W8A8 & Calibration Mismatch", fontsize=11.2, fontweight="bold")
+        fig.suptitle("Android p26 On-Device Numerical Fidelity: FP32, Adreno 622 QNN GPU, W8A16, W8A8 & Calibration Mismatch", fontsize=11.2, fontweight="bold")
         fig.tight_layout(rect=[0, 0, 1, 0.95])
         fig.savefig(fig_dir / "ch17_quant_fidelity_p26.png", dpi=220)
         plt.close(fig)
@@ -435,13 +435,13 @@ def analyze(data_dir: Path, models_dir: Path, fig_dir: Path) -> dict:
     ax2.grid(True, alpha=0.25)
     ax2.legend(loc="lower right", fontsize=7.6, framealpha=0.94)
 
-    fig.suptitle(f"Qualcomm p26 Sustained 45-Second Benchmark: Adreno 622 QNN GPU ({summary['sustained_45s']['sustained_throughput_ratio']:.2f}× Throughput, Lower Thermal Load)", fontsize=11, fontweight="bold")
+    fig.suptitle(f"Android p26 Sustained 45-Second Benchmark: Adreno 622 QNN GPU ({summary['sustained_45s']['sustained_throughput_ratio']:.2f}× Throughput, Lower Thermal Load)", fontsize=11, fontweight="bold")
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     fig.savefig(fig_dir / "ch17_thermal_sustained_p26.png", dpi=220)
     plt.close(fig)
 
     # Markdown summary report
-    report = f"""# Chapter 17 Qualcomm p26 On-Device Edge AI Report
+    report = f"""# Chapter 17 Android p26 On-Device Edge AI Report
 
 - **Device:** `{dev.get('ro.product.manufacturer')}` `{dev.get('ro.product.model')}` (`{dev.get('ro.product.device')}`), Android `{dev.get('ro.build.version.release')}` (API `{dev.get('ro.build.version.sdk')}`), Snapdragon `VIENNA` (`soc_id=669`), `Adreno 622 v1`
 - **Runtime:** ONNX Runtime Android QNN `{bench.get('ort_version')}` + Qualcomm QNN Runtime `2.42.0` (`libQnnGpu.so`, `libQnnHtp.so` + `libQnnHtpV81Stub.so`)

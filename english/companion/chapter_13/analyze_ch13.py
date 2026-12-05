@@ -2,19 +2,19 @@
 """Real-device Chapter 13 analysis: single-image 2x SR, degradation mismatch,
 optical Wide+Tele comparison, handheld multi-frame sub-pixel SR, and video temporal costs.
 
-Analyzes the Pixel 11 Pro XL (kodiak) Chapter 13 dataset:
+Analyzes the Pixel 11 Pro XL Chapter 13 dataset:
   - 13A_wide_raw       (4x 4080x3064 12-bit GBRG RAW + ISP JPEG on printed article/desk)
   - 13A_wide_tele      (3x simultaneous Wide ID 2 + Telephoto ID 4 2048x1536 optical pairs)
   - 13B_handheld_burst (60 frames, 2.0 s @ 30.003 fps, 1280x960 lossless I420, OIS/EIS OFF)
 
 Produces:
-  - english/data/captures/ch13_kodiak/ch13_summary.json
-  - english/data/captures/ch13_kodiak/ch13_single_image_sr.csv
-  - english/data/captures/ch13_kodiak/ch13_multiframe_sr.csv
-  - english/data/captures/ch13_kodiak/ch13_kodiak_compact.npz
-  - english/data/captures/ch13_kodiak/CH13_REPORT.md
-  - english/figures-en/ch13/ch13_real_kodiak_single_image_sr_and_mismatch.png
-  - english/figures-en/ch13/ch13_real_kodiak_multiframe_sr_and_temporal.png
+  - english/data/captures/ch13_google/ch13_summary.json
+  - english/data/captures/ch13_google/ch13_single_image_sr.csv
+  - english/data/captures/ch13_google/ch13_multiframe_sr.csv
+  - english/data/captures/ch13_google/ch13_google_compact.npz
+  - english/data/captures/ch13_google/CH13_REPORT.md
+  - english/figures-en/ch13/ch13_real_google_single_image_sr_and_mismatch.png
+  - english/figures-en/ch13/ch13_real_google_multiframe_sr_and_temporal.png
 """
 from __future__ import annotations
 
@@ -441,7 +441,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
         wtr.writerows(mf_rows)
 
     np.savez_compressed(
-        data_dir / "ch13_kodiak_compact.npz",
+        data_dir / "ch13_google_compact.npz",
         text_hr=G_norm[480:640, 700:860].astype(np.float32),
         texture_hr=G_norm[420:580, 1180:1340].astype(np.float32),
         edges_hr=G_norm[960:1120, 560:720].astype(np.float32),
@@ -458,7 +458,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
     )
 
     summary = {
-        "device": "Google Pixel 11 Pro XL (kodiak)",
+        "device": "Google Pixel 11 Pro XL",
         "raw_13a": {
             "frames_averaged": len(ledger["frames"]),
             "raw_shape": [H, W],
@@ -505,7 +505,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
                 return r
         raise KeyError((deg, roi, method))
 
-    # Panel (a): Matched 2x SR across 4 disjoint real kodiak Linear RAW ROIs
+    # Panel (a): Matched 2x SR across 4 disjoint real Pixel Linear RAW ROIs
     ax = axes[0, 0]
     roi_keys = ["text_strokes", "fine_texture", "step_edges", "flat_region"]
     roi_lbls = ["Printed Text\n(Strokes)", "Woven Fabric\n(Fine Texture)", "Marbled Book\n(Step Edges)", "Frosted Panel\n(Flat Region)"]
@@ -616,7 +616,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
         fontsize=11.8, fontweight="bold", y=0.985,
     )
     fig.tight_layout(rect=[0, 0, 1, 0.955])
-    fig1_path = fig_dir / "ch13_real_kodiak_single_image_sr_and_mismatch.png"
+    fig1_path = fig_dir / "ch13_real_google_single_image_sr_and_mismatch.png"
     fig.savefig(fig1_path)
     plt.close(fig)
 
@@ -745,15 +745,15 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
         fontsize=11.7, fontweight="bold", y=0.985,
     )
     fig.tight_layout(rect=[0, 0, 1, 0.955])
-    fig2_path = fig_dir / "ch13_real_kodiak_multiframe_sr_and_temporal.png"
+    fig2_path = fig_dir / "ch13_real_google_multiframe_sr_and_temporal.png"
     fig.savefig(fig2_path)
     plt.close(fig)
 
     # Markdown report
     lines = [
-        "# Chapter 13 Real-Device Super-Resolution Report (`ch13_kodiak`)",
+        "# Chapter 13 Real-Device Super-Resolution Report (`ch13_google`)",
         "",
-        f"- **Device:** Google Pixel 11 Pro XL (`kodiak`), Camera `0` (`13A` 4× averaged `4080×3064` 12-bit RAW + JPEG, simultaneous Wide+Telephoto `2048×1536`, and `13B` 60-frame handheld `1280×960` lossless `I420` burst @ `{summary['burst_13b']['measured_fps']:.3f}` fps, `ISO {summary['burst_13b']['iso']}`).",
+        f"- **Device:** Google Pixel 11 Pro XL, Camera `0` (`13A` 4× averaged `4080×3064` 12-bit RAW + JPEG, simultaneous Wide+Telephoto `2048×1536`, and `13B` 60-frame handheld `1280×960` lossless `I420` burst @ `{summary['burst_13b']['measured_fps']:.3f}` fps, `ISO {summary['burst_13b']['iso']}`).",
         "",
         "## 1. Single-Image 2× SR on Disjoint Linear-RAW Test ROIs (PSNR dB, MAX=1)",
         "",
@@ -783,7 +783,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Analyze Chapter 13 real-device SR captures.")
-    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch13_kodiak"))
+    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch13_google"))
     parser.add_argument("--fig-dir", type=Path, default=Path("english/figures-en/ch13"))
     args = parser.parse_args()
     analyze_all(args.data_dir, args.fig_dir)

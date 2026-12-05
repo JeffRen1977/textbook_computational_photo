@@ -13,8 +13,8 @@ Allocate 15/20/15/20/10/10 minutes to the six theory sections, totaling 90 minut
 **Chapter resources**
 
 - **Companion code:** [`english/companion/chapter_11/`](../companion/chapter_11/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_11)) — core modules [`portrait.py`](../companion/chapter_11/portrait.py); lab runner [`run_lab_l11.py`](../companion/chapter_11/run_lab_l11.py); device capture and analysis [`analyze_ch11.py`](../companion/chapter_11/analyze_ch11.py) and [`capture_ch11.py`](../companion/chapter_11/capture_ch11.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
-- **Captured data (in this repository):** [`english/data/captures/ch11_kodiak/`](../data/captures/ch11_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 11 real-device report](../data/captures/ch11_kodiak/CH11_REPORT.md) first.
-- **Captured data (Google Drive):** [Chapter 11 dataset folder (`ch11_kodiak`)](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
+- **Captured data (in this repository):** [`english/data/captures/ch11_google/`](../data/captures/ch11_google/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL ; read the [Chapter 11 real-device report](../data/captures/ch11_google/CH11_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 11 dataset folder (`ch11_google`)](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 11.1 Optical Depth of Field and Synthetic Bokeh
 
@@ -70,7 +70,7 @@ $$
 I(p)=\alpha(p)F(p)+\left[1-\alpha(p)\right]B(p),\qquad0\leq\alpha\leq1.\tag{11-1}
 $$
 
-F and B are the foreground and background colors, and alpha represents coverage or blending weight in this instructional model. It is not automatically a class probability, nor does it automatically resolve refraction, reflection, or spatially varying transmission. A single RGB image has three values, but determining F and B requires six color values plus one alpha, for seven unknowns in total; without additional conditions, the decomposition is not unique. See [R11-1] for an introduction to natural matting; the basic method does not implement the paper’s linear-system solver.
+F and B are the foreground and background colors, and alpha represents coverage or blending weight in this instructional model. It is not automatically a class probability, nor does it automatically resolve refraction, reflection, or spatially varying transmission. A single RGB image has three values, but determining F and B requires six color values plus one alpha, for seven unknowns in total; without additional conditions, the decomposition is not unique. See [1] for an introduction to natural matting; the basic method does not implement the paper’s linear-system solver.
 
 **Worked example 11-2: Linear compositing.** F=(0.8, 0.2, 0.1), B=(0.1, 0.3, 0.9), alpha=0.25, giving I=(0.275, 0.275, 0.7). When alpha=0, the result is B; when alpha=1, it is F. This calculation can be checked channel by channel, but it does not tell us how to uniquely recover three unknowns from I. Actual estimation requires known regions, priors, additional frames, or other information.
 
@@ -284,13 +284,13 @@ The final report should give subject protection, boundary error, deviation from 
 
 When grading, also check whether the method exceeded the input boundary. If a report shows an extremely accurate background but directly reads the complete background layer, label it as an upper bound with extra information; if it reads only the observed image, residual errors can be explained by blending and hidden information. Producing program output does not mean the research task is complete: the reproduction command, frozen kernel, reference band, and failure evidence all affect whether the work can be reviewed. Teachers can first hide the complete-layer file, ask students to predict empty-support and soft-edge residuals, and then reveal the reference for scoring, preventing students from bringing answer information into the method.
 
-**Worked example 11-13: Device example—real `f/1.68` focus distance, optical role-swap, and synthetic blur radius (`Pixel 11 Pro XL`, `kodiak`).** In a Camera2 session on an attached `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37, `f/1.68`, `6.90 mm`), sweeping manual `LENS_FOCUS_DISTANCE` from `0.256 D` (`3.91 m`) to `5.486 D` (`0.18 m`) cleanly swaps optical sharpness across three real depth planes (`ch11_kodiak`): at **`4.519 D` (`0.22 m`)**, the near brown plush bat peaks at Laplacian variance `48.84×10⁻⁴` while the far office whiteboard drops to `0.98×10⁻⁴` (`69.8×` foreground gain over `0.26 D`); moving focus to **`0.256 D` (`3.91 m`)** swaps their roles completely — the far office whiteboard jumps **`26.1×`** to `25.53×10⁻⁴` while the plush bat blurs down to `0.70×10⁻⁴` (and the mid focus chart peaks at **`3.002 D` / `0.33 m`**, `208.46×10⁻⁴`, a `134.5×` swap!). Plugging those three depths (`0.22, 0.33, 3.0 m`) into Equation (11-2) (`κ = 2.0 px·m, r_max = 8 px`) yields `(0, 3.0, 8.0) px` when focused on the bat (`z_f = 0.22 m`) and `(8.0, 5.4, 0) px` when focused on the far office (`z_f = 3.0 m`). Classroom question: as `LENS_FOCUS_DISTANCE` sweeps continuously from `4.52 D` to `0.26 D`, why does the mid focus chart (`3.00 D`) first sharpen and then re-blur?
+**Worked example 11-13: Device example—real `f/1.68` focus distance, optical role-swap, and synthetic blur radius (`Pixel 11 Pro XL`, `Pixel`).** In a Camera2 session on an attached `Google Pixel 11 Pro XL` (Android 17 API 37, `f/1.68`, `6.90 mm`), sweeping manual `LENS_FOCUS_DISTANCE` from `0.256 D` (`3.91 m`) to `5.486 D` (`0.18 m`) cleanly swaps optical sharpness across three real depth planes (`ch11_google`): at **`4.519 D` (`0.22 m`)**, the near brown plush bat peaks at Laplacian variance `48.84×10⁻⁴` while the far office whiteboard drops to `0.98×10⁻⁴` (`69.8×` foreground gain over `0.26 D`); moving focus to **`0.256 D` (`3.91 m`)** swaps their roles completely — the far office whiteboard jumps **`26.1×`** to `25.53×10⁻⁴` while the plush bat blurs down to `0.70×10⁻⁴` (and the mid focus chart peaks at **`3.002 D` / `0.33 m`**, `208.46×10⁻⁴`, a `134.5×` swap!). Plugging those three depths (`0.22, 0.33, 3.0 m`) into Equation (11-2) (`κ = 2.0 px·m, r_max = 8 px`) yields `(0, 3.0, 8.0) px` when focused on the bat (`z_f = 0.22 m`) and `(8.0, 5.4, 0) px` when focused on the far office (`z_f = 3.0 m`). Classroom question: as `LENS_FOCUS_DISTANCE` sweeps continuously from `4.52 D` to `0.26 D`, why does the mid focus chart (`3.00 D`) first sharpen and then re-blur?
 
-### 11.6.6 Real-Device `f/1.68` Optical DoF, Layered Bokeh Halos, and Temporal Lag (`Pixel 11 Pro XL`, `kodiak`)
+### 11.6.6 Real-Device `f/1.68` Optical DoF, Layered Bokeh Halos, and Temporal Lag (`Pixel 11 Pro XL`, `Pixel`)
 
 **In plain terms.** A plush toy in front of a test chart was photographed with real optical shallow depth of field and then processed with the chapter's synthetic bokeh. Changing the focus distance makes each depth layer sharp in turn, which gives a real optical reference. Blurring the whole image and then pasting the subject back leaks the dark fur color into the bright background; layered blur reduces this leak about fourfold. Smoothing the subject mask over time removes most of the edge flicker but makes the mask lag behind a moving subject.
 
-To compare real optical shallow depth of field directly against synthetic two-layer bokeh (`portrait.py`) on the exact same camera and geometry, we captured an 8-diopter manual focus sweep (`11A`, `0.256–5.486 D`, 17 frames), 3 simultaneous Wide+Ultrawide dual-physical pairs (`11B`, timestamp skew `−0.65` to `−3.91 ms`), and a 7-frame stationary sequence (`11C`) of a high-contrast portrait scene (dark-brown plush bat at `0.22 m` in front of a bright white focus chart at `0.33 m` and far office whiteboard at `~3.9 m`) on **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37, `f/1.68`)** via [`capture_ch11.py`](../companion/chapter_11/capture_ch11.py) and analyzed it with [`analyze_ch11.py`](../companion/chapter_11/analyze_ch11.py). The complete 49 MB archive is backed up in [Google Drive `ch11_kodiak`](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7), with compact linear layers and CSVs retained in `english/data/captures/ch11_kodiak/`.
+To compare real optical shallow depth of field directly against synthetic two-layer bokeh (`portrait.py`) on the exact same camera and geometry, we captured an 8-diopter manual focus sweep (`11A`, `0.256–5.486 D`, 17 frames), 3 simultaneous Wide+Ultrawide dual-physical pairs (`11B`, timestamp skew `−0.65` to `−3.91 ms`), and a 7-frame stationary sequence (`11C`) of a high-contrast portrait scene (dark-brown plush bat at `0.22 m` in front of a bright white focus chart at `0.33 m` and far office whiteboard at `~3.9 m`) on **`Google Pixel 11 Pro XL` (Android 17 API 37, `f/1.68`)** via [`capture_ch11.py`](../companion/chapter_11/capture_ch11.py) and analyzed it with [`analyze_ch11.py`](../companion/chapter_11/analyze_ch11.py). The complete 49 MB archive is backed up in [Google Drive `ch11_google`](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7), with compact linear layers and CSVs retained in `english/data/captures/ch11_google/`.
 
 - **Real optical DoF role-swap (`11A`, `Worked Ex. 11-13`):** Sweeping `LENS_FOCUS_DISTANCE` shifts peak sharpness cleanly across Far Office (`0.256 D`, `26.1×` swap), Mid Focus Chart (`3.002 D`, `134.5×` swap), and Near Plush Bat (`4.519 D`, `69.8×` swap), providing a real physical `f/1.68` optical bokeh reference (`4.52 D`) at identical image coordinates.
 - **Foreground color-bleed halo vs. layered normalized blur (`Sec. 11.4`, `Worked Ex. 11-7 & 11-8`):** Applying `r = 7 px` linear blur to the all-in-focus real bat+chart composite reveals severe foreground contamination under **Naive Whole-Image Blur + Mask**: dark-brown fur bleeds across the bat ear/head into the bright white focus chart (`6 px` fixed background boundary band), dragging linear green luminance down by **`−15.5%`** (`MAE vs. real f/1.68 = 0.0909`). **`portrait.py`'s Normalized Layered Blur (`Eq. 11-3`)** cuts the luminance drop **`4.1×`** to **`−3.8%`** (`MAE = 0.0654`), while its remaining small residual vs. real `f/1.68` optics reflects the true physical information gap of Section 11.4.3 (real optics sample occluded white paper behind the bat's silhouette, whereas single-image post-processing cannot). Inside the hard bat interior (`20.4%` of frame), **`82.0%`** of foreground pixels (`32,960` px) have zero background support (`den == 0`), preserved as explicit unavailable-support flags (`Worked Ex. 11-8`).
@@ -298,9 +298,9 @@ To compare real optical shallow depth of field directly against synthetic two-la
 
 Table 11-1 summarizes the real-device depth-of-field and bokeh measurements.
 
-*Table 11-1: Real-device `Pixel 11 Pro XL` (`kodiak`, `f/1.68`) three-plane optical DoF focus sweep, white-chart boundary halo comparison, and 7-frame causal temporal smoothing trade-off (`ch11_kodiak`).*
+*Table 11-1: Real-device `Pixel 11 Pro XL` (`f/1.68`) three-plane optical DoF focus sweep, white-chart boundary halo comparison, and 7-frame causal temporal smoothing trade-off (`ch11_google`).*
 
-| Test & Condition (`kodiak` `f/1.68`, `ch11_kodiak`) | Focus / Rule Setting | Metric 1 (Sharpness / Halo / Jitter) | Metric 2 (Swap / MAE / Lag) | Key Diagnostic Takeaway |
+| Test & Condition (`Pixel` `f/1.68`, `ch11_google`) | Focus / Rule Setting | Metric 1 (Sharpness / Halo / Jitter) | Metric 2 (Swap / MAE / Lag) | Key Diagnostic Takeaway |
 |---|---|---:|---:|---|
 | `11A` Optical Far Focus (`3.91 m`) | `0.256 D` | Office `25.53` / Bat `0.70` | **`26.1×`** office swap | Far office sharp; foreground bat optically blurred |
 | `11A` Optical Mid Focus (`0.33 m`) | `3.002 D` | Chart `208.46` / Office `1.30` | **`134.5×`** chart swap | Mid focus chart peaks; far office defocused |
@@ -311,9 +311,9 @@ Table 11-1 summarizes the real-device depth-of-field and bokeh measurements.
 | `11C` Causal Smoothing (`β = 0.5`) | `Eq. (11-4)` | Static jitter **`0.075`** (`−65%`) | Moving lag **`−0.984 px`** | Exact `0 → −0.5 → −0.75 → −0.875` recurrence |
 | `11C` Causal Smoothing (`β = 0.25`) | `Eq. (11-4)` | Static jitter **`0.032`** (`−85%`) | Moving lag **`−2.466 px`** | Smoothest static edges, severe moving trail |
 
-![Real Pixel 11 Pro XL (kodiak) f/1.68 optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison](../figures-en/ch11/ch11_real_kodiak_optical_dof_and_bokeh.png)
+![Real Pixel 11 Pro XL f/1.68 optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison](../figures-en/ch11/ch11_real_google_optical_dof_and_bokeh.png)
 
-*Figure 11-6: Real `Pixel 11 Pro XL` (`kodiak`) `f/1.68` optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison.*
+*Figure 11-6: Real `Pixel 11 Pro XL`  `f/1.68` optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison.*
 
 ![Boundary halo reduction, inverse-depth radius role-swap with invalid fallback, and causal temporal jitter-vs.-lag trade-off](../figures-en/ch11/ch11_bokeh_depth_buckets_and_temporal.png)
 
@@ -348,7 +348,7 @@ For undergraduate enrichment, select H01—H06 according to the course; for grad
 
 ## Lab L11: Masks, Layering, and Boundary Temporal Behavior
 
-**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 11: [`portrait.py`](../companion/chapter_11/portrait.py) (alpha-masked two-layer blur, depth-to-radius mapping, and temporal alpha smoothing), [`capture_ch11.py`](../companion/chapter_11/capture_ch11.py) (Android Camera2 manual diopter sweep + dual-physical stereo + 7-frame sequence), [`analyze_ch11.py`](../companion/chapter_11/analyze_ch11.py) (real `f/1.68` optical DoF vs. layered bokeh halo analysis and Figures 11-6/11-7), [`run_lab_l11.py`](../companion/chapter_11/run_lab_l11.py) (offline Lab L11 verification), and [`isp.py`](../companion/chapter_03/isp.py). Full `Pixel 11 Pro XL` (`kodiak`) dataset (`49 MB`): [Google Drive `ch11_kodiak`](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7).
+**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 11: [`portrait.py`](../companion/chapter_11/portrait.py) (alpha-masked two-layer blur, depth-to-radius mapping, and temporal alpha smoothing), [`capture_ch11.py`](../companion/chapter_11/capture_ch11.py) (Android Camera2 manual diopter sweep + dual-physical stereo + 7-frame sequence), [`analyze_ch11.py`](../companion/chapter_11/analyze_ch11.py) (real `f/1.68` optical DoF vs. layered bokeh halo analysis and Figures 11-6/11-7), [`run_lab_l11.py`](../companion/chapter_11/run_lab_l11.py) (offline Lab L11 verification), and [`isp.py`](../companion/chapter_03/isp.py). Full `Pixel 11 Pro XL`  dataset (`49 MB`): [Google Drive `ch11_google`](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7).
 
 ### L11.1 Inputs and Basic Information
 
@@ -368,13 +368,13 @@ For transfer, insert invalid depth or perturb alpha independently. Report origin
 
 1. Information and protocol 20 minutes: distinguish the three kinds of labels, calculate the radius by hand, and freeze the boundary and reference.
 2. Static comparison 45 minutes: run whole-image masking and layering; save the input, alpha, output, and empty support.
-3. Boundary failures 35 minutes: inspect soft edges, thin lines, and occlusions; identify the information advantage of the complete-layer reference and real `f/1.68` optics (`ch11_kodiak`).
+3. Boundary failures 35 minutes: inspect soft edges, thin lines, and occlusions; identify the information advantage of the complete-layer reference and real `f/1.68` optics (`ch11_google`).
 4. Sequence validation 45 minutes: add causal smoothing to the same layered method; compare static jitter with moving-centroid error, and validate on the real 7-frame boundary sequence.
 5. Report 35 minutes: submit fixed-boundary images, stage order, regional errors, lag, and resources.
 
 ```sh
-# 1. Run end-to-end offline Lab L11 checks (Worked Examples 11-2..11-11, T12 layered bokeh & real kodiak layers):
-PYTHONPATH=english python3 -m companion.chapter_11.run_lab_l11 --data english/data/captures/ch11_kodiak --output /tmp/ch11-l11
+# 1. Run end-to-end offline Lab L11 checks (Worked Examples 11-2..11-11, T12 layered bokeh & real Pixel layers):
+PYTHONPATH=english python3 -m companion.chapter_11.run_lab_l11 --data english/data/captures/ch11_google --output /tmp/ch11-l11
 
 # 2. Run standalone T12 portrait renderer & temporal flicker check:
 PYTHONPATH=english python3 -m companion.chapter_11.portrait --output /tmp/ch11-portrait
@@ -390,7 +390,7 @@ The companion scripts write `portrait.json`, `naive.png`, `layered.png`, `ch11-f
 
 Submit 2—3 pages of Markdown, an information card, a kernel/radius table, at least two static methods, identical cropped boundaries, a short sequence, a single-factor ablation, failures, and commands. Scoring is based on problem statement 15%, method 25%, reproducibility 20%, evaluation 25%, and limitations 15%. Do not claim that automatic matting or hidden-background reconstruction is solved merely because an oracle reference is available.
 
-Complete real-device focus-sweep tables, boundary halo measurements, and reproduction logs are archived in [`CH11_REPORT.md`](../data/captures/ch11_kodiak/CH11_REPORT.md) and [Google Drive `ch11_kodiak`](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7). Fine transparent hair/glasses matting and learned portrait segmentation networks remain research extensions.
+Complete real-device focus-sweep tables, boundary halo measurements, and reproduction logs are archived in [`CH11_REPORT.md`](../data/captures/ch11_google/CH11_REPORT.md) and [Google Drive `ch11_google`](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7). Fine transparent hair/glasses matting and learned portrait segmentation networks remain research extensions.
 
 ## Project Starting Point and Key Terms
 
@@ -417,6 +417,6 @@ Table 11-3 lists the key terms and abbreviations introduced in this chapter.
 
 ## References and Further Reading
 
-[R11-1] Levin, Lischinski, and Weiss, *A Closed-Form Solution to Natural Image Matting*, IEEE TPAMI, 2008. Used as an introduction to the compositing equation, underdetermination, and additional conditions; the paper’s solver is not reproduced.
+[1] LEVIN A, LISCHINSKI D, WEISS Y. *A Closed-Form Solution to Natural Image Matting*. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2008. Used as an introduction to the compositing equation, underdetermination, and additional conditions; the paper’s solver is not reproduced.
 
-See the [Companion Code Index](../companion/README.md), the [Chapter 11 Real-Device Bokeh Report](../data/captures/ch11_kodiak/CH11_REPORT.md), and the [Chapter 11 Google Drive Dataset Archive (`ch11_kodiak`)](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7) for complete focus-sweep tables, boundary profiles, and raw captures.
+See the [Companion Code Index](../companion/README.md), the [Chapter 11 Real-Device Bokeh Report](../data/captures/ch11_google/CH11_REPORT.md), and the [Chapter 11 Google Drive Dataset Archive (`ch11_google`)](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7) for complete focus-sweep tables, boundary profiles, and raw captures.

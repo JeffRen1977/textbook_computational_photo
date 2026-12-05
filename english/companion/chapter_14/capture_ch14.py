@@ -115,7 +115,7 @@ def build_14b_spec(ev_prod: float, camera_id: str = "0") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Capture Chapter 14 Learning-Based ISP paired RAW+JPEG dataset.")
     parser.add_argument("--serial", default="63191FDDV0002C")
-    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch14_kodiak"))
+    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch14_google"))
     parser.add_argument("--take", choices=["14A", "14B"], required=True)
     parser.add_argument("--camera-id", default="0")
     args = parser.parse_args()
@@ -130,12 +130,12 @@ def main() -> int:
         take_dir = args.out / "14A_primary"
         take_dir.mkdir(parents=True, exist_ok=True)
         spec = build_14a_spec(ev_prod, args.camera_id)
-        run_capture_session(args.serial, "ch14_kodiak_14a", spec, take_dir, timeout_s=180)
+        run_capture_session(args.serial, "ch14_google_14a", spec, take_dir, timeout_s=180)
     else:
         take_dir = args.out / "14B_new_illum"
         take_dir.mkdir(parents=True, exist_ok=True)
         spec = build_14b_spec(ev_prod, args.camera_id)
-        run_capture_session(args.serial, "ch14_kodiak_14b", spec, take_dir, timeout_s=180)
+        run_capture_session(args.serial, "ch14_google_14b", spec, take_dir, timeout_s=180)
 
     ledger = json.loads((take_dir / "capture_ledger.json").read_text())
     print(f"\nCaptured {len(ledger.get('frames', []))} frames in {take_dir}:")

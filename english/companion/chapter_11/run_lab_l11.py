@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline Lab L11 verification harness: Worked Examples 11-2..11-11, T12 portrait.py checks,
-and offline real-device Pixel 11 Pro XL (kodiak) layered bokeh halo & temporal lag verification."""
+and offline real-device Pixel 11 Pro XL layered bokeh halo & temporal lag verification."""
 from __future__ import annotations
 
 import argparse
@@ -20,8 +20,8 @@ from .portrait import (
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Verify Lab L11 layered bokeh, radius rule & real kodiak layers offline.")
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch11_kodiak"))
+    p = argparse.ArgumentParser(description="Verify Lab L11 layered bokeh, radius rule & real Pixel layers offline.")
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch11_google"))
     p.add_argument("--output", type=Path, default=Path("/tmp/ch11-l11"))
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -60,8 +60,8 @@ def main() -> int:
     assert t12["layered_background_boundary_rmse"] < 1e-12
     assert t12["static_mask_flicker_smoothed"] < t12["static_mask_flicker_raw"]
 
-    # 3. Offline verification on compact real kodiak plush-bat bokeh layers
-    npz_path = args.data / "ch11_kodiak_bokeh_layers.npz"
+    # 3. Offline verification on compact real Pixel plush-bat bokeh layers
+    npz_path = args.data / "ch11_google_bokeh_layers.npz"
     if npz_path.exists():
         d = np.load(npz_path)
         lin_bat = d["lin_bat_256"].astype(np.float64)
@@ -78,7 +78,7 @@ def main() -> int:
         mae_n = float(np.mean(np.abs(out_n[band] - lin_bat[band])))
         mae_l = float(np.mean(np.abs(out_l[band] - lin_bat[band])))
         assert mae_l < mae_n, f"Expected layered MAE {mae_l} < naive {mae_n}"
-        print(f"\n[PASS] Real kodiak white-chart boundary MAE vs f/1.68 optical ref: layered ({mae_l:.4f}) < naive ({mae_n:.4f}).")
+        print(f"\n[PASS] Real Pixel white-chart boundary MAE vs f/1.68 optical ref: layered ({mae_l:.4f}) < naive ({mae_n:.4f}).")
 
     print("[PASS] Lab L11 hand-checked examples, T12 layered bokeh & real-device verification PASSED.")
     return 0

@@ -2,7 +2,7 @@
 """Real-device Chapter 14 analysis: Learning-Based ISP, Hybrid vs. Packed-RAW MLP,
 Independent Ablations, RAW Contract Failures, Cross-Illumination Transfer & Memory Budgets.
 
-Analyzes the 12-frame Pixel 11 Pro XL (kodiak) stationary 12-bit GBRG RAW + Teacher JPEG ladder:
+Analyzes the 12-frame Pixel 11 Pro XL stationary 12-bit GBRG RAW + Teacher JPEG ladder:
   - 14A_clean_ref     (4x ISO 50, 32.75 ms -> averaged zero-saturation linear target + Teacher JPEG)
   - 14A_exp1p0_iso400 (2x ISO 400, 4.08 ms -> 1.0x exposure)
   - 14A_exp0p7_iso400 (2x ISO 400, 2.86 ms -> 0.7x held-out intermediate exposure)
@@ -10,13 +10,13 @@ Analyzes the 12-frame Pixel 11 Pro XL (kodiak) stationary 12-bit GBRG RAW + Teac
   - 14A_noisy_iso3200 (2x ISO 3200, 0.51 ms -> high-ISO real noisy RAW stress test)
 
 Produces:
-  - english/data/captures/ch14_kodiak/ch14_summary.json
-  - english/data/captures/ch14_kodiak/ch14_model_comparison.csv
-  - english/data/captures/ch14_kodiak/ch14_contract_and_transfer.csv
-  - english/data/captures/ch14_kodiak/ch14_learning_curve.csv
-  - english/data/captures/ch14_kodiak/ch14_kodiak_compact.npz
-  - english/data/captures/ch14_kodiak/CH14_REPORT.md
-  - english/figures-en/ch14/ch14_real_kodiak_isp_models_and_ablations.png
+  - english/data/captures/ch14_google/ch14_summary.json
+  - english/data/captures/ch14_google/ch14_model_comparison.csv
+  - english/data/captures/ch14_google/ch14_contract_and_transfer.csv
+  - english/data/captures/ch14_google/ch14_learning_curve.csv
+  - english/data/captures/ch14_google/ch14_google_compact.npz
+  - english/data/captures/ch14_google/CH14_REPORT.md
+  - english/figures-en/ch14/ch14_real_google_isp_models_and_ablations.png
   - english/figures-en/ch14/ch14_contract_failures_illum_and_memory.png
 """
 from __future__ import annotations
@@ -498,10 +498,10 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
     # Also save 128x130 slice for +1px phase-shift test on color_patches
     y0c, _, x0c, _ = test_rois["color_patches"]
     npz_dict["exp0p7_color_pad"] = r07[y0c + 64 : y0c + 192, x0c + 64 : x0c + 194].astype(np.float32)
-    np.savez_compressed(data_dir / "ch14_kodiak_compact.npz", **npz_dict)
+    np.savez_compressed(data_dir / "ch14_google_compact.npz", **npz_dict)
 
     summary = {
-        "device": "Google Pixel 11 Pro XL (kodiak)",
+        "device": "Google Pixel 11 Pro XL",
         "raw_contract": {
             "cfa": "GBRG",
             "width": W,
@@ -532,7 +532,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
     (data_dir / "ch14_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # =========================================================================
-    # FIGURE 14-6: Real kodiak ISO 3200 ISP Models, Learning Curves, Ablations & Visual Crops
+    # FIGURE 14-6: Real Pixel ISO 3200 ISP Models, Learning Curves, Ablations & Visual Crops
     # =========================================================================
     plt.rcParams.update({"font.size": 9.2, "axes.titlesize": 10.2, "axes.labelsize": 9.2})
     fig, axes = plt.subplots(2, 2, figsize=(13.4, 8.9), dpi=170)
@@ -641,7 +641,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
         fontsize=11.7, fontweight="bold", y=0.985,
     )
     fig.tight_layout(rect=[0, 0, 1, 0.955])
-    fig1_path = fig_dir / "ch14_real_kodiak_isp_models_and_ablations.png"
+    fig1_path = fig_dir / "ch14_real_google_isp_models_and_ablations.png"
     fig.savefig(fig1_path)
     plt.close(fig)
 
@@ -751,9 +751,9 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
 
     # Markdown report
     lines = [
-        "# Chapter 14 Real-Device Learning-Based ISP Report (`ch14_kodiak`)",
+        "# Chapter 14 Real-Device Learning-Based ISP Report (`ch14_google`)",
         "",
-        f"- **Device:** Google Pixel 11 Pro XL (`kodiak`), Camera `0`, `4080×3064` (`12.50 MP`) 12-bit `GBRG` RAW (`bl={bl:.2f}`, `wl={int(wl)}`, `span={wl-bl:.1f}`, `WB={[round(float(v),3) for v in wb_rgb]}`, locked focus `2.461 D`, zero saturated pixels).",
+        f"- **Device:** Google Pixel 11 Pro XL, Camera `0`, `4080×3064` (`12.50 MP`) 12-bit `GBRG` RAW (`bl={bl:.2f}`, `wl={int(wl)}`, `span={wl-bl:.1f}`, `WB={[round(float(v),3) for v in wb_rgb]}`, locked focus `2.461 D`, zero saturated pixels).",
         f"- **Paired Exposure Ladder:** `4×` `ISO 50 / 32.75 ms` averaged clean linear target + Phone Teacher ISP JPEG; `ISO 400` `1.0×/0.7×/0.4×` (`4.08 / 2.86 / 1.62 ms`); `ISO 3200 / 0.51 ms` noisy RAW stress test.",
         "",
         "## 1. Held-Out Test ROI PSNR (dB vs. 4× ISO 50 Clean Linear RGB)",
@@ -788,7 +788,7 @@ def analyze_all(data_dir: Path, fig_dir: Path) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Analyze Chapter 14 real-device Learning-Based ISP captures.")
-    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch14_kodiak"))
+    parser.add_argument("--data-dir", type=Path, default=Path("english/data/captures/ch14_google"))
     parser.add_argument("--fig-dir", type=Path, default=Path("english/figures-en/ch14"))
     args = parser.parse_args()
     analyze_all(args.data_dir, args.fig_dir)

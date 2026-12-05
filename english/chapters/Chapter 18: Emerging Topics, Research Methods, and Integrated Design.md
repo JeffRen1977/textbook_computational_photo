@@ -43,7 +43,7 @@ When cameras move onto **XR headsets**, **always-on smart glasses**, **autonomou
 
 ### 18.1.2 Multimodal Foundation Models as Camera Copilots and Reasoning Engines
 
-Across smartphones, smart glasses, vehicles, and robots, **Vision-Language Models (VLMs)** and **Vision-Language-Action (VLA)** foundation models [R18-4] increasingly sit downstream of the ISP. They interpret scenes, answer spoken questions about what the wearer sees, propose camera settings, or translate visual observations directly into motor commands. Figure 18-2 separates model suggestions, control execution, pixel observations, and independent verification.
+Across smartphones, smart glasses, vehicles, and robots, **Vision-Language Models (VLMs)** and **Vision-Language-Action (VLA)** foundation models [4] increasingly sit downstream of the ISP. They interpret scenes, answer spoken questions about what the wearer sees, propose camera settings, or translate visual observations directly into motor commands. Figure 18-2 separates model suggestions, control execution, pixel observations, and independent verification.
 
 ![Separating multimodal model suggestions, hardware control execution, physical pixel observations, and independent task verification](../figures-en/ch18/model-tasks.svg)
 
@@ -64,7 +64,7 @@ Across smartphones, smart glasses, vehicles, and robots, **Vision-Language Model
 Modern Mixed Reality (MR) and Extended Reality (XR) headsets replace the direct optical view of the room with **full-color Video See-Through (VST) passthrough**. Outward-facing cameras capture the room and reconstruct its 3D geometry and lighting in real time. The headset then adds virtual workspaces or remote collaborators and shows the merged world on high-density micro-OLED displays millimeters from the eyes. Key computational imaging applications in XR include:
 
 - **Life-scale mixed-reality passthrough and spatial workspaces:** Blending physical keyboards, whiteboards, surgical instruments, or CAD prototypes seamlessly with high-resolution virtual monitors without geometric swim, chromatic aberration, or motion sickness.
-- **3D Gaussian Splatting, Neural Radiance Fields, and spatial memories:** Turning multi-view handheld or head-worn captures (Chapter 10) into photorealistic, relightable 3D environments for telepresence, architectural walkthroughs, and cultural preservation [R18-1].
+- **3D Gaussian Splatting, Neural Radiance Fields, and spatial memories:** Turning multi-view handheld or head-worn captures (Chapter 10) into photorealistic, relightable 3D environments for telepresence, architectural walkthroughs, and cultural preservation [1].
 - **Photometric relighting and mutual occlusion:** Estimating real-room illumination spectra and directional shadows (Chapter 6) alongside dense metric depth (Chapters 10–11) so virtual objects cast plausible shadows onto real tables and pass naturally behind real hands.
 - **Egocentric hand, eye, and facial tracking:** Synchronized inward-facing infrared eye/face cameras and outward-facing global-shutter tracking cameras enabling controller-free pinch manipulation and lifelike avatar eye contact.
 
@@ -84,7 +84,7 @@ Smartphone pipelines violate this constraint in two ways. They buffer full frame
 
 ### 18.2.3 Gaze-Contingent Foveated ISP and Neural Super-Resolution
 
-Human visual acuity peaks sharply within the central `~5°` fovea and drops rapidly across the parafovea and periphery. Rendering and processing dual `3840×3840` (`4K×4K` per eye) passthrough streams at `90 Hz` uniformly demands enorme bandwidth and power. XR headsets connect inward-facing **eye-tracking cameras** (`120–240 Hz`) directly to the camera ISP and NPU to perform **gaze-contingent foveated imaging** [R18-1]. Only the patch the eye is looking at is processed at full sensor resolution, helped by lightweight `2×` neural super-resolution (Chapters 13 and 17). Peripheral regions are reduced on the sensor or in early ISP stages.
+Human visual acuity peaks sharply within the central `~5°` fovea and drops rapidly across the parafovea and periphery. Rendering and processing dual `3840×3840` (`4K×4K` per eye) passthrough streams at `90 Hz` uniformly demands enorme bandwidth and power. XR headsets connect inward-facing **eye-tracking cameras** (`120–240 Hz`) directly to the camera ISP and NPU to perform **gaze-contingent foveated imaging** [1]. Only the patch the eye is looking at is processed at full sensor resolution, helped by lightweight `2×` neural super-resolution (Chapters 13 and 17). Peripheral regions are reduced on the sensor or in early ISP stages.
 
 **Worked example 18-5: Foveated ISP and neural SR pixel-throughput reduction.** Uniform processing of two `3840×3840` eyes at `90 Hz` requires `2 × 3840 × 3840 × 90 = 2.654 × 10⁹ pixels/s` (`2.65 GPix/s`). Suppose eye-tracked foveation processes the central `15%` area at `1.0×` native density, the surrounding `30%` parafoveal ring at `0.5×` linear scale (`0.25×` area density), and the outer `55%` periphery at `0.25×` linear scale (`0.0625×` area density). The effective pixel fraction is `0.15(1.0) + 0.30(0.25) + 0.55(0.0625) = 0.15 + 0.075 + 0.034375 = 0.2594`. This cuts ISP/NPU pixel throughput by **`74.1%`** (or **`78%`** with the radial corner masking in Figure 18-1b, down to `0.58 GPix/s`), while keeping full sharpness wherever the wearer looks.
 
@@ -94,7 +94,7 @@ Human visual acuity peaks sharply within the central `~5°` fovea and drops rapi
 
 ### 18.3.1 Potential Applications in Everyday Eyewear and Personal AI
 
-Unlike enclosed XR headsets worn for bounded sessions, **AI smart glasses**, clip-on lifelogging cameras, smartwatches, and medical/industrial wearables aim for **all-day, socially unobtrusive wear (`< 40–50 g` total frame mass)**. Embedding an egocentric camera at eye level unlocks applications that a pocketed smartphone cannot smoothly serve [R18-2]:
+Unlike enclosed XR headsets worn for bounded sessions, **AI smart glasses**, clip-on lifelogging cameras, smartwatches, and medical/industrial wearables aim for **all-day, socially unobtrusive wear (`< 40–50 g` total frame mass)**. Embedding an egocentric camera at eye level unlocks applications that a pocketed smartphone cannot smoothly serve [2]:
 
 - **Hands-free multimodal AI assistants:** Answering *"What ingredient can I substitute for this?"* while cooking, translating street signs and menus in situ, or recalling where keys or tools were set down.
 - **Assistive vision for blind and low-vision wearers:** Real-time scene narration, crosswalk and obstacle alerts, currency/label reading, and facial/social cue assistance delivered discreetly over open-ear audio.
@@ -130,7 +130,7 @@ Modern Advanced Driver-Assistance Systems (ADAS) and Autonomous Vehicles (AVs) s
 
 ### 18.4.2 Split-Pixel HDR, Task-Driven ISPs, and Adverse-Weather Resilience
 
-In consumer smartphones, multi-frame HDR (Chapter 8) brackets sequential short and long exposures separated by `16–33 ms`. On a highway, sequential exposure bracketing introduces severe **motion ghosting** and **PWM LED dropouts**. Automotive image sensors therefore pioneer **single-frame spatial/charge-domain HDR**—such as **split-pixel (large photodiode + masked small photodiode read simultaneously)** and **Dual Conversion Gain (DCG)** architectures [R18-3]—delivering **`120–140 dB` linear dynamic range in a single simultaneous exposure** with LED flicker mitigation.
+In consumer smartphones, multi-frame HDR (Chapter 8) brackets sequential short and long exposures separated by `16–33 ms`. On a highway, sequential exposure bracketing introduces severe **motion ghosting** and **PWM LED dropouts**. Automotive image sensors therefore pioneer **single-frame spatial/charge-domain HDR**—such as **split-pixel (large photodiode + masked small photodiode read simultaneously)** and **Dual Conversion Gain (DCG)** architectures [3]—delivering **`120–140 dB` linear dynamic range in a single simultaneous exposure** with LED flicker mitigation.
 
 Equally important, Chapter 7 and Chapter 14's distinction between human visual appeal and task performance becomes a life-safety mandate in automotive vision. Aggressive spatial denoising that boosts PSNR by smoothing low-contrast road debris, or S-curve tone mapping that crushes shadow contrast to look "punchy" on an infotainment screen, directly degrades downstream neural detector recall. Newer automotive systems feed **12- to 16-bit companded or log-linear ISP outputs** (or jointly trained **task-driven neural ISPs**) directly into BEV perception networks. They also produce real-time **confidence masks for lens soiling, raindrops, fog, and sun glare**, so the safety planner knows at once when a camera's view is degraded.
 
@@ -148,7 +148,7 @@ Equally important, Chapter 7 and Chapter 14's distinction between human visual a
 
 ### 18.5.1 Potential Applications in Embodied Manipulation and Mobile Robotics
 
-**Physical AI**—intelligence that perceives, reasons about, and physically interacts with the 3D world through embodied machines—represents one of the most consequential frontiers for computational imaging [R18-4]. General-purpose humanoid robots, dexterous bimanual manipulators, autonomous mobile robots (AMRs), surgical robotics, agricultural harvesters, and agile inspection drones rely heavily on compact, low-power camera modules directly inherited from the smartphone ecosystem, deployed in radically new configurations:
+**Physical AI**—intelligence that perceives, reasons about, and physically interacts with the 3D world through embodied machines—represents one of the most consequential frontiers for computational imaging [4]. General-purpose humanoid robots, dexterous bimanual manipulators, autonomous mobile robots (AMRs), surgical robotics, agricultural harvesters, and agile inspection drones rely heavily on compact, low-power camera modules directly inherited from the smartphone ecosystem, deployed in radically new configurations:
 
 - **Head-plus-wrist multi-view dexterous manipulation:** Wide-baseline **head stereo cameras** give the overall workspace view and help avoid obstacles. **Wrist cameras** mounted centimeters from the gripper fingers resolve millimeter-scale tasks such as cable insertion, cloth folding, food preparation, and lab pipetting, without the robot's own arms blocking the view.
 - **Vision-Language-Action (VLA) foundation policies and 3D world models:** Feeding calibrated multi-view RGB-D streams directly into end-to-end visuomotor transformers and predictive **physical world models** that anticipate rigid/deformable dynamics, liquid pouring, and contact forces before executing actions.
@@ -232,12 +232,15 @@ Table 18-2 lists the discussion and system-design questions.
 
 ### 18.7.3 Further Reading
 
-The bracketed labels [R18-1]–[R18-4] in Sections 18.2–18.5 refer to the entries below.
+The bracketed numbers [1]–[4] in Sections 18.2–18.5 refer to the entries below, which group the key papers for each domain.
 
-- **[R18-1] Extended Reality & Spatial Computing:** R. T. Azuma, *"A Survey of Augmented Reality,"* Presence, 1997 (foundational registration and latency taxonomy); A. Patney et al., *"Towards Foveated Rendering for Gaze-Tracked Virtual Reality,"* ACM SIGGRAPH Asia, 2016; B. Kerbl et al., *"3D Gaussian Splatting for Real-Time Radiance Field Rendering,"* ACM TOG, 2023.
-- **[R18-2] Egocentric Wearables & Smart Glasses:** K. Engel et al., *"Project Aria: A New Tool for Egocentric Multi-Modal AI Research,"* arXiv:2308.13561, 2023 (synchronized multi-sensor eyewear architecture, calibration, power, and privacy-by-design).
-- **[R18-3] Autonomous Driving & Task-Driven HDR Imaging:** F. Yu et al., *"BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning,"* CVPR, 2020; Robey et al. & IEEE P2020 Automotive System Image Quality Working Group standards on split-pixel HDR, LED flicker mitigation (LFM), and task-based perception metrics.
-- **[R18-4] Physical AI, Visuomotor Policies & Sim-to-Real Vision:** A. Brohan et al., *"RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control,"* CoRL, 2023; C. Chi et al., *"Diffusion Policy: Visuomotor Policy Learning via Action Diffusion,"* RSS, 2023; W. Yuan et al., *"GelSight: High-Resolution Robot Tactile Sensors for Estimating Geometry and Force,"* Sensors, 2017.
+[1] **Extended Reality & Spatial Computing.** R. T. Azuma, *"A Survey of Augmented Reality,"* Presence, 1997 (foundational registration and latency taxonomy); A. Patney et al., *"Towards Foveated Rendering for Gaze-Tracked Virtual Reality,"* ACM SIGGRAPH Asia, 2016; B. Kerbl et al., *"3D Gaussian Splatting for Real-Time Radiance Field Rendering,"* ACM TOG, 2023.
+
+[2] **Egocentric Wearables & Smart Glasses.** K. Engel et al., *"Project Aria: A New Tool for Egocentric Multi-Modal AI Research,"* arXiv:2308.13561, 2023 (synchronized multi-sensor eyewear architecture, calibration, power, and privacy-by-design).
+
+[3] **Autonomous Driving & Task-Driven HDR Imaging.** F. Yu et al., *"BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning,"* CVPR, 2020; Robey et al. & IEEE P2020 Automotive System Image Quality Working Group standards on split-pixel HDR, LED flicker mitigation (LFM), and task-based perception metrics.
+
+[4] **Physical AI, Visuomotor Policies & Sim-to-Real Vision.** A. Brohan et al., *"RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control,"* CoRL, 2023; C. Chi et al., *"Diffusion Policy: Visuomotor Policy Learning via Action Diffusion,"* RSS, 2023; W. Yuan et al., *"GelSight: High-Resolution Robot Tactile Sensors for Estimating Geometry and Force,"* Sensors, 2017.
 
 ## Chapter Summary and Comprehension Check
 

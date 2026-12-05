@@ -74,7 +74,7 @@ def build_ch11_stereo_spec(logical_id: str = "0") -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Capture Chapter 11 optical DoF focus sweep & dual-camera bokeh dataset.")
     parser.add_argument("--serial", default="63191FDDV0002C")
-    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch11_kodiak"))
+    parser.add_argument("--out", type=Path, default=Path("english/data/captures/ch11_google"))
     parser.add_argument("--camera-id", default="0")
     parser.add_argument("--install-apk", action="store_true")
     args = parser.parse_args()

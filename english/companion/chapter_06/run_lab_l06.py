@@ -12,8 +12,8 @@ from .color import experiment as run_ccm_synth
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description="Run Lab L06 AWB/CCM synthetic & real kodiak RAW checks.")
-    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch06_kodiak"))
+    p = argparse.ArgumentParser(description="Run Lab L06 AWB/CCM synthetic & real Pixel RAW checks.")
+    p.add_argument("--data", type=Path, default=Path("english/data/captures/ch06_google"))
     p.add_argument("--output", type=Path, default=Path("/tmp/ch06-l06"))
     args = p.parse_args()
 
@@ -28,8 +28,8 @@ def main() -> int:
     assert by_sm[("red_wall", "neutral_roi")]["angle_left_deg"] < 1e-6
     assert synth["temporal_occlusion"]["beta_0.5"]["adapted_frame"] > synth["temporal_occlusion"]["beta_1.0"]["adapted_frame"]
 
-    # 2. Verify real 12-bit kodiak RAW thumbnail (black-level offset trap + neutral desk vs gray-world)
-    thumb = args.data / "ch06_kodiak_raw_thumb.npz"
+    # 2. Verify real 12-bit Pixel RAW thumbnail (black-level offset trap + neutral desk vs gray-world)
+    thumb = args.data / "ch06_google_raw_thumb.npz"
     if thumb.exists():
         d = np.load(thumb)
         lin = d["linear_rgb"].astype(np.float64)
@@ -46,10 +46,10 @@ def main() -> int:
         ang_bad = angular_error_deg(est_bad["est_illum"], e_ref)
         assert ang_ok < 5.0, f"Expected desk ROI with BL=256 within 5 deg, got {ang_ok}"
         assert ang_bad > 12.0, f"Expected missing black-level subtraction to collapse gains (>12 deg), got {ang_bad}"
-        print(f"\n[PASS] Real kodiak 12-bit RAW verified: Desk ROI (BL=256) = {ang_ok:.2f} deg vs No-Black-Sub = {ang_bad:.2f} deg.")
+        print(f"\n[PASS] Real Pixel 12-bit RAW verified: Desk ROI (BL=256) = {ang_ok:.2f} deg vs No-Black-Sub = {ang_bad:.2f} deg.")
         print("[PASS] Lab L06 synthetic + real-device verification PASSED.")
     else:
-        print(f"\n[WARN] {thumb} not found; synthetic checks passed. Capture via capture_ch06.py or download ch06_kodiak from Google Drive.")
+        print(f"\n[WARN] {thumb} not found; synthetic checks passed. Capture via capture_ch06.py or download ch06_google from Google Drive.")
     return 0
 
 

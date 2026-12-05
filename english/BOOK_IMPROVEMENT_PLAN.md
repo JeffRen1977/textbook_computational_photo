@@ -1,4 +1,4 @@
-# Book Improvement Plan — *Mobile Computational Photography* (English Edition)
+# Book Improvement Plan — *Computational Photography on Android Systems* (English Edition)
 
 *Last updated: 2026-12-04 (third pass). Scope: Chapters 1–18 in `english/chapters/` and Appendix A briefs in `english/projects/`.*
 
@@ -95,12 +95,25 @@ Status key: ✅ Done · ⬜ Open. Each item keeps its original number.
 | 8 | P1 | Remove revision-history language | ✅ Done | "Original L13/L14", "the new L14-RAW route", and "the original L09 specification" now describe two current routes (the core route and the advanced/L14-RAW route) in Chapters 9, 13, and 14. |
 | 9 | P1 | Split long sentences | ✅ Done | Every chapter now has under 5% of sentences over 40 words. Chapter 18 went from 22.2% to 4.0% (average length 29.6 → 23.3 words), and Chapter 2 from 8.8% to 4.8%; Chapters 4, 7, 9, and 16 were brought under 5%. About 37 sentences book-wide still exceed 60 words, mostly device-measurement lists inside real-device sections. Check with `python3 english/export/lint_book.py --readability`. |
 | 10 | P1 | Chapter 18 learning aids | ✅ Done | Summary, Key Terms, and four concept checks with numeric answers (Worked examples 18-3, 18-6, 18-10, 18-13). |
-| 11 | P2 | Devices and datasets table in Chapter 1 | ✅ Done | New Section 1.6.3 and Table 1-5 map every chapter to its device (Qualcomm `p26` or Pixel 11 Pro XL `kodiak`) and dataset. Section 1.6.2 no longer says that T1 means Snapdragon devices only. |
+| 11 | P2 | Devices and datasets table in Chapter 1 | ✅ Done | New Section 1.6.3 and Table 1-5 map every chapter to its device (Qualcomm `p26` or Pixel 11 Pro XL `Pixel`) and dataset. Section 1.6.2 no longer says that T1 means Snapdragon devices only. |
 | 12 | P2 | Standardize end-matter headings | ✅ Done | The standard order is the one most chapters already used (see Section 1). Chapters 14 and 15 were reordered to match, and Chapter 14's out-of-order subsections (14.6.5 before 14.6.4) were renumbered. Chapter 18 has no lab: *18.7 Synthesis and reading → Summary → Key Terms*. |
 | 13 | P2 | "Chapter N" in prose | ✅ Done | "Ch 08"-style references in Chapter 16 were fixed, and 63 zero-padded references ("Chapter 05") were normalized to "Chapter 5" across the book. |
 | 14 | P2 | Descriptive alt text | ✅ Done | All 69 chapter images now use the first sentence of their caption as alt text, without the figure number. |
 | 15 | P2 | Apply these rules to the Chinese edition (`../chinese/`) | ⬜ Open | Not started. This is a separate pass over 18 Chinese chapter files and needs a decision on whether the Chinese edition should mirror the English numbering, summaries, and Key Terms exactly. |
 | 16 | P2 | Run the linter automatically | ✅ Done | `export.py` runs `lint_book.py` first and stops on any issue (`--skip-lint` overrides). `lint_book.py --readability` reports sentence-length statistics. |
+
+### Fourth pass: review feedback (2026-12-04)
+
+| Feedback | Status | What was done |
+|---|---|---|
+| Book title | ✅ Done | *Computational Photography on Android Systems* on the title page, running headers, and DOCX properties (`export/export.py`). Output file names are unchanged. |
+| Devices named as Android phones, not "Qualcomm" | ✅ Done | Device descriptions now say "`p26` Android reference phone" and "Google Pixel 11 Pro XL". Chapters 15–17 were retitled (*Mobile Imaging System Architecture and Resource Budgets*, *Android Camera Applications in Practice*, *Edge AI Deployment and Performance Analysis on Android*) and their files renamed. Vendor names remain only where they name a real tool or chip (QNN / Qualcomm AI Engine Direct, Hexagon, Adreno, CamX/CHI, Snapdragon 8 Gen 3 retail phone) and in citations of vendor documents. |
+| Remove `kodiak` / `vienna` codenames | ✅ Done | Removed from all chapters and figure labels. Pixel datasets are now named `chNN_google` everywhere: Google Drive folders (renamed by the author), repository folders `data/captures/chNN_google/`, file names, and companion code paths (Labs L07, L08, L09, and L11 re-verified). Raw device metadata (`device_info.json`, build fingerprints) is left as recorded. Files *inside* the Drive folders still carry old names (e.g. `ch12_kodiak_dataset.tar.gz`), so the book refers to "the `.tar.gz` archive in the `chNN_google` folder". |
+| Equations 4-2, 5-1, 5-4, 6-5, 7-2, 8-2, 11-3 in Word | ✅ Done | `export.py` now removes zero-width-space runs that Pandoc emits for `\!` and sums, and moves the full summand into each Σ (`clean_pandoc_omml`). |
+| Equation 7-6 | ✅ Done | Was correct but printed as "HW 3 9"; now `R = H × W × 3 × 9 × (s + 1[α≠0])`, with every term explained and a numeric check (41,472). |
+| Figures 1-2, 1-4, 4-3 | ✅ Done | Redrawn with explicit layout and right-angle arrows (`export/draw_custom_diagrams.py`); no arrows cross boxes and loops stay inside the canvas. The automatic Mermaid renderer was also fixed to draw straight arrows between neighboring columns (improves Figures 1-1, 4-2, 6-1, 8-2, 9-4). |
+| Figure 11-4 text overlap | ✅ Done | Annotation moved below the diagram (`generate_figures.py`). |
+| Reference style in Chapters 8–14, 18 | ✅ Done | All chapters now use `[N]` markers and `[N] SURNAME I. *Title*. Venue, year.` entries, matching Chapters 1–7. |
 
 ### Possible next steps
 
@@ -108,7 +121,6 @@ Status key: ✅ Done · ⬜ Open. Each item keeps its original number.
 - Split the remaining ~37 sentences over 60 words, mostly in measurement lists.
 - A book-wide glossary that merges the 18 Key Terms tables into an appendix.
 - A student pilot: ask a few students to read one chapter and mark every sentence they had to reread. That is a better readability signal than sentence length alone.
-- Decide the book title (see the discussion in the conversation of 2026-12-04). It is set in `export/export.py` (title page) and `README.md`.
 
 ---
 

@@ -190,7 +190,7 @@ def main():
 
     # 3. Write CH01_REPORT.md
     lines = [
-        "# Chapter 01 Real-Device Capture Report (`p26` / Qualcomm `vienna`)",
+        "# Chapter 01 Real-Device Capture Report (`p26` Android reference phone)",
         "",
         "## 1. Device & Camera2 Contract",
         f"- **Device:** `{dev.get('ro.product.model')}` (`{dev.get('ro.product.device')}`, serial `{dev.get('serial')}`)",
