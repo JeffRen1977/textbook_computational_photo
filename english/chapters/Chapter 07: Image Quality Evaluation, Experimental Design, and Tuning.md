@@ -1,6 +1,6 @@
 # Chapter 07: Image Quality Evaluation, Experimental Design, and Tuning
 
-How should results with stronger denoising and stronger sharpening be compared and selected? The minimal ISP in CH03 offers a reminder: an incorrect sampling phase may produce slightly lower error in a certain high-frequency ROI, so a single score is insufficient to accept an incorrect setting. CH04—CH06 also show that search lock, achieving the target brightness, and neutral gray cards can all be separate from task success. This chapter turns evaluation into an auditable chain of evidence: define the task, determine the reference and comparison domain, freeze the protocol, run controlled comparisons, select a candidate subject to constraints, and then check it using inputs not involved in the selection.
+How should results with stronger denoising and stronger sharpening be compared and selected? The minimal ISP in Chapter 3 offers a reminder: an incorrect sampling phase may produce slightly lower error in a certain high-frequency ROI, so a single score is insufficient to accept an incorrect setting. Chapter 4—Chapter 6 also show that search lock, achieving the target brightness, and neutral gray cards can all be separate from task success. This chapter turns evaluation into an auditable chain of evidence: define the task, determine the reference and comparison domain, freeze the protocol, run controlled comparisons, select a candidate subject to constraints, and then check it using inputs not involved in the selection.
 
 **Learning objectives**
 
@@ -8,7 +8,13 @@ How should results with stronger denoising and stronger sharpening be compared a
 2. Fix the input, registration, cropping, display, and metric implementation; calculate MSE/PSNR, review SSIM, and evaluate six parameter combinations and perform single-factor ablations.
 3. Select an approach according to quality and resource constraints specified in advance, and report per-scene values, validation failures, uncertainty, and scope of transfer.
 
-Allow 60–90 minutes of reading, 90 minutes of discussion and approximately 2 hours for core L07. Scene-group bootstrap or observer-design work adds about 1 hour. These workload estimates await student trials. Core students implement a comparison component and diagnose a misleading comparison; advanced work adds grouped uncertainty. Prerequisites are the fair comparisons in CH01, noise and units in CH02, and data domains in CH03; CH04—CH06 serve as examples of control and color. The basics require means, squared error, and logarithms; graduate students additionally conduct paired statistical tests and observer experiments. Commercial scoring, standards certification, and real smartphone power measurements are not required in the basic work.
+Allow 60–90 minutes of reading, 90 minutes of discussion and approximately 2 hours for core L07. Scene-group bootstrap or observer-design work adds about 1 hour. Core students implement a comparison component and diagnose a misleading comparison; advanced work adds grouped uncertainty. Prerequisites are the fair comparisons in Chapter 1, noise and units in Chapter 2, and data domains in Chapter 3; Chapter 4—Chapter 6 serve as examples of control and color. The basics require means, squared error, and logarithms; graduate students additionally conduct paired statistical tests and observer experiments. Commercial scoring, standards certification, and real smartphone power measurements are not required in the basic work.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_07/`](../companion/chapter_07/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_07)) — core modules [`evaluation.py`](../companion/chapter_07/evaluation.py), [`iqa_tuning.py`](../companion/chapter_07/iqa_tuning.py); lab runner [`run_lab_l07.py`](../companion/chapter_07/run_lab_l07.py); device capture and analysis [`analyze_ch07.py`](../companion/chapter_07/analyze_ch07.py) and [`capture_ch07.py`](../companion/chapter_07/capture_ch07.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch07_kodiak/`](../data/captures/ch07_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 7 real-device report](../data/captures/ch07_kodiak/CH07_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 7 dataset folder (`ch07_kodiak`)](https://drive.google.com/drive/folders/16D_7MqZzAa0izyOmJItdeRCNe5IGld_7) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 7.1 Details, Noise, Color, and Artifacts
 
@@ -26,13 +32,13 @@ Evaluation regions have a task-related basis as well as statistical conditions. 
 
 ### 7.1.2 Detail, Fluctuations, Color, and Structure
 
-Details include real structure, but may also include amplified noise. An increase in gradient energy can result from a narrower true edge, unsharp-mask bright and dark bands, or random high-frequency disturbances. Proxy statistics in CH04 therefore require fixed targets and processing conditions; this chapter checks structural differences against an independent reference and does not treat high gradient values as automatic proof of focus or information recovery.
+Details include real structure, but may also include amplified noise. An increase in gradient energy can result from a narrower true edge, unsharp-mask bright and dark bands, or random high-frequency disturbances. Proxy statistics in Chapter 4 therefore require fixed targets and processing conditions; this chapter checks structural differences against an independent reference and does not treat high gradient values as automatic proof of focus or information recovery.
 
 For fluctuations in flat regions, specify which quantity is being measured. Spatial variance may include fixed-pattern noise and illumination gradients; temporal variance may include motion and light-source fluctuations. If a fitted plane is subtracted before calculating the residual, record the fitting rule; this operation may also remove real structure. The basic synthetic reference provides a known flat patch, giving direct pixel error a clear meaning, whereas real captures require a separate check that the region is actually flat.
 
-Color observations should include at least neutral and chromatic colors. Neutrality in a gray patch can verify one compensation relationship, while errors in chromatic patches can reveal additional channel-mixing problems. In the saturated inputs of CH06, the correct illumination direction still leaves nonzero target linear-color error. This chapter evaluates estimated parameters and pixel outputs separately; it does not combine angle, color MAE, and image PSNR into a single unitless score.
+Color observations should include at least neutral and chromatic colors. Neutrality in a gray patch can verify one compensation relationship, while errors in chromatic patches can reveal additional channel-mixing problems. In the saturated inputs of Chapter 6, the correct illumination direction still leaves nonzero target linear-color error. This chapter evaluates estimated parameters and pixel outputs separately; it does not combine angle, color MAE, and image PSNR into a single unitless score.
 
-**Worked example 7-2: Two explanations for a smoother flat region.** For reference [0.4, 0.4, 0.4, 0.4], result [0.39, 0.41, 0.39, 0.41] has a mean of 0.4 and an MSE of 0.0001; the constant result [0.3, 0.3, 0.3, 0.3] has zero spatial variance but an MSE of 0.01. Without a reference, “smoother” supports the claim that fluctuations have decreased, but does not automatically support the claim that brightness is correct.
+**Worked example 7-2: Two explanations for a smoother flat region.** For reference [0.4, 0.4, 0.4, 0.4], result [0.39, 0.41, 0.39, 0.41] has a mean of 0.4 and an MSE of 0.0001. The constant result [0.3, 0.3, 0.3, 0.3] has zero spatial variance but an MSE of 0.01. Without a reference, “smoother” supports the claim that fluctuations have decreased, but does not automatically support the claim that brightness is correct.
 
 ### 7.1.3 Interpolation, Cropping, Overshoot, and Temporal Failures
 
@@ -40,9 +46,13 @@ Artifacts should be described by their observable form and conditions. Bright or
 
 This chapter uses the amount by which a region exceeds the reference range as a simple edge cost. It includes deviations caused jointly by noise and processing, and is not named pure sharpening overshoot. To measure true step-edge ringing, fix the noiseless edge profile, position, and baseline range, and measure before and after processing separately. This specialized metric answers a different question from the rough regional check in L07.
 
-Temporal failures also require recording what happens over time. The first brightness hit in CH05 may subsequently leave the tolerance range; the smoothed gain in CH06 may ultimately be accurate but adapt very slowly. Evaluating only the final frame misses the transition. Record image, control, and resource tasks separately, then select according to explicit requirements; do not directly average quantities with different units.
+Temporal failures also require recording what happens over time. The first brightness hit in Chapter 5 may subsequently leave the tolerance range; the smoothed gain in Chapter 6 may ultimately be accurate but adapt very slowly. Evaluating only the final frame misses the transition. Record image, control, and resource tasks separately, then select according to explicit requirements; do not directly average quantities with different units.
 
 ### 7.1.4 Metrics and Causal Hypotheses
+
+Table 7-1 links each observed phenomenon to a task, and each metric to the conditions under which it is valid.
+
+*Table 7-1: First connect phenomena to tasks, then connect metrics to conditions.*
 
 | Observation and task | Region/unit | Evidence with reference | Limited observations without reference |
 |---|---|---|---|
@@ -51,8 +61,6 @@ Temporal failures also require recording what happens over time. The first brigh
 | Fine-texture preservation | Fixed texture patch | Regional MSE, specified SSIM | Observation under the same display and task performance |
 | Neutral and chromatic bias | Specified color patches, linear channel values | Error against fixed reference colors | Neutral-color observation, not complete color accuracy |
 | Control fluctuations | Fixed event, frames/seconds/degrees | Actual value, sustained confirmation, labels | State trajectory; do not fill in nonexistent ground truth |
-
-*Table 7-1 First connect phenomena to tasks, then connect metrics to conditions.*
 
 A single abnormal value usually allows for multiple candidate causes. Increased edge error may result from misalignment, blur, or overshoot; increased fluctuations in a flat region may result from capture noise, gain, the light source, or display stretching. Diagnostic checks should be able to distinguish among them—for example, first fix the geometry, then compare before and after processing; first fix the exposure, then observe the light source. Listing causes without checks that distinguish between them does not yet constitute an executable experiment.
 
@@ -88,9 +96,9 @@ Small-scale classroom observations are used to practice asking questions and det
 
 ### 7.2.4 Boundaries of Conclusions from Synthetic and Captured Images
 
-Conclusions should start from the scope of the evidence: “Under these four generated inputs, the fixed domain, and the stated constraints, a candidate was feasible on the development set, with two failures observed during validation.” This is easier to review than “a certain filter is the best.” Extending to real-world scenes requires new data, real degradations, registration, and task-based evaluation; simply increasing the number of synthetic pixels does not establish successful transfer.
+Conclusions should start from the scope of the evidence: “Under these four generated inputs, the fixed domain, and the stated constraints, a candidate was feasible on the development set, with two failures observed during validation.” This is easier to review than “a certain filter is the best.” Extending to real-world scenes requires new data, real degradations, registration, and task-based evaluation. Simply adding more synthetic pixels does not show that the result transfers.
 
-The subject labels in CH04, the known illumination step in CH05, and the regional illumination ground truth in CH06 each have their own scope. They support specific checks of control rules, but cannot be converted into real-lens success rates, real exposure calibration, or standard color certification. Retain the task contract and sources of failure so that later systems chapters can determine what additional evidence is needed.
+The subject labels in Chapter 4, the known illumination step in Chapter 5, and the regional illumination ground truth in Chapter 6 each have their own scope. They support specific checks of control rules, but cannot be converted into real-lens success rates, real exposure calibration, or standard color certification. Retain the task contract and sources of failure so that later systems chapters can determine what additional evidence is needed.
 
 There is no fixed hierarchy of importance among references, proxies, and preferences. A color-measurement task may prioritize a standardized reference, a creative task may prioritize viewing results for a defined population, and a real-time task is also subject to resource constraints. The key is to specify the objective first, then explain what question each piece of evidence answers and what remains unanswered.
 
@@ -98,14 +106,11 @@ There is no fixed hierarchy of importance among references, proxies, and prefere
 
 ### 7.3.1 Domain, Region, and Channels of MSE
 
-For N scalar samples with geometric correspondence in the same data domain, mean squared error is defined as:
+For N scalar samples with geometric correspondence in the same data domain, mean squared error is defined as in Equation (7-1):
 
-<!-- equation-source
 $$
 \mathrm{MSE}=\frac{1}{N}\sum_{i=1}^{N}(x_i-r_i)^2\tag{7-1}
 $$
--->
-![Equation (7-1)](../figures/equations/ch07-7-1.svg)
 
 x is the candidate, and r is the fixed reference. L07 includes all RGB channels in the ROI, and the denominator is the number of pixels multiplied by three; the colors are not first converted to luminance. MSE has units equal to the square of the data units, so numerical values for normalized linear values and 8-bit code values cannot be compared directly. It is more sensitive to large errors, but does not record where errors occur or indicate preference in viewing the image.
 
@@ -117,14 +122,11 @@ Whether clipping is applied before averaging errors also changes the conclusion.
 
 ### 7.3.2 PSNR and Explicit MAX
 
-Peak signal-to-noise ratio is a logarithmic expression of MSE at a fixed scale:
+Peak signal-to-noise ratio is a logarithmic expression of MSE at a fixed scale (Equation (7-2)):
 
-<!-- equation-source
 $$
 \mathrm{PSNR}=10\log_{10}\!\left(\frac{\mathrm{MAX}^2}{\mathrm{MSE}}\right)\tag{7-2}
 $$
--->
-![Equation (7-2)](../figures/equations/ch07-7-2.svg)
 
 For the same MAX, a smaller MSE means a larger PSNR; therefore, they do not provide two independent sources of pixel-error information. For the teaching normalized target linear domain, MAX is fixed at 1, and the numerator is not changed even if the result is out of range. The 8-bit example fixes MAX at 255; do not use the maximum value of each result separately. PSNR is expressed in dB. When MSE is zero, record positive infinity or an exact match; do not add an arbitrary small constant to conceal the boundary case.
 
@@ -138,12 +140,9 @@ Squared errors are [0, 16, 4, 25]. Scaling both arrays by 255 scales MSE by 255�
 
 SSIM measures similarity through local luminance, contrast, and structural relationships. A commonly used combined form given in the original paper is [2]:
 
-<!-- equation-source
 $$
 \mathrm{SSIM}(x,r)=\frac{(2\mu_x\mu_r+C_1)(2\sigma_{xr}+C_2)}{(\mu_x^2+\mu_r^2+C_1)(\sigma_x^2+\sigma_r^2+C_2)}\tag{7-3}
 $$
--->
-![Equation (7-3)](../figures/equations/ch07-7-3.svg)
 
 μ is the local weighted mean, σ² is the weighted population variance, and σxr is the covariance. The constants C₁=(K₁L)² and C₂=(K₂L)² depend on the specified range L. Window size, weights, boundaries, variance denominator, channels, and aggregation all affect the result; the name SSIM alone is not enough to establish comparability. The paper's luminance evaluation must be distinguished from this chapter's per-RGB-channel extension; the teaching results should not be presented as standard certification.
 
@@ -165,7 +164,9 @@ When metrics conflict, first check the implementation conditions. If two methods
 
 ### 7.4.1 Evaluation Contract
 
-Before evaluation, write a frozen contract that includes at least the task, data IDs, reference source, domain, dimensions, color representation, MAX, ROI, boundaries, metric version, clipping location, display, random seed, development/validation use, and resource accounting. Freezing does not mean it can never be changed; rather, a change creates a new version and requires rerunning all comparable items, not just the underperforming candidate.
+Before evaluation, write a frozen contract that includes at least the task, data IDs, reference source, domain, dimensions, color representation, MAX, ROI, boundaries, metric version, clipping location, display, random seed, development/validation use, and resource accounting. Freezing does not mean it can never be changed; rather, a change creates a new version and requires rerunning all comparable items, not just the underperforming candidate. Table 7-2 provides an evaluation contract template that you can copy and extend.
+
+*Table 7-2: Evaluation contract template; copy and add task-specific fields as needed.*
 
 | Item | Fixed L07 convention | Evidence to save |
 |---|---|---|
@@ -176,8 +177,6 @@ Before evaluation, write a frozen contract that includes at least the task, data
 | Viewing | Same range limiting, sRGB encoding, and rounding | PPM and floating-point CSV at matching coordinates |
 | Selection | Development scenes and frozen thresholds only | Feasible set, selection, and validation failures |
 | Resources | Theoretical sample reads; optional CPU measurement | Measurement segment, environment, repetitions, and units |
-
-*Table 7-2 Evaluation contract template; copy and add task-specific fields as needed.*
 
 A data ID identifies a task version, while a hash identifies the actual input content; they serve different purposes. If data with the same name are regenerated with changed parameters, the ID alone cannot prove that the input is the same. Candidate outputs should also have their configurations saved to avoid files with the same name but different actual parameters. The basic program records generation settings and a shared input hash in the configuration, while the metrics table retains the scene, settings, and ROI.
 
@@ -197,7 +196,7 @@ Filter boundaries change the output. The L07 3×3 kernel is the outer product of
 
 The valid boundary for SSIM also differs from the pixel ROI. A complete 11×11 window requires its center to be at least five pixels from the image boundary; some centers in the dark-region ROI are therefore excluded. The program reports the number of window centers for each ROI, reminding students that this denominator is not the number of RGB scalar values. A window crossing region boundaries may contain structure from neighboring regions; this fact must be kept in mind when interpreting local SSIM.
 
-**Worked example 7-9: Hand calculation with mirrored endpoints.** For the one-dimensional signal [0, 1, 0], the kernel [1, 2, 1]/4 uses [1, 0, 1] at the first point, yielding 0.5; with endpoint replication, it instead uses [0, 0, 1], yielding 0.25. Both are valid definitions, but they do not produce the same result. The kernel name cannot replace a boundary convention.
+**Worked example 7-9: Hand calculation with mirrored endpoints.** For the one-dimensional signal [0, 1, 0], the kernel [1, 2, 1]/4 uses [1, 0, 1] at the first point, yielding 0.5. With endpoint replication, it instead uses [0, 0, 1], yielding 0.25. Both are valid definitions, but they do not produce the same result. The kernel name cannot replace a boundary convention.
 
 At index zero, nonrepeating reflection maps −1 to 1, so (1+0+1)/4=0.5. Replication maps −1 to 0, so (0+0+1)/4=0.25. Transfer: which border test would expose a changed filter boundary while an interior test stays equal?
 
@@ -217,12 +216,9 @@ Experimental changes should have their motivations recorded. For example, if a d
 
 The six groups consist of smoothing off/on and unsharp masking with α=0/0.5/1. No smoothing with α=0 is the shared baseline. The pipeline first smooths, then constructs the unsharp mask by subtracting its low-pass result from the current base:
 
-<!-- equation-source
 $$
 b=\begin{cases}x,&s=0\\\mathrm{LP}(x),&s=1\end{cases},\qquad o=b+\alpha\bigl(b-\mathrm{LP}(b)\bigr)\tag{7-4}
 $$
--->
-![Equation (7-4)](../figures/equations/ch07-7-4.svg)
 
 When α=0, the program directly copies the base and skips the unnecessary second low-pass operation; resource calculations follow the branch actually executed. Turning on smoothing and increasing sharpening may simultaneously reduce dark-region fluctuations and damage fine texture; the result depends on frequency, noise, and edges. Before the experiment, first predict trends in each region, then inspect the table; retain incorrect predictions as material for examining students' understanding of the model.
 
@@ -240,7 +236,7 @@ Ablations should also retain negative results. If a module helps in dark regions
 
 ### 7.5.3 Development set, validation set, and retaining failures
 
-The development inputs for L07 are dev_a and dev_b, and the validation inputs are val_a and val_b; they differ in texture period, edge position, noise seed, and amplitude. The development stage is used to determine candidates and thresholds, while the validation stage only checks the frozen rules. A small synthetic validation set provides specific counterexamples but does not yet estimate coverage of real-world scenes.
+The development inputs for L07 are dev_a and dev_b, and the validation inputs are val_a and val_b; they differ in texture period, edge position, noise seed, and amplitude. The development stage is used to determine candidates and thresholds, while the validation stage only checks the frozen rules. A small synthetic validation set provides specific counterexamples but does not yet estimate coverage of real-world scenes. Figure 7-1 shows how candidate selection is kept separate from checking.
 
 ```mermaid
 flowchart LR
@@ -252,7 +248,7 @@ flowchart LR
     R --> N["New design requires new validation"]
 ```
 
-*Figure 7-1 Selection and checking are separate. Validation failures are part of the deliverable.*
+*Figure 7-1: Selection and checking are separate. Validation failures are part of the deliverable.*
 
 A development trial in this edition initially used a texture MSE upper limit of 0.008, making all candidates infeasible; based solely on the development trial, it was revised to 0.009, then frozen together with dark-region 0.001, edge-range deviation 0.06, and sampling reads 41472. These thresholds are settings for a teaching task, not image-quality standards; validation results were not involved in the revision. Students using this edition should freeze these values as given; they may also define another version during their own development stage, but must retain the rationale for the change.
 
@@ -260,20 +256,17 @@ A development trial in this edition initially used a texture MSE upper limit of 
 
 Development feasibility is a conjunction across both scenes and all required regions. One validation texture error exceeds its limit by `0.005691`; the other edge excursion exceeds by `0.004127`. Transfer: if those failures guide a new design, which split must receive new untouched inputs?
 
-![Figure 7-2 Chapter 07 experimental design: (a) Lab L07 six-configuration dev feasible region showing only s1_a0.0 satisfies all frozen constraints, (b) retained validation failures on val_a (1.63× texture limit) and val_b (1.07× edge excursion limit), and (c) 12-scene paired bootstrap from evaluation.py exposing full-image improvement (+17.4×10⁻⁴) alongside edge-ROI degradation (−87.4×10⁻⁴).](../figures-en/ch07/ch07_six_grid_and_validation.png)
+![Constrained development selection, retained validation failures, and full-vs.-edge paired bootstrap sign reversal](../figures-en/ch07/ch07_six_grid_and_validation.png)
 
-*Figure 7-2 Constrained development selection, retained validation failures, and full-vs.-edge paired bootstrap sign reversal.*
+*Figure 7-2: Constrained development selection, retained validation failures, and full-vs.-edge paired bootstrap sign reversal.*
 
 ### 7.5.4 Paired scenes, repetitions, and uncertainty
 
-The difference between two methods on the same scene can be written as:
+The difference between two methods on the same scene can be written as in Equation (7-5):
 
-<!-- equation-source
 $$
 \Delta_j=m_{A,j}-m_{B,j},\qquad \overline\Delta=\frac{1}{J}\sum_{j=1}^{J}\Delta_j\tag{7-5}
 $$
--->
-![Equation (7-5)](../figures/equations/ch07-7-5.svg)
 
 m is the prespecified metric, j is an independent scene or capture group, and J is the number of such units; the meaning of positive or negative depends on the direction of the metric. A negative MSE difference means that A has lower error, while a positive PSNR difference means that A has a higher score. First report the difference for each scene, then give the mean, to avoid an average concealing scenes with the opposite result.
 
@@ -301,14 +294,11 @@ First check feasibility, then rank within the feasible set. This edition require
 
 Feasibility and optimality each depend on the task. A method that saves computation but fails on texture, or has lower error but exceeds the resource budget, cannot be judged by a single average that ignores these conflicts. Quality thresholds have units and a domain of applicability, and resources also need a clearly defined measure; directly adding quantities with different units requires task-defined normalization and weights, and this chapter does not invent an unexplained overall score.
 
-The basic theoretical read count is defined as:
+The basic theoretical read count is defined as in Equation (7-6):
 
-<!-- equation-source
 $$
 R=HW\,3\,9\bigl(s+\mathbf{1}_{\alpha\ne0}\bigr)\tag{7-6}
 $$
--->
-![Equation (7-6)](../figures/equations/ch07-7-6.svg)
 
 Each three-channel 3×3 low-pass operation counts as nine sample reads; H=32 and W=48. It does not count additions, subtractions, multiplications, copies, Python objects, or caching; it is a transparent computational budget. s0-a 0 has R=0, but still incurs copying and write-out costs, so it cannot be described as taking zero time. If unsharp masking and smoothing each require one low-pass operation, R=82944, exceeding this edition's budget.
 
@@ -318,15 +308,15 @@ If lower values are better in every dimension, A dominates B when A is no worse 
 
 **Worked example 7-12: Nondominance and task feasibility.** Teaching candidate A has error/time of (0.01, 2 ms), B has (0.008, 4 ms), and C has (0.012, 3 ms). A dominates C, while A and B do not dominate each other. With a time limit of 3 ms, A is feasible and B is infeasible; with an error limit of 0.009, B is feasible and A is infeasible. This is a paper-and-pencil example; the times are not L07 measurements or mobile phone measurements.
 
-A is no worse than C in error and time, and strictly better in both; A dominates C. A and B trade error for time. With both time≤3 and error≤0.009, no candidate is feasible. Transfer: why must an empty feasible set remain empty despite a nondominated option?
+A is no worse than C in error and time, and strictly better in both; A dominates C. A and B trade error for time. With both time≤3 and error≤0.009, no candidate is feasible. Transfer: why must an empty feasible set remain empty despite a nondominated option? Table 7-3 gives a small trade-off example.
+
+*Table 7-3: Trade-off example. Feasibility and dominance answer different questions.*
 
 | Teaching candidate | Error | Time | Nondominated in two dimensions | Time≤3 ms |
 |---|---|---|---|---|
 | A | 0.010 | 2 ms | Yes | Yes |
 | B | 0.008 | 4 ms | Yes | No |
 | C | 0.012 | 3 ms | No, dominated by A | Yes |
-
-*Table 7-3 Trade-off example. Feasibility and dominance answer different questions.*
 
 In practical tuning, nondominated candidates can first be retained for task-based selection, then filtered using frozen thresholds. The six experimental groups in this version are selected only according to the four listed constraints and the shadow-region objective; they do not claim to have measured the true quality–latency frontier. Fewer theoretical reads do not guarantee faster execution; implementation, caching, and hardware parallelism may change the measurements, and require separate resource evidence.
 
@@ -344,19 +334,25 @@ Reports connect the task, baseline, change, evidence, and result. It is recommen
 
 Keep both previously successful and failed inputs in the regression set. When a new module improves night scenes, also check text, color, and highlights; after fixing a failure, rerun the relevant comparisons rather than carrying forward old results. Newly added real-world scenes need an independent source and protocol version. Consistency in code reproduction means rule execution can be checked, but scene coverage and user tasks still require support from additional evidence.
 
-This chapter delivers an evaluation contract to CH08, CH09, video, and deployment tasks. They may add HDR highlights, motion fusion, temporal stability, and real-world resource metrics, while retaining the reference source, comparison domain, development/validation split, and failure rules. Tuning does not mean finding one set of parameters that is forever correct under all conditions; it means making an explainable choice within a clearly defined range of requirements and evidence.
+This chapter delivers an evaluation contract to Chapter 8, Chapter 9, video, and deployment tasks. They may add HDR highlights, motion fusion, temporal stability, and real-world resource metrics, while retaining the reference source, comparison domain, development/validation split, and failure rules. Tuning does not mean finding one set of parameters that is forever correct under all conditions; it means making an explainable choice within a clearly defined range of requirements and evidence.
 
-**Worked example 7-13: Device example—controlled Camera2 comparison on a fixed scene.** Mount a `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37) on a stationary rig aimed at a fixed indoor scene and lock exposure via standard public Camera2 manual controls (`CONTROL_AE_MODE_OFF`, `SENSOR_EXPOSURE_TIME = 3,732,000 ns`, `SENSOR_SENSITIVITY = ISO 1600`, fixed `LENS_FOCUS_DISTANCE` and `COLOR_CORRECTION_GAINS`) while varying only the hardware ISP noise-reduction and edge-enhancement modes (`Experiment 7C` in `ch07_kodiak`). Pairing each `CaptureResult` with its JPEG output reveals a sharp proxy trap: switching from `OFF` (`NR=0, Edge=0`) to `FAST` (`NR=1, Edge=1`) to `HIGH_QUALITY` (`NR=2, Edge=2`) reduces dark-ROI standard deviation from `0.02358` to `0.02030` to `0.01989`, shrinks JPEG size `2.45×` (`3.68 → 2.00 → 1.50 MB`), and drops Laplacian variance **`10.7×`** (`7.50×10⁻⁴ → 1.30×10⁻⁴ → 0.70×10⁻⁴`). Because raw `ISO 1600` sensor noise dominates second-derivative energy when `NR=0`, a naive no-reference sharpness proxy would falsely declare the noisiest `OFF` image to be `10.7×` sharper! For a fair full-reference processing-only comparison on the same sensor, take the `ISO 3200 / 1.866 ms` 12-bit linear `GBRG` RAW (`Experiment 7B`) and score it against a 10-frame mean-matched `ISO 50 / 120 ms` empirical low-noise reference (`Experiment 7A`, MAX=1): in the flat dark-desk ROI, raw `s0_a0.0` gives `MSE = 3.951×10⁻⁵` (`PSNR = 10 log₁₀(1 / 3.951×10⁻⁵) = 44.03 dB`), whereas `s1_a0.0` cuts error `6.52×` to `MSE = 6.062×10⁻⁶` (`PSNR = 52.17 dB`, `+8.14 dB`). Transfer: explain why comparing `OFF` JPEG Laplacian variance against `HIGH_QUALITY` JPEG without separating noise from true edges violates Section 7.1.2.
+**Worked example 7-13: Device example—controlled Camera2 comparison on a fixed scene.** Mount a `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37) on a stationary rig aimed at a fixed indoor scene and lock exposure via standard public Camera2 manual controls (`CONTROL_AE_MODE_OFF`, `SENSOR_EXPOSURE_TIME = 3,732,000 ns`, `SENSOR_SENSITIVITY = ISO 1600`, fixed `LENS_FOCUS_DISTANCE` and `COLOR_CORRECTION_GAINS`) while varying only the hardware ISP noise-reduction and edge-enhancement modes (`Experiment 7C` in `ch07_kodiak`). Pairing each `CaptureResult` with its JPEG output reveals a sharp proxy trap: switching from `OFF` (`NR=0, Edge=0`) to `FAST` (`NR=1, Edge=1`) to `HIGH_QUALITY` (`NR=2, Edge=2`) reduces dark-ROI standard deviation from `0.02358` to `0.02030` to `0.01989`, shrinks JPEG size `2.45×` (`3.68 → 2.00 → 1.50 MB`), and drops Laplacian variance **`10.7×`** (`7.50×10⁻⁴ → 1.30×10⁻⁴ → 0.70×10⁻⁴`). Because raw `ISO 1600` sensor noise dominates second-derivative energy when `NR=0`, a naive no-reference sharpness proxy would falsely declare the noisiest `OFF` image to be `10.7×` sharper! For a fair full-reference processing-only comparison on the same sensor, take the `ISO 3200 / 1.866 ms` 12-bit linear `GBRG` RAW (`Experiment 7B`) and score it against a 10-frame mean-matched `ISO 50 / 120 ms` empirical low-noise reference (`Experiment 7A`, MAX=1). In the flat dark-desk ROI, raw `s0_a0.0` gives `MSE = 3.951×10⁻⁵` (`PSNR = 10 log₁₀(1 / 3.951×10⁻⁵) = 44.03 dB`), whereas `s1_a0.0` cuts error `6.52×` to `MSE = 6.062×10⁻⁶` (`PSNR = 52.17 dB`, `+8.14 dB`). Transfer: explain why comparing `OFF` JPEG Laplacian variance against `HIGH_QUALITY` JPEG without separating noise from true edges violates Section 7.1.2.
 
 ### 7.6.5 Real-Device Controlled IQA and Hardware ISP Tuning (`Pixel 11 Pro XL`, `kodiak`)
 
-To test Chapter 07's evaluation contract under real photon shot noise, read noise, and production ISP processing, we captured a 21-frame controlled dataset (`ch07_kodiak`, 12-bit `GBRG` RAW `4080×3064`, `row_stride = 8192 B` with 16 px row padding, `black = 256`, `white = 4095`, paired with full-resolution JPEGs) on an attached **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37)** using 100% standard public `android.hardware.camera2.*` APIs via [`capture_ch07.py`](../companion/chapter_07/capture_ch07.py) and analyzed it with [`analyze_ch07.py`](../companion/chapter_07/analyze_ch07.py). The dataset is archived in the [Chapter 07 Google Drive folder (`ch07_kodiak`, 338.6 MB)](https://drive.google.com/drive/folders/16D_7MqZzAa0izyOmJItdeRCNe5IGld_7), with compact summary tables and crops retained in `english/data/captures/ch07_kodiak/`.
+**In plain terms.** A still scene was captured repeatedly to build a low-noise reference, then at increasing ISO with the same brightness. PSNR falls by about 3 dB for each doubling of ISO, as shot-noise theory predicts. Shifting an image by only 3 pixels lowers PSNR by more than 2 dB even though the image itself is no worse, which is why alignment must be checked before comparing scores. On a noisy high-ISO image, smoothing helps a lot, sharpening without smoothing makes it worse, and the phone's own noise reduction greatly reduces both file size and fine-detail energy.
+
+This section tests the chapter's evaluation contract under real photon shot noise, read noise, and production ISP processing. We captured a 21-frame controlled dataset (`ch07_kodiak`, 12-bit `GBRG` RAW `4080×3064`, `row_stride = 8192 B` with 16 px row padding, `black = 256`, `white = 4095`, paired with full-resolution JPEGs) on an attached **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37)** using 100% standard public `android.hardware.camera2.*` APIs via [`capture_ch07.py`](../companion/chapter_07/capture_ch07.py) and analyzed it with [`analyze_ch07.py`](../companion/chapter_07/analyze_ch07.py). The dataset is archived in the [Chapter 7 Google Drive folder (`ch07_kodiak`, 338.6 MB)](https://drive.google.com/drive/folders/16D_7MqZzAa0izyOmJItdeRCNe5IGld_7), with compact summary tables and crops retained in `english/data/captures/ch07_kodiak/`.
 
 - **Empirical low-noise reference (`7A`, frames 0–9):** Ten stationary `ISO 50 / 120 ms` RAW frames (`0%` pixel saturation) were averaged in linear RGB after explicitly documenting and normalizing an **`8.5%` ambient light drift** across the 10-frame burst (per Section 7.2.1's disclosure rule for empirical references).
 - **Equal-brightness ISO sweep (`7B`, frames 10–17, `E = 6000 ms·ISO`):** Holding exposure product constant while stepping `ISO 200 (29.99 ms) → ISO 800 (7.48 ms) → ISO 1600 (3.73 ms) → ISO 3200 (1.87 ms)` keeps mean scene brightness within `±1.1%` while linear RAW PSNR drops monotonically from **`53.83 → 47.98 → 44.84 → 41.59 dB`** (`−3.0 dB` per ISO stop, matching ideal photon shot-noise scaling) and linear SSIM falls from `0.9956 → 0.9322`.
 - **Registration shift catastrophe (Section 7.4.2):** On the sharpest real high-gradient edge ROI (`y:[576, 704), x:[1020, 1148)`), aligned `ISO 200` PSNR is **`46.99 dB`**. Shifting the identical image horizontally by `1 px` drops PSNR to `46.48 dB`, and shifting by **`3 px`** collapses PSNR to **`44.62 dB` (`−2.37 dB`)** — losing nearly a full ISO stop purely from geometric misalignment with zero change in actual image quality.
 - **Six-configuration `(s, α)` grid on real `ISO 3200` RAW:** Evaluating Equation (7-4) directly on real `kodiak` `ISO 3200` linear RAW shows that `s1_a0.0` improves overall PSNR by **`+8.14 dB`** (`41.59 → 49.73 dB`), raises SSIM from `0.9322 → 0.9896`, and reduces edge excursion `4.9×` (`0.0251 → 0.00511`) at `2.65M` sample reads, whereas unsmoothed sharpening (`s0_a1.0`) amplifies shot noise, degrading overall PSNR by **`−4.93 dB`** (`36.66 dB`) and doubling edge excursion (`0.05467`). Across `(dark_mse, reads)`, only **`s0_a0.0` and `s1_a0.0`** are Pareto non-dominated; all four sharpened configurations are strictly dominated on noisy high-ISO linear RAW.
 - **Hardware ISP `NR × Edge` sweep (`7C`, frames 18–20, locked `ISO 1600 / 3.732 ms`):** Comparing `OFF`, `FAST`, and `HIGH_QUALITY` demonstrates how denoising simultaneously reduces dark-region noise (`0.02358 → 0.01989`), slashes JPEG entropy/file size `2.45×` (`3.68 → 1.50 MB`), and collapses no-reference Laplacian variance `10.7×` (`7.50×10⁻⁴ → 0.70×10⁻⁴`).
+
+Table 7-4 summarizes the real-device evaluation results.
+
+*Table 7-4: Real-device controlled IQA, six-configuration trade-off, registration shift trap, and hardware ISP ablation on Google Pixel 11 Pro XL (`kodiak`, 12-bit `GBRG` RAW and JPEG, `ch07_kodiak`).*
 
 | Experiment & Setting (`kodiak` Camera 0) | Exposure / ISO | Overall / Dark PSNR (dB) | Edge PSNR (dB) or Lap. Var | Linear SSIM or JPEG Size | Key Diagnostic Takeaway |
 |---|---|---:|---:|---:|---|
@@ -372,15 +368,21 @@ To test Chapter 07's evaluation contract under real photon shot noise, read nois
 | `7C` HW ISP `FAST` (`NR=1, Edge=1`) | `3.73 ms` / `1600` | `dark std 0.02030` | `Lap 1.30×10⁻⁴` | `2.00 MB` | `−45.7%` JPEG size, `−82.7%` Laplacian variance |
 | `7C` HW ISP `HIGH_QUALITY` (`NR=2, Edge=2`) | `3.73 ms` / `1600` | `dark std 0.01989` | `Lap 0.70×10⁻⁴` | `1.50 MB` | `−59.2%` JPEG size, cleanest shadows |
 
-*Table 7-4 Real-device controlled IQA, six-configuration trade-off, registration shift trap, and hardware ISP ablation on Google Pixel 11 Pro XL (`kodiak`, 12-bit `GBRG` RAW and JPEG, `ch07_kodiak`).*
+![Real-device Pixel 11 Pro XL (kodiak) equal-brightness ISO scaling, six-grid linear RAW trade-off, and hardware ISP NR × Edge ablation](../figures-en/ch07/ch07_real_kodiak_iqa_tuning.png)
 
-![Figure 7-3 Real-device controlled IQA and tuning on Pixel 11 Pro XL (kodiak): (a) equal-brightness ISO sweep linear RAW PSNR (−3.0 dB/stop shot-noise law) and 3-px edge shift drop (−2.4 dB), (b) six-configuration (s, α) trade-off on real ISO 3200 linear RAW showing s1_a0.0 (+8.14 dB) dominating sharpened settings, and (c) hardware ISP OFF/FAST/HQ ablation at locked ISO 1600 showing noise-inflated Laplacian variance and JPEG size.](../figures-en/ch07/ch07_real_kodiak_iqa_tuning.png)
+*Figure 7-3: Real-device `Pixel 11 Pro XL` (`kodiak`) equal-brightness ISO scaling, six-grid linear RAW trade-off, and hardware ISP `NR × Edge` ablation.*
 
-*Figure 7-3 Real-device `Pixel 11 Pro XL` (`kodiak`) equal-brightness ISO scaling, six-grid linear RAW trade-off, and hardware ISP `NR × Edge` ablation.*
+## Chapter Summary and Comprehension Check
 
-## Comprehension Check and Homework
+Before calling an image "better", fix what is being evaluated: the task, the region, and the phenomenon (detail, noise, color, artifacts, or temporal behavior). Full-reference metrics such as MSE, PSNR, and SSIM are meaningful only with a matched reference, data domain, geometry, crop, and an explicit MAX; a one-pixel shift or a different display can change the verdict. No-reference proxies and subjective tests answer narrower questions. A frozen evaluation contract, a parameter grid with single-factor ablations, separate development and validation sets, paired per-scene differences with uncertainty, and retained failures turn a tuning session into reproducible evidence. Finally, quality must be traded against latency and memory: check feasibility against constraints declared in advance, then choose among the nondominated candidates.
 
-Comprehension check: Do the metrics correspond to the task? Are the reference, comparison domain, and geometry matched? Under which scenes and resource definitions does the selection hold? Were validation failures retained?
+After completing this chapter, answer the following without looking at the text:
+
+1. Does each metric correspond to the task, and are the reference, comparison domain, and geometry matched?
+2. Under which scenes and resource definitions does your selection hold?
+3. Were validation failures retained and reported rather than tuned away?
+
+## Homework
 
 Undergraduates must complete H01—H06; graduate students additionally complete H07—H08.
 
@@ -402,11 +404,13 @@ Undergraduates must complete H01—H06; graduate students additionally complete 
 
 ## Lab L07: Six-Configuration Parameter Sweep and Reproducible Trade-Offs
 
-**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 07: [`iqa_tuning.py`](../companion/chapter_07/iqa_tuning.py) (frozen `CH07-L07-V1` generator, non-repeating mirror 3×3 filter, six-configuration grid, clipped-linear 11×11 SSIM, Pareto filter, and validation failure retention), [`evaluation.py`](../companion/chapter_07/evaluation.py) (12-scene paired evaluation and bootstrap confidence intervals), [`capture_ch07.py`](../companion/chapter_07/capture_ch07.py) (Android Camera2 live capture for `7A`/`7B`/`7C`), [`analyze_ch07.py`](../companion/chapter_07/analyze_ch07.py) (real RAW + ISP analysis and Figures 7-2/7-3), and [`run_lab_l07.py`](../companion/chapter_07/run_lab_l07.py) (end-to-end offline verification). Full 21-frame `Pixel 11 Pro XL` (`kodiak`) dataset (`338.6 MB`): [Google Drive `ch07_kodiak`](https://drive.google.com/drive/folders/16D_7MqZzAa0izyOmJItdeRCNe5IGld_7).
+**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 7: [`iqa_tuning.py`](../companion/chapter_07/iqa_tuning.py) (frozen `CH07-L07-V1` generator, non-repeating mirror 3×3 filter, six-configuration grid, clipped-linear 11×11 SSIM, Pareto filter, and validation failure retention), [`evaluation.py`](../companion/chapter_07/evaluation.py) (12-scene paired evaluation and bootstrap confidence intervals), [`capture_ch07.py`](../companion/chapter_07/capture_ch07.py) (Android Camera2 live capture for `7A`/`7B`/`7C`), [`analyze_ch07.py`](../companion/chapter_07/analyze_ch07.py) (real RAW + ISP analysis and Figures 7-2/7-3), and [`run_lab_l07.py`](../companion/chapter_07/run_lab_l07.py) (end-to-end offline verification). Full 21-frame `Pixel 11 Pro XL` (`kodiak`) dataset (`338.6 MB`): [Google Drive `ch07_kodiak`](https://drive.google.com/drive/folders/16D_7MqZzAa0izyOmJItdeRCNe5IGld_7).
 
 ### L07.1 Inputs and Frozen Settings
 
-Dataset ID `CH07-L07-V1`, reference version `CH07-L07-REF-V1`. A 32×48 three-channel image: upper-left flat shadow region 0.06, upper-right slanted edge 0.2/0.8, lower-left checkerboard texture 0.35±0.12, lower-right red/green blocks (0.6, 0.15, 0.15)/(0.15, 0.6, 0.15). Independent RGB Gaussian noise is added to the ideal target linear reference, without clipping during generation; this is a known additive degradation and does not simulate complete sensor noise or a RAW pipeline.
+Dataset ID `CH07-L07-V1`, reference version `CH07-L07-REF-V1`. A 32×48 three-channel image: upper-left flat shadow region 0.06, upper-right slanted edge 0.2/0.8, lower-left checkerboard texture 0.35±0.12, lower-right red/green blocks (0.6, 0.15, 0.15)/(0.15, 0.6, 0.15). Independent RGB Gaussian noise is added to the ideal target linear reference, without clipping during generation; this is a known additive degradation and does not simulate complete sensor noise or a RAW pipeline. Table 7-5 lists the frozen synthetic inputs.
+
+*Table 7-5: Frozen Lab L07 synthetic inputs (`CH07-L07-V1`): use, random seed, noise σ, texture period, and edge displacement.*
 
 | Input | Use | Seed | Noise σ | Texture period | Edge displacement |
 |---|---|---|---|---|---|
@@ -418,6 +422,10 @@ Dataset ID `CH07-L07-V1`, reference version `CH07-L07-REF-V1`. A 32×48 three-ch
 ROIs use half-open coordinates: dark y:[4,12), x:[4,20); edge y:[4,12), x:[28,44); texture y:[20,28), x:[4,20); color y:[20,28), x:[28,44); overall y:[2,30), x:[2,46). Save the reference, observations, and six sets of results as floating-point CSV files and uniform sRGB PPMs. Do not clip before calculating MSE/PSNR; SSIM follows the independent range convention of 7.3.3. Edge `excursion` is the amount by which the output falls outside the reference minimum/maximum values for this ROI, including noise; it is not pure filter overshoot.
 
 ### L07.2 Two-Hour Procedure and Complete Program
+
+Table 7-6 lists the steps, timing, and deliverables of the two-hour lab.
+
+*Table 7-6: Lab L07 two-hour procedure, time allocation, and deliverables.*
 
 | Step | Time | Deliverable |
 |---|---|---|
@@ -443,8 +451,6 @@ PYTHONPATH=english python3 -m companion.chapter_07.capture_ch07 --serial <DEVICE
 PYTHONPATH=english python3 -m companion.chapter_07.analyze_ch07 --data english/data/captures/ch07_live --figures english/figures-en/ch07
 ```
 
-
-
 ### L07.3 Outputs, Checks, and Submission
 
 `config.json` stores data hashes, the environment, and the contract; `metrics.csv` contains four scenes × six settings × five ROIs, for a total of 120 rows. `selection.json` stores the feasible set, candidate, and validation failures. `resources.csv` is produced only when optional resource measurements are performed; image CSV files are for exact recalculation, while PPMs are for viewing under a consistent mapping. Do not recalculate the original linear-domain errors from the eight-bit copies.
@@ -455,9 +461,26 @@ Submit a 2—3-page Markdown report, the complete protocol and configuration, pe
 
 ## Project Starting Point and Key Terms
 
-P01 submits a unified evaluation card in week seven: task, reference, domain, ROI, metric version, control metric, development/validation split, resources, and failures. P02, P03, and P04 reuse it, then add specialized evidence for HDR, video, and deployment. CH15 and CH17 continue with real resource budgets and on-device measurements; the CPU results in this chapter must not be entered as device results.
+P01 submits a unified evaluation card in week seven: task, reference, domain, ROI, metric version, control metric, development/validation split, resources, and failures. P02, P03, and P04 reuse it, then add specialized evidence for HDR, video, and deployment. Chapter 15 and Chapter 17 continue with real resource budgets and on-device measurements; the CPU results in this chapter must not be entered as device results.
 
-Key terms: full-reference assessment, proxy metric, mean squared error (MSE), peak signal-to-noise ratio (PSNR), structural similarity (SSIM), registration, ablation, paired comparison, nondominated candidate. These respectively describe evidence, calculations, or experimental relationships; they are not labels indicating completed certification.
+Table 7-7 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 7-7: Key terms and abbreviations in Chapter 7.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| Full-reference assessment | — | Evaluation against a matched reference image in the same domain and geometry |
+| No-reference (proxy) metric | — | A statistic computed without a reference; it answers a narrower question than full-reference error |
+| MSE | Mean squared error | Average squared difference over a fixed domain, region, and channel set (Equation (7-1)) |
+| PSNR | Peak signal-to-noise ratio | Logarithmic form of MSE with an explicitly stated MAX (Equation (7-2)) |
+| SSIM | Structural similarity index | Local luminance, contrast, and structure similarity; window, constants, and aggregation must be stated |
+| Registration | — | Geometric alignment so that compared pixels show the same content |
+| ROI | Region of interest | Evaluation region fixed before results are seen |
+| Evaluation contract | — | Frozen record of task, data IDs, reference, domain, metrics, ROI, and splits |
+| Ablation | — | Changing or removing one factor to measure its contribution |
+| Paired comparison | — | Per-scene difference between two methods on the same input (Equation (7-5)) |
+| Development / validation set | — | Data used to choose settings versus data held back to check that choice |
+| Nondominated candidate | Pareto-optimal candidate | No other candidate is at least as good in every dimension and strictly better in one |
 
 ## References and Further Reading
 
@@ -467,4 +490,4 @@ Key terms: full-reference assessment, proxy metric, mean squared error (MSE), pe
 
 [3] ICC. *sRGB*: `https://registry.color.org/rgb-registry/srgb`. Used only as the encoding convention for consistent display copies; pixel metrics are calculated in the specified linear domain.
 
-See the [Companion Code Index](../companion/README.md), the [Chapter 07 Real-Device Report](../data/captures/ch07_kodiak/CH07_REPORT.md), and the [Chapter 07 Google Drive Dataset Archive (`ch07_kodiak`)](https://drive.google.com/drive/folders/16D_7MqZzAa0izyOmJItdeRCNe5IGld_7) for complete reproduction logs and raw captures.
+See the [Companion Code Index](../companion/README.md), the [Chapter 7 Real-Device Report](../data/captures/ch07_kodiak/CH07_REPORT.md), and the [Chapter 7 Google Drive Dataset Archive (`ch07_kodiak`)](https://drive.google.com/drive/folders/16D_7MqZzAa0izyOmJItdeRCNe5IGld_7) for complete reproduction logs and raw captures.

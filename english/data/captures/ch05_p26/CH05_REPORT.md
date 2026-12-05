@@ -12,7 +12,7 @@
 | `5C_alloc_10ms_iso400` | 10.0 | 33.3 | 400 | 0.1118 | 0.496 | 17.35 |
 | `5C_alloc_5ms_iso800` | 5.0 | 33.3 | 800 | 0.1100 | 0.499 | 21.37 |
 
-## 2. Closed-Loop Delayed AE Controller on Real `p26` Radiances (`delay = 2`, Table 5-2)
+## 2. Closed-Loop Delayed AE Controller on Real `p26` Radiances (`delay = 2`, Table 5-3)
 
 | Controller Configuration | First Entry | Confirm Frame | Tail-5 Mean |Err| | Max +Overshoot | Highlight Clip (%) |
 |---|---:|---:|---:|---:|---:|

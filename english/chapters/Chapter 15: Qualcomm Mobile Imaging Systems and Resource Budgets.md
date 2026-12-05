@@ -10,25 +10,30 @@ Changing a single-frame algorithm to eight-frame fusion increases the capture sp
 
 Theory: 15/10/25/20/10/10 minutes, for 90 minutes total; L15 takes about 2 hours and can be completed at T0. This material is scheduled for week 13; T2 requires a matching BSP, source code, device, and permissions, without presupposing any particular chip. All stage durations are teaching inputs, not Qualcomm measurements.
 
-Prerequisites: CH02 formats, CH07 resource measurement, CH12 timing and CH14 model contracts. Allow 60–90 minutes reading and two hours core event/buffer lab plus one hour ownership replay. Estimates await student trials. Core work is bounded lifecycle/resource logic; CamX/CHI system modification and power calibration need external platform evidence.
+Prerequisites: Chapter 2 formats, Chapter 7 resource measurement, Chapter 12 timing and Chapter 14 model contracts. Allow 60–90 minutes reading and two hours core event/buffer lab plus one hour ownership replay. Core work is bounded lifecycle/resource logic; CamX/CHI system modification and power calibration need external platform evidence.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_15/`](../companion/chapter_15/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_15)) — core modules [`replay.py`](../companion/chapter_15/replay.py).
+- **Captured data:** none required — Lab L15 replays a frozen system model on the host computer. Real-device data for the related Chapters 16–17 is in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 15.1 Camera System Layers and Data/Control
 
 ### 15.1.1 Responsibilities of the Application and Framework
 
-The application creates preview, capture, and save tasks; the framework manages camera devices, sessions, requests, and output interfaces. The vendor implementation realizes these tasks as an internal pipeline. The application can query public capabilities and observe results, but this does not give it control over every internal ISP node. CH16 puts this distinction into practice using request and actual-result logs.
+The application creates preview, capture, and save tasks; the framework manages camera devices, sessions, requests, and output interfaces. The vendor implementation realizes these tasks as an internal pipeline. The application can query public capabilities and observe results, but this does not give it control over every internal ISP node. Chapter 16 puts this distinction into practice using request and actual-result logs.
 
 **Worked example 15-1: Different information for the same request.** The application requests a 10 ms exposure, the result reports 8 ms, and the saved image corresponds to that result. The budget uses the actual frame duration and actual image dimensions; inferring exposure or throughput from the requested 10 ms would confuse intent with implementation. The difference can be interpreted only after checking the query scope and automatic controls, and pairing the result with the image.
 
 ### 15.1.2 The Position of HAL, CamX, and CHI
 
-HAL is the interface-layer concept between the framework and the camera implementation; CamX/CHI are part of related Qualcomm implementation and extension paths. Official CHI materials describe the relationship between HAL3-to-CHI calls and use cases/topologies; this does not mean that any ordinary phone application can modify all nodes. What can be done depends respectively on public documentation, matching source code, and the actual device.
+HAL is the interface-layer concept between the framework and the camera implementation [1]; CamX/CHI are part of related Qualcomm implementation and extension paths. Official CHI materials describe the relationship between HAL3-to-CHI calls and use cases/topologies; this does not mean that any ordinary phone application can modify all nodes. What can be done depends respectively on public documentation, matching source code, and the actual device.
 
-Application experiments use public Camera2; system extensions require resources such as a device and BSP. Even without source code, data volume, queuing, and event experiments can still be completed. Do not diagram unknown internal steps as a confirmed commercial topology. The teaching diagram shows relationships among roles; actual nodes, buffers, and timing require separate evidence.
+Application experiments use public Camera2; system extensions require resources such as a device and BSP. Even without source code, data volume, queuing, and event experiments can still be completed. Do not diagram unknown internal steps as a confirmed commercial topology. The teaching diagram shows relationships among roles; actual nodes, buffers, and timing require separate evidence. Figure 15-1 shows the system layers and how data and control flow between them.
 
-![Figure 15-1 Layers and Data Control](../figures-en/ch15/layers.svg)
+![Camera system layers](../figures-en/ch15/layers.svg)
 
-*Figure 15-1 Layers and Data Control.*
+*Figure 15-1: Camera system layers. Requests and buffers flow down from the Camera2 application through the framework/HAL and the vendor pipeline (CamX/CHI) to the hardware blocks (solid arrows), while results and metadata flow back up (dashed arrows).*
 
 ### 15.1.3 Images, Metadata, and Ownership
 
@@ -52,9 +57,9 @@ The ISP has a role in relevant image processing, the CPU handles control and gen
 
 ### 15.2.2 Data Movement and Available Accelerators
 
-The official Qualcomm AI Engine Direct entry point describes interfaces to AI acceleration resources such as the CPU, Adreno GPU, and Hexagon NPU. Layouts for reads and writes, conversion, synchronization, and backend support still need to be checked against the matching environment. Looking only at operator execution time can miss time spent in copying, format conversion, and queuing in the complete application.
+The official Qualcomm AI Engine Direct documentation [2] describes interfaces to AI acceleration resources such as the CPU, Adreno GPU, and Hexagon NPU. Layouts for reads and writes, conversion, synchronization, and backend support still need to be checked against the matching environment. Looking only at operator execution time can miss time spent in copying, format conversion, and queuing in the complete application.
 
-If the camera outputs YUV and the model requires RGB, define and verify the conversion. A model that requires sensor RAW needs a supported RAW capture path; converting processed YUV to another array format does not recover RAW measurements. Conversion may run on the CPU or another resource; the allocation changes sharing relationships and traffic. This chapter budgets candidate resources only. CH17 verifies the actual backend and values for the same input, rather than treating a tool name as a general guarantee of acceleration.
+If the camera outputs YUV and the model requires RGB, define and verify the conversion. A model that requires sensor RAW needs a supported RAW capture path; converting processed YUV to another array format does not recover RAW measurements. Conversion may run on the CPU or another resource; the allocation changes sharing relationships and traffic. This chapter budgets candidate resources only. Chapter 17 verifies the actual backend and values for the same input, rather than treating a tool name as a general guarantee of acceleration.
 
 ### 15.2.3 Resource Sharing and Conditions for Parallelism
 
@@ -72,14 +77,11 @@ T1 first completes the public application and matching runtime; T2 then observes
 
 ### 15.3.1 Start with the Payload
 
-The tightly packed row payload is calculated from the pixel count and bit depth; the actual allocation is based on the row stride:
+The tightly packed row payload is calculated from the pixel count and bit depth; the actual allocation is based on the row stride (Equation (15-1)):
 
-<!-- equation-source
 $$
 B_{\rm row}=\left\lceil\frac{Wb}{8}\right\rceil,\qquad B_{\rm frame}=S H,\quad S\geq B_{\rm row}.\tag{15-1}
 $$
--->
-<img src="../figures/equations/ch15-15-1.png" width="466" height="63" alt="Equation (15-1): B_{\rm row}=\left\lceil\frac{Wb}{8}\right\rceil,\qquad B_{\rm frame}=S H,\quad S\geq B_{\rm row}.">
 
 W/H are the pixel width and height, b is the total number of bits per pixel, S is the row stride in bytes, and B is in bytes. For multi-plane formats, sum the planes individually; do not apply the single-plane formula and then ignore the UV stride. Keep bytes, decimal MB, and MiB separate; one MiB is 2²⁰ bytes.
 
@@ -89,15 +91,15 @@ W/H are the pixel width and height, b is the total number of bits per pixel, S i
 
 ### 15.3.2 Row Alignment and Multiple Planes
 
-The row stride may exceed the valid row payload, and cropping does not necessarily reallocate memory. The number of rows, pixel stride, and sampling layout of the UV plane also affect addressing. A format name alone is insufficient to determine the number of contiguous bytes that can be copied per row; CH16 reads the metadata for each plane.
+The row stride may exceed the valid row payload, and cropping does not necessarily reallocate memory. The number of rows, pixel stride, and sampling layout of the UV plane also affect addressing. A format name alone is insufficient to determine the number of contiguous bytes that can be copied per row; Chapter 16 reads the metadata for each plane.
 
 **Worked example 15-5: Stride increases storage.** A RAW12 row has 6000 valid bytes; the teaching example specifies a stride of 6144. For 3000 rows, this is 18,432,000 bytes, 432,000 bytes more than the tightly packed representation. This is only a task-card value and does not infer the stride of a real phone. A row of 3 pixels × 12 bits requires rounding up to 5 bytes; 4.5 bytes cannot be treated as the allocated amount.
 
-**Reasoning and transfer.** Stride overhead is (6144 − 6000) × 3000 = 432,000 bytes. For a multi-plane buffer, sum each plane with its row count/stride; the readable last byte can be less than stride×height. Transfer: compute last offset of a 3×2 byte plane with row stride 8 / pixel stride 2: offset 12, requiring 13 readable bytes.
+**Reasoning and transfer.** Stride overhead is (6144 − 6000) × 3000 = 432,000 bytes. For a multi-plane buffer, sum each plane with its row count/stride; the readable last byte can be less than stride×height. Transfer: compute last offset of a 3×2 byte plane with row stride 8 / pixel stride 2: offset 12, requiring 13 readable bytes. Figure 15-2 illustrates packed layouts, containers, and row stride.
 
-![Figure 15-2 Packed, Container, and Stride](../figures-en/ch15/layout.svg)
+![Three ways to store the same 4000 × 3000 12-bit frame: tightly packed RAW12 (18.00 MB), a 16-bit container that pads every pixel by 4 bits (24.00 MB), and…](../figures-en/ch15/layout.svg)
 
-*Figure 15-2 Packed, Container, and Stride.*
+*Figure 15-2: Three ways to store the same 4000 × 3000 12-bit frame: tightly packed RAW12 (18.00 MB), a 16-bit container that pads every pixel by 4 bits (24.00 MB), and RAW12 with a padded row stride of 6144 bytes (18.432 MB).*
 
 ### 15.3.3 Simultaneously Live Objects and Peak Memory
 
@@ -119,14 +121,11 @@ A single copy reads the input and writes the output; the model’s ledger typica
 
 ### 15.4.1 How Long Does One Frame Take to Complete?
 
-For a serial single-frame path, add the durations of the stages; for an ideal independent pipeline, the cycle time is set by the bottleneck:
+For a serial single-frame path, add the durations of the stages; for an ideal independent pipeline, the cycle time is set by the bottleneck (Equation (15-2)):
 
-<!-- equation-source
 $$
 T_{\rm path}=\sum_i T_i,\qquad C_{\rm ideal}=\max_i T_i,\qquad R_{\rm ideal}=1000/C_{\rm ideal}.\tag{15-2}
 $$
--->
-<img src="../figures/equations/ch15-15-2.png" width="573" height="59" alt="Equation (15-2): T_{\rm path}=\sum_i T_i,\qquad C_{\rm ideal}=\max_i T_i,\qquad R_{\rm ideal}=1000/C_{\rm ideal}.">
 
 T and C are in ms, and R is in fps. The second and third terms require steady-state conditions: independent resources, available buffers, and no additional overhead. C must not be treated as the per-frame response time. If capture, waiting, and display are not included in T, list them separately rather than using “end-to-end” to obscure omissions.
 
@@ -146,11 +145,11 @@ In L15, capacity is the total number of frames received but not yet completed, i
 
 **Worked example 15-10: Same-time priority.** A single stage takes 1 ms, a frame arrives every 1 ms, and capacity is 1. If the old frame completes at time 1 before the new frame arrives, no frame is dropped; if the system first determines that the new frame has arrived while the queue is full, it may incorrectly drop a frame. Event priority is a testable contract, not an irrelevant implementation detail. The simulation tests this boundary explicitly.
 
-**Reasoning and transfer.** At time 1 ms, process completion first, release capacity, then admit the next arrival. Reverse priority drops a frame despite a sustainable service rate. Transfer: add TTL expiration at the same instant as a result arrival and explicitly choose which event wins.
+**Reasoning and transfer.** At time 1 ms, process completion first, release capacity, then admit the next arrival. Reverse priority drops a frame despite a sustainable service rate. Transfer: add TTL expiration at the same instant as a result arrival and explicitly choose which event wins. Figure 15-3 compares serial processing with ideal pipelining.
 
-![Figure 15-3 Serial Processing and Ideal Pipelining](../figures-en/ch15/timing.svg)
+![Serial versus pipelined execution of three stages (10, 20, and 15 ms)](../figures-en/ch15/timing.svg)
 
-*Figure 15-3 Serial Processing and Ideal Pipelining.*
+*Figure 15-3: Serial versus pipelined execution of three stages (10, 20, and 15 ms). Serial processing needs 45 ms per frame (22.2 fps); an ideal pipeline still has 45 ms first-frame latency but finishes a frame every 20 ms, the duration of the slowest stage (50 fps).*
 
 ### 15.4.4 Shared Resources Require Event Scheduling
 
@@ -164,7 +163,7 @@ Stages 1 and 3 share the CPU and cannot run simultaneously; even if each stage h
 
 ### 15.5.1 Nodes, Graphs, and Use Cases
 
-Nodes carry out processing, graphs express connections and dependencies, and a use case selects the corresponding capture task. The official CHI architecture describes the relationship between its topology and session/stream configuration. The teaching materials use an abstract graph to illustrate boundaries; actual internal implementation is supported by the selected documentation and source-code version, and one must not claim that all devices have the same structure based on the diagram.
+Nodes carry out processing, graphs express connections and dependencies, and a use case selects the corresponding capture task. The official CHI architecture documentation [3] describes the relationship between its topology and session/stream configuration. The teaching materials use an abstract graph to illustrate boundaries; actual internal implementation is supported by the selected documentation and source-code version, and one must not claim that all devices have the same structure based on the diagram.
 
 Buffers in the graph likewise need a domain, stride, and owner; connecting nodes does not imply zero-copy memory. Different formats or transfers across resources require synchronization and conversion. Merely reading the graph does not prove that the runtime path was selected; logs should record the actual use case or other corresponding runtime evidence.
 
@@ -176,7 +175,7 @@ T0 uses a PC for budget calculations and event simulation; T1 uses the public Ca
 
 ### 15.5.3 IMSDK and Different Software Environments
 
-The official IMSDK materials use GStreamer plugins to organize camera, inference, and multimedia processing, and apply to its supported platforms and versions. This is a different entry point from Android Camera2; do not treat Linux example commands as steps for an ordinary Android application. Record the environment, format, and timing boundaries separately.
+The official IMSDK materials [4] use GStreamer plugins to organize camera, inference, and multimedia processing, and apply to its supported platforms and versions. This is a different entry point from Android Camera2; do not treat Linux example commands as steps for an ordinary Android application. Record the environment, format, and timing boundaries separately.
 
 This chapter does not install an SDK or perform system deployment; the main text only describes the approach and its prerequisites, while L15 generates resources and events. Specific historical Spectra materials may serve as examples of applicable targets, but should not be generalized into current peak-performance claims for the entire series. Platform supplements should maintain document versions and verification dates.
 
@@ -210,20 +209,33 @@ Theoretical GB/s also cannot be converted directly from advertised bandwidth int
 
 The model can predict which resource will become a bottleneck; measurements are used to calibrate stages, scheduling, and sharing relationships. First compare the model with the event differences, then adjust one assumption at a time. Do not change all stages simultaneously to match the results and then claim the prediction succeeded; fitted data and independent calibration tests must also be kept separate.
 
-**Worked example 15-13: Device example—query budget on R1.** On reference device R1 (a publicly available retail phone with Snapdragon 8 Gen 3), Camera2 capability queries are performed per device [Public documentation]: after the session issues a capture request, retrieve the actual values by pairing with CaptureResult. `SENSOR_EXPOSURE_TIME` returns the actual exposure in nanoseconds, and `SENSOR_FRAME_DURATION` returns the actual frame duration. Suppose that for an R1 RAW stream, the requested frame period is 33,333,333 nanoseconds (30 fps), and the result returns 33,000,000 nanoseconds [Teaching example values]. The reciprocal, 1 ÷ 0.033 ≈ 30.3 fps, describes the nominal sensor cadence if that frame duration persists. Record both requested and returned durations, then use capture and completion timestamps, including dropped frames, to measure sustained application throughput. If the frame is tightly packed 4096×3072 RAW12, its payload is 4096×3072×12÷8=18,874,368 bytes=18 MiB [Teaching example values]; the live payload for an eight-frame buffer is therefore 144 MiB and can be included in this chapter’s resource budget. These values are constructed teaching examples. Actual frame duration, stride, and buffer count must be measured on T1/T2 devices using the event metrics defined in CH15 and L15.
+**Worked example 15-13: Device example—query budget on R1.** On reference device R1 (a publicly available retail phone with Snapdragon 8 Gen 3), Camera2 capability queries are performed per device [Public documentation]: after the session issues a capture request, retrieve the actual values by pairing with CaptureResult. `SENSOR_EXPOSURE_TIME` returns the actual exposure in nanoseconds, and `SENSOR_FRAME_DURATION` returns the actual frame duration. Suppose that for an R1 RAW stream, the requested frame period is 33,333,333 nanoseconds (30 fps), and the result returns 33,000,000 nanoseconds [Teaching example values]. The reciprocal, 1 ÷ 0.033 ≈ 30.3 fps, describes the nominal sensor cadence if that frame duration persists. Record both requested and returned durations, then use capture and completion timestamps, including dropped frames, to measure sustained application throughput. If the frame is tightly packed 4096×3072 RAW12, its payload is 4096×3072×12÷8=18,874,368 bytes=18 MiB [Teaching example values]; the live payload for an eight-frame buffer is therefore 144 MiB and can be included in this chapter’s resource budget. These values are constructed teaching examples. Actual frame duration, stride, and buffer count must be measured on T1/T2 devices using the event metrics defined in Chapter 15 and L15. Figure 15-4 illustrates finite capacity and shared resources.
 
+![A finite queue feeding shared resources](../figures-en/ch15/queue.svg)
 
-![Figure 15-4 Finite Capacity and Shared Resources](../figures-en/ch15/queue.svg)
+*Figure 15-4: A finite queue feeding shared resources. Stages 1 and 3 share the CPU (25 ms per frame, so at most 40 fps), while stage 2 runs on an accelerator (20 ms, 50 fps); the shared CPU therefore limits throughput, and a full queue drops the newest frame.*
 
-*Figure 15-4 Finite Capacity and Shared Resources.*
+Figure 15-5 relates quality, resources, and evidence.
 
-![Figure 15-5 Quality, Resources, and Evidence](../figures-en/ch15/budget.svg)
+![The four columns of a resource budget: quality, latency and frame rate, peak memory, and memory traffic](../figures-en/ch15/budget.svg)
 
-*Figure 15-5 Quality, Resources, and Evidence.*
+*Figure 15-5: The four columns of a resource budget: quality, latency and frame rate, peak memory, and memory traffic. All four must use the same input contract, frame count, and measurement boundary.*
+
+## Chapter Summary and Comprehension Check
+
+A camera system is layered: the application issues requests, the Android framework manages sessions, and the HAL (on Qualcomm platforms, CamX/CHI) drives the sensor, the Spectra ISP, and buffers, while the CPU, Adreno GPU, and Hexagon NPU share the remaining work. Image data and control data travel on different paths, and every buffer has a format, a row stride, and a lifetime. Memory budgets come from the peak of simultaneously live buffers, not from the total ever allocated, and each copy costs bandwidth for both its read and its write. Serial latency is the sum of stage times, whereas pipelined throughput is set by the slowest stage; when arrivals outpace service, queues grow or frames are dropped. Fix quality, responsiveness, and memory constraints before choosing a design, and keep models, official facts, and measurements separate.
+
+After completing this chapter, answer the following without looking at the text:
+
+1. Compute the row payload and the allocated size of one frame from its width, bit depth, and row stride. Why do the two differ?
+2. For a three-stage pipeline, what determines latency, and what determines throughput?
+3. Which claims in your system diagram are models, which come from official documentation, and which are measurements?
 
 ## 15.7 Classroom Exercises and Homework
 
-Classroom activities are interspersed throughout the 90-minute lecture; predict first, then check with small arrays or a program.
+Classroom activities are interspersed throughout the 90-minute lecture; predict first, then check with small arrays or a program. Table 15-1 lists the classroom activities.
+
+*Table 15-1: Chapter 15 classroom activities interleaved with the 90-minute lecture (predict first, then check).*
 
 | Activity | Section | Student Activity | Observable Deliverable |
 |---|---|---|---|
@@ -233,7 +245,9 @@ Classroom activities are interspersed throughout the 90-minute lecture; predict 
 | E04 Pipelining does not mean low latency | 15.4 | Draw a three-frame timeline and compare 30/60 fps | Start/end and queueing table |
 | E05 Capabilities and evidence | 15.5, 15.6 | Review missing evidence in the claim “the model runs on certain hardware” | Resource and measurement card |
 
-H01–H06 are foundational homework tasks, and H07–H08 are research extensions; graduate students must also provide ablations and evidence. The instructor’s answers are maintained separately and are not included in the student text.
+H01–H06 are foundational homework tasks, and H07–H08 are research extensions; graduate students must also provide ablations and evidence. Answer keys are provided to instructors separately. Table 15-2 lists the homework problems.
+
+*Table 15-2: Chapter 15 homework problems (H01–H06 core; H07–H08 research extensions).*
 
 | Question/Type | Prompt | Assessment Focus |
 |---|---|---|
@@ -254,7 +268,7 @@ Acquire ownership before reading, copy only validated offsets, then close the or
 
 Use separate evidence for normal association, out-of-order callbacks, duplicate image, timeout, processor exception, overflow and reset. Each actual image object must have close_count1. Retaining an output byte copy transfers data ownership; retaining a pointer to closed storage does not. The bounded timestamp history is not permanent deduplication; a session/reset policy must reject stale callbacks in a live application. Submit traces, pending/peak counts, close counts, a byte/traffic table and a sustained-load failure.
 
-L15's total in-flight frame capacity and T16's per-store association bounds are different definitions. Record both and do not replace simulation times with native CPU or device times. P03 [systems reference](../companion/projects/project_systems.py) composes bounded replay and CPU inference; it supports the actual host path only. The new CH14 RAW model has its own complete preprocessing/weights/resource record; T17's frozen scalar SR backend is a separate model.
+L15's total in-flight frame capacity and T16's per-store association bounds are different definitions. Record both and do not replace simulation times with native CPU or device times. P03 [systems reference](../companion/projects/project_systems.py) composes bounded replay and CPU inference; it supports the actual host path only. The new Chapter 14 RAW model has its own complete preprocessing/weights/resource record; T17's frozen scalar SR backend is a separate model.
 
 ## 15.8 Lab L15: Buffers and Discrete Events
 
@@ -267,7 +281,9 @@ python book/tools/labs/l15_pipeline.py --output /tmp/ch15-l15-v1
 python -m unittest discover -s book/tools/tests -v
 ```
 
-*Table 15-1 Frozen model; no device required.*
+Table 15-3 lists the actual lab configuration.
+
+*Table 15-3: Lab L15 configuration (frozen model; no device required).*
 
 | Item | Actual Configuration |
 |---|---|
@@ -288,4 +304,34 @@ Submit 2–3 pages of Markdown, a byte ledger, events/timeline, a single-variabl
 
 ## 15.9 Project Transition and Further Reading
 
-“System Resource Budget Card” columns: format, stride, simultaneous lifetime, copies, resource ownership, queues, and timing events. P01 budget a minimal ISP, P02 select multi-frame, P03 implement the app and backend, and P04 calibrate one shared assumption. Official sources and actual operating ranges: see [Source Card](../editorial/ch15-source-card.md).
+“System Resource Budget Card” columns: format, stride, simultaneous lifetime, copies, resource ownership, queues, and timing events. P01 budget a minimal ISP, P02 select multi-frame, P03 implement the app and backend, and P04 calibrate one shared assumption.
+
+## Key Terms
+
+Table 15-4 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 15-4: Key terms and abbreviations in Chapter 15.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| HAL | Hardware abstraction layer | Interface between the Android camera framework and the vendor implementation |
+| CamX / CHI | Qualcomm camera HAL / Camera Hardware Interface | Qualcomm's HAL implementation and its extension interface |
+| Spectra ISP | — | Qualcomm's hardware image signal processor |
+| Hexagon NPU (HTP) | Hexagon Tensor Processor | Qualcomm's neural-network accelerator |
+| Adreno GPU | — | Qualcomm's graphics processor, also used for parallel compute |
+| Payload | — | Bytes of actual pixel data in a row or frame |
+| Row stride | — | Bytes per row in memory, including padding (Equation (15-1)) |
+| Peak live memory | — | Sum of the buffers alive at the same moment |
+| Latency | — | Time from a frame's input to its output |
+| Throughput | — | Frames completed per second; set by the bottleneck stage (Equation (15-2)) |
+| Queue / backpressure | — | Waiting work when arrivals exceed service, and the mechanism that limits it |
+| T0 / T1 / T2 | — | Practice tiers: PC model, public APIs on a device, and system-level access |
+
+## References and Further Reading
+
+1. Android Open Source Project, *Camera* (camera HAL architecture and Camera2 framework overview), https://source.android.com/docs/core/camera.
+2. Qualcomm Technologies, *Qualcomm AI Engine Direct (QNN) SDK documentation*, Qualcomm developer documentation; use the version that matches your SDK release.
+3. Qualcomm Technologies, *Camera Hardware Interface (CHI) / CamX architecture overview*, Qualcomm developer documentation for the selected platform and BSP release.
+4. Qualcomm Technologies, *Qualcomm Intelligent Multimedia SDK (IM SDK) documentation* (GStreamer-based camera, inference, and multimedia plugins), Qualcomm developer documentation.
+
+Vendor documents describe candidate capabilities for specific platforms and versions; as Section 15.2.4 explains, only measurements on the actual device show what executed. Chapter 15 has no capture dataset; see the [Companion Code Index](../companion/README.md) for the Lab L15 code.

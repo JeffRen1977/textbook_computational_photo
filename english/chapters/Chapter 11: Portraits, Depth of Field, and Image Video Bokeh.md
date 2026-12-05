@@ -8,7 +8,13 @@ Once the person has been segmented, why do colored halos still appear along the 
 2. Use a fixed depth-to-radius rule to compare whole-image masks with layered processing, and identify failures involving color mixing at edges, occlusion, and hidden regions.
 3. Evaluate the subject, background, fixed boundary band, and short sequences, while also recording stability, latency, and resource use.
 
-Allocate 15/20/15/20/10/10 minutes to the six theory sections, totaling 90 minutes; Allow 60–90 minutes of reading. Core L11 takes approximately 3 hours; depth buckets and temporal transfer add 1 hour. These estimates await student trials. Core scope is layered filtering and a boundary failure; optical calibration and automatic matting remain advanced extensions. In undergraduate week 11, selected concepts from this chapter and CH12 share one 90-minute session, with 45 minutes for each chapter. Prerequisites are Chapter 2 on depth of field, Chapter 3 on linear filtering, Chapter 7 on evaluation, and Chapter 10 or an equivalent introduction to depth.
+Allocate 15/20/15/20/10/10 minutes to the six theory sections, totaling 90 minutes; Allow 60–90 minutes of reading. Core L11 takes approximately 3 hours; depth buckets and temporal transfer add 1 hour. Core scope is layered filtering and a boundary failure; optical calibration and automatic matting remain advanced extensions. In undergraduate week 11, selected concepts from this chapter and Chapter 12 share one 90-minute session, with 45 minutes for each chapter. Prerequisites are Chapter 2 on depth of field, Chapter 3 on linear filtering, Chapter 7 on evaluation, and Chapter 10 or an equivalent introduction to depth.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_11/`](../companion/chapter_11/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_11)) — core modules [`portrait.py`](../companion/chapter_11/portrait.py); lab runner [`run_lab_l11.py`](../companion/chapter_11/run_lab_l11.py); device capture and analysis [`analyze_ch11.py`](../companion/chapter_11/analyze_ch11.py) and [`capture_ch11.py`](../companion/chapter_11/capture_ch11.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch11_kodiak/`](../data/captures/ch11_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 11 real-device report](../data/captures/ch11_kodiak/CH11_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 11 dataset folder (`ch11_kodiak`)](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 11.1 Optical Depth of Field and Synthetic Bokeh
 
@@ -38,7 +44,7 @@ Figure 11-1, [Three types of labels](../figures-en/ch11/label-information.svg), 
 
 ![Three types of labels](../figures-en/ch11/label-information.svg)
 
-*Figure 11-1 Three types of labels. Category, distance, and coverage are separated.*
+*Figure 11-1: Three types of labels. Category, distance, and coverage are separated.*
 
 ### 11.1.5 Inspection References and Task Tolerances
 
@@ -60,12 +66,9 @@ Segmentation accuracy does not automatically equal bokeh quality. Misplacing a n
 
 In a simplified blending model in linear RGB:
 
-<!-- equation-source
 $$
 I(p)=\alpha(p)F(p)+\left[1-\alpha(p)\right]B(p),\qquad0\leq\alpha\leq1.\tag{11-1}
 $$
--->
-<img src="../figures/equations/ch11-11-1.png" width="491" height="38" alt="Equation (11-1): I(p)=\alpha(p)F(p)+\left[1-\alpha(p)\right]B(p),\qquad0\leq\alpha\leq1.">
 
 F and B are the foreground and background colors, and alpha represents coverage or blending weight in this instructional model. It is not automatically a class probability, nor does it automatically resolve refraction, reflection, or spatially varying transmission. A single RGB image has three values, but determining F and B requires six color values plus one alpha, for seven unknowns in total; without additional conditions, the decomposition is not unique. See [R11-1] for an introduction to natural matting; the basic method does not implement the paper’s linear-system solver.
 
@@ -101,12 +104,9 @@ Known depth is also insufficient to fill in color. Distance can help determine l
 
 The basic treatment establishes a teaching radius using the difference in inverse distance; this is not presented as a complete derivation from lens optics:
 
-<!-- equation-source
 $$
 r(z)=\min\left(r_{\max},\kappa\left|\frac1z-\frac1{z_f}\right|\right),\qquad z>0,\quad z_f>0.\tag{11-2}
 $$
--->
-<img src="../figures/equations/ch11-11-2.png" width="510" height="64" alt="Equation (11-2): r(z)=\min\left(r_{\max},\kappa\left|\frac1z-\frac1{z_f}\right|\right),\qquad z&gt;0,\quad z_f&gt;0.">
 
 z and z_f are in m, κ is in pixel·m, so r is in pixels. The absolute value indicates that defocus can occur on either side of the focus, but it does not include all differences in occlusion between foreground and background. κ, the cap, and the kernel shape are teaching settings and must be recorded. If the image is scaled down by half, the pixel radius must also be adjusted according to the sampling scale; the same value cannot be used at two resolutions and then claimed to produce the same strength.
 
@@ -118,7 +118,7 @@ z and z_f are in m, κ is in pixel·m, so r is in pixels. The absolute value ind
 
 ![Depth–radius curve](../figures-en/ch11/depth-radius.svg)
 
-*Figure 11-2 Depth–radius curve. Marks the focus and the cap.*
+*Figure 11-2: Depth–radius curve. Marks the focus and the cap.*
 
 **Worked example 11-5: Capping.** At z=0.5 m, the uncapped value is 12×1.5=18, and the actual value is 8. Capping reduces the support and cost of strong blur, and also changes the appearance; it is not a lossless representation of the physically true radius. Keep κ, the upper limit, and image size the same when comparing methods; otherwise, differences between methods also include changes in strength.
 
@@ -156,18 +156,15 @@ A simple baseline first blurs the observed image I, then composites the original
 
 ![Two-layer processing order](../figures-en/ch11/layer-order.svg)
 
-*Figure 11-3 Two-layer processing order. Marks where color is first mixed in.*
+*Figure 11-3: Two-layer processing order. Marks where color is first mixed in.*
 
 ### 11.4.2 Mask Normalization and Layering
 
 A basic way to reduce foreground contamination is to filter the observed image using background weights:
 
-<!-- equation-source
 $$
 \widetilde B(p)=\frac{\sum_{q\in\Omega_p}K_{pq}\,[1-\alpha(q)]\,I(q)}{\sum_{q\in\Omega_p}K_{pq}\,[1-\alpha(q)]},\qquad\text{denominator}>0.\tag{11-3}
 $$
--->
-<img src="../figures-en/equations/ch11-11-3.png" width="640" height="93" alt="Equation (11-3): \widetilde B(p)=\frac{\sum_{q\in\Omega_p}K_{pq}\,[1-\alpha(q)]\, I(q)}{\sum_{q\in\Omega_p}K_{pq}\,[1-\alpha(q)]},\qquad\text{denominator}&gt;0.">
 
 The kernel K is nonnegative, and its support and boundary handling are fixed. With a hard alpha, foreground samples are excluded, so the background filtering no longer directly mixes them in. With a soft alpha, I(q) is already a mixture of F and B; multiplying it by the background weight still does not yield pure B. This equation is a teaching estimate for mask processing, not a complete matting decomposition or an optical rendering for arbitrary continuous depth.
 
@@ -187,7 +184,7 @@ The [hidden region and reference](../figures-en/ch11/hidden-background.svg) in F
 
 ![Hidden region and reference](../figures-en/ch11/hidden-background.svg)
 
-*Figure 11-4 Hidden region and reference. Distinguishes the visible background, occluded region, and complete layer.*
+*Figure 11-4: Hidden region and reference. Distinguishes the visible background, occluded region, and complete layer.*
 
 ### 11.4.4 Fixed Reference and Processing-Order Diagnosis
 
@@ -215,12 +212,9 @@ L11 provides two types of seven-frame sequences: for a stationary subject, only 
 
 Causal smoothing uses only the current label and the previous state:
 
-<!-- equation-source
 $$
 \widetilde\alpha_k=(1-\beta)\widetilde\alpha_{k-1}+\beta\alpha_k,\qquad\widetilde\alpha_0=\alpha_0.\tag{11-4}
 $$
--->
-<img src="../figures/equations/ch11-11-4.png" width="403" height="38" alt="Equation (11-4): \widetilde\alpha_k=(1-\beta)\widetilde\alpha_{k-1}+\beta\alpha_k,\qquad\widetilde\alpha_0=\alpha_0.">
 
 Use a base β=0.5, computing independently at each coordinate, without using future frames. Label perturbations for stationary subjects may decrease, but moving contours will mix old and new positions, producing a trail. “Causal” means only that there is no look-ahead; it does not mean there is no response lag. The output still corresponds to the current frame, so evaluation must compare it with the current ground-truth contour.
 
@@ -232,9 +226,9 @@ Same-coordinate smoothing does not compensate for motion. If reliable motion is 
 
 Figure 11-5, [Stationary and Moving Timelines](../figures-en/ch11/temporal-boundary.svg), plots jitter and trailing separately. L11 uses the horizontal centroid error of alpha as a clear proxy for displacement. Moving contours are evaluated against the ground truth for the current frame; inter-frame changes are not directly penalized as flicker. A centroid cannot describe all strands of hair and holes, so fixed-boundary color error and local images are also retained.
 
-![Stationary and Moving Timelines](../figures-en/ch11/temporal-boundary.svg)
+![Stationary and moving timelines](../figures-en/ch11/temporal-boundary.svg)
 
-*Figure 11-5  Stationary and moving timelines. Jitter and trailing are plotted separately.*
+*Figure 11-5: Stationary and moving timelines. Jitter and trailing are plotted separately.*
 
 ### 11.5.4 Reference Time and Failure
 
@@ -294,11 +288,17 @@ When grading, also check whether the method exceeded the input boundary. If a re
 
 ### 11.6.6 Real-Device `f/1.68` Optical DoF, Layered Bokeh Halos, and Temporal Lag (`Pixel 11 Pro XL`, `kodiak`)
 
+**In plain terms.** A plush toy in front of a test chart was photographed with real optical shallow depth of field and then processed with the chapter's synthetic bokeh. Changing the focus distance makes each depth layer sharp in turn, which gives a real optical reference. Blurring the whole image and then pasting the subject back leaks the dark fur color into the bright background; layered blur reduces this leak about fourfold. Smoothing the subject mask over time removes most of the edge flicker but makes the mask lag behind a moving subject.
+
 To compare real optical shallow depth of field directly against synthetic two-layer bokeh (`portrait.py`) on the exact same camera and geometry, we captured an 8-diopter manual focus sweep (`11A`, `0.256–5.486 D`, 17 frames), 3 simultaneous Wide+Ultrawide dual-physical pairs (`11B`, timestamp skew `−0.65` to `−3.91 ms`), and a 7-frame stationary sequence (`11C`) of a high-contrast portrait scene (dark-brown plush bat at `0.22 m` in front of a bright white focus chart at `0.33 m` and far office whiteboard at `~3.9 m`) on **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37, `f/1.68`)** via [`capture_ch11.py`](../companion/chapter_11/capture_ch11.py) and analyzed it with [`analyze_ch11.py`](../companion/chapter_11/analyze_ch11.py). The complete 49 MB archive is backed up in [Google Drive `ch11_kodiak`](https://drive.google.com/drive/folders/1Wrgoc89V_sH9aS1w6jiGMRSAHu7yX0q7), with compact linear layers and CSVs retained in `english/data/captures/ch11_kodiak/`.
 
 - **Real optical DoF role-swap (`11A`, `Worked Ex. 11-13`):** Sweeping `LENS_FOCUS_DISTANCE` shifts peak sharpness cleanly across Far Office (`0.256 D`, `26.1×` swap), Mid Focus Chart (`3.002 D`, `134.5×` swap), and Near Plush Bat (`4.519 D`, `69.8×` swap), providing a real physical `f/1.68` optical bokeh reference (`4.52 D`) at identical image coordinates.
 - **Foreground color-bleed halo vs. layered normalized blur (`Sec. 11.4`, `Worked Ex. 11-7 & 11-8`):** Applying `r = 7 px` linear blur to the all-in-focus real bat+chart composite reveals severe foreground contamination under **Naive Whole-Image Blur + Mask**: dark-brown fur bleeds across the bat ear/head into the bright white focus chart (`6 px` fixed background boundary band), dragging linear green luminance down by **`−15.5%`** (`MAE vs. real f/1.68 = 0.0909`). **`portrait.py`'s Normalized Layered Blur (`Eq. 11-3`)** cuts the luminance drop **`4.1×`** to **`−3.8%`** (`MAE = 0.0654`), while its remaining small residual vs. real `f/1.68` optics reflects the true physical information gap of Section 11.4.3 (real optics sample occluded white paper behind the bat's silhouette, whereas single-image post-processing cannot). Inside the hard bat interior (`20.4%` of frame), **`82.0%`** of foreground pixels (`32,960` px) have zero background support (`den == 0`), preserved as explicit unavailable-support flags (`Worked Ex. 11-8`).
 - **Causal temporal alpha smoothing: jitter vs. lag (`11C`, `Sec. 11.5`, `Worked Ex. 11-10 & 11-11`):** On the 7-frame real-bat boundary sequence with `±0.18` soft-edge label jitter, causal smoothing (`Eq. 11-4`) slashes static jitter **`65%`** at `β = 0.5` (`0.214 → 0.075`) and **`85%`** at `β = 0.25` (`0.032`), while introducing exact moving-contour centroid lag of **`−0.984 px`** (`β = 0.5`, matching `0, −0.5, −0.75, −0.875, ...`) and **`−2.466 px`** (`β = 0.25`) under a `1 px/frame` shift.
+
+Table 11-1 summarizes the real-device depth-of-field and bokeh measurements.
+
+*Table 11-1: Real-device `Pixel 11 Pro XL` (`kodiak`, `f/1.68`) three-plane optical DoF focus sweep, white-chart boundary halo comparison, and 7-frame causal temporal smoothing trade-off (`ch11_kodiak`).*
 
 | Test & Condition (`kodiak` `f/1.68`, `ch11_kodiak`) | Focus / Rule Setting | Metric 1 (Sharpness / Halo / Jitter) | Metric 2 (Swap / MAE / Lag) | Key Diagnostic Takeaway |
 |---|---|---:|---:|---|
@@ -311,21 +311,29 @@ To compare real optical shallow depth of field directly against synthetic two-la
 | `11C` Causal Smoothing (`β = 0.5`) | `Eq. (11-4)` | Static jitter **`0.075`** (`−65%`) | Moving lag **`−0.984 px`** | Exact `0 → −0.5 → −0.75 → −0.875` recurrence |
 | `11C` Causal Smoothing (`β = 0.25`) | `Eq. (11-4)` | Static jitter **`0.032`** (`−85%`) | Moving lag **`−2.466 px`** | Smoothest static edges, severe moving trail |
 
-*Table 11-1 Real-device `Pixel 11 Pro XL` (`kodiak`, `f/1.68`) three-plane optical DoF focus sweep, white-chart boundary halo comparison, and 7-frame causal temporal smoothing trade-off (`ch11_kodiak`).*
+![Real Pixel 11 Pro XL (kodiak) f/1.68 optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison](../figures-en/ch11/ch11_real_kodiak_optical_dof_and_bokeh.png)
 
-![Figure 11-6 Real-device optical DoF and layered bokeh on Pixel 11 Pro XL (kodiak, f/1.68): (a1)-(a4) optical focus role-swap across 0.26 D (far sharp), 3.00 D (mid chart sharp), 4.52 D (near plush bat sharp) and synthetic layered bokeh Eq. (11-3), (b) normalized 3-plane optical focus curves across 0.256 D to 5.486 D, (c) magnified bat-ear/white-chart boundary crop exposing the dark brown naive-blur halo vs. clean layered output, and (d) horizontal linear green-channel edge profile.](../figures-en/ch11/ch11_real_kodiak_optical_dof_and_bokeh.png)
+*Figure 11-6: Real `Pixel 11 Pro XL` (`kodiak`) `f/1.68` optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison.*
 
-*Figure 11-6 Real `Pixel 11 Pro XL` (`kodiak`) `f/1.68` optical DoF role-swap, three-plane focus curves, and magnified foreground color-bleed comparison.*
+![Boundary halo reduction, inverse-depth radius role-swap with invalid fallback, and causal temporal jitter-vs.-lag trade-off](../figures-en/ch11/ch11_bokeh_depth_buckets_and_temporal.png)
 
-![Figure 11-7 Chapter 11 bokeh trade-offs: (a) hard-edge boundary error on T12 synthetic and real kodiak white-chart band alongside 82.0% empty foreground-interior background support, (b) inverse-depth blur radius Eq. (11-2) role-swap and cap with invalid-depth sharp fallback, and (c) 7-frame causal temporal alpha smoothing static jitter suppression vs. moving-centroid lag.](../figures-en/ch11/ch11_bokeh_depth_buckets_and_temporal.png)
+*Figure 11-7: Boundary halo reduction, inverse-depth radius role-swap with invalid fallback, and causal temporal jitter-vs.-lag trade-off.*
 
-*Figure 11-7 Boundary halo reduction, inverse-depth radius role-swap with invalid fallback, and causal temporal jitter-vs.-lag trade-off.*
+## Chapter Summary and Comprehension Check
 
-## Comprehension Check and Homework
+Optical shallow depth of field comes from the lens; synthetic bokeh approximates it from labels. A segmentation class, an alpha coverage weight, and a depth value each answer a different question and carry their own uncertainty. This chapter maps depth to a blur radius through the inverse-depth difference from the focus distance, with a cap and a fallback when depth is missing or unreliable. Blurring the whole image and then compositing leaks foreground color into the background; layered processing with background weights reduces the leak, but background hidden behind the subject is simply not observed. In video, frame-to-frame label fluctuations make boundaries flicker, and causal smoothing trades flicker for lag on moving subjects. Evaluation must report the subject, the background, and a fixed boundary band separately, together with stability and cost.
 
-Comprehension check: Does a label represent a category, distance, or coverage? Is there input evidence for the hidden background? Where does the fixed reference come from? Does stability come at the cost of motion lag?
+After completing this chapter, answer the following without looking at the text:
 
-For undergraduate enrichment, select H01—H06 according to the course; for graduate students, add H07—H08.
+1. Does a label represent a category, a distance, or a coverage?
+2. Is there input evidence for the background hidden behind the subject?
+3. Where does the fixed reference come from, and does stability come at the cost of motion lag?
+
+## Homework
+
+For undergraduate enrichment, select H01—H06 according to the course; for graduate students, add H07—H08. Table 11-2 lists the homework problems.
+
+*Table 11-2: Chapter 11 homework problems (H01–H06 core; H07–H08 research extensions).*
 
 | Problem no. | Problem | Deliverable |
 |---|---|---|
@@ -354,7 +362,7 @@ Implement [the portrait student functions](../companion/chapter_11/portrait.py):
 
 The assigned `portrait.py` route uses zero support outside the image, with numerator and denominator padded together. L11 uses endpoint replication. Interior outputs can agree while borders differ: freeze the boundary policy. `portrait.py`'s depth rule defaults to focus 1 m, scale 8 px·m and cap 6 px; L11's hand rule uses 2 m, 12 px·m and cap 8. `portrait.py` rounds continuous radii with NumPy `rint`, ties to even, then renders each integer bucket. Invalid depths retain a sharp fallback and false depth validity, not a fabricated distant value.
 
-For transfer, insert invalid depth or perturb alpha independently. Report original depth validity, radius/buckets, support, fixed boundary error and current-frame lag. The depth interface from CH10 must include coordinates, metric scale and validity. Generated complete background layers are evaluation/oracle data; they must not enter the assigned renderer. Submit functions, stage records, an isolated ablation, static/moving evidence and a failure report.
+For transfer, insert invalid depth or perturb alpha independently. Report original depth validity, radius/buckets, support, fixed boundary error and current-frame lag. The depth interface from Chapter 10 must include coordinates, metric scale and validity. Generated complete background layers are evaluation/oracle data; they must not enter the assigned renderer. Submit functions, stage records, an isolated ablation, static/moving evidence and a failure report.
 
 ### L11.2 Three-Hour Procedure
 
@@ -388,7 +396,24 @@ Complete real-device focus-sweep tables, boundary halo measurements, and reprodu
 
 The portrait information and boundary card includes the source, units, and validity of category/alpha/depth; radius; processing layers; hidden regions; fixed band; and target time. It is for use with P03/P04; camera stabilization in Chapter 12 does not automatically correct label jitter.
 
-matting: estimating the foreground-background mixture under additional conditions; alpha: the coverage weight specified by a compositing model; oracle: an upper-bound approach using additional ground-truth information; occlusion-aware: handling the visibility relationships between surfaces; lag: the delay with which the output state follows actual current changes.
+Table 11-3 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 11-3: Key terms and abbreviations in Chapter 11.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| DoF | Depth of field | Range of distances that appears acceptably sharp |
+| Bokeh | — | Appearance of out-of-focus regions; synthetic bokeh simulates it with image-domain kernels |
+| Semantic segmentation | — | Assigns each pixel a class, such as person or background |
+| Matting | — | Estimating the foreground–background mixture at each pixel under additional conditions |
+| Alpha | α | Coverage weight specified by a compositing model |
+| Blur radius | r | Kernel radius derived from the inverse-depth difference to the focus distance, capped at r_max |
+| Hidden background | — | Background occluded by the subject and therefore not observed |
+| Premultiplied layer | — | Color multiplied by its alpha before filtering, so that layers composite correctly |
+| Oracle | — | Upper-bound method that uses ground-truth information unavailable in practice |
+| Occlusion-aware | — | Handling the visibility relationships between surfaces |
+| Boundary band | — | Fixed evaluation region around the reference contour |
+| Lag | — | Delay with which the output follows actual changes |
 
 ## References and Further Reading
 

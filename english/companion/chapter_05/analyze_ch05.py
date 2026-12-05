@@ -99,7 +99,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
     sim_backlit_018 = simulate_ae_loop([rad_dark] * 40, target=0.18, beta=0.5, delay=2, highlight_ratio=wl_ratio, init_product=4000.0)
     sim_backlit_030 = simulate_ae_loop([rad_dark] * 40, target=0.30, beta=0.5, delay=2, highlight_ratio=wl_ratio, init_product=4000.0)
 
-    # Figure 5-4: Real p26 Linear RAW vs. JPEG Metering & Frame Duration / Allocation
+    # Figure 5-2: Real p26 Linear RAW vs. JPEG Metering & Frame Duration / Allocation
     plt.rcParams.update({"font.size": 9.1, "axes.edgecolor": "#334E68", "axes.linewidth": 0.9})
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.4), dpi=200)
 
@@ -147,7 +147,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
     fig.savefig(f54_path, dpi=200, facecolor="white")
     plt.close(fig)
 
-    # Figure 5-5: Closed-Loop Delayed AE Dynamics + Real p26 Exposure Strip
+    # Figure 5-3: Closed-Loop Delayed AE Dynamics + Real p26 Exposure Strip
     fig2 = plt.figure(figsize=(11.4, 5.4), dpi=200)
     gs = fig2.add_gridspec(2, 4, height_ratios=[1.15, 1.0], hspace=0.40, wspace=0.14)
 
@@ -164,7 +164,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
     ax_loop.text(8.3, 0.44, "4× scene darkening\n(frame 8)", fontsize=7.6, color="#334E68")
     ax_loop.set_xlabel("Streaming frame index (delay = 2 frames, real p26 scene radiance)")
     ax_loop.set_ylabel("Linear metered brightness")
-    ax_loop.set_title("A. Delayed Closed-Loop AE Dynamics Driven by Measured p26 Radiance (Table 5-2)")
+    ax_loop.set_title("A. Delayed Closed-Loop AE Dynamics Driven by Measured p26 Radiance (Table 5-3)")
     ax_loop.set_xlim(0, 39)
     ax_loop.set_ylim(0.02, 0.56)
     ax_loop.grid(True, ls=":", alpha=0.5)
@@ -234,7 +234,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
         )
     report_lines += [
         "",
-        "## 2. Closed-Loop Delayed AE Controller on Real `p26` Radiances (`delay = 2`, Table 5-2)",
+        "## 2. Closed-Loop Delayed AE Controller on Real `p26` Radiances (`delay = 2`, Table 5-3)",
         "",
         "| Controller Configuration | First Entry | Confirm Frame | Tail-5 Mean |Err| | Max +Overshoot | Highlight Clip (%) |",
         "|---|---:|---:|---:|---:|---:|",

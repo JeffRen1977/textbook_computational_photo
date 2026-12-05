@@ -67,7 +67,7 @@ def main():
     rad_d = float(r40["dark_raw"]) / 40.0
     ratio = rad_w / rad_d
     seq_dark = [rad_w] * 8 + [rad_w / 4.0] * 32
-    print("\n[4. Delayed Closed-Loop AE Dynamics (real p26 radiance, delay=2, Table 5-2)]")
+    print("\n[4. Delayed Closed-Loop AE Dynamics (real p26 radiance, delay=2, Table 5-3)]")
     for label, res in [
         ("Smoothed beta=0.5 (actual base) ", simulate_ae_loop(seq_dark, target=0.18, beta=0.5, delay=2, highlight_ratio=1.0, init_product=3200.0)),
         ("Direct   beta=1.0 (actual base) ", simulate_ae_loop(seq_dark, target=0.18, beta=1.0, delay=2, highlight_ratio=1.0, init_product=3200.0)),

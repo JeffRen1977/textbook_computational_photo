@@ -8,7 +8,13 @@ Two cameras see the same person, but the misalignment of a nearby finger differs
 2. Under rectified parallel-stereo conditions, derive depth from disparity and analyze its error, while retaining occlusions, low-texture regions, and invalid matches.
 3. Diagnose cross-camera fusion in terms of geometry, color, and time, and distinguish public interfaces, device capabilities, and evidence of actual results.
 
-Allocate 10/20/20/15/15/10 minutes to the six theory sections, totaling 90 minutes. The advanced undergraduate version uses known parameters and fixed matching; the introductory undergraduate version can cover selected concepts. Allow 60–90 minutes of reading. Core L10 takes about 4 hours; calibration-uncertainty work adds 1 hour. These estimates await student trials. Core scope is known-calibration depth, validity and a parameter mismatch; optimizing calibration or training a depth network from scratch is not required. Prerequisites are matrices, focal length from Chapter 2, color from Chapter 6, and evaluation from Chapter 7.
+Allocate 10/20/20/15/15/10 minutes to the six theory sections, totaling 90 minutes. The advanced undergraduate version uses known parameters and fixed matching; the introductory undergraduate version can cover selected concepts. Allow 60–90 minutes of reading. Core L10 takes about 4 hours; calibration-uncertainty work adds 1 hour. Core scope is known-calibration depth, validity and a parameter mismatch; optimizing calibration or training a depth network from scratch is not required. Prerequisites are matrices, focal length from Chapter 2, color from Chapter 6, and evaluation from Chapter 7.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_10/`](../companion/chapter_10/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_10)) — core modules [`depth.py`](../companion/chapter_10/depth.py); lab runner [`run_lab_l10.py`](../companion/chapter_10/run_lab_l10.py); device capture and analysis [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py) and [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch10_kodiak/`](../data/captures/ch10_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 10 real-device report](../data/captures/ch10_kodiak/CH10_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 10 dataset folder (`ch10_kodiak`)](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 10.1 Multi-Camera Tasks and Field of View
 
@@ -32,7 +38,11 @@ For color, first align the exposure response, black level, WB, target linear RGB
 
 ### 10.1.4 Input Contract and Task Selection
 
-| Table 10-1 / field | Convention | Handling when missing |
+Table 10-1 lists the fields of the multi-camera input contract and what to do when each is missing.
+
+*Table 10-1: Multi-camera input contract: required fields, conventions, and handling when information is missing.*
+
+| Field | Convention | Handling when missing |
 |---|---|---|
 | Camera and lens | Left/right ID, active region, dimensions | Do not reuse unknown parameters |
 | Intrinsics and extrinsics | K, world-to-camera R/t, length unit | Do not report metric depth |
@@ -59,12 +69,9 @@ Multi-camera tasks should also distinguish sampling resolution from output resol
 
 Using column vectors, world point P_w is transformed into P_c by the world-to-camera transformation:
 
-<!-- equation-source
 $$
 P_c=R P_w+t,\qquad \lambda\begin{bmatrix}u\\v\\1\end{bmatrix}=K P_c.\tag{10-1}
 $$
--->
-<img src="../figures/equations/ch10-10-1.png" width="372" height="88" alt="Equation (10-1): P_c=R P_w+t,\qquad \lambda\begin{bmatrix}u\\v\\1\end{bmatrix}=K P_c.">
 
 The third component of P_c is the camera-forward depth and must be positive; u and v are pixel coordinates on the current image grid; λ denotes the projection scale. The extrinsic translation t is not the camera center’s position in the world. Given this transformation, the camera center is −R transposed multiplied by t. Confusing these two quantities leads to errors in baseline direction and reprojection sign.
 
@@ -72,14 +79,11 @@ Equation (10-1) describes undistorted pinhole projection. Real images may also u
 
 ### 10.2.2 Intrinsics and Pixel Units
 
-The basic intrinsics are written as:
+The basic intrinsics are written as in Equation (10-2):
 
-<!-- equation-source
 $$
 K=\begin{bmatrix}f_x&0&c_x\\0&f_y&c_y\\0&0&1\end{bmatrix}.\tag{10-2}
 $$
--->
-<img src="../figures/equations/ch10-10-2.png" width="268" height="90" alt="Equation (10-2): K=\begin{bmatrix}f_x&amp;0&amp; c_x\\0&amp; f_y&amp; c_y\\0&amp;0&amp;1\end{bmatrix}.">
 
 f_x and f_y are measured in pixels, and c_x and c_y are the principal point. A physical focal length in millimeters can be converted to a pixel focal length only by taking pixel size and coordinate transformations into account. f_x=f_y is also not a condition that generally holds for every camera; the basic treatment assumes equal focal lengths to simplify the stereo derivation. 3D points and t must use the same length unit; one cannot be in mm while the other is in m.
 
@@ -91,9 +95,9 @@ f_x and f_y are measured in pixels, and c_x and c_y are the principal point. A p
 
 Extrinsic rotation R describes the orientation of the axes, and translation t describes the world-to-camera translation. In a stereo pair, if the left camera is taken as the world frame, the right camera center in left-camera coordinates is (+B, 0, 0), and parallel optical axes give the right-camera transformation t=(−B, 0, 0). The right camera being on the right while the transformation t is negative is a consequence of the coordinate definition. Figure 10-1 [Projection and Baseline](../figures-en/ch10/stereo-geometry.svg) fixes this relationship.
 
-![Projection and Baseline](../figures-en/ch10/stereo-geometry.svg)
+![Projection and baseline geometry](../figures-en/ch10/stereo-geometry.svg)
 
-*Figure 10-1 Projection and baseline geometry. With parallel optical axes, the right-camera transformation is t=(−B, 0, 0), a consequence of the coordinate definition.*
+*Figure 10-1: Projection and baseline geometry. With parallel optical axes, the right-camera transformation is t=(−B, 0, 0), a consequence of the coordinate definition.*
 
 Lens distortion describes the deviation of image locations from the chosen ideal model. Radial and tangential coefficients have different definitions and orderings; vectors from different software packages cannot be exchanged directly. Undistortion requires knowing the mapping direction, valid region, and output intrinsics. LSC in Chapter 3 only changes amplitude and cannot correct geometric distortion using its per-pixel gain. The basic L10 sets distortion to zero and demonstrates rectification using a known vertical mapping, without claiming to have completed real lens calibration.
 
@@ -125,7 +129,7 @@ L10 generates a rectified pinhole stereo pair, then shifts the right image downw
 
 ![Rectification row difference](../figures-en/ch10/rectification.svg)
 
-*Figure 10-2 Rectification row difference. Corresponding rows should be checked before matching.*
+*Figure 10-2: Rectification row difference. Corresponding rows should be checked before matching.*
 
 ### One calibrated synthetic correspondence
 
@@ -135,14 +139,11 @@ This is the T11 generated reference geometry, distinct from L10's f = 80 and mai
 
 ### 10.3.2 Disparity Direction and Range
 
-Define a rectified parallel stereo pair with a shared pixel focal length, matched principal points, and the right camera center to the right of the left camera center:
+Define a rectified parallel stereo pair with a shared pixel focal length, matched principal points, and the right camera center to the right of the left camera center (Equation (10-3)):
 
-<!-- equation-source
 $$
 d=u_l-u_r,\qquad B>0.\tag{10-3}
 $$
--->
-<img src="../figures/equations/ch10-10-3.png" width="284" height="38" alt="Equation (10-3): d=u_l-u_r,\qquad B&gt;0.">
 
 Under these conditions, a point in front of the cameras has positive standard disparity. If the original images have different principal points or focal lengths, or have not been rectified, a simple pixel difference may not satisfy this formula. An implementation must not convert an arbitrary left-minus-right value into depth. The disparity search range also limits the identifiable distance interval; targets outside the range should be marked as having no solution, rather than forcibly clamped to the nearest endpoint.
 
@@ -160,7 +161,7 @@ The fundamentals use 3×3 RGB SAD: at each candidate location, average the per-c
 
 ![Cost curve](../figures-en/ch10/matching-cost.svg)
 
-*Figure 10-3 Cost curve. An isolated low minimum is distinguished from several similar low minima; a low cost is not automatically a probability of correctness.*
+*Figure 10-3: Cost curve. An isolated low minimum is distinguished from several similar low minima; a low cost is not automatically a probability of correctness.*
 
 ### 10.3.4 Uniqueness, Occlusion, and Masks
 
@@ -182,12 +183,9 @@ Repetitive texture allows multiple shifts to achieve low costs, and even a large
 
 For the rectified stereo model with matching principal points, the horizontal projections are fX/Z in the left image and f(X−B)/Z in the right image, measured relative to the principal point. Subtracting them gives:
 
-<!-- equation-source
 $$
 d=\frac{fB}{Z},\qquad Z=\frac{fB}{d},\qquad d>0.\tag{10-4}
 $$
--->
-<img src="../figures/equations/ch10-10-4.png" width="366" height="57" alt="Equation (10-4): d=\frac{fB}{Z},\qquad Z=\frac{fB}{d},\qquad d&gt;0.">
 
 f and d are both in pixels, while B is in m, so Z is in m. This applies only under the rectification conditions just described; it is not a general division formula for arbitrary multi-camera systems. Invalid, zero, or negative disparities should produce invalid depth; substituting an arbitrary small positive number for the denominator generates a huge value without adding any evidence about distance.
 
@@ -197,18 +195,15 @@ f and d are both in pixels, while B is in m, so Z is in m. This applies only und
 
 For a small perturbation, with f and B fixed, compute the first-order change:
 
-<!-- equation-source
 $$
 \delta Z\approx-\frac{fB}{d^2}\delta d.\tag{10-5}
 $$
--->
-<img src="../figures/equations/ch10-10-5.png" width="214" height="58" alt="Equation (10-5): \delta Z\approx-\frac{fB}{d^2}\delta d.">
 
 The [disparity and distance](../figures-en/ch10/depth-disparity.svg) plot in Figure 10-4 shows that small disparities at long distances are more sensitive to pixel error. This first-order expression requires the perturbation to be sufficiently small relative to d; near zero, it should not be used to obscure matching instability. The exact value can always be checked using Equation (10-4).
 
 ![Disparity and distance](../figures-en/ch10/depth-disparity.svg)
 
-*Figure 10-4 Disparity and distance. Small disparities at long distances are more sensitive to pixel error.*
+*Figure 10-4: Disparity and distance. Small disparities at long distances are more sensitive to pixel error.*
 
 **Worked example 10-7: Asymmetric error.** d=23 gives 48/23≈2.0869565 m, while d=25 gives 1.92 m. Relative to 2 m at d=24, the errors are +0.0869565/−0.08 m; the first-order estimate of ±1 gives approximately ∓0.083333 m, and the two sides are only approximately symmetric.
 
@@ -258,7 +253,7 @@ A global homography can describe correspondences under conditions such as a spec
 
 ![Two layers and a seam](../figures-en/ch10/two-layer-fusion.svg)
 
-*Figure 10-5 Two layers and a seam. Geometric residuals are separated from intensity differences.*
+*Figure 10-5: Two layers and a seam. Geometric residuals are separated from intensity differences.*
 
 ### 10.5.3 Color, Scale, and Weights
 
@@ -279,7 +274,9 @@ flowchart LR
   E --> F[Near/far seams and resource evaluation]
 ```
 
-If any stage in the diagram fails, retain the reason and fallback rather than treating uncovered positions as successful fusion by default. Without trustworthy depth or synchronization, the application can reduce fusion strength or use a single stream; the tradeoff is reduced complementary benefit, which must still be accounted for.
+*Figure 10-6: Multi-camera fusion pipeline. Each stage—timing contract, target viewpoint and coverage, shared color, valid weights and occlusion, fusion or fallback, and seam/resource evaluation—can fail independently and must record its reason.*
+
+If any stage in Figure 10-6 fails, retain the reason and fallback rather than treating uncovered positions as successful fusion by default. Without trustworthy depth or synchronization, the application can reduce fusion strength or use a single stream; the tradeoff is reduced complementary benefit, which must still be accounted for.
 
 ### 10.5.5 Independent Experiments for Visibility and Color
 
@@ -332,6 +329,8 @@ Null values for invalid matches must also be consistent across files: use null i
 
 ### 10.6.6 Real-Device Dual-Physical-Camera Stereo, Sync Skew, and Zoom Fusion (`Pixel 11 Pro XL`, `kodiak`)
 
+**In plain terms.** Two of the phone's physical cameras were streamed at the same time to test calibration, stereo depth, and zoom fusion. The two cameras were not perfectly synchronized (up to about 12 ms apart when their exposure times differed). The image the HAL delivers is cropped, so the calibration matrix must be adjusted to match it. Stereo matching recovered depth for textured objects but correctly refused the plain white desk, and the wide and telephoto cameras recorded different colors for the same gray fabric, so zoom fusion needs color matching as well as geometric alignment.
+
 To verify Chapter 10's three-step device evidence procedure (documentation → capability/calibration query → real dual-physical capture), we extended `BookCamCapture` with [`Ch10MultiCamRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch10MultiCamRunner.java) using 100% public `OutputConfiguration.setPhysicalCameraId(...)` and `TotalCaptureResult.getPhysicalCameraTotalResults()` APIs, capturing simultaneous dual-physical streams (`ch10_kodiak`) of a three-layer indoor scene (near MIT bottle + notebook, mid focus/color chart on cubicle wall, far office partition, plus flat white desk) via [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py) and analyzing them with [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py). The complete 11 MB archive is backed up in [Google Drive `ch10_kodiak`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW), with compact rectified stereo pairs and CSVs retained in `english/data/captures/ch10_kodiak/`.
 
 - **Simultaneous physical streaming & `APPROXIMATE` sync skew (`Sec. 10.1.3`, `10.6.5`):** Logical Camera `0` (`sensorSyncType = APPROXIMATE`) streamed **both `10A` Wide+Ultrawide (`2+3`, 5 frames)** and **`10B` Wide+Telephoto (`2+4`, 3 frames)** simultaneously at `2048×1536`. Measured `SENSOR_TIMESTAMP` skew ranged from **`−0.64` to `−6.11 ms`** on `10A` and **`+11.99 / +12.50 ms`** on `10B` frames 1–2 (while Wide exposure `10.3–11.3 ms` differed from Tele `23.7–23.9 ms`), dropping to **`−0.84 ms`** once both exposures converged to `33.3 ms`.
@@ -339,6 +338,10 @@ To verify Chapter 10's three-step device evidence procedure (documentation → c
 - **3-layer epipolar parallax along `poseTranslation` (`16.79 mm` vertical baseline):** Aligning the mid-plane focus chart (`med_dx = −0.07, med_dy = −0.01 px` at `1024×768`) reveals pure vertical parallax across depth layers: **Near Bottle `dy = +20.94 px`**, **Near Notebook `+21.90 px`**, and **Far Office `−26.74 px`** (`|dx| < 0.9 px`), matching Camera2's vertical `poseTranslation` (`[0.12, 16.79, −0.86] mm`).
 - **Metric stereo depth & accuracy-vs.-coverage (`Sec. 10.4`, `Ex. 10-9`):** Running `depth.py`'s strict `3×3` SAD + uniqueness + L/R consistency directly on the rectified `256×192` pair (`f = 178.04 px`, `B = 16.81 mm`) recovers **`0.230 m`** (Near Bottle, `d = 13 px`), **`0.200 m`** (Near Notebook, `d = 15 px`), **`0.374 m`** (Mid Chart, `d = 8 px`), and **`2.993 m`** (Far Office, `d = 1 px`, `σ_Z = ±1.50 m` at `σ_d = 0.5 px`) at `5.8%` sparse coverage while cleanly rejecting **`98.5%`** of the flat white desk (`1.5%` valid). Dense `StereoSGBM` + texture/L-R filtering achieves **`47.1%`** valid coverage while masking occlusions and low-texture regions in explicit purple.
 - **Wide+Tele FoV overlap & real cross-camera color seam (`Ex. 10-1`, `10-11`):** Telephoto (`f = 12356.7 px`, `B = 30.69 mm`) covers only **`23.0%`** linear (`5.3%` area) of Wide's FoV while delivering crisp `4.35×` weave detail. On the identical gray cubicle fabric captured simultaneously (`−0.84 ms` skew), Wide reads **`[0.523, 0.511, 0.499]`** while Tele reads **`[0.591, 0.564, 0.530]`** (`ΔRGB = [+0.068, +0.053, +0.031]`), proving why zoom fusion requires cross-camera color matching independently of geometric alignment.
+
+Table 10-2 summarizes the real-device calibration, synchronization, depth, and color-seam measurements.
+
+*Table 10-2: Real-device `Pixel 11 Pro XL` (`kodiak`) physical-camera calibration, `APPROXIMATE` sync skew, `depth.py` metric stereo depth & uncertainty, and Wide+Tele FoV/color seam audit (`ch10_kodiak`).*
 
 | Physical Camera / Region (`kodiak` Logical `0`) | Focal / Scale or ROI | Valid Coverage | Measured Parallax or `d` | Metric Depth `Z` (m) | `σ_Z` (`0.5 px`) / `+3% f` | Key Multi-Camera Finding |
 |---|---|---:|---:|---:|---:|---|
@@ -351,21 +354,29 @@ To verify Chapter 10's three-step device evidence procedure (documentation → c
 | `10A` Far Left Office (`depth.py`) | Distant partition | `6.7%` | `d = 1 px` | **`2.993 m`** | **`±1.497 m`** / `3.083 m` | `1/d²` uncertainty explodes `167×` vs. bottle |
 | `10A` Flat White Desk (`depth.py`) | Low-texture plane | **`1.5%`** | — | — | **`98.5%` rejected** | Low-texture ambiguity gate working cleanly |
 
-*Table 10-2 Real-device `Pixel 11 Pro XL` (`kodiak`) physical-camera calibration, `APPROXIMATE` sync skew, `depth.py` metric stereo depth & uncertainty, and Wide+Tele FoV/color seam audit (`ch10_kodiak`).*
+![Real Pixel 11 Pro XL (kodiak) dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and depth.py…](../figures-en/ch10/ch10_real_kodiak_stereo_depth.png)
 
-![Figure 10-6 Real multi-camera stereo on Pixel 11 Pro XL (kodiak, Physical 2 Wide + Physical 3 Ultrawide, B = 16.81 mm): (a) Wide view with 3-layer vertical SIFT parallax vectors (+20.9 px near bottle, 0.0 px mid chart, -26.7 px far office), (b) rectified Ultrawide view showing 1.18x HAL crop scale vs. 2.01x active-array ratio, (c) dense StereoSGBM disparity map with explicit purple invalid/low-texture/occlusion mask (47.1% valid), and (d) depth.py metric depth Z = fB/d with 1/d^2 uncertainty bars and 98.5% flat-desk rejection.](../figures-en/ch10/ch10_real_kodiak_stereo_depth.png)
+*Figure 10-7: Real `Pixel 11 Pro XL` (`kodiak`) dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and `depth.py` metric depth uncertainty.*
 
-*Figure 10-6 Real `Pixel 11 Pro XL` (`kodiak`) dual-physical stereo rectification, three-layer vertical parallax, dense disparity with purple invalid masking, and `depth.py` metric depth uncertainty.*
+![Real Wide+Telephoto FoV/color seam, measured APPROXIMATE sensor timestamp skew, and focal-length scale-error propagation](../figures-en/ch10/ch10_multicam_zoom_sync_and_ablation.png)
 
-![Figure 10-7 Real multi-camera fusion and calibration limits on Pixel 11 Pro XL (kodiak): (a) simultaneous Wide+Telephoto 23.0% linear FoV overlap with 4.35x detail inset and real gray-weave color seam, (b) measured APPROXIMATE inter-camera SENSOR_TIMESTAMP skew across 10A and 10B frames (-6.1 ms to +12.5 ms), and (c) +3% and +10% focal-length scale error propagation on T11 and real kodiak depth layers.](../figures-en/ch10/ch10_multicam_zoom_sync_and_ablation.png)
+*Figure 10-8: Real Wide+Telephoto FoV/color seam, measured `APPROXIMATE` sensor timestamp skew, and focal-length scale-error propagation.*
 
-*Figure 10-7 Real Wide+Telephoto FoV/color seam, measured `APPROXIMATE` sensor timestamp skew, and focal-length scale-error propagation.*
+## Chapter Summary and Comprehension Check
 
-## Comprehension Check and Homework
+Multi-camera processing needs a geometry contract before any algorithm. The pinhole model maps camera coordinates to pixels through the intrinsics K, the extrinsics R and t relate coordinate systems, and distortion and calibration must use consistent units. After rectification, corresponding points lie on the same row, and depth follows from disparity as Z = fB/d. Because depth is inversely proportional to disparity, a fixed pixel error causes much larger depth errors at long range. Block matching must also reject ambiguous, occluded, and low-texture matches, and coverage should be reported alongside accuracy. Fusing streams for zoom adds color and timing contracts: geometric alignment does not remove color seams, and unsynchronized streams make moving scenes inconsistent. On the real device, the logical/physical camera API, the measured synchronization skew, and the Wide+Tele color difference illustrate each contract.
 
-Understanding checks: Which coordinate system does the point belong to? Are f and d expressed in units of the same grid? Do the rectification conditions for the disparity formula hold? Are error and coverage both reported?
+After completing this chapter, answer the following without looking at the text:
 
-Advanced undergraduates may choose H01–H06; graduate students add H07–H08. For selected conceptual teaching, the instructor assigns conceptual questions.
+1. Which coordinate system does each point belong to, and are f and d expressed in units of the same pixel grid?
+2. Do the rectification conditions required by the disparity-to-depth formula actually hold?
+3. Are depth error and valid coverage both reported?
+
+## Homework
+
+Advanced undergraduates may choose H01–H06; graduate students add H07–H08. For selected conceptual teaching, the instructor assigns conceptual questions. Table 10-3 lists the homework problems.
+
+*Table 10-3: Chapter 10 homework problems (H01–H06 core; H07–H08 research extensions).*
 
 | ID | Question |
 |---|---|
@@ -380,7 +391,7 @@ Advanced undergraduates may choose H01–H06; graduate students add H07–H08. F
 
 ## Lab L10: Known Calibration, Disparity, and Depth
 
-**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 10: [`depth.py`](../companion/chapter_10/depth.py) (rectified disparity matching, left-right consistency, and depth uncertainty), [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py) (simultaneous Android Camera2 dual-physical capture via [`Ch10MultiCamRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch10MultiCamRunner.java)), [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py) (real multi-camera rectification, `Z = fB/d`, sync skew, zoom seam, and Figures 10-6/10-7), and [`run_lab_l10.py`](../companion/chapter_10/run_lab_l10.py) (offline Lab L10 verification), plus [`registration.py`](../companion/chapter_08/registration.py) and [`data_pack.py`](../companion/chapter_18/data_pack.py). Full `Pixel 11 Pro XL` (`kodiak`) dual-physical dataset (`11 MB`): [Google Drive `ch10_kodiak`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW).
+**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 10: [`depth.py`](../companion/chapter_10/depth.py) (rectified disparity matching, left-right consistency, and depth uncertainty), [`capture_ch10.py`](../companion/chapter_10/capture_ch10.py) (simultaneous Android Camera2 dual-physical capture via [`Ch10MultiCamRunner.java`](../companion/common/android_app/src/com/book/camcapture/Ch10MultiCamRunner.java)), [`analyze_ch10.py`](../companion/chapter_10/analyze_ch10.py) (real multi-camera rectification, `Z = fB/d`, sync skew, zoom seam, and Figures 10-7/10-8), and [`run_lab_l10.py`](../companion/chapter_10/run_lab_l10.py) (offline Lab L10 verification), plus [`registration.py`](../companion/chapter_08/registration.py) and [`data_pack.py`](../companion/chapter_18/data_pack.py). Full `Pixel 11 Pro XL` (`kodiak`) dual-physical dataset (`11 MB`): [Google Drive `ch10_kodiak`](https://drive.google.com/drive/folders/1yjg6TexThE2URbiM5e8nx25bl9QuT2lW).
 
 ### L10.1 Input and Fixed Configuration
 
@@ -416,7 +427,7 @@ PYTHONPATH=english python3 -m companion.chapter_10.capture_ch10 --serial <DEVICE
 PYTHONPATH=english python3 -m companion.chapter_10.analyze_ch10 --data english/data/captures/ch10_live --figures english/figures-en/ch10
 ```
 
-The companion scripts write `depth.json`, `stereo.npz`, `ch10-sync-skew.csv`, `ch10-stereo-regions.csv`, `ch10_summary.json`, `CH10_REPORT.md`, and Figures 10-6 and 10-7. Invalid depth entries remain explicit `NaN`/`null` and render in purple rather than being filled with distant finite values.
+The companion scripts write `depth.json`, `stereo.npz`, `ch10-sync-skew.csv`, `ch10-stereo-regions.csv`, `ch10_summary.json`, `CH10_REPORT.md`, and Figures 10-7 and 10-8. Invalid depth entries remain explicit `NaN`/`null` and render in purple rather than being filled with distant finite values.
 
 ### L10.3 Submission and Boundaries
 
@@ -428,7 +439,24 @@ Complete real-device calibration tables, timestamp skew logs, and stereo depth m
 
 Deliver a multicamera geometry and correspondence card covering coordinates, K/R/t, timing, color, target viewpoint, match validity, and occlusion. Chapter 11 uses it to select branches where depth is usable; the device route first verifies input capabilities.
 
-Intrinsic parameters: parameters projecting camera coordinates to pixels. Extrinsic parameters: rigid relationships between coordinate systems. Rectification: remapping that makes correspondences easier to search along epipolar lines. Disparity: the horizontal difference in specified rectified coordinates. Occlusion: the same surface is invisible from a particular viewpoint. Uniqueness statistics: the degree of separation between candidate costs, which is not necessarily a probability.
+Table 10-4 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 10-4: Key terms and abbreviations in Chapter 10.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| Intrinsic parameters | K | Parameters projecting camera coordinates to pixels (focal length in pixels, principal point) |
+| Extrinsic parameters | R, t | Rigid rotation and translation between coordinate systems |
+| Lens distortion | — | Deviation of real projection from the pinhole model |
+| Reprojection residual | — | Pixel distance between observed points and points predicted by the calibrated model |
+| Rectification | — | Remapping that places correspondences on the same image row |
+| Disparity | d | Horizontal position difference between correspondences in rectified coordinates |
+| Baseline | B | Distance between the two camera centers |
+| SAD block matching | Sum of absolute differences | Window-based cost used to search for correspondences |
+| Uniqueness statistic | — | Separation between the best and runner-up costs; not a probability |
+| Left–right consistency | — | Check that matches found from each image agree |
+| Occlusion | — | A surface that is visible from one viewpoint but not the other |
+| Logical / physical camera | — | A Camera2 logical device and the individual physical cameras behind it |
 
 ## References and Further Reading
 

@@ -8,7 +8,13 @@ A signboard at a street corner at night emits intense light, while a person stan
 2. Distinguish linear fusion, display-domain exposure fusion, and tone mapping, and implement fixed alignment, weighting, and motion fallback.
 3. Evaluate static-scene gains, motion failures, and resource costs separately under the same reference time, common scale, and display conditions.
 
-Allocate 15/20/15/20/10/10 minutes to the six sections, totaling 90 minutes including classroom activities. Allow 60–90 minutes of reading. Core L08 takes about 3 hours; confidence/precision extensions add 1 hour. These estimates await student trials. Core scope is valid fusion, warp direction and a changed-motion failure; unknown response and local tone are advanced conceptual extensions. L08 uses a synthetic RGB experiment developed independently for this book; it does not depend on a phone's proprietary HDR interface. Prerequisites are response and saturation in Chapter 2, data domains in Chapter 3, exposure constraints in Chapter 5, and the evaluation contract in Chapter 7.
+Allocate 15/20/15/20/10/10 minutes to the six sections, totaling 90 minutes including classroom activities. Allow 60–90 minutes of reading. Core L08 takes about 3 hours; confidence/precision extensions add 1 hour. Core scope is valid fusion, warp direction and a changed-motion failure; unknown response and local tone are advanced conceptual extensions. L08 uses a synthetic RGB experiment developed independently for this book; it does not depend on a phone's proprietary HDR interface. Prerequisites are response and saturation in Chapter 2, data domains in Chapter 3, exposure constraints in Chapter 5, and the evaluation contract in Chapter 7.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_08/`](../companion/chapter_08/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_08)) — core modules [`hdr.py`](../companion/chapter_08/hdr.py), [`motion.py`](../companion/chapter_08/motion.py), [`registration.py`](../companion/chapter_08/registration.py); lab runner [`run_lab_l08.py`](../companion/chapter_08/run_lab_l08.py); device capture and analysis [`analyze_ch08.py`](../companion/chapter_08/analyze_ch08.py) and [`capture_ch08.py`](../companion/chapter_08/capture_ch08.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch08_kodiak/`](../data/captures/ch08_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 8 real-device report](../data/captures/ch08_kodiak/CH08_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 8 dataset folder (`ch08_kodiak`)](https://drive.google.com/drive/folders/1-OqkNhPv6DWDDrbpSWFew2EM9qbQUF_t) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 8.1 Dynamic Range and Exposure Complementarity
 
@@ -24,9 +30,11 @@ With aperture, response gain, and scene fixed, in the unsaturated linear region,
 
 **Worked example 8-1: Coverage and Gaps.** Take two frames with exposure times of 2/8 ms. If the relative scene signal is 0.05/ms, the samples are 0.1/0.4, and both frames are valid; if it is 0.2/ms, the samples are 0.4/1.0, and only the short frame is valid; if it is 0.001/ms, the samples are 0.002/0.008, and neither frame meets this chapter's lower threshold. If it is 0.8/ms, both frames are clipped to 1.0. These last three cases are, respectively, highlight complementarity, missing shadow information, and missing highlight information; they should not all be labeled successful fusion.
 
-**Reasoning and transfer.** Apply the range test to captured values before normalization. The long observation at 0.2/ms is 1.6 before clipping, and both observations at 0.8/ms exceed 1. Transfer: compute a third exposure interval and state whether it fixes both the amplitude and timing gaps.
+**Reasoning and transfer.** Apply the range test to captured values before normalization. The long observation at 0.2/ms is 1.6 before clipping, and both observations at 0.8/ms exceed 1. Transfer: compute a third exposure interval and state whether it fixes both the amplitude and timing gaps. Table 8-1 summarizes which frame supplies each tonal region and the decision used in this chapter.
 
-| Figure 8-1/Exposure coverage diagram | Short frame | Long frame | Decision in this chapter |
+*Table 8-1: Exposure coverage cases—which frame supplies each tonal region and the decision rule used in this chapter.*
+
+| Case | Short frame | Long frame | Decision in this chapter |
 |---|---|---|---|
 | Shadows enter the long-frame range | Below lower threshold | Valid | Use long frame |
 | Mid-range amplitude | Valid | Valid | Check consistency, then fuse |
@@ -59,12 +67,9 @@ When planning, also ask which time the task region needs. A signboard may be sta
 
 Start with a single-channel model after black-level subtraction, with fixed gain and no clipping:
 
-<!-- equation-source
 $$
 y_k(p)=t_k L(p),\qquad \widehat L_k(p)=\frac{y_k(p)}{t_k}.\tag{8-1}
 $$
--->
-<img src="../figures/equations/ch08-8-1.png" width="372" height="62" alt="Equation (8-1): y_k(p)=t_k L(p),\qquad \widehat L_k(p)=\frac{y_k(p)}{t_k}.">
 
 Coordinate p belongs to the reference image; time is measured in ms; y is the normalized linear response, and L is in units of that response per ms. This L represents only the relative scene signal under this data contract. Without spectral, lens, sensor, and geometric calibration, it is not absolute radiance. Equation (8-1) also does not cover black-level subtraction bias, different response gains, local tone processing, or temporal changes.
 
@@ -74,11 +79,13 @@ JPEG generally includes encoding and processing; a fourfold difference in displa
 
 **Worked example 8-2: Consistent Estimates from Two Captures.** For 2/8 ms and 0.1/0.4, both relative estimates are 0.05/ms. The consistent results support the linear proportional model at this location, but one location alone cannot prove that the entire camera chain is linear. Check across multiple unsaturated amplitudes, colors, and locations, and preserve the allowed error. Even perfectly consistent responses do not rule out a fixed bias shared by both frames.
 
-**Worked example 8-3: Dividing by Exposure Time After Clipping.** For 0.4/1.0, the short-frame estimate is 0.2/ms. The long-frame value 1.0 has been marked as saturated; dividing it by 8 to obtain 0.125/ms merely scales the clipped code value and does not recover the scene amplitude at that location. If the two are still averaged equally, the result will be 0.1625/ms, producing a definite underestimate. The numerical comparison in Figure 8-2 shows that an attractive intermediate result can also come from invalid input.
+**Worked example 8-3: Dividing by Exposure Time After Clipping.** For 0.4/1.0, the short-frame estimate is 0.2/ms. The long-frame value 1.0 has been marked as saturated; dividing it by 8 to obtain 0.125/ms merely scales the clipped code value and does not recover the scene amplitude at that location. If the two are still averaged equally, the result will be 0.1625/ms, producing a definite underestimate. The numerical comparison in Table 8-2 shows that an attractive intermediate result can also come from invalid input.
 
 **Reasoning and transfer.** Averaging 0.2 and clipped 0.125 gives 0.1625, an error of −0.0375/ms or −18.75% against 0.2. Reject the clipped contribution rather than trying to infer its magnitude from 1. Transfer: if both exposures clip, which coverage and error fields must be missing?
 
-| Figure 8-2/Location | Time ms | Observation | Divided by time | Can participate? |
+*Table 8-2: Per-location validity after dividing by exposure time (Worked examples 8-2 and 8-3). Clipped samples are excluded rather than rescaled.*
+
+| Location / frame | Time (ms) | Observation | Divided by time | Can participate? |
 |---|---|---|---|---|
 | A, short | 2 | 0.1 | 0.05 | Yes |
 | A, long | 8 | 0.4 | 0.05 | Yes |
@@ -89,12 +96,9 @@ JPEG generally includes encoding and processing; a fourfold difference in displa
 
 Combine aligned, same-scale, valid samples into a set and use nonnegative weights:
 
-<!-- equation-source
 $$
 \widehat L(p)=\frac{\sum_k w_k(p)y_k(p)/t_k}{\sum_k w_k(p)},\qquad w_k(p)\geq0,\quad\sum_k w_k(p)>0.\tag{8-2}
 $$
--->
-<img src="../figures/equations/ch08-8-2.png" width="554" height="69" alt="Equation (8-2): \widehat L(p)=\frac{\sum_k w_k(p)y_k(p)/t_k}{\sum_k w_k(p)},\qquad w_k(p)\geq0,\quad\sum_k w_k(p)&gt;0.">
 
 The simplest scheme uses binary weights: 1 for valid and 0 for invalid. It is easy to calculate by hand and clearly exposes the role of the input range. Weights do not create information; assigning even a small positive weight to a saturated sample still introduces an unknown amplitude. If there are no valid samples, Equation (8-2) is undefined. This chapter outputs a validity flag rather than merely using a tiny denominator to avoid an error.
 
@@ -142,7 +146,7 @@ Remapping involves both numerical interpolation and coverage checks. Bilinear in
 
 ### 8.3.4 Motion Beyond Global Alignment
 
-Background alignment only shows that a certain type of background change is compatible with the global model. If a person independently moves four pixels in the second frame, the person's edges still come from different locations even if the background overlaps perfectly. The background hidden by the person may not be visible in any frame; no translation can turn a person's color into the hidden background. Figure 8-3 distinguishes these two types of motion.
+Background alignment only shows that a certain type of background change is compatible with the global model. If a person independently moves four pixels in the second frame, the person's edges still come from different locations even if the background overlaps perfectly. The background hidden by the person may not be visible in any frame; no translation can turn a person's color into the hidden background. Figure 8-1 distinguishes these two types of motion.
 
 ```mermaid
 flowchart LR
@@ -151,6 +155,8 @@ flowchart LR
   C --> D[Person still has local residual]
   D --> E[Consistency check or reference fallback]
 ```
+
+*Figure 8-1: Global background alignment versus local subject motion. Translation returns the background to reference coordinates, but the moving person keeps a local residual that must be handled by a consistency check or reference fallback.*
 
 Confidence is a statistic defined by the algorithm. A low residual may result from a flat region, while a large cost difference may also result from distinctive clipped texture. Saving the sample count, the best-versus-second-best difference, background structure, and failure status makes confidence interpretable. **Classroom exercise E03:** In a diagram where the bright point moves two cells to the right and the person moves another four cells, mark which residual after alignment is explained by the global model and which still requires local processing.
 
@@ -198,7 +204,9 @@ flowchart LR
   F --> G[Display-fused image]
 ```
 
-The two routes in Figure 8-4 are connected only by their input and target contracts; they do not share a “radiometric PSNR” column. **Classroom exercise E04:** Fill in the weights, output, and status for four cases: consistent, saturated, locally inconsistent, and entirely invalid. Identify which type of failure is concealed by merely adding a small constant to the denominator.
+*Figure 8-2: Two separate HDR routes. Radiometric fusion in the linear domain followed by fixed tone mapping (top) versus display-domain exposure fusion (bottom); the routes share only their input and target contracts.*
+
+The two routes in Figure 8-2 are connected only by their input and target contracts; they do not share a “radiometric PSNR” column. **Classroom exercise E04:** Fill in the weights, output, and status for four cases: consistent, saturated, locally inconsistent, and entirely invalid. Identify which type of failure is concealed by merely adding a small constant to the denominator.
 
 ### 8.4.5 Reference selection and rejection order
 
@@ -214,24 +222,21 @@ The input conditions for residual-based rejection and rejection based on ground-
 
 After estimating a wider range of values, a mapping is still needed for conventional displays. Using the fixed common scale L0, let u=L/L0. The basic global function is:
 
-<!-- equation-source
 $$
 T(u)=\frac{u}{1+u},\qquad u\geq0.\tag{8-3}
 $$
--->
-<img src="../figures/equations/ch08-8-3.png" width="292" height="55" alt="Equation (8-3): T(u)=\frac{u}{1+u},\qquad u\geq0.">
 
 It is continuous and monotonic, and its output is less than 1; its derivative decreases as u increases, so larger values are compressed more strongly. This function illustrates display compression and is also related to the global form in [R08-3], but this experiment has no automatic-exposure key, white point, or local adaptation parameters. It is not a standard HDR video transfer function. Negative signals must first be handled according to a predefined branch and recorded; the function must not continue to be treated as reliable display for physically meaningless inputs.
 
 ### 8.5.2 Monotonic global compression
 
-**Worked example 8-9: Compression and differences.** When u=0.25/1/4, T is 0.2/0.5/0.8. The two input differences are 0.75/3, and both output differences are 0.3. Compression preserves order, but not difference in magnitude or ratio. The curve in Figure 8-5 is shown in [compression curve](../figures-en/ch08/tone-curve.svg), where the horizontal axis is the common dimensionless u and the vertical axis is the pre-display value.
+**Worked example 8-9: Compression and differences.** When u=0.25/1/4, T is 0.2/0.5/0.8. The two input differences are 0.75/3, and both output differences are 0.3. Compression preserves order, but not difference in magnitude or ratio. The curve in Figure 8-3 is shown in [compression curve](../figures-en/ch08/tone-curve.svg), where the horizontal axis is the common dimensionless u and the vertical axis is the pre-display value.
 
 **Reasoning and transfer.** T(0.25)=0.25/1.25=0.2, T(1)=0.5 and T(4)=0.8. Derivative 1/(1+u)² reduces large-amplitude differences. Transfer: compare two radiance errors after this compression and explain why display error may favor a different method.
 
-![compression curve](../figures-en/ch08/tone-curve.svg)
+![Global Reinhard tone-compression curve T(u) = u / (1 + u), showing how large highlight ratios are compressed into 0, 1)](../figures-en/ch08/tone-curve.svg)
 
-*Figure 8-3 Global Reinhard tone-compression curve T(u) = u / (1 + u), showing how large highlight ratios are compressed into [0, 1).*
+*Figure 8-3: Global Reinhard tone-compression curve T(u) = u / (1 + u), showing how large highlight ratios are compressed into [0, 1).*
 
 If L0 is adjusted automatically for each candidate, output differences include changes from both fusion and mapping. First freeze L0, then compare the images; if automatic mapping itself is the variable under study, list it separately and evaluate its stability, color, and task performance. Mapping can make shadows more visible, but it cannot recover details already lost in the input. Once multiple true values have been clipped to the same code value, monotonically expanding that code value cannot reveal their original order.
 
@@ -255,7 +260,7 @@ Global compression applies the same function at every location, so an ideal nois
 
 Color can also be checked using a small array. Multiply the linear RGB values jointly by a common brightness factor, compare with per-channel T, and then view both using the same encoding. Change only the ratio-preservation strategy, while keeping L0, clipping, display size, and reference fixed. If one candidate also applies white balance or automatic saturation enhancement, the color difference cannot be attributed entirely to tone mapping. Zero luminance, negative channels, and out-of-range target values need individually specified branches; they must not be hidden merely by final eight-bit clamping.
 
-The observation objective need not be the same as minimizing radiometric error. The task of a compression function is presentation; it may sacrifice value ratios to make shadows visible. The task of radiometric estimation, by contrast, is fidelity to the input and scene model. Reports should separately describe “signal-estimation error, ” “visibility under the specified mapping, ” and “subjective preference.” Without an observer study, the classroom author's preference must not be presented as a universally natural appearance. The curves in Figure 8-5 are teaching calculations; actual display luminance and ambient adaptation require additional conditions.
+The observation objective need not be the same as minimizing radiometric error. The task of a compression function is presentation; it may sacrifice value ratios to make shadows visible. The task of radiometric estimation, by contrast, is fidelity to the input and scene model. Reports should separately describe “signal-estimation error, ” “visibility under the specified mapping, ” and “subjective preference.” Without an observer study, the classroom author's preference must not be presented as a universally natural appearance. The curves in Figure 8-3 are teaching calculations; actual display luminance and ambient adaptation require additional conditions.
 
 ## 8.6 Unified display evaluation for static scenes and motion
 
@@ -297,12 +302,18 @@ The resource table should likewise give verifiable bounds: the bytes for the tig
 
 ### 8.6.6 Real-Device 9-Stop HDR Bracket, Fusion, and Tone Mapping (`Pixel 11 Pro XL`, `kodiak`)
 
-To test Chapter 08's exposure-coverage, linearity, noise-scaling, ghosting-fallback, and color-ratio contracts on a genuine high-dynamic-range scene (bright outdoor brick exterior viewed through a window alongside dark indoor shadows), we captured a 14-frame manual HDR dataset (`ch08_kodiak`, 12-bit `GBRG` RAW `4080×3064`, `row_stride = 8192 B`, `black = 256`, `white = 4095`, paired with JPEGs) on an attached **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37)** using 100% public `android.hardware.camera2.*` APIs via [`capture_ch08.py`](../companion/chapter_08/capture_ch08.py) and analyzed it with [`analyze_ch08.py`](../companion/chapter_08/analyze_ch08.py). The complete 198.0 MB raw+JPEG archive is backed up in [Google Drive `ch08_kodiak`](https://drive.google.com/drive/folders/1-OqkNhPv6DWDDrbpSWFew2EM9qbQUF_t), with compact crops and CSVs retained in `english/data/captures/ch08_kodiak/`.
+**In plain terms.** Six exposures, from 2 ms to 1024 ms, of a window with a bright outdoor view and dark indoor shadows test HDR fusion. One auto-exposed frame leaves less than half of the image usable, whereas the exposure set covers about 92%. RAW values divided by exposure time agree across frames until saturation, but JPEG values do not. Weighting frames by their noise level improves shadows more than equal weights, per-pixel fallback removes the ghost of a moving object, and tone mapping on luminance keeps colors, whereas mapping each channel separately shifts them by up to 9%.
+
+To test Chapter 8's exposure-coverage, linearity, noise-scaling, ghosting-fallback, and color-ratio contracts on a genuine high-dynamic-range scene (bright outdoor brick exterior viewed through a window alongside dark indoor shadows), we captured a 14-frame manual HDR dataset (`ch08_kodiak`, 12-bit `GBRG` RAW `4080×3064`, `row_stride = 8192 B`, `black = 256`, `white = 4095`, paired with JPEGs) on an attached **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37)** using 100% public `android.hardware.camera2.*` APIs via [`capture_ch08.py`](../companion/chapter_08/capture_ch08.py) and analyzed it with [`analyze_ch08.py`](../companion/chapter_08/analyze_ch08.py). The complete 198.0 MB raw+JPEG archive is backed up in [Google Drive `ch08_kodiak`](https://drive.google.com/drive/folders/1-OqkNhPv6DWDDrbpSWFew2EM9qbQUF_t), with compact crops and CSVs retained in `english/data/captures/ch08_kodiak/`.
 
 - **Coverage complementarity (`Sec. 8.1.2`):** Single-frame `Auto-AE` (`11.09 ms / ISO 251`) leaves **`51.52%`** of pixels below `0.02` (dark shadows) and **`2.17%`** clipped `≥ 0.99` (bright window highlights), achieving only **`46.32%`** valid coverage. The 6-exposure union (`2 → 1024 ms`, locked `ISO 100`) doubles valid coverage to **`92.14%`** (`88.36%` with `≥ 2` overlapping exposures), preserving both the outdoor red-brick house (`2 ms`, `0.00%` sat) and deep indoor chair shadows (`1024 ms`, `7.83%` dark) simultaneously.
 - **Linearity vs. JPEG nonlinearity & clipping bias (`Sec. 8.2.1`, `Ex. 8-3`):** Linear 12-bit RAW `y / t` on the highlight ROI stays flat (`0.01982 → 0.01986 → 0.01997 /ms`, `< 0.8%` drift) across `2–32 ms` before collapsing at `128 ms` due to 12-bit saturation. In contrast, the paired sRGB JPEG violates `y / t` constancy immediately (`0.1397 → 0.0801 → 0.0303 /ms`). Naive unmasked averaging across the 6 RAW exposures underestimates clipped highlights by **`−43.0%`**.
 - **Shadow variance scaling & precision weights (`Sec. 8.2.5`, `Ex. 8-4`):** Measured twin-frame dark-ROI normalized noise `σ_y / t` follows the `1/t` read-noise slope from `2 → 8 ms` (`6.32 → 2.28 × 10⁻⁵ /ms`) and transitions smoothly onto the `1/√t` photon shot-noise slope from `32 → 512 ms` (`0.95 → 0.22 × 10⁻⁵ /ms`). Merging `32–512 ms` improves dark-ROI SNR by **`+8.60 dB`** with equal weights (`0.95 → 0.35 × 10⁻⁵ /ms`) and **`+13.98 dB`** with inverse-variance precision weights (`0.19 × 10⁻⁵ /ms`).
 - **Alignment, motion fallback & tone-map color preservation (`Sec. 8.4.3`, `Ex. 8-10`):** On a real `kodiak` `32/128 ms` RAW pair with injected shift `(-2, 0)` and a moving foreground patch, global alignment cuts linear RMSE from `0.01064` (`100%`) to `0.00710` (`67%`) while leaving moving-object ghosts, and per-pixel reference fallback rejects `291` inconsistent pixels to slash RMSE to **`0.00218` (`20%`)** — mirroring the synthetic `T09` ablation (`0.01977 → 0.01406 → 0.00099`). On the fused real HDR radiance map, per-channel Reinhard `T(u)` distorts highlight linear `R/G` color ratios by up to **`9.1%`** (`u ∈ [4, 8)`), whereas luminance-scaled Reinhard preserves ratios within **`0.1%`**.
+
+Table 8-3 summarizes the real-device HDR bracket measurements.
+
+*Table 8-3: Real-device 9-stop HDR bracket coverage, radiometric linearity, highlight clipping collapse, and empirical shadow noise scaling on `Google Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG` RAW, `ch08_kodiak`).*
 
 | Exposure / Mode (`kodiak` Cam 0) | Actual `t` (ms) / ISO | `< 0.02` Dark (%) | Valid `(0.02, 0.99)` (%) | `≥ 0.99` Sat (%) | Highlight RAW `y/t` (`/ms`) | Dark Noise `σ_L` (`×10⁻⁵/ms`) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -315,21 +326,29 @@ To test Chapter 08's exposure-coverage, linearity, noise-scaling, ghosting-fallb
 | `8B` Single-Frame `Auto-AE` | `11.093` / `251` | `51.52%` | `46.32%` | `2.17%` | `0.01998` *(ISO-norm)* | — |
 | **6-Exp Precision-Weighted Linear HDR** | `2 → 1024 ms` (`4.15 s` span) | **`7.86%`** *(0 valid)* | **`92.14%`** (`88.4%` ≥2 exp) | **`0.00%`** *(unclipped)* | **`0.01988`** *(masked)* | **`0.19` (`+14.0 dB`)** |
 
-*Table 8-1 Real-device 9-stop HDR bracket coverage, radiometric linearity, highlight clipping collapse, and empirical shadow noise scaling on `Google Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG` RAW, `ch08_kodiak`).*
+![Real Pixel 11 Pro XL (kodiak) 9-stop linear HDR bracket, multi-exposure coverage map, linearity audit, and empirical shadow noise scaling](../figures-en/ch08/ch08_real_kodiak_hdr_bracket.png)
 
-![Figure 8-4 Real-device 9-stop HDR bracket on Pixel 11 Pro XL (kodiak): (a1)-(a4) progression from 2 ms (0% sat, outdoor house crisp) through 32 ms and 1024 ms (58% sat, indoor shadows bright) to 6-exposure luminance-preserving linear HDR, (b) valid exposure count map (92.1% union vs. 46.3% Auto-AE), (c) RAW linearity and 128 ms clipping collapse vs. nonlinear sRGB JPEG, and (d) measured dark-ROI normalized noise transitioning from 1/t read noise to 1/sqrt(t) shot noise.](../figures-en/ch08/ch08_real_kodiak_hdr_bracket.png)
+*Figure 8-4: Real `Pixel 11 Pro XL` (`kodiak`) 9-stop linear HDR bracket, multi-exposure coverage map, linearity audit, and empirical shadow noise scaling.*
 
-*Figure 8-4 Real `Pixel 11 Pro XL` (`kodiak`) 9-stop linear HDR bracket, multi-exposure coverage map, linearity audit, and empirical shadow noise scaling.*
+![Motion-fallback ablation, real-RAW precision weighting, and color-ratio-preserving tone mapping](../figures-en/ch08/ch08_hdr_fusion_ghosting_tonemap.png)
 
-![Figure 8-5 Chapter 08 HDR ablation benchmark: (a) direct vs. aligned vs. aligned+fallback linear RMSE on synthetic T09 static/motion scenes and real kodiak 32/128 ms RAW, (b) real shadow SNR gain for equal (+8.6 dB) vs. inverse-variance precision (+14.0 dB) weights alongside −43.0% unmasked highlight bias, and (c) per-channel vs. luminance-scaled Reinhard R/G color-ratio drift across real HDR radiance bins.](../figures-en/ch08/ch08_hdr_fusion_ghosting_tonemap.png)
+*Figure 8-5: Motion-fallback ablation, real-RAW precision weighting, and color-ratio-preserving tone mapping.*
 
-*Figure 8-5 Motion-fallback ablation, real-RAW precision weighting, and color-ratio-preserving tone mapping.*
+## Chapter Summary and Comprehension Check
 
-## Comprehension Check and Homework
+A single exposure has a limited usable range, so HDR combines short exposures, which keep highlights, with long exposures, which lift shadows out of the noise. In the linear domain, dividing each valid sample by its exposure time puts all frames on a common scale so that they can be fused with nonnegative weights. Clipped samples must be excluded rather than rescaled, and locations with no valid sample must stay marked as missing. Multiple frames also add time: global alignment can register the background, but moving subjects need a consistency check and reference fallback to avoid ghosting. Linear radiance fusion and display-domain exposure fusion are different routes with different outputs and must be evaluated separately. Tone mapping then compresses the scene range for display: global curves preserve order, local operators risk halos, and per-channel mapping shifts color ratios.
 
-Comprehension check: Is at least one frame reliable? Is the output estimating the scene or producing a display image? Is background alignment sufficient to handle people? Are fallback and missing data still represented in the results table?
+After completing this chapter, answer the following without looking at the text:
 
-Undergraduates must complete H01–H06; graduate students should also complete H07–H08.
+1. At each location, is at least one frame reliable (unclipped and above the noise floor)?
+2. Is the output an estimate of the scene signal or a display image, and which reference is it compared with?
+3. Is background alignment enough to handle a moving person, and do fallback and missing data still appear in the results table?
+
+## Homework
+
+Undergraduates must complete H01–H06; graduate students should also complete H07–H08. Table 8-4 lists the homework problems.
+
+*Table 8-4: Chapter 8 homework problems (H01–H06 core; H07–H08 research extensions).*
 
 | Question | Problem |
 |---|---|
@@ -344,7 +363,7 @@ Undergraduates must complete H01–H06; graduate students should also complete H
 
 ## Lab L08: Complementary Exposures, Fusion, and Motion Failures
 
-**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 08: [`hdr.py`](../companion/chapter_08/hdr.py) (linear radiance fusion, invalid-sample masks, and reference fallback), [`registration.py`](../companion/chapter_08/registration.py) (`estimate`, `remap`), [`motion.py`](../companion/chapter_08/motion.py) (bidirectional and tile motion confidence), [`capture_ch08.py`](../companion/chapter_08/capture_ch08.py) (Android Camera2 9-stop HDR bracket capture), [`analyze_ch08.py`](../companion/chapter_08/analyze_ch08.py) (real-RAW HDR fusion, tone mapping, and Figures 8-4/8-5), and [`run_lab_l08.py`](../companion/chapter_08/run_lab_l08.py) (end-to-end offline verification). Full 14-frame `Pixel 11 Pro XL` (`kodiak`) dataset (`198.0 MB`): [Google Drive `ch08_kodiak`](https://drive.google.com/drive/folders/1-OqkNhPv6DWDDrbpSWFew2EM9qbQUF_t).
+**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 8: [`hdr.py`](../companion/chapter_08/hdr.py) (linear radiance fusion, invalid-sample masks, and reference fallback), [`registration.py`](../companion/chapter_08/registration.py) (`estimate`, `remap`), [`motion.py`](../companion/chapter_08/motion.py) (bidirectional and tile motion confidence), [`capture_ch08.py`](../companion/chapter_08/capture_ch08.py) (Android Camera2 9-stop HDR bracket capture), [`analyze_ch08.py`](../companion/chapter_08/analyze_ch08.py) (real-RAW HDR fusion, tone mapping, and Figures 8-4/8-5), and [`run_lab_l08.py`](../companion/chapter_08/run_lab_l08.py) (end-to-end offline verification). Full 14-frame `Pixel 11 Pro XL` (`kodiak`) dataset (`198.0 MB`): [Google Drive `ch08_kodiak`](https://drive.google.com/drive/folders/1-OqkNhPv6DWDDrbpSWFew2EM9qbQUF_t).
 
 ### L08.1 Inputs and Fixed Protocol
 
@@ -393,7 +412,23 @@ Submit 2–3 pages of Markdown, an exposure/time table, commands and configurati
 
 Deliver an exposure–time–fusion–display card to P02, specifying valid coverage, response ratio, reference time, alignment, weights, fallback, mapping, and buffers. Research extensions can include an unknown response, precision weighting, local motion, or sensor HDR; first state the additional information and validation conditions for each.
 
-HDR: high dynamic range; response linearization: making amplitudes comparable according to a specified model; exposure fusion: combining exposure images in a specified output domain; tone mapping: mapping scene amplitudes to the target display range; ghosting: structures from multiple times appearing together in the output; fallback: using reference samples as specified while retaining the associated loss of gains.
+Table 8-5 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 8-5: Key terms and abbreviations in Chapter 8.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| HDR | High dynamic range | A scene or image whose range exceeds what one exposure can capture reliably |
+| Exposure bracket | — | A set of frames captured with different exposure times |
+| Response linearization | — | Making amplitudes comparable according to a specified response model |
+| Exposure normalization | — | Dividing a valid linear sample by its exposure time to obtain a relative scene signal |
+| Valid mask | — | Marks samples that are neither clipped nor below the reliable lower threshold |
+| Radiance (linear) fusion | — | Weighted combination of normalized valid samples into one relative scene signal (Equation (8-2)) |
+| Exposure fusion | — | Combining exposure images directly in a specified display domain |
+| Tone mapping | — | Mapping scene amplitudes to the target display range |
+| Halo | — | Bright or dark band near strong edges caused by local tone mapping |
+| Ghosting | — | Structures from different capture times appearing together in the output |
+| Reference fallback | — | Using the reference frame's samples where frames disagree, accepting the lost gain |
 
 ## References and Further Reading
 
@@ -403,4 +438,4 @@ HDR: high dynamic range; response linearization: making amplitudes comparable ac
 
 [R08-3] Reinhard, Stark, Shirley, Ferwerda, *Photographic Tone Reproduction for Digital Images*, 2002. An introduction to global compression and local adaptation.
 
-This book does not reproduce proprietary figures or code from these papers. See the [Companion Code Index](../companion/README.md), the [Chapter 08 Real-Device HDR Report](../data/captures/ch08_kodiak/CH08_REPORT.md), and the [Chapter 08 Google Drive Dataset Archive (`ch08_kodiak`)](https://drive.google.com/drive/folders/1-OqkNhPv6DWDDrbpSWFew2EM9qbQUF_t) for complete reproduction logs and raw captures.
+This book does not reproduce proprietary figures or code from these papers. See the [Companion Code Index](../companion/README.md), the [Chapter 8 Real-Device HDR Report](../data/captures/ch08_kodiak/CH08_REPORT.md), and the [Chapter 8 Google Drive Dataset Archive (`ch08_kodiak`)](https://drive.google.com/drive/folders/1-OqkNhPv6DWDDrbpSWFew2EM9qbQUF_t) for complete reproduction logs and raw captures.

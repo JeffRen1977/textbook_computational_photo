@@ -8,7 +8,13 @@ Capture the same scene nine times: the stationary wall becomes noticeably smooth
 2. Compare a single frame, smoothing, direct averaging, aligned averaging, and motion fallback using the same burst and reference time.
 3. Evaluate static regions, fine texture, motion, and occlusion separately, and select an approach under frame-count, capture-span, and buffer constraints.
 
-Suggested durations for the six sections: 15/15/20/15/15/10 minutes, totaling 90 minutes. Allow 60–90 minutes of reading. Core L09 takes approximately 3 hours; correlated-noise/robust-weight work adds 1 hour. These estimates await student trials. Core scope is same-exposure reconstruction, local validity and a P02 failure report. L09 uses known additive noise and synthetic RGB; real Poisson–Gaussian calibration, learned burst methods, and video networks are extensions. Prerequisites are Chapters 2, 3, and 7; Chapter 8 provides an introduction to reference times and registration.
+Suggested durations for the six sections: 15/15/20/15/15/10 minutes, totaling 90 minutes. Allow 60–90 minutes of reading. Core L09 takes approximately 3 hours; correlated-noise/robust-weight work adds 1 hour. Core scope is same-exposure reconstruction, local validity and a P02 failure report. L09 uses known additive noise and synthetic RGB; real Poisson–Gaussian calibration, learned burst methods, and video networks are extensions. Prerequisites are Chapters 2, 3, and 7; Chapter 8 provides an introduction to reference times and registration.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_09/`](../companion/chapter_09/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_09)) — core modules [`burst.py`](../companion/chapter_09/burst.py); lab runner [`run_lab_l09.py`](../companion/chapter_09/run_lab_l09.py); device capture and analysis [`analyze_ch09.py`](../companion/chapter_09/analyze_ch09.py) and [`capture_ch09.py`](../companion/chapter_09/capture_ch09.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch09_kodiak/`](../data/captures/ch09_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 9 real-device report](../data/captures/ch09_kodiak/CH09_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 9 dataset folder (`ch09_kodiak`)](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 9.1 Low-Light Noise and Exposure Strategy
 
@@ -40,7 +46,7 @@ flowchart LR
   D --> E[Fixed display mapping]
 ```
 
-*Figure 9-1 Stages of action and evaluation entry points in low-light multi-frame processing.*
+*Figure 9-1: Stages of action and evaluation entry points in low-light multi-frame processing.*
 
 Figure 9-1 indicates the stage at which each action occurs. To evaluate denoising, first fix the input to C, then change D; to evaluate exposure strategy, change A while retaining the corresponding capture costs. Display enhancement at E can improve visibility, but does not directly prove that D recovered more detail. Comparing grain after mapping the same linear data twice investigates the effect of display.
 
@@ -104,14 +110,11 @@ Spatial kernels and temporal averaging also have different supports: the former 
 
 For the same aligned position, suppose each frame is an observation of the common signal plus noise:
 
-<!-- equation-source
 $$
 x_k=s+n_k,\qquad E[n_k]=0,\qquad \overline x=\frac{1}{N}\sum_{k=1}^{N}x_k.\tag{9-1}
 $$
--->
-<img src="../figures/equations/ch09-9-1.png" width="464" height="72" alt="Equation (9-1): x_k=s+n_k,\qquad E[n_k]=0,\qquad \overline x=\frac{1}{N}\sum_{k=1}^{N}x_k.">
 
-A common signal means that the scene, exposure scale, color, and correspondence are all consistent; zero mean means that the random error averages to zero over repeated experiments, not that the errors at all pixels in a single image must sum to zero. If a person moves away, some observations belong to the background rather than s; if exposure changes are not normalized, the numerical scales also differ. These are failures of the model conditions, not details that can be remedied by increasing N.
+A common signal means that the scene, exposure scale, color, and correspondence are all consistent. Zero mean means that the random error averages to zero over repeated experiments, not that the errors at all pixels in a single image must sum to zero. If a person moves away, some observations belong to the background rather than s; if exposure changes are not normalized, the numerical scales also differ. These are failures of the model conditions, not details that can be remedied by increasing N.
 
 Taking the expectation of Equation (9-1) gives E[average]=s, showing that the estimator is unbiased when the conditions hold. Here, the expectation is over repeated independent acquisitions or noise generations, not a spatial average over arbitrary scene positions. An image containing different textures has real signal differences between pixels, so its spatial variance cannot be treated as the repeat variance of an estimate at the same position.
 
@@ -119,12 +122,9 @@ Taking the expectation of Equation (9-1) gives E[average]=s, showing that the es
 
 If the noise in each frame is independent and has the same variance σ², the cross-covariances are zero:
 
-<!-- equation-source
 $$
 \mathrm{Var}(\overline x)=\frac{\sigma^2}{N},\qquad \sigma_{\overline x}=\frac{\sigma}{\sqrt N}.\tag{9-2}
 $$
--->
-<img src="../figures/equations/ch09-9-2.png" width="328" height="65" alt="Equation (9-2): \mathrm{Var}(\overline x)=\frac{\sigma^2}{N},\qquad \sigma_{\overline x}=\frac{\sigma}{\sqrt N}.">
 
 The variance of the sum is Nσ², then divided by N². Independence is a stricter condition than “each image looks different”; shared bias, reference processing, or generated noise can all make the cross-terms nonzero. Equal variance is also not a condition met by every real exposure. If the variances differ but the frames are still independent, the variance of the equally weighted mean is the sum of the variances divided by N²; it does not automatically equal some σ²/N.
 
@@ -134,18 +134,15 @@ The variance of the sum is Nσ², then divided by N². Independence is a stricte
 
 ![Frame Count and Variance](../figures-en/ch09/variance-frames.svg)
 
-*Figure 9-2 Frame Count and Variance. Fixed bias and correlation terms are represented by separate lines.*
+*Figure 9-2: Frame Count and Variance. Fixed bias and correlation terms are represented by separate lines.*
 
 ### 9.3.3 Fixed Bias and Correlation Terms
 
 If x_k=s+b+n_k, the fixed b remains after averaging. For zero-mean noise, the mean squared error consists of squared bias and estimator variance:
 
-<!-- equation-source
 $$
 \mathrm{MSE}(\overline x)=b^2+\mathrm{Var}(\overline x).\tag{9-3}
 $$
--->
-<img src="../figures/equations/ch09-9-3.png" width="279" height="41" alt="Equation (9-3): \mathrm{MSE}(\overline x)=b^2+\mathrm{Var}(\overline x).">
 
 **Worked example 9-5: Bias floor.** When b=0.02, the independent noise σ=0.06, and N=9, MSE=0.0004+0.0004=0.0008. Increasing the frame count further can only reduce the random term; if b remains unchanged, the limit is still 0.0004. The fact that noise in one particular sample happens to cancel the bias does not change the repeated expectation. This explains the phenomenon of a stable color cast in dark regions even as grain decreases more accurately than the vague claim that “denoising is insufficient.”
 
@@ -153,12 +150,9 @@ $$
 
 For equal variance and a pairwise correlation coefficient of ρ_n between any two frames:
 
-<!-- equation-source
 $$
 \mathrm{Var}(\overline x)=\frac{\sigma^2}{N}\left[1+(N-1)\rho_n\right].\tag{9-4}
 $$
--->
-<img src="../figures/equations/ch09-9-4.png" width="326" height="59" alt="Equation (9-4): \mathrm{Var}(\overline x)=\frac{\sigma^2}{N}\left[1+(N-1)\rho_n\right].">
 
 An equicorrelation covariance matrix requires −1/(N−1)≤ρ_n≤1 (N>1). This chapter uses ρ_n to avoid confusion with the notation for color reflectance.
 
@@ -180,7 +174,7 @@ One generative model for positive correlation is n_k=√ρ_n u+√(1−ρ_n)e_k,
 
 Sample variance and theoretical variance may differ because of finite repetition. The sample variance from 600 bursts need not exactly equal the theoretical value; evaluation requires a repetition count, a random mechanism, and a tolerance. If a statistical test is needed, first establish a confidence interval or simulation tolerance, then examine the results; do not decide on a tolerance after seeing the size of the discrepancy. Validation on independent, same-signal simulations also cannot replace a test of noise independence in real data, which requires acquisition records and evidence in sensor coordinates.
 
-Equal variance is not necessary for an unbiased mean, but it affects the choice of estimator for precision. If the four frame variances are v₁…v₄ and the frames are mutually independent, the variance of the equally weighted mean is their sum divided by 16; fixed precision weights can reduce variance, but must be used under conditions of the same target, same scale, and no bias. If the weights are estimated from the noisy observations in this instance, selection bias and correlation terms must be checked again. In research experiments, first validate fixed weights using independent samples with given, different variances, then add motion weights that depend on the observations. Keep these steps separate: the result after the latter type of selection must not still be called a fixed optimal linear estimate.
+Equal variance is not necessary for an unbiased mean, but it affects the choice of estimator for precision. If the four frame variances are v₁…v₄ and the frames are mutually independent, the variance of the equally weighted mean is their sum divided by 16. Fixed precision weights can reduce variance, but must be used under conditions of the same target, same scale, and no bias. If the weights are estimated from the noisy observations in this instance, selection bias and correlation terms must be checked again. In research experiments, first validate fixed weights using independent samples with given, different variances, then add motion weights that depend on the observations. Keep these steps separate: the result after the latter type of selection must not still be called a fixed optimal linear estimate.
 
 ## 9.4 Global/Local Alignment
 
@@ -210,7 +204,7 @@ A single global translation cannot simultaneously explain the parallax between n
 
 ![A direct-averaging edge schematic](../figures-en/ch09/motion-edge.svg)
 
-*Figure 9-3 A direct-averaging edge schematic. Averaging multiple step edges produces a ramp; the ideal aligned curve is only for explaining the model and does not replace evidence of motion in actual photographs.*
+*Figure 9-3: A direct-averaging edge schematic. Averaging multiple step edges produces a ramp; the ideal aligned curve is only for explaining the model and does not replace evidence of motion in actual photographs.*
 
 Occlusion is especially important: the character is visible at the reference time, while the background is visible in an auxiliary frame; these are not the same s. Even if the motion of both objects is known, observations of mutually occluding objects cannot be simply averaged as if they came from the same surface. Dense optical flow, depth, and visibility models can increase descriptive capacity, but the basic course does not require implementing them from scratch. First identify the residuals and fallback behavior, then explain which issues additional models address and which they leave unresolved.
 
@@ -253,7 +247,7 @@ flowchart LR
   F --> G
 ```
 
-*Figure 9-4 Reference fallback process. When there are too few samples, output the reference frame and record the effective count 1; a reduction in static noise does not mean that motion regions also benefit.*
+*Figure 9-4: Reference fallback process. When there are too few samples, output the reference frame and record the effective count 1; a reduction in static noise does not mean that motion regions also benefit.*
 
 Figure 9-4 makes clear that fallback is still a result. In L09, the reference frame is always available; if no other frames are retained after rejection, output the reference value and record the effective count 1. Static noise may decrease, while noise in motion regions remains close to that of a single frame. This is a task trade-off; deleting points from the motion table cannot be used to pretend that all regions received the benefit of nine frames.
 
@@ -283,7 +277,7 @@ The development set is used to set thresholds and budgets; the validation set us
 
 ![Theoretical frame count and input buffering](../figures-en/ch09/frame-budget.svg)
 
-*Figure 9-5 Theoretical frame count and input buffering. It shows only the specified representation model; actual quality is given by the run table, with no ranking presupposed.*
+*Figure 9-5: Theoretical frame count and input buffering. It shows only the specified representation model; actual quality is given by the run table, with no ranking presupposed.*
 
 ### 9.6.2 Evaluation by Region and Scene
 
@@ -319,17 +313,23 @@ The report can also include a budget counterexample: with an input limit of 16 M
 
 The report should also make a failure prediction: if motion regions retain only the reference, output noise should be close to that of a single frame, not the theoretical nine-frame result; if many static-region samples are rejected, first check reference noise and thresholds. Comparing the prediction against the actual retained counts and regional MSE is more reliable than, after the fact, selecting only crops that fit the conclusion. If a limited set of scenes does not meet expectations, retain the discrepancies and examine the assumptions; do not eliminate failure by renaming the method or deleting regions.
 
-**Worked example 9-13: Device example—real multi-frame low-light SNR and bias floor (`Pixel 11 Pro XL`, `kodiak`).** In a locked Camera2 session on an attached `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37), fix `CONTROL_AE_MODE_OFF`, `SENSOR_EXPOSURE_TIME = 5,760,000 ns`, `SENSOR_SENSITIVITY = ISO 3200`, `LENS_FOCUS_DISTANCE = 0.2555`, `COLOR_CORRECTION_GAINS = [2.035, 1, 1, 1.536]`, and `NR = Edge = 0`, and capture 16 consecutive equal-exposure 12-bit `GBRG` RAW frames (`ch09_kodiak`, `0.00%` saturation). In the flat dark-navy shadow ROI (`mean = 0.0112`), single-frame temporal noise variance is `σ² = 2.988×10⁻⁵` (`σ = 0.00547`, single-frame `SNR = 2.05`). Measuring disjoint burst averages gives `1.498×10⁻⁵` (`N = 2`, `1.99×` reduction), `7.508×10⁻⁶` (`N = 4`, `3.98×`), and `3.738×10⁻⁶` (`N = 8`, `7.99×`, `σ = 0.00193`, `SNR = 5.80` — `2.83×` gain, matching Equation 9-2 within `0.5%`). However, comparing against a 4-frame `ISO 50 / 368.97 ms` empirical reference exposes an irreducible fixed floor **`b² = 1.924×10⁻⁶` (`b = 0.00139`, Equation 9-3)** — including a `+0.00118` high-ISO dark-current offset in the red channel — which averaging cannot remove. Moreover, `8.27%` of black-level-subtracted red-channel shadow samples are negative (`< 0.0`); clipping early to `≥ 0` shifts the mean up by `+2.61%` (Section 9.1.1). Classroom question: If ISO doubles in three of nine frames while exposure stays fixed, why does the simple `σ²/N` formula no longer hold?
+**Worked example 9-13: Device example—real multi-frame low-light SNR and bias floor (`Pixel 11 Pro XL`, `kodiak`).** In a locked Camera2 session on an attached `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37), fix `CONTROL_AE_MODE_OFF`, `SENSOR_EXPOSURE_TIME = 5,760,000 ns`, `SENSOR_SENSITIVITY = ISO 3200`, `LENS_FOCUS_DISTANCE = 0.2555`, `COLOR_CORRECTION_GAINS = [2.035, 1, 1, 1.536]`, and `NR = Edge = 0`. Then capture 16 consecutive equal-exposure 12-bit `GBRG` RAW frames (`ch09_kodiak`, `0.00%` saturation). In the flat dark-navy shadow ROI (`mean = 0.0112`), single-frame temporal noise variance is `σ² = 2.988×10⁻⁵` (`σ = 0.00547`, single-frame `SNR = 2.05`). Measuring disjoint burst averages gives `1.498×10⁻⁵` (`N = 2`, `1.99×` reduction), `7.508×10⁻⁶` (`N = 4`, `3.98×`), and `3.738×10⁻⁶` (`N = 8`, `7.99×`, `σ = 0.00193`, `SNR = 5.80` — `2.83×` gain, matching Equation 9-2 within `0.5%`). However, comparing against a 4-frame `ISO 50 / 368.97 ms` empirical reference exposes an irreducible fixed floor **`b² = 1.924×10⁻⁶` (`b = 0.00139`, Equation 9-3)** — including a `+0.00118` high-ISO dark-current offset in the red channel — which averaging cannot remove. Moreover, `8.27%` of black-level-subtracted red-channel shadow samples are negative (`< 0.0`); clipping early to `≥ 0` shifts the mean up by `+2.61%` (Section 9.1.1). Classroom question: If ISO doubles in three of nine frames while exposure stays fixed, why does the simple `σ²/N` formula no longer hold?
 
 ### 9.6.6 Real-Device Low-Light Burst Scaling, Equal-Integration Trade-Off, and Fallback (`Pixel 11 Pro XL`, `kodiak`)
 
-To test Chapter 09's averaging law, bias floor, unclipped estimation rule, read-noise trade-off, and device buffer budgets on real dim-light sensor hardware, we captured a 23-frame locked dataset (`ch09_kodiak`, 12-bit `GBRG` RAW `4080×3064`, `row_stride = 8192 B`, `black = 256`, `white = 4095`, `0.00%` saturation) of a dimly lit woven-fabric + blue-boundary scene (`Auto-AE` probe `58.0 ms / ISO 318`) on **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37)** via [`capture_ch09.py`](../companion/chapter_09/capture_ch09.py) and analyzed it with [`analyze_ch09.py`](../companion/chapter_09/analyze_ch09.py). The complete 451 MB raw+JPEG archive is backed up in [Google Drive `ch09_kodiak`](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv), with compact crops and CSVs retained in `english/data/captures/ch09_kodiak/`.
+**In plain terms.** A dim scene was captured in bursts of up to 16 frames. Averaging N frames reduces noise variance almost exactly by a factor of N, but the gain shrinks as a fixed bias floor is reached: going from 9 to 16 frames adds only about 1.5 dB while nearly doubling capture time and memory. In deep shadows, one long exposure beats four short ones of the same total time, because each short frame adds its own read noise. Clipping negative RAW values before averaging adds bias, and per-pixel rejection removes the ghost of a moving object while keeping the full benefit in static areas.
+
+This section tests the averaging law, bias floor, unclipped estimation rule, read-noise trade-off, and buffer budgets on real hardware in dim light. We captured a 23-frame locked dataset (`ch09_kodiak`, 12-bit `GBRG` RAW `4080×3064`, `row_stride = 8192 B`, `black = 256`, `white = 4095`, `0.00%` saturation) of a dimly lit woven-fabric + blue-boundary scene (`Auto-AE` probe `58.0 ms / ISO 318`) on **`Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37)** via [`capture_ch09.py`](../companion/chapter_09/capture_ch09.py) and analyzed it with [`analyze_ch09.py`](../companion/chapter_09/analyze_ch09.py). The complete 451 MB raw+JPEG archive is backed up in [Google Drive `ch09_kodiak`](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv), with compact crops and CSVs retained in `english/data/captures/ch09_kodiak/`.
 
 - **Pure `σ²/N` law vs. real `b²` bias floor (`Eqs. 9-2 & 9-3`):** On the dark shadow ROI, disjoint temporal variance scales **`1.00× → 1.99× → 3.98× → 7.99×`** for `N = 1, 2, 4, 8` (within `0.5%` of ideal `1/N`). Against the 4-frame `ISO 50 / 368.97 ms` reference, total dark PSNR improves from **`44.99 dB` (`N=1`) → `50.23 dB` (`N=4`) → `52.74 dB` (`N=9`) → `54.21 dB` (`N=16`)**, bending smoothly onto the fixed dark-current/FPN bias floor `b² = 1.92×10⁻⁶` (`b = 0.00139`).
 - **4 short frames vs. 1 long frame at equal integration (`Sec. 9.1.5`):** Comparing `4 × 5.76 ms` (`ISO 3200`) against `1 × 23.06 ms` (`ISO 800`, identical total exposure `23.06 ms` and identical brightness) directly exposes the readout-noise penalty: in the bright fabric weave (shot-noise dominated), `N = 4` (`41.16 dB`) and `1×` long (`40.99 dB`) tie within `0.17 dB`, whereas in deep shadows (read-noise dominated), **`1×` long (`52.32 dB`) beats `N = 4` short frames (`50.23 dB`) by `+2.09 dB`** (`1.61×` lower MSE) because four short frames pay four sensor readouts instead of one — at the cost of `4×` longer per-frame motion-blur integration.
 - **Unclipped negative noise (`Sec. 9.1.1`):** In the deep dark-navy red channel, **`8.27%`** of black-level-subtracted linear RAW values are `< 0.0`; zero-clipping before averaging introduces a **`+2.61%`** positive mean bias.
 - **Motion fallback & effective frame count `N_eff` (`Sec. 9.5`, `Ex. 9-9`):** On the real `kodiak` 9-frame `ISO 3200` color-edge burst with a foreground object entering frames `k ≥ 1`, unscreened averaging drops static MSE `8.44×` (`1.14×10⁻⁴ → 1.35×10⁻⁵`) while exploding moving-object MSE `301×` (`3.31×10⁻²`). Per-pixel robust rejection (`τ = 0.06`) preserves static averaging (**`N_eff = 8.99`**, `1.35×10⁻⁵` — with rare isolated noise rejections visible as `N_eff = 7–8` speckles per Sec. 9.5.1) while cleanly falling back to **`N_eff = 1.00`** on the moving object (`1.10×10⁻⁴`, `301×` ghost reduction).
 - **Measured capture span & RAW16 buffer budget (`Sec. 9.6.3`):** At `4080×3064` `RAW16` (`23.84 MiB/frame`), `N = 4` spans **`699.9 ms`** (`95.4 MiB`), `N = 9` spans **`1833.1 ms`** (`214.6 MiB`), and `N = 16` spans **`3366.3 ms`** (`381.4 MiB`) — showing steep latency/memory cost for only `+1.47 dB` dark gain past `N = 9`.
+
+Table 9-1 summarizes the real-device low-light burst measurements.
+
+*Table 9-1: Real-device low-light nested burst sweep, equal-integration `4× short vs. 1× long` readout test, and measured capture span / `RAW16` buffer budget on `Google Pixel 11 Pro XL` (`kodiak`, `ch09_kodiak`).*
 
 | Method (`kodiak` Camera 0, `ISO 3200 / 5.76 ms` unless noted) | Frames `N` | Measured Span (ms) | Packed `RAW16` (MiB) | Weave PSNR (dB) | Edge PSNR (dB) | Dark PSNR (dB) | Key Diagnostic Finding |
 |---|---:|---:|---:|---:|---:|---:|---|
@@ -341,22 +341,31 @@ To test Chapter 09's averaging law, bias floor, unclipped estimation rule, read-
 | Nested Burst `N=9` | `9` | `1833.1` | `214.6` | `44.21` | `47.78` | `52.74` | Sweet spot before `b²` floor & span blow-up |
 | Nested Burst `N=16` | `16` | `3366.3` | `381.4` | **`46.08`** | **`49.70`** | **`54.21`** | Diminishing returns (`+1.47 dB` over `N=9`) |
 
-*Table 9-1 Real-device low-light nested burst sweep, equal-integration `4× short vs. 1× long` readout test, and measured capture span / `RAW16` buffer budget on `Google Pixel 11 Pro XL` (`kodiak`, `ch09_kodiak`).*
+![Real Pixel 11 Pro XL (kodiak) low-light burst crops, σ²/N vs. bias-floor verification, equal-integration readout test, and negative-sample clipping bias](../figures-en/ch09/ch09_real_kodiak_burst_scaling.png)
 
-![Figure 9-6 Real-device low-light burst on Pixel 11 Pro XL (kodiak): (a1)-(a4) same-display crops of woven fabric and gray-blue boundary for N=1 ISO 3200, N=1+3x3 box, N=9 burst, and 4x ISO 50 reference, (b) dark-ROI pure temporal variance matching 1/N (1.00x to 7.99x) vs. total MSE bending onto Eq. 9-3 bias floor b^2 and Eq. 9-4 rho=0.25 curve, (c) 4 short frames vs. 1 long frame tied in shot-dominated weave (+0.17 dB) but +2.09 dB long-frame win in read-dominated shadows, and (d) dark-navy red-channel histogram showing 8.27% negative samples and +2.61% zero-clipping bias.](../figures-en/ch09/ch09_real_kodiak_burst_scaling.png)
+*Figure 9-6: Real `Pixel 11 Pro XL` (`kodiak`) low-light burst crops, `σ²/N` vs. bias-floor verification, equal-integration readout test, and negative-sample clipping bias.*
 
-*Figure 9-6 Real `Pixel 11 Pro XL` (`kodiak`) low-light burst crops, `σ²/N` vs. bias-floor verification, equal-integration readout test, and negative-sample clipping bias.*
+![Motion-fallback ablation, real-RAW effective frame count N_eff map, and measured quality–span–buffer trade-off](../figures-en/ch09/ch09_burst_motion_fallback_and_budget.png)
 
-![Figure 9-7 Chapter 09 burst reconstruction evaluation: (a) N=9 shift and motion fallback ablation on synthetic T10 and real kodiak ISO 3200 RAW, (b) per-pixel effective frame count N_eff map on real kodiak RAW (static 8.99 with isolated noise rejections vs. moving object 1.00), and (c) dark PSNR vs. measured SENSOR_TIMESTAMP capture span and packed RAW16 input buffer size across N=1..16.](../figures-en/ch09/ch09_burst_motion_fallback_and_budget.png)
+*Figure 9-7: Motion-fallback ablation, real-RAW effective frame count `N_eff` map, and measured quality–span–buffer trade-off.*
 
-*Figure 9-7 Motion-fallback ablation, real-RAW effective frame count `N_eff` map, and measured quality–span–buffer trade-off.*
+## Chapter Summary and Comprehension Check
 
-## Comprehension Check and Homework
+Low-light quality is limited at capture by photon shot noise and read noise. Single-frame denoising trades noise for lost texture and blurred edges. Averaging N aligned frames of the same signal divides the variance of independent zero-mean noise by N, but fixed bias and correlated noise do not average away, so the benefit flattens as N grows. The benefit also requires alignment to a chosen reference time: misalignment, interpolation, parallax, and moving subjects introduce structural errors, and robust weights or reference fallback avoid them at the cost of fewer effectively averaged frames. Frame count should therefore be chosen by region-wise evaluation under capture-span, buffer, and motion constraints. The real-device burst sweep shows the pattern: on the dark shadow region, variance falls almost exactly as 1/N up to eight frames, but going from 9 to 16 frames adds only about 1.5 dB of PSNR while capture span and memory nearly double.
 
-Concept check: Which signal and time are being averaged? Which errors are independent, and which are shared biases? Does the static-scene gain come with motion and buffering failures?
+After completing this chapter, answer the following without looking at the text:
+
+1. Which signal, and which reference time, is being averaged?
+2. Which errors are independent and shrink as N grows, and which are shared biases that remain?
+3. Does the static-scene gain come with motion failures or capture-span and buffering costs?
+
+## Homework
+
 Classroom exercise index: E01 see 9.1.4; **Classroom exercise E02:** combined with E03 in 9.3.4; hand-calculate the nine-frame gain, then add a bias or correlation term; **Classroom exercise E03:** in the same place, for checking changes in the conditions of Eqs. (9-3) and (9-4); E04 see 9.5.3; E05 see 9.6.3.
 
-Undergraduate: H01—H06; for graduate students, add H07—H08.
+Undergraduate: H01—H06; for graduate students, add H07—H08. Table 9-2 lists the homework problems.
+
+*Table 9-2: Chapter 9 homework problems (H01–H06 core; H07–H08 research extensions).*
 
 | Question | Problem |
 |---|---|
@@ -371,7 +380,7 @@ Undergraduate: H01—H06; for graduate students, add H07—H08.
 
 ## Lab L09: Benefits and Failure Conditions of Multi-Frame Averaging
 
-**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 09: [`burst.py`](../companion/chapter_09/burst.py) (same-exposure burst reconstruction and 4000-trial correlation-limited noise tests), [`capture_ch09.py`](../companion/chapter_09/capture_ch09.py) (auto-probed Android Camera2 low-light burst capture), [`analyze_ch09.py`](../companion/chapter_09/analyze_ch09.py) (real-RAW `1/N` vs. bias-floor analysis, equal-integration test, `N_eff` map, and Figures 9-6/9-7), and [`run_lab_l09.py`](../companion/chapter_09/run_lab_l09.py) (end-to-end offline verification), reusing [`registration.py`](../companion/chapter_08/registration.py) and [`motion.py`](../companion/chapter_08/motion.py). Full 23-frame `Pixel 11 Pro XL` (`kodiak`) dataset (`451 MB`): [Google Drive `ch09_kodiak`](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv).
+**Companion code & dataset:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 9: [`burst.py`](../companion/chapter_09/burst.py) (same-exposure burst reconstruction and 4000-trial correlation-limited noise tests), [`capture_ch09.py`](../companion/chapter_09/capture_ch09.py) (auto-probed Android Camera2 low-light burst capture), [`analyze_ch09.py`](../companion/chapter_09/analyze_ch09.py) (real-RAW `1/N` vs. bias-floor analysis, equal-integration test, `N_eff` map, and Figures 9-6/9-7), and [`run_lab_l09.py`](../companion/chapter_09/run_lab_l09.py) (end-to-end offline verification), reusing [`registration.py`](../companion/chapter_08/registration.py) and [`motion.py`](../companion/chapter_08/motion.py). Full 23-frame `Pixel 11 Pro XL` (`kodiak`) dataset (`451 MB`): [Google Drive `ch09_kodiak`](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv).
 
 ### L09.1 Inputs and Methods
 
@@ -383,7 +392,7 @@ The five methods are the original single frame, 3×3 single-frame smoothing, dir
 
 Implement [burst reconstruction and noise trials](../companion/chapter_09/burst.py); use [motion interfaces](../companion/chapter_08/motion.py) for the advanced local-confidence extension. The core submission normalizes one equal-exposure contract, remaps samples, propagates masks, accumulates weights/counts and preserves reference fallback with invalid status. A short demonstration averages RGB values 0.1 and 0.3 to 0.2; an invalid second frame leaves count one and output 0.1.
 
-The assigned `burst.py` reference uses 24×32 generated RGB, response noise 0.015, trial noise 0.03 and threshold 0.06. The original L09 classroom specification uses 24×40, noise 0.06 and threshold 0.12. Keep these versioned scales separate when quoting results. The measured CH02 sensor collection is sequential dark/flat evidence; it is not a moving low-light scene burst and must not be relabeled as one.
+The assigned `burst.py` reference uses 24×32 generated RGB, response noise 0.015, trial noise 0.03 and threshold 0.06. The classroom version of L09 uses 24×40, noise 0.06 and threshold 0.12. Keep these versioned scales separate when quoting results. The measured Chapter 2 sensor collection is sequential dark/flat evidence; it is not a moving low-light scene burst and must not be relabeled as one.
 
 For reduced Project P02 (see [`english/companion/projects/project_core.py`](../companion/projects/project_core.py)), compare single, direct, aligned and robust reconstruction on the same nested burst. Freeze reference time and crop, vary one alignment/rejection choice and retain an unsuccessful trial. For transfer, move a local object or invalidate a correspondence; report static/motion error, coverage and local accepted counts. Submit code/configuration, theoretical/repeated variance, stage maps, same-display views and a two-page decision/failure report. New motion labels are evaluation data, never method inputs.
 
@@ -419,10 +428,25 @@ Complete real-device tables and reproduction logs are archived in [`CH09_REPORT.
 
 P02 uses a burst assumptions and resource card to compare single-frame, direct, aligned, and motion-aware processing; P04 may optionally investigate correlated noise, weight bias, and local robust fusion. Subsequent multi-frame super-resolution also reuses the correspondence and temporal contracts, but its sampling model and reconstruction objective require separate derivations.
 
-Burst: a set of captures taken over a short period; fixed bias: a systematic error shared across repeated samples; correlated noise: a random term with nonzero cross-covariance; effective frame count: the number of samples actually retained at the current location; temporal flicker: non-target temporal variation under specified static or compensated conditions.
+Table 9-3 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 9-3: Key terms and abbreviations in Chapter 9.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| Burst | — | A set of captures taken over a short period |
+| Shot noise | — | Photon-counting noise whose variance grows with the signal |
+| Read noise | — | Signal-independent noise added by the readout electronics |
+| Fixed bias | — | A systematic error shared across repeated samples; it does not average away |
+| Correlated noise | — | A random term with nonzero covariance between frames |
+| Reference frame | — | The frame whose capture time defines the output |
+| Effective frame count | N_eff | The number of samples actually retained at a location after rejection |
+| Robust weighting | — | Down-weighting samples that disagree with the reference |
+| Reference fallback | — | Using only the reference frame where alignment or consistency fails |
+| Temporal flicker | — | Unintended frame-to-frame variation under static or motion-compensated conditions |
 
 ## References and Further Reading
 
 [R09-1] Hasinoff et al., *Burst Photography for High Dynamic Range and Low-Light Imaging on Mobile Cameras*, ACM TOG, 2016. An introduction to RAW burst, alignment, fusion, and post-processing tasks; the basic experiment does not reproduce the complete HDR+ pipeline.
 
-See the [Companion Code Index](../companion/README.md), the [Chapter 09 Real-Device Low-Light Report](../data/captures/ch09_kodiak/CH09_REPORT.md), and the [Chapter 09 Google Drive Dataset Archive (`ch09_kodiak`)](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv) for complete reproduction logs and raw captures.
+See the [Companion Code Index](../companion/README.md), the [Chapter 9 Real-Device Low-Light Report](../data/captures/ch09_kodiak/CH09_REPORT.md), and the [Chapter 9 Google Drive Dataset Archive (`ch09_kodiak`)](https://drive.google.com/drive/folders/16pUnlSnVLGM-FMUC5zHpTwI_3x3ty2Xv) for complete reproduction logs and raw captures.

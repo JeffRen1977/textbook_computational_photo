@@ -8,9 +8,15 @@ A handheld video may have a smoother background after processing, yet its field 
 2. Calculate centered-window and causal smoothing, compensation, and inverse sampling, while preserving valid masks and a common crop.
 3. Evaluate background jitter, panning intent, field of view, distortion, failure, and waiting/processing resources together.
 
-Allocate 15/20/20/15/10/10 minutes to the six theory sections, totaling 90 minutes; L12 takes about 3 hours. The undergraduate conceptual treatment and CH11 share 90 minutes in Week 11; this chapter can take 45 minutes, with the complete lab optional. The basic treatment uses synthetic translation and image-based estimation, without assuming an IMU or proprietary EIS calibration.
+Allocate 15/20/20/15/10/10 minutes to the six theory sections, totaling 90 minutes; L12 takes about 3 hours. The undergraduate conceptual treatment and Chapter 11 share 90 minutes in Week 11; this chapter can take 45 minutes, with the complete lab optional. The basic treatment uses synthetic translation and image-based estimation, without assuming an IMU or proprietary EIS calibration.
 
-Prerequisites: CH08 registration signs/validity and CH10 coordinates. Allow 60–90 minutes reading and three hours core lab; a clock/row extension adds one hour. Estimates await student trials. Core scope is translation estimation, target design and masked remapping; gyroscope fusion and rolling-shutter compensation are conceptual research extensions.
+Prerequisites: Chapter 8 registration signs/validity and Chapter 10 coordinates. Allow 60–90 minutes reading and three hours core lab; a clock/row extension adds one hour. Core scope is translation estimation, target design and masked remapping; gyroscope fusion and rolling-shutter compensation are conceptual research extensions.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_12/`](../companion/chapter_12/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_12)) — core modules [`video.py`](../companion/chapter_12/video.py); lab runner [`run_lab_l12.py`](../companion/chapter_12/run_lab_l12.py); device capture and analysis [`analyze_ch12.py`](../companion/chapter_12/analyze_ch12.py) and [`capture_ch12.py`](../companion/chapter_12/capture_ch12.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch12_kodiak/`](../data/captures/ch12_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 12 real-device report](../data/captures/ch12_kodiak/CH12_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 12 dataset folder (`ch12_kodiak`)](https://drive.google.com/drive/folders/108xfJjkhSF82JUrI-zpdCAW68ku9iSyB) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 12.1 Hand Shake, Motion, and Geometric Models
 
@@ -28,7 +34,7 @@ An image-translation model describes only a common change in 2D content position
 
 ![Sources of motion](../figures-en/ch12/motion-sources.svg)
 
-*Figure 12-1 Sources of motion. Separating background, foreground, and near/far parallax avoids treating every observation as a camera trajectory.*
+*Figure 12-1: Sources of motion. Separating background, foreground, and near/far parallax avoids treating every observation as a camera trajectory.*
 
 ### 12.1.3 Foreground and Parallax
 
@@ -100,12 +106,9 @@ The search range itself is a task constraint. When the true inter-frame displace
 
 The baseline restricts motion to translation, so the values can be added term by term:
 
-<!-- equation-source
 $$
 q_0=0,\qquad q_k=q_{k-1}+\delta_k,\qquad c_k=s_k-q_k.\tag{12-1}
 $$
--->
-<img src="../figures/equations/ch12-12-1.png" width="452" height="38" alt="Equation (12-1): q_0=0,\qquad q_k=q_{k-1}+\delta_k,\qquad c_k=s_k-q_k.">
 
 q is the observed cumulative trajectory, s is the desired output trajectory, and c is the forward compensation applied to the input content. The actual output content position becomes q+c. If q is estimated incorrectly, computing c from the estimated q leaves error in the actual output trajectory. Score target smoothing and motion estimation separately.
 
@@ -113,14 +116,11 @@ General rotations or homographies should be composed as matrix transformations, 
 
 ### 12.3.2 Offline Centered Window
 
-For interior frames, a three-point centered mean uses the past, current, and future values; the original q is retained at the endpoints:
+For interior frames, a three-point centered mean uses the past, current, and future values; the original q is retained at the endpoints (Equation (12-2)):
 
-<!-- equation-source
 $$
 s_k=\frac{q_{k-1}+q_k+q_{k+1}}3,\qquad 1\leq k\leq K-2.\tag{12-2}
 $$
--->
-<img src="../figures/equations/ch12-12-2.png" width="435" height="56" alt="Equation (12-2): s_k=\frac{q_{k-1}+q_k+q_{k+1}}3,\qquad 1\leq k\leq K-2.">
 
 **Worked example 12-5: Centered window.** q=[0, 3, 0, 3, 0], giving s=[0, 1, 2, 1, 0] and compensation c=[0, −2, 2, −2, 0]. The endpoint rule affects the final statistics; this example retains the original first and last samples. Padding a three-point window at the endpoints would define a different filter and must be documented separately. Figure 12-2, [Trajectory and compensation](../figures-en/ch12/trajectory.svg), labels each array for easy checking.
 
@@ -128,20 +128,17 @@ $$
 
 ![Trajectory and compensation](../figures-en/ch12/trajectory.svg)
 
-*Figure 12-2 Trajectory and compensation. Each array is labeled for easy checking.*
+*Figure 12-2: Trajectory and compensation. Each array is labeled for easy checking.*
 
 The centered average can reduce this alternating variation, but does not guarantee that the target is suitable for all motion. During a sharp turn or at the start of a pan, future samples affect earlier outputs; a causal implementation does not have this information. Choose a smoothing form with both task intent and available input in mind, rather than comparing only the visual smoothness of a curve.
 
 ### 12.3.3 Causal Smoothing and Lookahead Buffering
 
-The causal comparison is:
+The causal comparison is given by Equation (12-3):
 
-<!-- equation-source
 $$
 s_0=q_0,\qquad s_k=(1-a)s_{k-1}+a q_k,\qquad0<a\leq1.\tag{12-3}
 $$
--->
-<img src="../figures/equations/ch12-12-3.png" width="502" height="38" alt="Equation (12-3): s_0=q_0,\qquad s_k=(1-a)s_{k-1}+a q_k,\qquad0&lt; a\leq1.">
 
 **Worked example 12-6: a=0.5.** For the same q, s=[0, 1.5, 0.75, 1.875, 0.9375] and c=[0, −1.5, 0.75, −1.125, 0.9375]. It uses only q up to and including the current time, but may lag behind a real pan. Causal does not mean completely latency-free response, nor does it mean zero end-to-end time.
 
@@ -153,7 +150,7 @@ $$
 
 ![Available-frame timeline](../figures-en/ch12/lookahead.svg)
 
-*Figure 12-3 Available-frame timeline. Producing a centered-window output requires waiting for future frames.*
+*Figure 12-3: Available-frame timeline. Producing a centered-window output requires waiting for future frames.*
 
 ### 12.3.4 Compensation and Preserving Intent
 
@@ -175,14 +172,11 @@ The centered window's endpoint-retention rule means the endpoints are not smooth
 
 ### 12.4.1 Transformation Direction
 
-Forward compensation maps input coordinates to output coordinates:
+Forward compensation maps input coordinates to output coordinates (Equation (12-4)):
 
-<!-- equation-source
 $$
 x_{\mathrm{out}}=x_{\mathrm{in}}+c_k,\qquad x_{\mathrm{in}}=x_{\mathrm{out}}-c_k.\tag{12-4}
 $$
--->
-<img src="../figures/equations/ch12-12-4.png" width="383" height="38" alt="Equation (12-4): x_{\mathrm{out}}=x_{\mathrm{in}}+c_k,\qquad x_{\mathrm{in}}=x_{\mathrm{out}}-c_k.">
 
 Remapping usually executes the right-hand expression at each output location, avoiding the holes and repeated writes caused by forward scattering; the same applies vertically. The variables denote image coordinates, not gyroscope angular velocity. First check a single point: an input point at 12, with compensation −2, should appear in the output at 10; at output location 10, read input location 12. The sign here is consistent with the positive content increment in 12.2.
 
@@ -208,7 +202,7 @@ The valid mask must account for whether the output mapping falls inside the imag
 
 ![Common crop](../figures-en/ch12/common-crop.svg)
 
-*Figure 12-4 Common crop. The intersection of valid regions across the full sequence.*
+*Figure 12-4: Common crop. The intersection of valid regions across the full sequence.*
 
 ### 12.4.4 Field of View, Scaling, and Boundaries
 
@@ -230,20 +224,17 @@ Area ratio and task content must also be considered together. A fixed crop that 
 
 ### 12.5.1 Row exposure time
 
-Line-by-line readout means that different positions in a frame may correspond to different times. For teaching, the row start times can be written as:
+Line-by-line readout means that different positions in a frame may correspond to different times. For teaching, the row start times can be written as in Equation (12-5):
 
-<!-- equation-source
 $$
 t(y)=t_0+y\,\Delta t_{\mathrm{row}}.\tag{12-5}
 $$
--->
-<img src="../figures/equations/ch12-12-5.png" width="254" height="38" alt="Equation (12-5): t(y)=t_0+y\,\Delta t_{\mathrm{row}}.">
 
-This describes only the fixed time interval between rows; exposure intervals and readout order still require device information. [Row start-time illustration](../figures-en/ch12/row-time.svg) marks the span from the first to the last row. During rapid rotation, the camera poses sampled by different rows differ, so a single frame-level global translation cannot accurately explain every row. The rolling-shutter concept in Chapter 2 becomes a limitation of the stabilization model here, rather than something seen only as skew in the final image.
+This describes only the fixed time interval between rows; exposure intervals and readout order still require device information. [Row start-time illustration](../figures-en/ch12/row-time.svg) marks the span from the first to the last row. During rapid rotation, the camera poses sampled by different rows differ, so a single frame-level global translation cannot accurately explain every row. The rolling-shutter concept in Chapter 2 becomes a limitation of the stabilization model here, rather than something seen only as skew in the final image. Figure 12-5 illustrates how row start times vary across the frame.
 
 ![Row start-time illustration](../figures-en/ch12/row-time.svg)
 
-*Figure 12-5 Row start-time illustration. The span from the first to the last row is marked.*
+*Figure 12-5: Row start-time illustration. The span from the first to the last row is marked.*
 
 **Worked example 12-12: Row span.** Height 480, row start-time interval 20 μs; the difference between the start times of the first and last rows is 479×20=9580 μs, or 9.58 ms. It is not 480×20, nor is it the full frame-rate period. If the angular velocity is 1 rad/s, the pose may change by about 0.00958 rad during this interval, but this still cannot be directly treated as pixel displacement; lens projection and axes must be defined separately.
 
@@ -283,12 +274,9 @@ A rolling-shutter model also requires exposure integration, not just row start t
 
 At a fixed frame rate, the teaching high-frequency proxy is the mean square of the second difference of the background trajectory:
 
-<!-- equation-source
 $$
 J(q)=\frac{1}{K-2}\sum_{k=1}^{K-2}\left(q_{k+1}-2q_k+q_{k-1}\right)^2,\qquad K\geq3.\tag{12-6}
 $$
--->
-<img src="../figures/equations/ch12-12-6.png" width="500" height="72" alt="Equation (12-6): J(q)=\frac{1}{K-2}\sum_{k=1}^{K-2}\left(q_{k+1}-2q_k+q_{k-1}\right)^2,\qquad K\geq3.">
 
 The unit is pixels²; if the frame rate changes, this cannot be called physical acceleration without conversion. It is not a complete perceptual stabilization score and does not cover rotation, distortion, cropping, or intent. Endpoints participate only in adjacent differences; no extra frames are invented. The basic version scores actual compensation using trajectories from real content, rather than using only the algorithm’s own s score.
 
@@ -328,7 +316,11 @@ Also check that output frame numbers correspond one-to-one with input frames. Wa
 
 ### 12.6.6 Real-Device Empirical Study: Google Pixel 11 Pro XL (`kodiak`)
 
-To test every Chapter 12 mechanism end-to-end on real mobile hardware using 100% public Android APIs (`Camera2` + `SensorManager.TYPE_GYROSCOPE`), we recorded four 4-second (`120`-frame, `640×480` lossless `I420`) handheld clips at locked `[30, 30]` fps on **Google Pixel 11 Pro XL (`kodiak`, Camera 0, `f_px = 445.1 px` at `640×480`)** with concurrent **`396.1 Hz`** hardware gyroscope logging on the shared `REALTIME` (`CLOCK_BOOTTIME`) clock:
+**In plain terms.** Four 4-second handheld clips with gyroscope data compare stabilization methods. A centered filter that waits for two future frames keeps an intended pan while removing most of the shake and losing almost no field of view; a filter with no lookahead lags behind the pan, and freezing the image destroys the pan altogether. The gyroscope matches image motion only when both use the same clock, and image-based estimation fails when a moving hand fills much of the frame, whereas the gyroscope does not. Hardware OIS+EIS removes far more shake (about 143×) but adds about 24 ms of latency.
+
+To test every Chapter 12 mechanism end-to-end on real mobile hardware using 100% public Android APIs (`Camera2` + `SensorManager.TYPE_GYROSCOPE`), we recorded four 4-second (`120`-frame, `640×480` lossless `I420`) handheld clips at locked `[30, 30]` fps on **Google Pixel 11 Pro XL (`kodiak`, Camera 0, `f_px = 445.1 px` at `640×480`)** with concurrent **`396.1 Hz`** hardware gyroscope logging on the shared `REALTIME` (`CLOCK_BOOTTIME`) clock (Table 12-1):
+
+*Table 12-1: Measured real-device stabilization clips on `Pixel 11 Pro XL` (`kodiak`, Camera 0, `640×480`, `396.1 Hz` gyroscope): OIS/EIS mode, frame timing, exposure, rolling-shutter skew, callback latency, raw 2-D jitter `J_2d`, and gyro–optical agreement `r_y`.*
 
 | Clip | Camera2 OIS / EIS | Measured FPS (`Δt` ms) | Exposure (ms) / ISO | RS Skew (ms) | Callback − Sensor TS (ms) | Raw `J_2d` (`px²`) | Gyro–Optical `r_y` |
 |---|---|---|---|---|---|---|---|
@@ -339,9 +331,9 @@ To test every Chapter 12 mechanism end-to-end on real mobile hardware using 100%
 
 *\*In `12D_fg_motion_off`, an independently moving foreground hand occupies >40% of the frame, pulling global optical estimation away from the true camera trajectory (`396.1 Hz` gyroscope `J_2d = 0.264 px²`).*
 
-![Real-device handheld trajectories, pan intent vs. causal lag, FoV Pareto, and scenes](../figures-en/ch12/ch12_real_kodiak_trajectories_and_smoothing.png)
+![Real-device video stabilization on Google Pixel 11 Pro XL (kodiak, 640×480 @ 29.993 fps)](../figures-en/ch12/ch12_real_kodiak_trajectories_and_smoothing.png)
 
-*Figure 12-6 Real-device video stabilization on Google Pixel 11 Pro XL (`kodiak`, `640×480` @ `29.993 fps`). (a) Static handheld aim (`12A` OIS/EIS OFF vs. software causal/centered smoothing vs. `12C` hardware OIS+EIS ON, cutting `J_2d` by 143× at +24.0 ms latency). (b) Smooth handheld pan (`12B`, `110.2 px`): centered 5-pt (`L=2`, `66.7 ms` lookahead) preserves pan intent with `98.9%` FoV, causal `a=0.10` (`0 ms`) incurs `32.3 px` peak lag (`90.7%` FoV), and false freezing (`s=0`) hits `J=0` while discarding `26.4%` FoV (`87.6 px` intent RMSE). (c) Stabilization–FoV–lookahead Pareto curve on `12B`. (d) Representative upright frames from `12A`–`12D` (yellow dashed box marks `12B` causal `a=0.10` common crop).*
+*Figure 12-6: Real-device video stabilization on Google Pixel 11 Pro XL (`kodiak`, `640×480` @ `29.993 fps`). (a) Static handheld aim (`12A` OIS/EIS OFF vs. software causal/centered smoothing vs. `12C` hardware OIS+EIS ON, cutting `J_2d` by 143× at +24.0 ms latency). (b) Smooth handheld pan (`12B`, `110.2 px`): centered 5-pt (`L=2`, `66.7 ms` lookahead) preserves pan intent with `98.9%` FoV, causal `a=0.10` (`0 ms`) incurs `32.3 px` peak lag (`90.7%` FoV), and false freezing (`s=0`) hits `J=0` while discarding `26.4%` FoV (`87.6 px` intent RMSE). (c) Stabilization–FoV–lookahead Pareto curve on `12B`. (d) Representative upright frames from `12A`–`12D` (yellow dashed box marks `12B` causal `a=0.10` common crop).*
 
 Four quantitative lessons emerge directly from Figures 12-6 and 12-7:
 
@@ -350,15 +342,25 @@ Four quantitative lessons emerge directly from Figures 12-6 and 12-7:
 3. **Foreground majority pull and robust-estimator breakdown (`12D_fg_motion_off`, Worked Example 12-3):** When the moving hand covers >40% of the frame, both full-frame L1 (`r = −0.392`, cumulative drift `−493 px`) and 70%-trimmed L1 (`r = −0.411`, `−486 px`) fail simultaneously because trimming only the worst 30% of pixels cannot reject a >40% moving foreground—compounded by continuous AF focus breathing (`2.96 → 7.69 D`) blurring the background chart. Throughout the clip, the synchronized gyroscope remains completely immune (`±12 px` equivalent camera tremor, `J_2d = 0.264 px²`).
 4. **Hardware OIS+EIS trade-offs and companion `video.py` verification:** Enabling `OIS ON + PREVIEW_STABILIZATION` (`12C`) reduces `J_2d` by `142.7×` and allows AE to lengthen exposure (`6.64 → 33.25 ms`) and lower ISO (`324 → 57`) for cleaner video, while adding `+23.98 ms` to callback arrival latency (`56.37 → 80.35 ms`). Running `companion.chapter_12.video.stabilize()` directly on an 18-frame `40×40` real `12A` checkerboard crop succeeds with `J: 0.875 → 0.028` (causal `k = 0.25`) and `0.027` (`lookahead = 2`) over common crop `(1, 1, 39, 39)` (`90.25%` FoV), while `registration.estimate()` cleanly rejects `12A`'s blank cubicle trim (`texture = 0.00965 < 0.01`, `success = False`).
 
-![Gyroscope synchronization, clock-offset audit, 12D foreground mismatch, and Camera2 timing budget](../figures-en/ch12/ch12_gyro_sync_clock_and_fg_mismatch.png)
+![Gyroscope synchronization, clock-offset audit, foreground mismatch, and real Camera2 timing on Pixel 11 Pro XL (kodiak)](../figures-en/ch12/ch12_gyro_sync_clock_and_fg_mismatch.png)
 
-*Figure 12-7 Gyroscope synchronization, clock-offset audit, foreground mismatch, and real Camera2 timing on Pixel 11 Pro XL (`kodiak`). (a) Inter-frame optical displacement vs. synchronized `396.1 Hz` gyroscope rotation (`r = 0.9784` in `12A`, `0.9951` in `12B`; slope above `f_px = 445.1 px/rad` reveals wrist-pivot translation). (b) Clock-offset sweep confirming peak alignment at `Δt = 0 ms` on `SENSOR_TIMESTAMP` vs. sharp correlation loss (`r = 0.728`) when using `callback_arrival_elapsed_ns`. (c) `12D` moving foreground hand breaking both full-frame and 70%-trimmed L1 matching alongside AF focus breathing (`2.96 → 7.69 D`), while the gyroscope tracks true camera motion. (d) Measured `3.845 ms` rolling-shutter readout (`8.03 µs/row`, `0.49 / 0.42 px` max skew in `12A`/`12B`), exposure, `33.341 ms` frame period, and OIS+EIS latency cost.*
+*Figure 12-7: Gyroscope synchronization, clock-offset audit, foreground mismatch, and real Camera2 timing on Pixel 11 Pro XL (`kodiak`). (a) Inter-frame optical displacement vs. synchronized `396.1 Hz` gyroscope rotation (`r = 0.9784` in `12A`, `0.9951` in `12B`; slope above `f_px = 445.1 px/rad` reveals wrist-pivot translation). (b) Clock-offset sweep confirming peak alignment at `Δt = 0 ms` on `SENSOR_TIMESTAMP` vs. sharp correlation loss (`r = 0.728`) when using `callback_arrival_elapsed_ns`. (c) `12D` moving foreground hand breaking both full-frame and 70%-trimmed L1 matching alongside AF focus breathing (`2.96 → 7.69 D`), while the gyroscope tracks true camera motion. (d) Measured `3.845 ms` rolling-shutter readout (`8.03 µs/row`, `0.49 / 0.42 px` max skew in `12A`/`12B`), exposure, `33.341 ms` frame period, and OIS+EIS latency cost.*
 
-## Conceptual Check and Homework
+## Chapter Summary and Comprehension Check
 
-Conceptual check: What type of motion is being estimated? Are the accumulation and compensation directions correct? Does the target preserve the pan? Are future frames, cropping, and failures accounted for in the cost?
+Stabilization starts by deciding which motion to keep: a deliberate pan is intent, whereas handheld shake is not. Inter-frame motion is estimated from features or optical flow with robust costs, accumulated into a trajectory, smoothed into a target trajectory, and the difference is applied as compensation by inverse sampling. Offline centered windows can use future frames; causal filters must balance smoothness against responsiveness without lookahead. Compensation shifts each frame's valid region, so a common crop costs field of view. Rolling shutter makes different rows correspond to different times, and gyroscope data helps only after time offset, bias, and coordinate mapping are calibrated on a common clock. Evaluation reports residual jitter, intent error, coverage, failures, and latency together; on the real device, hardware OIS+EIS cuts measured jitter by about 143× but adds about 24 ms of latency.
 
-Classroom exercise index (see the corresponding sections in the main text; E02/E03 are combined into one exercise in the main text):
+After completing this chapter, answer the following without looking at the text:
+
+1. What type of motion is being estimated, and does the target trajectory preserve the intended pan?
+2. Are the accumulation and compensation directions correct?
+3. Are future frames (lookahead), cropping, and failures accounted for in the cost?
+
+## Homework
+
+Table 12-2 indexes the classroom exercises; see the corresponding sections in the main text for details.
+
+*Table 12-2: Chapter 12 classroom exercise index (E02/E03 are combined into one exercise in the main text).*
 
 | Exercise | Location | Key task | Assessment |
 |---|---|---|---|
@@ -368,7 +370,9 @@ Classroom exercise index (see the corresponding sections in the main text; E02/E
 | E04/Comparing crops | 12.4 | Correct a comparison that uses each method’s most favorable crop; use a common fixed crop and report full-frame coverage | Evaluation contract |
 | E05/Timing-source audit | 12.5 | List the timing sources, axes, units, and calibration that need checking | Limits of the conclusions |
 
-For advanced undergraduate work, assign H01–H06 according to the course; for graduate work, add H07–H08.
+For advanced undergraduate work, assign H01–H06 according to the course; for graduate work, add H07–H08. Table 12-3 lists the homework problems.
+
+*Table 12-3: Chapter 12 homework problems (H01–H06 core; H07–H08 research extensions).*
 
 | Question | Problem |
 |---|---|
@@ -383,7 +387,7 @@ For advanced undergraduate work, assign H01–H06 according to the course; for g
 
 ### Assigned trajectory and coverage functions
 
-Implement [the video student interface](../companion/chapter_12/video.py): causal/windowed path smoothing, largest supported common rectangle and image-only stabilization using CH08 registration. A two-point sign check precedes any sequence: content+3 needs forward−3 and inverse+3. Submit estimated/desired paths, compensation, failure status, masks, fixed-crop error and full-frame coverage. Add a moving foreground or weak-texture transfer and preserve its failure.
+Implement [the video student interface](../companion/chapter_12/video.py): causal/windowed path smoothing, largest supported common rectangle and image-only stabilization using Chapter 8 registration. A two-point sign check precedes any sequence: content+3 needs forward−3 and inverse+3. Submit estimated/desired paths, compensation, failure status, masks, fixed-crop error and full-frame coverage. Add a moving foreground or weak-texture transfer and preserve its failure.
 
 L12 accumulates adjacent-frame estimates, holds the cumulative position on failed matching and keeps centered endpoints. T13 instead matches every frame to frame zero, raises on unreliable matching, defaults to causal coefficient .25, and uses shortened symmetric windows at endpoints for lookahead. Its lookahead 2 route waits two nominal frames, 66.667 ms; its largest rectangle is a descriptive output, not permission to compare each method on a different crop. For comparison, fix a common rectangle across both method mask stacks and retain full coverage. These different defaults must remain visible in reports.
 
@@ -409,22 +413,27 @@ Lab L12 combines two complementary tracks:
 
 1. **Protocol and hand calculation (20 min):** Verify Equations (12-1)–(12-6), two-point sign convention (`+3` shift → forward `−3` / inverse lookup `+3` in `registration.remap`), and `640×480` intersection cropping (`616×464`, `93.04%`).
 2. **Capture or download real handheld clips (35 min):** Either record your own 4 takes on an attached Android device with `capture_ch12.py`, or download `ch12_kodiak_dataset.tar.gz` from Google Drive (or run directly on the checked-in offline bundle in `english/data/captures/ch12_kodiak/`):
-   ```sh
-   # Optional live Android capture (4 takes, ~4 s each @ 30 fps + 396 Hz gyro)
-   PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12A --install-apk
-   PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12B
-   PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12C
-   PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12D
-   ```
-3. **Run T13 baseline and offline real-device Lab L12 verification (45 min):**
-   ```sh
-   # T13 synthetic translation stabilization baseline
-   PYTHONPATH=english python3 -m companion.chapter_12.video --output /tmp/ch12-video
 
-   # Full 8-check offline + real kodiak Lab L12 verification
-   PYTHONPATH=english python3 -m companion.chapter_12.run_lab_l12 --data-dir english/data/captures/ch12_kodiak
-   ```
-   *(If you downloaded or captured the raw `*_frames_i420.bin` clips, regenerate all CSVs, reports, and Figures 12-6 / 12-7 with `PYTHONPATH=english python3 -m companion.chapter_12.analyze_ch12`.)*
+```sh
+# Optional live Android capture (4 takes, ~4 s each @ 30 fps + 396 Hz gyro)
+PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12A --install-apk
+PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12B
+PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12C
+PYTHONPATH=english python3 -m companion.chapter_12.capture_ch12 --take 12D
+```
+
+3. **Run T13 baseline and offline real-device Lab L12 verification (45 min):**
+
+```sh
+# T13 synthetic translation stabilization baseline
+PYTHONPATH=english python3 -m companion.chapter_12.video --output /tmp/ch12-video
+
+# Full 8-check offline + real kodiak Lab L12 verification
+PYTHONPATH=english python3 -m companion.chapter_12.run_lab_l12 --data-dir english/data/captures/ch12_kodiak
+```
+
+*(If you downloaded or captured the raw `*_frames_i420.bin` clips, regenerate all CSVs, reports, and Figures 12-6 / 12-7 with `PYTHONPATH=english python3 -m companion.chapter_12.analyze_ch12`.)*
+
 4. **Evaluate trade-offs and failure modes (50 min):** Compare causal (`a = 0.50, 0.25, 0.10`) vs. centered (`L = 1, 2, 4, 7`) vs. false freeze (`s = 0`) on `12A` and `12B`, audit hardware `OIS+EIS` (`12C`) jitter reduction vs. `+24.0 ms` latency cost, reproduce the camera–IMU clock-offset sweep (`Δt = 0 ms` vs. `callback_arrival_elapsed_ns`), and inspect the `12D` foreground majority-pull breakdown and `12A` weak-texture rejection.
 5. **Report (30 min):** Submit the motion/timing card, trajectory and FoV-Pareto plots, clock-offset audit, failure logs, and reproduction commands.
 
@@ -436,10 +445,27 @@ Submit 2–3 pages of Markdown, a motion/timing card, estimation and target curv
 
 The video motion and timing card records direction, reference time, target intent, available frames, interpolation, cropping, mismatch, and latency. P03 reuses the interface and records; P04 can investigate causal trajectories and synchronization.
 
-Cumulative trajectory: the composition of motion under a specified reference; target trajectory: the motion intended to be preserved in the output; look-ahead: the number of future input frames that must be awaited; valid coverage: locations that still have real sampling support after remapping; rolling shutter: different positions in a frame correspond to different times; intent error: deviation of output motion from the predetermined task trajectory.
+Table 12-4 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 12-4: Key terms and abbreviations in Chapter 12.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| Inter-frame motion | δ | Image motion between consecutive frames |
+| Cumulative trajectory | q | Composition of inter-frame motion under a specified reference |
+| Target trajectory | s | Motion intended to be preserved in the output, such as a pan |
+| Compensation | c | Correction that moves content from the cumulative to the target trajectory |
+| Lookahead | — | Number of future input frames that must be awaited |
+| Causal filter | — | Filter that uses only past and current frames |
+| Inverse sampling | — | For each output pixel, sampling the corresponding input location |
+| Valid coverage / common crop | — | Locations with real sampling support after remapping; their intersection across the sequence |
+| Rolling shutter | — | Readout in which different rows correspond to different times |
+| OIS / EIS | Optical / electronic image stabilization | Physical lens or sensor shift versus digital crop-and-warp |
+| Gyroscope time offset | — | Clock difference between gyroscope samples and frame exposure times |
+| Intent error | — | Deviation of output motion from the intended trajectory |
 
 ## References and Further Reading
 
 [R12-1] Grundmann, Kwatra, and Essa, *Auto-Directed Video Stabilization with Robust L1 Optimal Camera Paths*, CVPR, 2011. Used to distinguish estimation, path design, and output constraints; the paper's optimizer is not reproduced.
 
-See [Source card](../editorial/ch12-source-card.md) for the English source EN16/EN17, the independent translation model, and the validation boundary.
+See the [Companion Code Index](../companion/README.md), the [Chapter 12 Real-Device Stabilization Report](../data/captures/ch12_kodiak/CH12_REPORT.md), and the [Chapter 12 Google Drive Dataset Archive (`ch12_kodiak`)](https://drive.google.com/drive/folders/108xfJjkhSF82JUrI-zpdCAW68ku9iSyB).

@@ -8,15 +8,21 @@ The same RAW image can be processed into RGB using fixed modules or fed into a l
 2. Split the data by scene into training/validation/test sets, train the teaching model, and compare it with a traditional baseline using the same input.
 3. Complete two independent ablations and a test under new illumination, and explain the boundaries of color, detail, and on-device resources.
 
-Theory: 15/20/15/15/15/10 minutes, 90 minutes total; L14 takes about 6 hours and can be split across two sessions. In undergraduate week 12, allocate 45 minutes each to introductory material from this chapter and CH13; graduate students complete the training. The original L14 standard-library program trains an output head on fixed nonlinear features, and three variants have been run. It does not claim to train the entire network or reproduce a paper.
+Theory: 15/20/15/15/15/10 minutes, 90 minutes total; L14 takes about 6 hours and can be split across two sessions. In undergraduate week 12, allocate 45 minutes each to introductory material from this chapter and Chapter 13; graduate students complete the training. The core L14 program (Python standard library only) trains an output head on fixed nonlinear features and compares three variants. It does not claim to train the entire network or reproduce a paper.
 
-Prerequisites: CH02 RAW, CH03 ISP, CH06 color, CH07 grouped evaluation and CH13 gradients. Allow 60–90 minutes reading and six hours core L14; full packed-RAW training adds three hours in two sessions. These estimates await student trials. Original L14 fits a fixed-feature head; the new L14-RAW route trains both layers from packed RAW and is a separate assignment, not T15 scalar SR.
+Prerequisites: Chapter 2 RAW, Chapter 3 ISP, Chapter 6 color, Chapter 7 grouped evaluation and Chapter 13 gradients. Allow 60–90 minutes reading and six hours core L14; full packed-RAW training adds three hours in two sessions. The core L14 route fits a fixed-feature head; the L14-RAW route trains both layers from packed RAW and is a separate assignment, not the T15 scalar SR model from Chapter 13.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_14/`](../companion/chapter_14/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_14)) — core modules [`learning.py`](../companion/chapter_14/learning.py); lab runner [`run_lab_l14.py`](../companion/chapter_14/run_lab_l14.py); device capture and analysis [`analyze_ch14.py`](../companion/chapter_14/analyze_ch14.py) and [`capture_ch14.py`](../companion/chapter_14/capture_ch14.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch14_kodiak/`](../data/captures/ch14_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 14 real-device report](../data/captures/ch14_kodiak/CH14_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 14 dataset folder (`ch14_kodiak`)](https://drive.google.com/drive/folders/1MwoQO4gOMZB5XXuT7jkYF4hpxrF__0JG) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 14.1 Traditional ISP and Learned Mappings
 
 ### 14.1.1 Modules and Signal Domains
 
-CH03 explains black-level subtraction, demosaicing, white balance, color transformation, and output encoding one by one. Each step has an input layout, numerical range, and parameters. Learning-based methods also require this information; calling an input RAW does not exempt it from specifying black and white levels or justify accepting any arbitrary layout. Some models actually take a preprocessed four-channel floating-point array as input, not raw sensor bytes.
+Chapter 3 explains black-level subtraction, demosaicing, white balance, color transformation, and output encoding one by one. Each step has an input layout, numerical range, and parameters. Learning-based methods also require this information; calling an input RAW does not exempt it from specifying black and white levels or justify accepting any arbitrary layout. Some models actually take a preprocessed four-channel floating-point array as input, not raw sensor bytes.
 
 **Worked example 14-1: Where does the learning target lie?** One model outputs linear RGB [0.1, 0.2, 0.3]; another outputs encoded RGB with the same three numbers, but the color meanings differ. A zero difference between them does not prove they match. First establish the white point, color space, encoding, and display; if conversion is needed, record the conversion algorithm rather than relying on display software to handle it automatically.
 
@@ -24,11 +30,11 @@ CH03 explains black-level subtraction, demosaicing, white balance, color transfo
 
 An end-to-end approach can learn multiple processing stages from a specified RAW representation; partial replacement can retain interpretable black-level subtraction and color processing while assigning denoising or demosaicing residuals to a model. Both are research options, and their capabilities must be supported by training and testing. In a hybrid of modules, label the domains on the arrows to avoid repeated black-level subtraction, repeated white balance, or adding residuals in the wrong domain.
 
-L14 first applies fixed demosaicing and normalization using known teaching exposure/illumination to obtain linear RGB, then predicts residuals from local nonlinear features. The original input is still simulated Bayer RAW, but the neural module does not learn the entire ISP directly. This clearly defined boundary makes the data and ablations easy to audit, and also shows why it cannot substitute for performance evidence from a general end-to-end model.
+L14 first applies fixed demosaicing and normalization using known teaching exposure/illumination to obtain linear RGB, then predicts residuals from local nonlinear features. The original input is still simulated Bayer RAW, but the neural module does not learn the entire ISP directly. This clearly defined boundary makes the data and ablations easy to audit, and also shows why it cannot substitute for performance evidence from a general end-to-end model. Figure 14-1 shows where traditional and learned modules sit in the pipeline.
 
-![Figure 14-1 Locations of traditional and learning modules](../figures-en/ch14/pipelines.svg)
+![Where learning enters the pipeline](../figures-en/ch14/pipelines.svg)
 
-*Figure 14-1 Locations of traditional and learning modules.*
+*Figure 14-1: Where learning enters the pipeline. Top: a traditional ISP with fixed stages. Middle: a hybrid that keeps a fixed base B and learns a residual from features φ. Bottom: an end-to-end neural ISP that learns color and tone directly from packed RAW.*
 
 ### 14.1.3 Sources of Supervision Targets
 
@@ -52,22 +58,19 @@ Tightly packed RAW12, 16-bit containers, and floating-point normalization are di
 
 **Worked example 14-3: Phase changes with cropping.** The top row of RGGB is R, G, and the next row is G, B. Shift the crop origin one pixel to the right, and the top row becomes G, R while the bottom row becomes B, G—that is, GRBG. Reading it as RGGB still gives the network incorrect color locations. Before investigating checkerboard artifacts in the network, check the crop, packing, and output phase.
 
-**Reasoning and transfer.** For even-origin RGGB, packed channel k=2r+c reads raw[2j+r, 2i+c]:00R, 01G, 10G, 11B. A 4×4 raw grid packs to 2×2×4, while outputs have four RGB triplets per cell. Transfer: shift origin right and reject GRBG unless a declared conversion/model exists.
+**Reasoning and transfer.** For even-origin RGGB, packed channel k=2r+c reads raw[2j+r, 2i+c]:00R, 01G, 10G, 11B. A 4×4 raw grid packs to 2×2×4, while outputs have four RGB triplets per cell. Transfer: shift origin right and reject GRBG unless a declared conversion/model exists. Figure 14-2 illustrates the RAW value-range and Bayer-phase checks.
 
-![Figure 14-2 RAW range and phase](../figures-en/ch14/raw-contract.svg)
+![The RAW input contract](../figures-en/ch14/raw-contract.svg)
 
-*Figure 14-2 RAW range and phase.*
+*Figure 14-2: The RAW input contract. The Bayer mosaic is black-subtracted, normalized as (v − b)/(w − b), and packed into a half-resolution four-channel tensor whose channel order [R, G1, G2, B] must stay fixed from training to deployment.*
 
 ### 14.2.2 Black and White Levels
 
-Teaching normalization first subtracts the black level, then divides by the effective span:
+Teaching normalization first subtracts the black level, then divides by the effective span (Equation (14-1)):
 
-<!-- equation-source
 $$
 u=\frac{p-b}{w-b},\qquad w>b.\tag{14-1}
 $$
--->
-<img src="../figures/equations/ch14-14-1.png" width="280" height="59" alt="Equation (14-1): u=\frac{p-b}{w-b},\qquad w&gt; b.">
 
 p, b, and w use the same RAW code-value units; u is dimensionless. Per-channel black levels, dynamic black levels, and clipping policy must be saved with the data. Negative values may come from noise, and values above the white level may result from the container or an incorrect interpretation; whether to clip is an algorithmic decision and should not be hidden.
 
@@ -93,12 +96,9 @@ The target for L14 is the linear RGB of the generated scene. Simulated RAW is pr
 
 The neural module should disclose its input shape, features, output, and upsampling. L14 extracts the current pixel's three channels and three-channel local means over a 3×3 neighborhood from full-resolution traditional RGB, then forms 8 ReLU features using fixed random weights and adds a bias, for a total of 15 features. Only the 15×3 residual output coefficients are trained; adding the residual to the base RGB gives the final output.
 
-<!-- equation-source
 $$
 \hat t(p)=B(u)(p)+W^{\mathsf T}\phi(B(u),p).\tag{14-2}
 $$
--->
-<img src="../figures/equations/ch14-14-2.png" width="358" height="41" alt="Equation (14-2): \hat t(p)=B(u)(p)+W^{\mathsf T}\phi(B(u), p).">
 
 B is the fixed traditional processing, p is the output coordinate, and t is the target. φ contains local nonlinear features; the fixed features are not learned, and W has 45 trainable coefficients in total.
 
@@ -106,14 +106,11 @@ B is the fixed traditional processing, p is the output coordinate, and t is the 
 
 ### 14.3.2 Pixel Loss and Edge Term
 
-The baseline uses the sum of squared target residuals plus ridge regularization. The edge term constrains differences between neighboring output residuals; it does not directly guarantee perceptual edges or color accuracy:
+The baseline uses the sum of squared target residuals plus ridge regularization. The edge term constrains differences between neighboring output residuals; it does not directly guarantee perceptual edges or color accuracy (Equation (14-3)):
 
-<!-- equation-source
 $$
 J(W)=\sum_p\|r_p-W^{\mathsf T}\phi_p\|^2+\eta\sum_{p,q}\|(r_q-r_p)-W^{\mathsf T}(\phi_q-\phi_p)\|^2+\lambda\|W\|^2.\tag{14-3}
 $$
--->
-<img src="../figures/equations/ch14-14-3.png" width="679" height="61" alt="Equation (14-3): J(W)=\sum_p\|r_p-W^{\mathsf T}\phi_p\|^2+\eta\sum_{p, q}\|(r_q-r_p)-W^{\mathsf T}(\phi_q-\phi_p)\|^2+\lambda\|W\|^2.">
 
 r=t−B, and p/q are horizontally adjacent interior points; η=0.2, λ=0.01. Multiplying both features and target differences by the square root of η and treating them as additional samples allows training to continue with the normal equations. Defining the direction and boundaries makes this more reproducible than merely writing “edge loss”; vertical differences are not included in this experiment, a known limitation.
 
@@ -129,15 +126,15 @@ The network output may be negative or exceed 1. For L14 numerical metrics, retai
 
 ### 14.3.4 Boundaries of Architecture and Budget
 
-Multilayer convolutions, residual connections, attention, and hybrid modules are starting points for research and require the original methods and protocols. DeepISP and Learning to See in the Dark provide different backgrounds in end-to-end or RAW learning; this chapter checks only their abstracts and tasks, and does not copy their networks, data, or reported paper results. The fixed-feature head has the advantage of visible training steps, but its limitations are its expressive capacity and small data scale.
+Multilayer convolutions, residual connections, attention, and hybrid modules are starting points for research and require the original methods and protocols. DeepISP [1] and Learning to See in the Dark [2] provide different backgrounds in end-to-end or RAW learning; this chapter checks only their abstracts and tasks, and does not copy their networks, data, or reported paper results. The fixed-feature head has the advantage of visible training steps, but its limitations are its expressive capacity and small data scale.
 
-Few model parameters do not imply low memory use for the complete system. Fixed demosaicing, local features, inputs and outputs, and temporary objects all require space; actual Python list memory cannot be inferred from a float32 array. Before converting for an on-device backend, first freeze the entire B and φ processing pipeline, rather than deploying only W and claiming that the task is equivalent.
+Few model parameters do not imply low memory use for the complete system. Fixed demosaicing, local features, inputs and outputs, and temporary objects all require space; actual Python list memory cannot be inferred from a float32 array. Before converting for an on-device backend, first freeze the entire B and φ processing pipeline, rather than deploying only W and claiming that the task is equivalent. Figure 14-3 shows the residual formulation and the loss.
 
-![Figure 14-3 Residual and loss](../figures-en/ch14/model-loss.svg)
+![Residual model and training objective](../figures-en/ch14/model-loss.svg)
 
-*Figure 14-3 Residual and loss.*
+*Figure 14-3: Residual model and training objective. The prediction is the fixed baseline B plus a learned residual Wᵀφ; training minimizes pixel MSE plus a horizontal edge term (η = 0.2) and ridge regularization (λ = 0.01).*
 
-The original L14 descriptions below refer to its fixed-feature hybrid and closed-form solver. The separate assigned L14-RAW route below trains both matrices from packed RAW, selects by validation and uses fixed teacher-ISP targets. Keep their data, model, target and optimizer records separate.
+The descriptions that follow refer to the core L14 route, with its fixed-feature hybrid and closed-form solver. The L14-RAW route, described afterward, trains both matrices from packed RAW, selects by validation and uses fixed teacher-ISP targets. Keep their data, model, target and optimizer records separate.
 
 ## 14.4 Training, Data Splits, and Reproducibility
 
@@ -165,11 +162,11 @@ Record the inputs/targets, splits, weights, code version, regularization, and sa
 
 A fixed seed can reconstruct the synthetic input, and a weight hash can identify the artifact. Different interpreters/solver platforms may produce small floating-point differences, so any permitted error must be defined; input and configuration hashes require exact matches, while numerical outputs may use prespecified tolerances. Providing a rerun command is more reliable than a screenshot.
 
-When the light source, sensor, or color target changes, first check the data contract; do not, after seeing a failure, move the test illumination into calibration and then call the result independent generalization. If adaptation is needed, establish a new development/testing protocol and state that additional information was introduced, but do not mix it with the original frozen result.
+When the light source, sensor, or color target changes, first check the data contract; do not, after seeing a failure, move the test illumination into calibration and then call the result independent generalization. If adaptation is needed, establish a new development/testing protocol and state that additional information was introduced, but do not mix it with the original frozen result. Figure 14-4 shows the scene splits and model variants.
 
-![Figure 14-4 Scene splits and variants](../figures-en/ch14/splits.svg)
+![Scene-level data splits](../figures-en/ch14/splits.svg)
 
-*Figure 14-4 Scene splits and variants.*
+*Figure 14-4: Scene-level data splits. Training, validation, and held-out test groups are separated by original scene before any patches or augmentations are cut, so no test content leaks into training; the test split is read only once, after the model is frozen.*
 
 ## 14.5 Traditional/Learned Comparisons and Failure Diagnosis
 
@@ -205,11 +202,11 @@ The new illumination factor in this experiment is [1.6, 0.8, 0.6]; both sides re
 
 ### 14.6.1 Preserve the Contract in Interpretable Modules
 
-Retaining black-level subtraction, color, and layout while using local learning for the residual is an auditable hybrid approach. Each time a module is replaced, the training domain still needs to be checked: a model trained on WB-processed RGB must not be given un-WB-processed RGB at deployment. Adding a traditional module may improve controllability, but does not automatically guarantee generalization.
+Retaining black-level subtraction, color, and layout while using local learning for the residual is an auditable hybrid approach. Each time a module is replaced, the training domain still needs to be checked: a model trained on WB-processed RGB must not be given un-WB-processed RGB at deployment. Adding a traditional module may improve controllability, but does not automatically guarantee generalization. Figure 14-5 marks the boundaries of transfer and deployment claims.
 
-![Figure 14-5 Transfer and deployment boundaries](../figures-en/ch14/transfer.svg)
+![Boundaries of transfer](../figures-en/ch14/transfer.svg)
 
-*Figure 14-5 Transfer and deployment boundaries.*
+*Figure 14-5: Boundaries of transfer. Each step away from the training conditions (new illumination, a new sensor or CFA, on-device deployment) needs its own evidence, and test illumination must never leak into calibration.*
 
 ### 14.6.2 Adaptation Requires Additional Evidence
 
@@ -219,20 +216,24 @@ Cross-sensor work requires information about layout, response, noise, saturation
 
 ### 14.6.3 Preserve the Complete Task On Device
 
-The RAW input, traditional B, features φ, output head, and display together form the application task. When CH17 performs conversion/quantization, first compare outputs of the entire path on fixed inputs, then quantize an individual module; counting only matrix multiplication while omitting RAW reading, demosaicing, and feature generation overstates the benefit.
+The RAW input, traditional B, features φ, output head, and display together form the application task. When Chapter 17 performs conversion/quantization, first compare outputs of the entire path on fixed inputs, then quantize an individual module; counting only matrix multiplication while omitting RAW reading, demosaicing, and feature generation overstates the benefit.
 
 List layer outputs, temporary buffers, weights, and copies separately; PC execution supports only numerical checks and teaching reruns. The actual device backend, operator support, SDK version, and sustained runtime must be measured separately. Small training weights do not mean that a camera’s full-resolution pipeline can run in real time.
 **Worked example 14-13: Device example—hybrid ISP division of labor and full-resolution memory on Pixel 11 Pro XL (`kodiak`).** Mobile imaging platforms pair a fixed hardware ISP (e.g., Spectra ISP on Snapdragon 8 Gen 3 or Tensor ISP on Pixel) with an NPU accelerator for learned residual or packed-RAW modules. Consider the exact full-resolution sensor dimensions of **Google Pixel 11 Pro XL (`kodiak`, Camera 0: `4080×3064 = 12,501,120` pixels, `12.50 MP`)** alongside the textbook `12 MP` (`12×10⁶`) hand calculation:
 - **Weights vs. full-resolution activation payload:** The `45` trainable weights of Lab L14's hybrid residual head occupy just **`180 B`** (`101` total fixed+trainable weights = `404 B`), and even the `1,188`-parameter full packed-RAW MLP (`W1 [37×24]`, `W2 [25×12]`) occupies only **`4.75 KB`**. By contrast, a single full-resolution 3-channel float32 output tensor occupies **`144.0 MB`** at `12 MP` (`12×10⁶×3×4 B`) and **`150.0 MB`** on `kodiak` (`12.50M×3×4 B`) — **`833,000×` larger** than the hybrid weights!
 - **Classroom prompt:** If the residual head is replaced by a `3×3` convolution producing `64` output channels, the full-resolution float32 activation tensor jumps `21.3×` to **`3,200.3 MB` (`3.20 GB`)** on `kodiak` (`3,072 MB` at `12 MP`), proving why full-resolution mobile neural ISPs must rely on tiling, INT8/FP16 quantization, or half-resolution packed-RAW processing (see Chapters 15–17).
 
-### 14.6.5 Real-Device Empirical Study: Google Pixel 11 Pro XL (`kodiak`)
+### 14.6.4 Real-Device Empirical Study: Google Pixel 11 Pro XL (`kodiak`)
+
+**In plain terms.** A ladder of noisy exposures and a clean averaged reference test learned ISPs on held-out patches. On the noisiest input, the hybrid and packed-RAW models all improve on the traditional pipeline, and the full packed-RAW model gains about 9 dB. Breaking the RAW contract, by using the wrong Bayer phase, skipping black-level subtraction, or leaving out illumination metadata, costs far more than any difference between models. Freezing the first layer instead of training it makes the model much worse.
 
 To validate Chapter 14's RAW contract, hybrid vs. full packed-RAW learning, two independent ablations, contract-failure diagnostics, and target-domain caveats on real sensor data using 100% public Android Camera2 APIs, we captured a pixel-aligned 12-frame stationary exposure ladder (`14A_primary`) on **Google Pixel 11 Pro XL (`kodiak`, Camera 0, `4080×3064` 12-bit `GBRG` RAW, `row_stride = 8192 B`, `bl = 255.82`, `wl = 4095`, effective span `3839.2`, locked focus `2.461 D`, locked `WB = [1.907, 1.0, 1.965]`, `0.0%` saturated pixels)**:
 - **Clean linear target (`14A_clean_ref`):** `4×` averaged `ISO 50 / 32.75 ms` RAW frames demosaiced with `GBRG` bilinear + Camera2 WB gains (and its corresponding hardware ISP JPEG with `NR=2, Edge=2` as the Phone Teacher ISP reference).
 - **Real noisy inputs (verified linear within `2.1%` of metadata EV ratios):** `ISO 400` at `1.0×` (`4.08 ms`), held-out `0.7×` (`2.86 ms`), and `0.4×` (`1.62 ms`), plus high-noise **`ISO 3200 / 0.51 ms`** (`64×` shorter integration).
 
-Splitting strictly into **6 non-overlapping training ROIs**, **2 validation ROIs**, and **4 sealed held-out `256×256` test ROIs** (`color_patches`, `neutral_gray`, `checker_edges`, `woven_fabric`) yields:
+Splitting strictly into **6 non-overlapping training ROIs**, **2 validation ROIs**, and **4 sealed held-out `256×256` test ROIs** (`color_patches`, `neutral_gray`, `checker_edges`, `woven_fabric`) yields (Table 14-1):
+
+*Table 14-1: Held-out PSNR on four sealed `kodiak` 12-bit RAW test ROIs: traditional ISP `B(u)` versus Hybrid-45 variants and Packed-RAW models (Lin-37, MLP-1188, frozen-`W1`).*
 
 | Eval Shot | Held-Out Test ROI | Trad. `B(u)` (dB) | Hybrid-45 Base (dB) | Hybrid `η=0` (dB) | Hybrid No-Aug (dB) | Packed Lin-37 (dB) | Packed MLP-1188 (dB) | Packed Frozen-`W1` (dB) |
 |---|---|---|---|---|---|---|---|---|
@@ -245,23 +246,35 @@ Splitting strictly into **6 non-overlapping training ROIs**, **2 validation ROIs
 | `ISO 3200` (`0.51 ms`) | Checkerboard edges | `24.23` | `30.73` | `30.69` | `28.68` | `32.37` | **`34.04`** | `26.52` |
 | `ISO 3200` (`0.51 ms`) | Woven fabric | `27.94` | `33.94` | `33.94` | `32.66` | `35.79` | **`36.07`** | `30.36` |
 
-![Real-device Learning-Based ISP vs. Traditional Baseline, Learning Curves, Ablations & ISO 3200 Crops](../figures-en/ch14/ch14_real_kodiak_isp_models_and_ablations.png)
+![Real-device Learning-Based ISP evaluation on Google Pixel 11 Pro XL (kodiak, 12-bit GBRG RAW)](../figures-en/ch14/ch14_real_kodiak_isp_models_and_ablations.png)
 
-*Figure 14-6 Real-device Learning-Based ISP evaluation on Google Pixel 11 Pro XL (`kodiak`, 12-bit `GBRG` RAW). (a) On real `ISO 3200 / 0.51 ms` noisy RAW, Hybrid-45 adds `+6.3 dB` over Traditional `B(u)`, Packed Lin-37 adds `+8.0 dB`, and Full Packed-RAW MLP-1188 adds **`+9.0 dB` mean (`+9.8 dB` on sharp checkerboard edges)** while Frozen-`W1` collapses by `−6.7 dB`. (b) `L14-RAW` validation curve selecting epoch `58` (`||ΔW1|| = 3.47`, `5.0×` lower validation MSE than Frozen-`W1`). (c) Two independent Hybrid-45 ablations (Sec. 14.5.2 & Worked Ex. 14-11): dropping exposure augmentation (`1.0×`-only training) loses `−1.3 to −2.0 dB` on `ISO 3200`, while dropping the horizontal edge term (`η = 0`) remains neutral (`±0.04 dB`, retained honestly). (d) Real `ISO 3200` checkerboard edge crops in common sRGB display showing dramatic chroma-noise removal and crisp edge recovery.*
+*Figure 14-6: Real-device Learning-Based ISP evaluation on Google Pixel 11 Pro XL (`kodiak`, 12-bit `GBRG` RAW). (a) On real `ISO 3200 / 0.51 ms` noisy RAW, Hybrid-45 adds `+6.3 dB` over Traditional `B(u)`, Packed Lin-37 adds `+8.0 dB`, and Full Packed-RAW MLP-1188 adds **`+9.0 dB` mean (`+9.8 dB` on sharp checkerboard edges)** while Frozen-`W1` collapses by `−6.7 dB`. (b) `L14-RAW` validation curve selecting epoch `58` (`||ΔW1|| = 3.47`, `5.0×` lower validation MSE than Frozen-`W1`). (c) Two independent Hybrid-45 ablations (Sec. 14.5.2 & Worked Ex. 14-11): dropping exposure augmentation (`1.0×`-only training) loses `−1.3 to −2.0 dB` on `ISO 3200`, while dropping the horizontal edge term (`η = 0`) remains neutral (`±0.04 dB`, retained honestly). (d) Real `ISO 3200` checkerboard edge crops in common sRGB display showing dramatic chroma-noise removal and crisp edge recovery.*
 
-![RAW Contract Failures, Cross-Illumination Transfer, Teacher Target Domain & 12.5 MP Memory](../figures-en/ch14/ch14_contract_failures_illum_and_memory.png)
+![RAW contract diagnostics, cross-illumination transfer, teacher-target domain audit, and full-resolution memory on Pixel 11 Pro XL (kodiak)](../figures-en/ch14/ch14_contract_failures_illum_and_memory.png)
 
-*Figure 14-7 RAW contract diagnostics, cross-illumination transfer, teacher-target domain audit, and full-resolution memory on Pixel 11 Pro XL (`kodiak`). (a–b) On held-out `color_patches`, violating the RAW contract breaks Packed MLP-1188 far more severely than any architectural difference: missing `[1.6, 0.8, 0.6]` illuminant metadata drops PSNR from `36.94 → 16.80 dB` (warm cast, Worked Ex. 14-12), a `+1 px` Bayer phase shift (`GBRG → BGGR`) drops PSNR to `15.19 dB` (magenta cast, Worked Ex. 14-3), and omitting black-level subtraction (`b = 0` vs. `255.82`) collapses PSNR to `7.52 dB` (bright haze, Worked Ex. 14-4). (c) Comparing clean linear RAW against standard sRGB and Pixel's Teacher ISP JPEG across the 6 neutral gray steps proves two real-device caveats (Sec. 14.1.1 & 14.1.3): raw sensor data lacks lens-shading correction (corner falloff on `white`), whereas Pixel's Teacher JPEG applies LSC plus a strong S-curve tone map. (d) Full-resolution `12.50 MP` activation tensors (`150 MB` 3-ch, `3,200 MB` 64-ch) dwarf model weight storage (`180 B` Hybrid-45, `4.75 KB` Packed MLP-1188) by `5–6` orders of magnitude (Worked Ex. 14-13).*
+*Figure 14-7: RAW contract diagnostics, cross-illumination transfer, teacher-target domain audit, and full-resolution memory on Pixel 11 Pro XL (`kodiak`). (a–b) On held-out `color_patches`, violating the RAW contract breaks Packed MLP-1188 far more severely than any architectural difference: missing `[1.6, 0.8, 0.6]` illuminant metadata drops PSNR from `36.94 → 16.80 dB` (warm cast, Worked Ex. 14-12), a `+1 px` Bayer phase shift (`GBRG → BGGR`) drops PSNR to `15.19 dB` (magenta cast, Worked Ex. 14-3), and omitting black-level subtraction (`b = 0` vs. `255.82`) collapses PSNR to `7.52 dB` (bright haze, Worked Ex. 14-4). (c) Comparing clean linear RAW against standard sRGB and Pixel's Teacher ISP JPEG across the 6 neutral gray steps proves two real-device caveats (Sec. 14.1.1 & 14.1.3): raw sensor data lacks lens-shading correction (corner falloff on `white`), whereas Pixel's Teacher JPEG applies LSC plus a strong S-curve tone map. (d) Full-resolution `12.50 MP` activation tensors (`150 MB` 3-ch, `3,200 MB` 64-ch) dwarf model weight storage (`180 B` Hybrid-45, `4.75 KB` Packed MLP-1188) by `5–6` orders of magnitude (Worked Ex. 14-13).*
 
-### 14.6.4 Conclusions and Further Questions
+### 14.6.5 Conclusions and Further Questions
 
 This chapter connects data representation, supervision, training, and ablation into a closed loop: first clarify what is being fit, then organize evidence by independent scenes, and finally locate failures. Larger networks can be studied further, but research should begin with a testable change rather than scaling up first and looking for an explanation afterward.
 
-P04 can explore the optional edge target or exposure-augmentation question, and P03 reuses the complete model provenance and input contract; real phone data comes from CH16 capabilities and metadata, and deployment from CH17. Record synthetic results, real paired data, and device performance separately; do not use one to fill in for another if any is missing.
+P04 can explore the optional edge target or exposure-augmentation question, and P03 reuses the complete model provenance and input contract; real phone data comes from Chapter 16 capabilities and metadata, and deployment from Chapter 17. Record synthetic results, real paired data, and device performance separately; do not use one to fill in for another if any is missing.
+
+## Chapter Summary and Comprehension Check
+
+A learned ISP replaces some or all traditional stages with a model trained on paired data, but it still depends on the RAW contract: active area, container, Bayer phase, black and white levels, and target color space. The supervision target (a teacher ISP, a long exposure, or another camera) defines what is learned, including that target's clipping and color decisions. Residual models built on an interpretable baseline keep the pipeline auditable. Splitting by scene before cutting patches, keeping validation and test roles separate, logging artifacts, and running single-factor ablations make an improvement attributable. Transfer to new illumination or a new sensor needs explicit evidence, and on device the complete task (input, baseline, model, and display) must fit the resource budget. The real-device experiments compare these choices on sealed held-out test ROIs.
+
+After completing this chapter, answer the following without looking at the text:
+
+1. What exactly is the model learning to reproduce, and what does the choice of target bring with it (clipping, color, sharpening)?
+2. Why must data be split by scene before patches are cut, and what goes wrong if it is not?
+3. Which two ablations would show where an improvement comes from, and what evidence is needed before claiming transfer to a new sensor?
 
 ## 14.7 Classroom Exercises and Homework
 
-Classroom activities are interspersed throughout the 90-minute lecture; predict first, then check using a small array or a program.
+Classroom activities are interspersed throughout the 90-minute lecture; predict first, then check using a small array or a program. Table 14-2 lists the classroom activities.
+
+*Table 14-2: Chapter 14 classroom activities interleaved with the 90-minute lecture (predict first, then check).*
 
 | Activity | Section | Student activity | Observable output |
 |---|---|---|---|
@@ -271,7 +284,9 @@ Classroom activities are interspersed throughout the 90-minute lecture; predict 
 | E04 Loss and display | 14.3, 14.5 | Calculate RGB error and correct a comparison using independently stretched images | Error calculation and same-display image |
 | E05 Ablation and transfer | 14.5, 14.6 | Split a plan that changes three factors at once into independent experiments | Variable, prediction, and limitation cards |
 
-Homework H01—H06 covers the core tasks, and H07—H08 is the research extension; graduate students must also provide ablations and evidence. The teacher’s answers are maintained separately and are not included in the student text.
+Homework H01—H06 covers the core tasks, and H07—H08 is the research extension; graduate students must also provide ablations and evidence. Answer keys are provided to instructors separately. Table 14-3 lists the homework problems.
+
+*Table 14-3: Chapter 14 homework problems (H01–H06 core; H07–H08 research extensions).*
 
 | Question number / type | Prompt | Assessment focus |
 |---|---|---|
@@ -286,25 +301,23 @@ Homework H01—H06 covers the core tasks, and H07—H08 is the research extensio
 
 ### Assigned full packed-RAW learning route
 
-Implement [the RAW-learning student interfaces](../student/raw_learning.py). [Input bundle generator](../tools/labs/raw_learning_inputs.py) writes observations/metadata and separately sealed targets. Run the reference with python -m book.instructor.raw_learning --output /tmp/l14-raw-v1. Complete programs and checkpoint demonstrations belong to instructor material.
+Implement the RAW-learning interfaces in [`learning.py`](../companion/chapter_14/learning.py), and verify your results with the lab runner [`run_lab_l14.py`](../companion/chapter_14/run_lab_l14.py). Complete reference programs and checkpoint demonstrations are provided to instructors separately.
 
-L14-RAW-V1 uses 24×24 uint16 codes, black 64/white 1023 and even-origin RGGB. Subtract black/divide 959, then divide each CFA sample by known public exposure and corresponding light factor; both methods receive the same metadata. Pack 12×12×4 in 00R/01G/10G/11B order. No demosaiced RGB enters the learned feature extractor. Each replicated 3×3 packed neighborhood gives 36 values plus bias 1. The target is the fixed CH03 teaching ISP applied to noiseless quantized synthetic RAW, divided by the same light/exposure. It is teacher-processing supervision, with interpolation/quantization/clipping limitations, rather than physical RGB truth.
+L14-RAW-V1 uses 24×24 uint16 codes, black 64/white 1023 and even-origin RGGB. Subtract black/divide 959, then divide each CFA sample by known public exposure and corresponding light factor; both methods receive the same metadata. Pack 12×12×4 in 00R/01G/10G/11B order. No demosaiced RGB enters the learned feature extractor. Each replicated 3×3 packed neighborhood gives 36 values plus bias 1. The target is the fixed Chapter 3 teaching ISP applied to noiseless quantized synthetic RAW, divided by the same light/exposure. It is teacher-processing supervision, with interpolation/quantization/clipping limitations, rather than physical RGB truth.
 
 W1 is 37×24, h=tanh(XW1), W2 is 25×12 after hidden bias. The base repeats center R, mean of two greens and B for each phase; residual outputs 00RGB/01RGB/10RGB/11RGB assemble back to 24×24×3. All 1188 weight values train. MSE averages N×12 outputs; G=2(prediction−target)/(12N), dW2=FᵀG and dW1=Xᵀ[(G W2_without_biasᵀ)⊙(1−h²)]. The center base is fixed metadata-normalized observation, not a full teacher ISP or target.
 
-Adam uses 0.003 learning rate, 0.9/0.999 moments, bias correction, epsilon 1e−8, batch 288, max 160 epochs, patience 25 and improvement 1e−7. Original scene groups 1400–1411 train, 1500–1502 validate, 1600–1604 test; exposure variants stay together. Main training uses exposures 1 / 0.4; validation/test use 0.7. Select only by validation, preserve selected checkpoint/hash and curves. Two independent ablations freeze W1 or replace exposures (1, 0.4) with (1, 1), retaining group/patch counts and maximum budget. Actual stopping steps may differ.
+Adam [3] uses 0.003 learning rate, 0.9/0.999 moments, bias correction, epsilon 1e−8, batch 288, max 160 epochs, patience 25 and improvement 1e−7. Original scene groups 1400–1411 train, 1500–1502 validate, 1600–1604 test; exposure variants stay together. Main training uses exposures 1 / 0.4; validation/test use 0.7. Select only by validation, preserve selected checkpoint/hash and curves. Two independent ablations freeze W1 or replace exposures (1, 0.4) with (1, 1), retaining group/patch counts and maximum budget. Actual stopping steps may differ.
 
-Matched/new-light tests compare the same noisy RAW against interpretable CH03 demosaicing, fitted 37-feature linear head and trainable model. Changed light[1.6, .8, .6] remains known metadata, so it does not demonstrate unknown-light adaptation. Deliberate GRBG-as-RGGB and black 0-as-black 64 tests retain wrong-contract failures; correctly labeled unsupported CFA is rejected by the model. A new phase needs an explicit conversion/model, not relabeling. Numerical evaluation uses unclipped linear RGB on fixed 2-pixel interior, records RGB bias/range, and uses a common sRGB encoding only for viewing.
+Matched/new-light tests compare the same noisy RAW against interpretable Chapter 3 demosaicing, fitted 37-feature linear head and trainable model. Changed light[1.6, .8, .6] remains known metadata, so it does not demonstrate unknown-light adaptation. Deliberate GRBG-as-RGGB and black 0-as-black 64 tests retain wrong-contract failures; correctly labeled unsupported CFA is rejected by the model. A new phase needs an explicit conversion/model, not relabeling. Numerical evaluation uses unclipped linear RGB on fixed 2-pixel interior, records RGB bias/range, and uses a common sRGB encoding only for viewing.
 
-The [model card](../models/l14-raw/MODEL-CARD.md) and [data card](../models/l14-raw/DATA-CARD.md) provide measured selection/ablations, input/code hashes and resources. Submit both-layer finite differences, curves, checkpoint reload predictions within 1e−8, complete test rows, two ablations and one contract-failure diagnosis. Real RAW-v1 dark/flat crops have no paired RGB target; they cannot be used to invent this model's cross-device accuracy.
+The [Chapter 14 real-device report](../data/captures/ch14_kodiak/CH14_REPORT.md) records the measured model selection, ablations, input/code hashes, and resources. Submit both-layer finite differences, curves, checkpoint reload predictions within 1e−8, complete test rows, two ablations and one contract-failure diagnosis. Real RAW-v1 dark/flat crops have no paired RGB target; they cannot be used to invent this model's cross-device accuracy.
 
+Measured selected epoch 122 gives validation MSE .00007689636 and feature change norm 2.78872. Mean matched test MSE is learned .00008260086, interpretable .00007599424 and fitted .00007853029; the full trainable model underperforms both baselines here. Under changed known light, learned .00012001899 is below interpretable .00012649557 but above fitted .00011429313. Wrong phase raises learned MSE to .02420513; wrong black level raises it to .00529056. These retained outcomes support diagnosis within five generated groups, not general superiority. Figure 14-8 plots the measured training and validation curves.
 
+![L14-RAW locally measured training and validation curves; selection precedes test evaluation](../models/l14-raw/learning-curve.png)
 
-Measured selected epoch 122 gives validation MSE .00007689636 and feature change norm 2.78872. Mean matched test MSE is learned .00008260086, interpretable .00007599424 and fitted .00007853029; the full trainable model underperforms both baselines here. Under changed known light, learned .00012001899 is below interpretable .00012649557 but above fitted .00011429313. Wrong phase raises learned MSE to .02420513; wrong black level raises it to .00529056. These retained outcomes support diagnosis within five generated groups, not general superiority.
-
-![Actual packed-RAW training/validation loss over epochs; dashed line marks selected epoch 122](../models/l14-raw/learning-curve.png)
-
-*Figure L14-RAW. Locally measured training and validation curves; selection precedes test evaluation. Lower training loss does not imply better test performance than the interpretable ISP.*
+*Figure 14-8: L14-RAW locally measured training and validation curves; selection precedes test evaluation. Lower training loss does not imply better test performance than the interpretable ISP.*
 
 ## 14.8 Lab L14: Residual Models, Packed-RAW Training, Ablations, and Contract Audits
 
@@ -330,9 +343,9 @@ PYTHONPATH=english python3 -m companion.chapter_03.isp --output /tmp/ch14-isp
 PYTHONPATH=english python3 -m companion.chapter_14.run_lab_l14 --data-dir english/data/captures/ch14_kodiak
 ```
 
-*(If you downloaded `ch14_kodiak_dataset.tar.gz` or ran live captures, regenerate all models, CSVs, reports, and Figures 14-6 / 14-7 via `PYTHONPATH=english python3 -m companion.chapter_14.analyze_ch14`.)*
+*(If you downloaded `ch14_kodiak_dataset.tar.gz` or ran live captures, regenerate all models, CSVs, reports, and Figures 14-6 / 14-7 via `PYTHONPATH=english python3 -m companion.chapter_14.analyze_ch14`.)* Table 14-4 summarizes the reproduction contract.
 
-*Table 14-1. Reproduction contract for real-device `ch14_kodiak` and L14-RAW experiments.*
+*Table 14-4: Reproduction contract for real-device `ch14_kodiak` and L14-RAW experiments.*
 
 | Item | Frozen values and records |
 |---|---|
@@ -351,4 +364,33 @@ Submit a 3–4-page report documenting the RAW/target contract, disjoint scene s
 
 ## 14.9 Project Transfer and Reading
 
-Deliver a “Learning ISP Supervision and Generalization Card”: target source, RAW phase/range, registration, splits, training objective, two ablations, transfer, and complete preprocessing. P04 selects a module or loss problem; P03 saves fixed processing artifacts; CH17 checks consistency across the complete task. See [Source Card](../editorial/ch14-source-card.md) for original materials, read ranges, and actual runs.
+Deliver a “Learning ISP Supervision and Generalization Card”: target source, RAW phase/range, registration, splits, training objective, two ablations, transfer, and complete preprocessing. P04 selects a module or loss problem; P03 saves fixed processing artifacts; Chapter 17 checks consistency across the complete task.
+
+## Key Terms
+
+Table 14-5 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 14-5: Key terms and abbreviations in Chapter 14.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| ISP | Image signal processor / processing | Pipeline from RAW to a displayable image (Chapter 3) |
+| Learned (neural) ISP | — | A model that replaces some or all ISP stages |
+| Hybrid ISP | — | Interpretable stages kept, with a learned residual for selected tasks |
+| Packed RAW | — | Bayer mosaic rearranged into four half-resolution color channels |
+| Bayer phase | e.g., RGGB, GBRG | Which color the top-left pixel of the mosaic records; changes with cropping |
+| Black / white level | — | Code values for zero signal and saturation; used for normalization (Equation (14-1)) |
+| Teacher ISP | — | Fixed ISP whose output serves as the training target |
+| Residual model | — | Learns a correction added to a baseline output |
+| Scene-level split | — | Assigning whole scenes to training, validation, or test before cutting patches |
+| Held-out test set | — | Data evaluated once, after the model is frozen |
+| Ablation | — | Changing one factor (such as the edge term η) to measure its contribution |
+| Domain shift | — | Difference between training and deployment conditions, such as illumination or sensor |
+
+## References and Further Reading
+
+1. E. Schwartz, R. Giryes, and A. M. Bronstein, "DeepISP: Toward Learning an End-to-End Image Processing Pipeline," *IEEE Transactions on Image Processing*, vol. 28, no. 2, 2019.
+2. C. Chen, Q. Chen, J. Xu, and V. Koltun, "Learning to See in the Dark," *Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*, 2018.
+3. D. P. Kingma and J. Ba, "Adam: A Method for Stochastic Optimization," *International Conference on Learning Representations (ICLR)*, 2015.
+
+See the [Companion Code Index](../companion/README.md), the [Chapter 14 Real-Device Learned-ISP Report](../data/captures/ch14_kodiak/CH14_REPORT.md), and the [Chapter 14 Google Drive Dataset Archive (`ch14_kodiak`)](https://drive.google.com/drive/folders/1MwoQO4gOMZB5XXuT7jkYF4hpxrF__0JG).

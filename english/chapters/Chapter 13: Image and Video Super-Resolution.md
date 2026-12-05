@@ -8,9 +8,15 @@ A small piece of text is enlarged; its edges become sharper, but a box-shaped gl
 2. Compare interpolation, reconstruction, and lightweight learning methods with scale, signal domain, scene split, and crop held fixed.
 3. For video, define the target frame, alignment, occlusion, and available frames; jointly evaluate detail, flicker, and resource use.
 
-Theory allocation: 20/15/15/15/15/10 minutes, for a total of 90 minutes; Lab L13 takes approximately 4 hours. In undergraduate week 12, allocate 45 minutes each to selected topics from this chapter and CH14; the full training/video extension should be scheduled separately. The reference implementation in this chapter uses only the Python standard library and actually trains an inspectable single-layer convolutional head; it does not reproduce large-scale deep SR or real camera degradation.
+Theory allocation: 20/15/15/15/15/10 minutes, for a total of 90 minutes; Lab L13 takes approximately 4 hours. In undergraduate week 12, allocate 45 minutes each to selected topics from this chapter and Chapter 14; the full training/video extension should be scheduled separately. The reference implementation in this chapter uses only the Python standard library and actually trains an inspectable single-layer convolutional head; it does not reproduce large-scale deep SR or real camera degradation.
 
-Prerequisites: CH01/CH07 evaluation, CH08 motion and CH09 statistics. Allow 60–90 minutes reading, four hours core interpolation/fitting, and two additional hours for NumPy backpropagation/ablations. Estimates await student trials. The original standard-library L13 is fixed-feature fitting; advanced T15 trains both feature and output weights. Video learning remains a research extension.
+Prerequisites: Chapter 1/Chapter 7 evaluation, Chapter 8 motion and Chapter 9 statistics. Allow 60–90 minutes reading, four hours core interpolation/fitting, and two additional hours for NumPy backpropagation/ablations. The core L13 route fits a fixed-feature model in closed form using only the Python standard library; the advanced T15 route trains both feature and output weights. Video learning remains a research extension.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_13/`](../companion/chapter_13/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_13)) — core modules [`sr.py`](../companion/chapter_13/sr.py); lab runner [`run_lab_l13.py`](../companion/chapter_13/run_lab_l13.py); device capture and analysis [`analyze_ch13.py`](../companion/chapter_13/analyze_ch13.py) and [`capture_ch13.py`](../companion/chapter_13/capture_ch13.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch13_kodiak/`](../data/captures/ch13_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 13 real-device report](../data/captures/ch13_kodiak/CH13_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 13 dataset folder (`ch13_kodiak`)](https://drive.google.com/drive/folders/1wcMLwP3mdtqFXJj10jU9I5oHRWR6ggzw) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 13.1 Blur, Downsampling, Noise, and Inverse Problems
 
@@ -18,12 +24,9 @@ Prerequisites: CH01/CH07 evaluation, CH08 motion and CH09 statistics. Allow 60�
 
 Before restoration, first ask how the high-resolution image became the current input. The teaching convention is to blur first, downsample with a fixed phase, and then add low-resolution noise:
 
-<!-- equation-source
 $$
 y=D_s(Hx)+n.\tag{13-1}
 $$
--->
-<img src="../figures/equations/ch13-13-1.png" width="236" height="38" alt="Equation (13-1): y=D_s(Hx)+n.">
 
 x is the high-resolution normalized signal, H is a fixed blur operator, D_s is sampling at scale s, and y and n are both on the low-resolution grid. Placing additive noise last is a modeling choice; real sensor noise, demosaicing, sharpening, and compression may occur at other stages. A different ordering changes the statistics, so this model cannot explain every phone photo.
 
@@ -35,11 +38,11 @@ x is the high-resolution normalized signal, H is a fixed blur operator, D_s is s
 
 A blur kernel needs a normalization and support range, and the boundary rule must specify replication, reflection, or another method. Downsampling is not simply “shrinking by a factor of two”; the sampling coordinates must also be specified. L13 uses non-overlapping 2×2 block averaging, with output grid points corresponding to block centers; the mismatched group first adds 3×3 replicated-boundary box blur, then averages. The two groups share the same high-resolution reference and differ in only one degradation factor.
 
-**Worked example 13-2: Sampling phase changes the observation.** For the one-dimensional signal [0, 0, 1, 1, 0, 0], the two-point average is [0, 1, 0] when the grouping starts at 0; when it starts at 1 and only complete groups are retained, the result is [0.5, 0.5]. The length, boundary, and positions all differ. Computing errors by treating these arrays directly as aligned images of the same size would mix errors in the sampling convention into the restoration evaluation.
+**Worked example 13-2: Sampling phase changes the observation.** For the one-dimensional signal [0, 0, 1, 1, 0, 0], the two-point average is [0, 1, 0] when the grouping starts at 0; when it starts at 1 and only complete groups are retained, the result is [0.5, 0.5]. The length, boundary, and positions all differ. Computing errors by treating these arrays directly as aligned images of the same size would mix errors in the sampling convention into the restoration evaluation. Figure 13-1 shows how different high-resolution solutions can produce the same low-resolution observation.
 
-![Figure 13-1 Different high-resolution solutions and the same observation](../figures-en/ch13/nonunique.svg)
+![Why super-resolution is non-unique](../figures-en/ch13/nonunique.svg)
 
-*Figure 13-1 Different high-resolution solutions and the same observation.*
+*Figure 13-1: Why super-resolution is non-unique. A textured candidate [0, 2, 0, 2] and a flat candidate [1, 1, 1, 1] produce the same low-resolution observation [1, 1] under the pair-averaging forward model, so only a prior can choose between them.*
 
 ### 13.1.3 Non-uniqueness and Instability
 
@@ -59,7 +62,7 @@ Training and testing should record whether the signal is linear RGB, encoded RGB
 
 Nearest-neighbor interpolation duplicates samples, bilinear interpolation weights nearby samples, and bicubic interpolation uses a cubic kernel over a larger neighborhood. These can improve enlarged displays but do not add independent observations. A baseline must specify its implementation and coordinates; methods all called “bicubic” may use different kernel parameters, anti-aliasing, and boundaries, so results cannot be inferred from the name alone.
 
-L13 uses a Keys-type cubic kernel, parameter a=−0.5, half-pixel mapping, and replicated boundaries. Output pixel x corresponds to input coordinate (x+0.5)/2−0.5; four neighboring samples are taken in each of the horizontal and vertical directions, and the separable weights are multiplied. Enlargement uses no additional anti-aliasing filter; filtering of the input during downsampling is specified explicitly by the degradation.
+L13 uses a Keys-type cubic kernel [4], parameter a=−0.5, half-pixel mapping, and replicated boundaries. Output pixel x corresponds to input coordinate (x+0.5)/2−0.5; four neighboring samples are taken in each of the horizontal and vertical directions, and the separable weights are multiplied. Enlargement uses no additional anti-aliasing filter; filtering of the input during downsampling is specified explicitly by the degradation.
 
 ### 13.2.2 Interpolation Weights and Ringing
 
@@ -69,14 +72,11 @@ A cubic kernel may have negative weights at some positions, so the output may ex
 
 ### 13.2.3 Data Consistency Plus a Regularization Term
 
-Constrained restoration can be written as an explicit objective:
+Constrained restoration can be written as an explicit objective (Equation (13-2)):
 
-<!-- equation-source
 $$
 \hat x=\arg\min_x\left(\|D_sHx-y\|_2^2+\lambda\|Lx\|_2^2\right),\qquad\lambda\geq0.\tag{13-2}
 $$
--->
-<img src="../figures/equations/ch13-13-2.png" width="494" height="48" alt="Equation (13-2): \hat x=\arg\min_x\left(\|D_sHx-y\|_2^2+\lambda\|Lx\|_2^2\right),\qquad\lambda\geq0.">
 
 L can be a fixed difference operator, and the second term favors a particular smoothness property. The sum of squares, normalization, boundary, weights, and stopping condition are all part of the algorithm. If only the formula is given without a solver, it cannot be called implemented; L13 provides a bicubic baseline and trained convolution, while regularized restoration is a separate hand-calculation and research entry point.
 
@@ -94,11 +94,11 @@ Compare all methods on the same high-resolution grid. L13 removes a two-pixel bo
 
 ### 13.3.1 What Different Frames Can Provide
 
-Multiple frames can add spatial information only if they contain different effective samples. Repeatedly reading the same frame does not add optical detail; independent noise in repeated frames can improve the estimate, but correlated noise may not decrease with the number of frames. Subpixel motion places the scene at different sampling phases; after accurate alignment, information can be combined, but otherwise incorrect positions may be fused into false structures.
+Multiple frames can add spatial information only if they contain different effective samples. Repeatedly reading the same frame does not add optical detail; independent noise in repeated frames can improve the estimate, but correlated noise may not decrease with the number of frames. Subpixel motion places the scene at different sampling phases; after accurate alignment, information can be combined, but otherwise incorrect positions may be fused into false structures. Figure 13-2 illustrates sampling phase and effective coverage.
 
-![Figure 13-2 Sampling, phase, and effective coverage](../figures-en/ch13/sampling.svg)
+![Sampling phase and multi-frame coverage](../figures-en/ch13/sampling.svg)
 
-*Figure 13-2 Sampling, phase, and effective coverage.*
+*Figure 13-2: Sampling phase and multi-frame coverage. Left: a 2× output grid has four sub-pixel phases, each predicted separately. Right: an integer shift only repeats existing samples, whereas a half-pixel shift fills new high-resolution positions.*
 
 **Worked example 13-5: Complementary versus repeated samples.** The ideal high-resolution grid is [0.1, 0.4, 0.7, 0.2]; with point sampling and no blur, A samples even positions to obtain [0.1, 0.7], while B samples odd positions to obtain [0.4, 0.2]. Given the phase, the four points can be interleaved; two copies of A still lack the odd points. This point-sampling upper bound differs from the block averaging in L13 and cannot be presented as actual multi-frame restoration.
 
@@ -108,7 +108,7 @@ Multiple frames can add spatial information only if they contain different effec
 
 A multi-frame model can add a motion operator mapping to the target instant in Equation (13-1). It must specify the direction of each frame's forward imaging and the output's inverse sampling, and state whether exposure scale, blur, and color are consistent. Camera motion, subject motion, and depth disparity may require different models; a single global translation does not guarantee that all regions share the same scene.
 
-A known-displacement pipeline can verify an upper bound, but a real method must estimate displacement and account for its error and cost. Interpolation during alignment changes noise and coverage; filling invalid points must not be treated as observations. CH09's aligned average can serve as a denoising reference; SR must also define the high-resolution grid and multi-phase reconstruction, and the target must not be confused.
+A known-displacement pipeline can verify an upper bound, but a real method must estimate displacement and account for its error and cost. Interpolation during alignment changes noise and coverage; filling invalid points must not be treated as observations. Chapter 9's aligned average can serve as a denoising reference; SR must also define the high-resolution grid and multi-phase reconstruction, and the target must not be confused.
 
 ### 13.3.3 Occlusion and Invalid Coverage
 
@@ -122,20 +122,17 @@ First verify phase and direction on a sequence with known translation, a static 
 
 L13 actually runs single-image training and mismatch experiments as a baseline; it does not implement a complete video network. The video extension must retain the target instant, motion estimation, validity mask, and resources, and be completed in P04 or a special-topic course; the mechanisms and examples presented in the main text do not mean that this extension has been deployed.
 
-The following closed-form fitting description belongs to original L13. The assigned trainable T15 route below uses validation checkpoint selection and two learned layers; its scalar blur/sampling contract differs from original L13 block averaging.
+The closed-form fitting described next belongs to the core L13 route. The trainable T15 route described afterward uses validation checkpoint selection and two learned layers; its scalar blur-and-sampling contract differs from the core route's 2×2 block averaging.
 
 ## 13.4 Lightweight Learning Models and Losses
 
 ### 13.4.1 A Convolutional Head That Can Be Fully Inspected
 
-The original L13 fixed-feature model reads a low-resolution 3×3 neighborhood, adds a bias, and outputs four high-resolution phase values. The same weights are shared across all low-resolution positions, making this a single-layer convolutional mapping; the four channels are written back to the 2×2 grid in the order top-left, top-right, bottom-left, bottom-right. There is no hidden layer, nonlinearity, or externally pretrained weights, so the limitations of the learned distribution are easy to see.
+The core L13 fixed-feature model reads a low-resolution 3×3 neighborhood, adds a bias, and outputs four high-resolution phase values. The same weights are shared across all low-resolution positions, making this a single-layer convolutional mapping; the four channels are written back to the 2×2 grid in the order top-left, top-right, bottom-left, bottom-right. There is no hidden layer, nonlinearity, or externally pretrained weights, so the limitations of the learned distribution are easy to see. Equation (13-3) writes the per-phase prediction:
 
-<!-- equation-source
 $$
 \hat x_{2j+r,2i+t}=w_{r,t}^{\mathsf T}\phi(y,i,j),\quad r,t\in\{0,1\}.\tag{13-3}
 $$
--->
-<img src="../figures/equations/ch13-13-3.png" width="406" height="43" alt="Equation (13-3): \hat x_{2j+r,2i+t}=w_{r, t}^{\mathsf T}\phi(y, i, j),\quad r, t\in\{0,1\}.">
 
 φ contains nine neighborhood values arranged by row and a constant 1; the weights have dimensions 10×4, for a total of 40 parameters. Coordinates i/j are the low-resolution horizontal/vertical positions, and r/t are the high-resolution row/column phases.
 
@@ -145,20 +142,17 @@ $$
 
 ### 13.4.2 How Training Is Performed
 
-Training uses only the complete high-resolution references for three training scenes and extracts samples from interior low-resolution positions. The targets are the corresponding 2×2 high-resolution values. The loss is squared error plus an L2 weight penalty with a positive regularization coefficient; the bias is regularized as well. Closed-form training solves the normal equations using elimination with pivoting; here, “training” means supervised fitting and does not rely on a backpropagation framework.
+Training uses only the complete high-resolution references for three training scenes and extracts samples from interior low-resolution positions. The targets are the corresponding 2×2 high-resolution values. The loss is squared error plus an L2 weight penalty with a positive regularization coefficient; the bias is regularized as well. Closed-form training solves the normal equations using elimination with pivoting; here, “training” means supervised fitting and does not rely on a backpropagation framework. Equation (13-4) gives the regularized normal equations:
 
-<!-- equation-source
 $$
 (X^{\mathsf T}X+\lambda I)W=X^{\mathsf T}Y,\qquad\lambda=0.01.\tag{13-4}
 $$
--->
-<img src="../figures/equations/ch13-13-4.png" width="395" height="41" alt="Equation (13-4): (X^{\mathsf T}X+\lambda I)W=X^{\mathsf T}Y,\qquad\lambda=0.01.">
 
 Each row of X has ten features, and each row of Y has four phase targets; λ is a fixed teaching configuration for this experiment. The sum of squared errors is not divided by the number of samples, so changing the sample count changes the relative strength of λ and must be documented. The source code can be inspected for the weights and each step’s predictions; the normal equations are sensitive to ill-conditioned features, and regularization and pivoting are not training methods suitable for every large model.
 
 ### 13.4.3 Pixel Targets and Perceptual Targets
 
-Squared error tends toward the conditional mean, so different high-frequency details that cannot be determined from a blurred input may be averaged away. Perceptual or generative objectives may favor textures that look more like a certain class of images, but lines unsupported by the input may still be wrong. The learned mapping in SRCNN, the perceptual-distortion tradeoff, and the video organization of BasicVSR are suggested as original reading directions; this book’s small model does not reproduce those architectures or paper results. See this chapter’s source card.
+Squared error tends toward the conditional mean, so different high-frequency details that cannot be determined from a blurred input may be averaged away. Perceptual or generative objectives may favor textures that look more like a certain class of images, but lines unsupported by the input may still be wrong. The learned mapping in SRCNN [1], the perception–distortion trade-off [2], and the video organization of BasicVSR [3] are suggested as original reading directions; this book’s small model does not reproduce those architectures or paper results. See this chapter’s source card.
 
 **Worked example 13-8: The average solution can also be reasonable.** If the same input corresponds with equal probability in the training data to the high-resolution values 0 and 1, the single-point prediction that minimizes mean squared error is 0.5; its error for either case is 0.25. Forcing the output to be 0 or 1 may look sharper, but it will make a larger error in half the cases. A sharp appearance does not prove that the result is supported by the input.
 
@@ -168,11 +162,11 @@ Squared error tends toward the conditional mean, so different high-frequency det
 
 Split by original scene first, then extract patches. If adjacent crops from the same original image enter both training and testing, the network may memorize local statistics and overestimate generalization. The training seeds for this chapter are 101/103/107, validation 211/223, and testing 307/311/313; the seeds still share the synthetic-scene design, so they cannot be said to cover the distribution of real scenes.
 
-Weights, configuration, and input hashes are all saved. The validation set is used only for reporting under a frozen protocol, and the model is not changed based on test results. When students need to tune parameters, only the training/development data should be made available; evaluate the sealed test set only after the model is frozen. Teacher-provided weight inference and student retraining are different workloads, and the provenance of artifacts must be saved for both.
+Weights, configuration, and input hashes are all saved. The validation set is used only for reporting under a frozen protocol, and the model is not changed based on test results. When students need to tune parameters, only the training/development data should be made available; evaluate the sealed test set only after the model is frozen. Teacher-provided weight inference and student retraining are different workloads, and the provenance of artifacts must be saved for both. Figure 13-3 shows the supervised convolutional mapping and the data splits.
 
-![Figure 13-3 Supervised Convolution and Data Splits](../figures-en/ch13/learning.svg)
+![The inspectable learned model and its data splits](../figures-en/ch13/learning.svg)
 
-*Figure 13-3 Supervised Convolution and Data Splits.*
+*Figure 13-3: The inspectable learned model and its data splits. A 3×3 low-resolution patch plus a bias predicts four phase residuals, which a 2×2 pixel shuffle adds to a base image; training, validation, and frozen test scenes never overlap.*
 
 ## 13.5 Video Alignment and Temporal Consistency
 
@@ -192,15 +186,15 @@ A simple difference between adjacent outputs treats real motion as flicker. One 
 
 Recurrent networks or multi-frame fusion use historical state, so errors may persist. State-reset and fallback rules must be documented for scene cuts, occlusion, low texture, or failed motion estimation; fallback remains part of the complete output, and failed frames must not be deleted and renumbered. A causal method given the same input prefix should produce the same output prefix; tests can check whether it secretly reads the future.
 
-The basic video extension first compares frame-by-frame SR with an explicitly specified multi-frame method on a short sequence with known motion, then introduces estimation errors. If future frames are required, do not call it zero-latency; if synthetic displacements are used, do not call it real-device tracking. Share the coordinate and timing contract with CH12, but specify the restoration target and crop again.
+The basic video extension first compares frame-by-frame SR with an explicitly specified multi-frame method on a short sequence with known motion, then introduces estimation errors. If future frames are required, do not call it zero-latency; if synthetic displacements are used, do not call it real-device tracking. Share the coordinate and timing contract with Chapter 12, but specify the restoration target and crop again.
 
 ### 13.5.4 Joint Spatial and Temporal Evaluation
 
-Save spatial errors at target times, structural observations in fixed regions, motion-compensated residuals, valid coverage, failures, and look-ahead. All methods must use the same crop and display; image quality changes must not be hidden by narrowing the field of view or changing the frame rate. For real videos without references, report only supported proxies and observations; do not fabricate generative ground truth.
+Save spatial errors at target times, structural observations in fixed regions, motion-compensated residuals, valid coverage, failures, and look-ahead. All methods must use the same crop and display; image quality changes must not be hidden by narrowing the field of view or changing the frame rate. For real videos without references, report only supported proxies and observations; do not fabricate generative ground truth. Figure 13-4 shows which video frames are available and what each costs.
 
-![Figure 13-4 Available Video Frames and Costs](../figures-en/ch13/time.svg)
+![Video super-resolution for target frame k](../figures-en/ch13/time.svg)
 
-*Figure 13-4 Available Video Frames and Costs.*
+*Figure 13-4: Video super-resolution for target frame k. Using the future frame k+1 adds one frame of lookahead latency, each extra frame adds buffer memory, and occlusion or motion needs a fallback; report all three costs.*
 
 ## 13.6 Degradation Mismatch, Generated Details, and Mobile Costs
 
@@ -222,7 +216,7 @@ When the same high-frequency texture is eliminated by downsampling, a learned mo
 
 **Worked example 13-12: 2× is not 2× the memory.** A 1280×720 RGB float32 image occupies 11,059,200 bytes, or 10.546875 MiB. After scaling to 2560×1440 along the two axes, it occupies 44,236,800 bytes, or 42.1875 MiB. This does not yet include low-resolution copies, features, weights, adjacent frames, or temporary buffers. Python objects or process RSS cannot be replaced by this payload-based estimate.
 
-Tiled processing requires a neighborhood halo, with boundaries handled in full-image coordinates; independently replicating boundaries in each small tile may create seams. When stitching, compare the same locations against a full-image reference; reducing peak memory may also increase overlapping computation and copying. The choice of actual backend depends on CH17’s operator support and records of actual runs.
+Tiled processing requires a neighborhood halo, with boundaries handled in full-image coordinates; independently replicating boundaries in each small tile may create seams. When stitching, compare the same locations against a full-image reference; reducing peak memory may also increase overlapping computation and copying. The choice of actual backend depends on Chapter 17’s operator support and records of actual runs.
 
 ### 13.6.4 What Conclusions Can Be Carried Over to a Phone?
 
@@ -230,20 +224,24 @@ L13 records the inference kernel for this PC run on a small array, excluding tra
 
 **Worked example 13-13: Device example—estimating work before deployment and comparing linear vs. nonlinear SR heads.** Consider deploying this chapter's 40-parameter linear convolutional head (`sr.py`) versus the 228-parameter T15 `tanh` MLP (`learning.py`) at `1280×720 → 2560×1440` (`2×` scale, `921,600` low-resolution input pixels, `4×` output RGB float32 payload jumping from `10.55 MiB` to `42.19 MiB` as in Worked Example 13-12). Excluding bias additions, the linear head reads `9` neighborhood pixels and outputs `4` phases: `9 × 4 = 36 MAC/pixel`, or `921,600 × 36 = 33,177,600` (`33.18 million`) MACs plus `4` bias additions per pixel. The T15 MLP (`16` hidden units) requires `(9 × 16) + (16 × 4) = 208 MAC/pixel`, or `191.69 million` MACs (`5.78×` more arithmetic). Benchmarked on the same CPU runtime (`analyze_ch13.py`), the `40`-parameter linear head completes a `1280×720 → 2560×1440` frame in `~31–38 ms` versus `~127–142 ms` for T15 MLP, even though on disjoint real `kodiak` linear-RAW test ROIs the linear head matches or slightly outperforms the nonlinear MLP (`35.85` vs. `35.84 dB` on printed text; `37.32` vs. `37.18 dB` on woven fabric). As demonstrated in Chapter 17's on-device Qualcomm QNN profiling of `QuickSRNet-2×`, actual mobile latency depends on quantization, memory bandwidth, and backend operator coverage, not MAC count alone. Classroom question: if the same `3×3` input neighborhood instead produces `16` phases for `4×` enlargement in each dimension, how do the operation count and output storage change?
 
-**Reasoning and transfer.** The baseline has 9×4=36 MAC/pixel, 33,177,600 total. Sixteen outputs give 144 MAC/pixel, 132,710,400 total and 16 times input pixel count. Teacher/source notes previously counted only 18 MAC/pixel; this is corrected. Transfer: count the nonlinear hidden layer separately and measure its actual CPU implementation rather than scaling milliseconds from this formula.
+**Reasoning and transfer.** The baseline has 9×4=36 MAC/pixel, 33,177,600 total. Sixteen outputs give 144 MAC/pixel, 132,710,400 total and 16 times input pixel count. Teacher/source notes previously counted only 18 MAC/pixel; this is corrected. Transfer: count the nonlinear hidden layer separately and measure its actual CPU implementation rather than scaling milliseconds from this formula. Figure 13-5 relates degradation evidence to resource evidence.
 
-![Figure 13-5 Degradation and Resource Evidence](../figures-en/ch13/evidence.svg)
+![Test MSE under matched and mismatched degradation](../figures-en/ch13/evidence.svg)
 
-*Figure 13-5 Degradation and Resource Evidence.*
+*Figure 13-5: Test MSE under matched and mismatched degradation. With the training blur, the learned model is about as good as the 40-parameter linear model and much better than bicubic; with a different blur, it becomes worse than bicubic.*
 
 ### 13.6.5 Real-Device Empirical Study: Google Pixel 11 Pro XL (`kodiak`)
+
+**In plain terms.** Real RAW crops and a handheld burst test the chapter's super-resolution methods. With the training degradation, the small 40-parameter linear model beats bicubic interpolation and matches a model 5.8 times larger. A wrong sampling phase drops it below even nearest-neighbor interpolation, and a missing blur costs about 4 dB, so the degradation model matters more than model size. Natural hand tremor supplies new sub-pixel samples: four frames improve aliased text by about 3 dB, but most of that gain disappears if the image is blurred before sampling.
 
 To test Chapter 13's single-image SR, degradation mismatch, optical high-resolution reference caveats, multi-frame complementary sampling, and video temporal consistency on real camera data using 100% public Android APIs, we captured two datasets on **Google Pixel 11 Pro XL (`kodiak`, Camera 0)** targeting a printed research article (*"Harness Engineering for Self-Improvement"*), woven cubicle fabric, a marbled composition notebook, and a flat frosted panel:
 
 - **`13A_wide_raw` & `13A_wide_tele` (Stationary Reference):** Four averaged `4080×3064` 12-bit `GBRG` linear RAW frames (`8.31 ms`, `ISO 194`, `1.154 D` focus) yielding a clean zero-demosaic `1532×2040` linear green-luminance ground truth (`G_norm`) alongside hardware ISP JPEGs (`EDGE_MODE = 2`, `NR_MODE = 2`), plus `3` simultaneous Wide (`2`, `6.90 mm`) + Telephoto (`4`, `19.52 mm`, `2.83×`) optical pairs (`2048×1536`).
 - **`13B_handheld_burst` (Handheld Sub-Pixel Burst):** `60` consecutive lossless `1280×960` `I420` frames (`2.0 s` @ `30.003 fps`, `Δt = 33.330 ms`, `ISO 56`, `OIS/EIS OFF`) where natural hand tremor provides real sub-pixel phase diversity across all **`4/4` sub-pixel quadrants**.
 
-Training `sr.py`'s `40`-parameter linear head (`2.4 ms` closed-form fit) and `learning.py`'s `228`-parameter T15 MLP (`49` epochs, validation-only selection) on **six strictly scene-disjoint linear-RAW crops** (`38,400` training patches, `12,800` validation patches) and evaluating on **four held-out test ROIs** (`MAX = 1.0`, `2`-pixel border removed) yields:
+Training `sr.py`'s `40`-parameter linear head (`2.4 ms` closed-form fit) and `learning.py`'s `228`-parameter T15 MLP (`49` epochs, validation-only selection) on **six strictly scene-disjoint linear-RAW crops** (`38,400` training patches, `12,800` validation patches) and evaluating on **four held-out test ROIs** (`MAX = 1.0`, `2`-pixel border removed) yields (Table 13-1):
+
+*Table 13-1: Held-out PSNR of interpolation baselines versus learned `2×` SR models (`sr.py` Linear-40 and T15 MLP-228 `learning.py`) on real `kodiak` linear-RAW test ROIs under matched and mismatched degradations.*
 
 | Degradation Condition | Held-Out Test ROI | Nearest (dB) | Bilinear (dB) | Keys Bicubic `a=−0.5` (dB) | Linear-40 `sr.py` (dB) | T15 MLP-228 `learning.py` (dB) |
 |---|---|---|---|---|---|---|
@@ -256,17 +254,29 @@ Training `sr.py`'s `40`-parameter linear head (`2.4 ms` closed-form fit) and `le
 | No-blur alias (Sec. 13.6.1) | Woven fabric (fine texture) | `33.57` | `36.13` | **`36.76`** | `31.48` *(−5.84)* | `32.61` *(−4.57)* |
 | Cross-domain ISP JPEG (`jpg_half`) | Woven fabric (fine texture) | `22.36` | `22.84` | `23.23` | `24.56` *(JPEG-fit: `25.02`)* | `24.52` |
 
-![Single-image 2x SR, degradation mismatch, text crops, and Wide vs. Telephoto optical reference](../figures-en/ch13/ch13_real_kodiak_single_image_sr_and_mismatch.png)
+![Real-device single-image 2× SR and degradation mismatch on Google Pixel 11 Pro XL (kodiak)](../figures-en/ch13/ch13_real_kodiak_single_image_sr_and_mismatch.png)
 
-*Figure 13-6 Real-device single-image `2×` SR and degradation mismatch on Google Pixel 11 Pro XL (`kodiak`). (a) In-domain linear-RAW PSNR across four disjoint test ROIs: Linear-40 beats Keys bicubic (`a=−0.5`) by `+0.94 dB` on printed text and `+2.15 dB` on fine woven fabric while matching the `5.8×` heavier T15 MLP. (b) Single-factor degradation mismatch on printed text: wrong sampling phase `(1,1)` drops Linear-40 by `−5.27 dB` (below nearest-neighbor), while no-blur aliasing drops it `−4.27 dB` and causes `81` out-of-range overshoots on flat regions. (c) Zoomed printed-text strokes (`100×100` crop). (d) Simultaneous Wide (`6.90 mm`, `7.67 ms`) vs. Telephoto (`19.52 mm`, `2.83×`, `23.90 ms`, `Δt = 15.6 ms` skew) proving Section 13.1.4's optical ground-truth caveat: Telephoto resolves the foreground notebook sharply while optically defocusing the rear article.*
+*Figure 13-6: Real-device single-image `2×` SR and degradation mismatch on Google Pixel 11 Pro XL (`kodiak`). (a) In-domain linear-RAW PSNR across four disjoint test ROIs: Linear-40 beats Keys bicubic (`a=−0.5`) by `+0.94 dB` on printed text and `+2.15 dB` on fine woven fabric while matching the `5.8×` heavier T15 MLP. (b) Single-factor degradation mismatch on printed text: wrong sampling phase `(1,1)` drops Linear-40 by `−5.27 dB` (below nearest-neighbor), while no-blur aliasing drops it `−4.27 dB` and causes `81` out-of-range overshoots on flat regions. (c) Zoomed printed-text strokes (`100×100` crop). (d) Simultaneous Wide (`6.90 mm`, `7.67 ms`) vs. Telephoto (`19.52 mm`, `2.83×`, `23.90 ms`, `Δt = 15.6 ms` skew) proving Section 13.1.4's optical ground-truth caveat: Telephoto resolves the foreground notebook sharply while optically defocusing the rear article.*
 
-![Handheld multi-frame sub-pixel SR, phase diversity, and video temporal consistency](../figures-en/ch13/ch13_real_kodiak_multiframe_sr_and_temporal.png)
+![Real-device handheld multi-frame SR and video temporal consistency on Pixel 11 Pro XL (13B_handheld_burst, 1280×960 @ 30.003 fps)](../figures-en/ch13/ch13_real_kodiak_multiframe_sr_and_temporal.png)
 
-*Figure 13-7 Real-device handheld multi-frame SR and video temporal consistency on Pixel 11 Pro XL (`13B_handheld_burst`, `1280×960` @ `30.003 fps`). (a) Natural handheld micro-tremor across 16 consecutive frames populates all `4/4` sub-pixel quadrants. (b) On point-sampled aliased text (Worked Ex. 13-5), `4`-frame blind multi-frame SR improves PSNR by `+3.03 dB` (`27.23 → 30.26 dB`; `+5.47 dB` with oracle alignment, exposing the `0.304` LR-pixel blind-alignment cost), whereas adding `3×3` pre-blur before downsampling collapses the interleaving gain to `+0.49 dB` (Worked Ex. 13-5 Transfer). (c) Zoomed printed paragraph visibly snapping into sharp legibility from 1-frame bilinear to 4-frame multi-frame SR. (d) Video SR across 8 target frames: centered 5-frame (`66.7 ms` lookahead, Worked Ex. 13-9) achieves the highest target PSNR (`28.62 dB`) and lowest motion-compensated flicker (`0.0247`), while the frozen Frame-0 cheat (`0.000` raw diff, Worked Ex. 13-10) collapses to `22.65 dB`.*
+*Figure 13-7: Real-device handheld multi-frame SR and video temporal consistency on Pixel 11 Pro XL (`13B_handheld_burst`, `1280×960` @ `30.003 fps`). (a) Natural handheld micro-tremor across 16 consecutive frames populates all `4/4` sub-pixel quadrants. (b) On point-sampled aliased text (Worked Ex. 13-5), `4`-frame blind multi-frame SR improves PSNR by `+3.03 dB` (`27.23 → 30.26 dB`; `+5.47 dB` with oracle alignment, exposing the `0.304` LR-pixel blind-alignment cost), whereas adding `3×3` pre-blur before downsampling collapses the interleaving gain to `+0.49 dB` (Worked Ex. 13-5 Transfer). (c) Zoomed printed paragraph visibly snapping into sharp legibility from 1-frame bilinear to 4-frame multi-frame SR. (d) Video SR across 8 target frames: centered 5-frame (`66.7 ms` lookahead, Worked Ex. 13-9) achieves the highest target PSNR (`28.62 dB`) and lowest motion-compensated flicker (`0.0247`), while the frozen Frame-0 cheat (`0.000` raw diff, Worked Ex. 13-10) collapses to `22.65 dB`.*
+
+## Chapter Summary and Comprehension Check
+
+Super-resolution is an inverse problem: blur, downsampling with a particular sampling phase, and noise map many high-resolution images to the same observation, so restoration needs a prior, and the forward model must be stated exactly. Interpolation adds pixels, not information; regularized reconstruction balances data consistency against the prior. Multiple frames help only when they sample different phases of the scene, and occlusion and misalignment limit that coverage. Lightweight learned models fit a prior from training scenes: squared-error loss favors smooth averages, while perceptual losses favor plausible detail that may be invented. Scene-level splits, degradation-mismatch tests, temporal-consistency checks for video, and memory and latency accounting determine what can be claimed, and claims for a pleasing photo differ from claims for downstream decisions.
+
+After completing this chapter, answer the following without looking at the text:
+
+1. Write the forward model for your input. Which elements (kernel, phase, boundary rule, noise) are known, and which are assumed?
+2. When do multiple frames add new spatial information, and when do they only repeat the same samples?
+3. Why can a learned model score well on its training degradation but fail under a different blur, and how would you test for this?
 
 ## 13.7 Classroom Exercises and Homework
 
-Classroom activities are interspersed throughout the 90-minute lecture; predict first, then check using small arrays or a program.
+Classroom activities are interspersed throughout the 90-minute lecture; predict first, then check using small arrays or a program. Table 13-2 lists the classroom activities.
+
+*Table 13-2: Chapter 13 classroom activities interleaved with the 90-minute lecture (predict first, then check).*
 
 | Activity | Section | Student activity | Observable output |
 |---|---|---|---|
@@ -276,7 +286,9 @@ Classroom activities are interspersed throughout the 90-minute lecture; predict 
 | E04 Sharp but wrong | 13.4, 13.6 | Distinguish observation, evidence, and hypothesis for text regions | Text-failure diagnosis card |
 | E05 Video costs | 13.5, 13.6 | Calculate two-frame look-ahead and 2× output storage | Timing/memory budget table |
 
-Homework H01—H06 consists of basic tasks, while H07—H08 are research extensions; graduate students must also perform ablations and provide evidence. The teacher’s answers are maintained separately and are not included in the student text.
+Homework H01—H06 consists of basic tasks, while H07—H08 are research extensions; graduate students must also perform ablations and provide evidence. Answer keys are provided to instructors separately. Table 13-3 lists the homework problems.
+
+*Table 13-3: Chapter 13 homework problems (H01–H06 core; H07–H08 research extensions).*
 
 | Question / type | Prompt | Evaluation focus |
 |---|---|---|
@@ -291,15 +303,15 @@ Homework H01—H06 consists of basic tasks, while H07—H08 are research extensi
 
 ### Assigned classical and trainable routes
 
-Implement [SR sampling/assembly/fitting](../companion/chapter_13/sr.py) for the core route and [forward, gradients and optimizer](../companion/chapter_14/learning.py) for advanced T15. Core T14 uses replicated 3×3 blur followed by even-phase point samples; original L13 uses 2×2 block averaging and half-pixel bicubic interpolation. Freeze one contract when ranking methods; the two reports are separate.
+Implement [SR sampling/assembly/fitting](../companion/chapter_13/sr.py) for the core route and [forward, gradients and optimizer](../companion/chapter_14/learning.py) for advanced T15. Core T14 uses replicated 3×3 blur followed by even-phase point samples; the core L13 route uses 2×2 block averaging and half-pixel bicubic interpolation. Freeze one contract when ranking methods; the two reports are separate.
 
 T15 uses ten inputs: row-major 3×3 scalar patch plus bias 1, with center at index 4. Hidden h=tanh(XW1), W1 shape 10×16; append bias to h and use W2 shape 17×4. Output repeats the observed center as a residual base plus four learned phases. MSE averages all N×4 outputs. If G=2(prediction−target)/(4N), then dW2=FᵀG and dW1=Xᵀ[(G W2_without_biasᵀ)⊙(1−h²)]. Both matrices update; the fixed-feature ablation freezes W1 only.
 
-Adam maintains first/second gradient moments 0.9/0.999, bias-corrects with update count, and applies learning rate 0.003 with epsilon 1e−8. Batch 288, max 180 epochs, patience 30 and validation improvement 1e−7 are frozen teaching settings. Groups 100–119 train, 200–204 validate, 300–304 test are split before patches. Checkpoint selection is validation-only; test is read once after freezing. The [model card](../models/t15/MODEL-CARD.md) and [actual training record](../models/t15/training.json) describe this route.
+Adam maintains first/second gradient moments 0.9/0.999, bias-corrects with update count, and applies learning rate 0.003 with epsilon 1e−8. Batch 288, max 180 epochs, patience 30 and validation improvement 1e−7 are frozen teaching settings. Groups 100–119 train, 200–204 validate, 300–304 test are split before patches. Checkpoint selection is validation-only; test is read once after freezing. The training code is in [`learning.py`](../companion/chapter_14/learning.py), and the measured results are recorded in the [Chapter 13 real-device report](../data/captures/ch13_kodiak/CH13_REPORT.md).
 
 The retained run selects epoch 97, validation MSE 0.00057745097 and W1 change norm 1.47956. Mean matched test MSE is learned 0.00107620613 versus linear 0.00106064690: learned features slightly underperform this baseline. Frozen features and paired augmentation are separate ablations. Mirror high-resolution odd-seed scenes first, then regenerate blurred/even-phase low-resolution inputs; mirroring the low-resolution image alone changes the phase. No-blur testing measures a single degradation change, not real-device transfer.
 
-Submit finite-difference evidence for feature/bias/head gradients, curves and selected checkpoint, frozen/augmentation ablations, grouped test rows, a phase or blur transfer, and retained text/support failures. Predictions reload within 1e−8 on declared CPU; timing is measured separately. This scalar low-resolution model supplies optimization pedagogy for CH14, but is not a RAW-to-RGB ISP.
+Submit finite-difference evidence for feature/bias/head gradients, curves and selected checkpoint, frozen/augmentation ablations, grouped test rows, a phase or blur transfer, and retained text/support failures. Predictions reload within 1e−8 on declared CPU; timing is measured separately. This scalar low-resolution model supplies optimization pedagogy for Chapter 14, but is not a RAW-to-RGB ISP.
 
 ## 13.8 Lab L13: Fixed Degradation, Training, Mismatch, and Multi-Frame SR
 
@@ -327,9 +339,9 @@ PYTHONPATH=english python3 -m companion.chapter_14.learning --output /tmp/ch13-l
 PYTHONPATH=english python3 -m companion.chapter_13.run_lab_l13 --data-dir english/data/captures/ch13_kodiak
 ```
 
-*(If you downloaded `ch13_kodiak_dataset.tar.gz` or ran live captures, regenerate all CSVs, reports, and Figures 13-6 / 13-7 via `PYTHONPATH=english python3 -m companion.chapter_13.analyze_ch13`.)*
+*(If you downloaded `ch13_kodiak_dataset.tar.gz` or ran live captures, regenerate all CSVs, reports, and Figures 13-6 / 13-7 via `PYTHONPATH=english python3 -m companion.chapter_13.analyze_ch13`.)* Table 13-4 summarizes the reproduction contract for both tracks.
 
-*Table 13-1 specifies the reproduction contract across both the deterministic synthetic T14/T15 track and the real-device `ch13_kodiak` track.*
+*Table 13-4: Reproduction contract for the deterministic synthetic T14/T15 track and the real-device `ch13_kodiak` track.*
 
 | Item | Frozen values and records |
 |---|---|
@@ -349,4 +361,32 @@ Submit a 2–3-page report containing data/weight provenance, same-crop in-domai
 
 Deliver an “SR input and detail evidence card”: scale, domain, degradation, split, target time, reference basis, failures, and costs. P03 Before integrating this fixed model, complete a numerical comparison using the same input; P04 may change just one loss, degradation, or video organization. Larger networks, real images, and on-device backends are distinct extensions; do not change them all together and then attribute the result to a single algorithm.
 
-The reading sequence can start with SRCNN’s supervised convolutional mapping, proceed to the perception–distortion trade-off, and then move to BasicVSR’s propagation and alignment. Original sources and the actual reading scope are given in [Source card](../editorial/ch13-source-card.md); this chapter’s single-layer head does not reproduce those papers. In review, you should be able to explain what the input lacks, what the prior supplies, what the reference supports, and what time and memory cost.
+The reading sequence can start with SRCNN’s supervised convolutional mapping [1], proceed to the perception–distortion trade-off [2], and then move to BasicVSR’s propagation and alignment [3]. This chapter’s single-layer head does not reproduce those papers. In review, you should be able to explain what the input lacks, what the prior supplies, what the reference supports, and what time and memory cost.
+
+## Key Terms
+
+Table 13-5 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 13-5: Key terms and abbreviations in Chapter 13.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| SR | Super-resolution | Estimating a higher-resolution image from lower-resolution observations |
+| Forward (degradation) model | — | Blur, downsampling with a given phase, and noise that produced the input (Equation (13-1)) |
+| Sampling phase | — | Offset of the downsampling grid relative to the high-resolution grid |
+| Inverse problem | — | Recovering causes from effects; here non-unique and unstable |
+| Prior / regularization | — | Assumption that selects one solution among many (Equation (13-2)) |
+| Interpolation | — | Nearest, bilinear, or bicubic resampling to a denser grid; adds no new information |
+| Ringing | — | Overshoot near edges caused by negative kernel weights |
+| Multi-frame SR | — | Reconstruction from frames that sample different sub-pixel phases |
+| Perception–distortion trade-off | — | Lower pixel error and more realistic-looking detail cannot both be maximized |
+| Degradation mismatch | — | Test blur or noise that differs from the training degradation |
+| Hallucinated detail | — | Plausible detail that the input does not support |
+| Temporal consistency | — | Absence of flicker in video output after motion compensation |
+
+## References and Further Reading
+
+1. C. Dong, C. C. Loy, K. He, and X. Tang, "Image Super-Resolution Using Deep Convolutional Networks," *IEEE Transactions on Pattern Analysis and Machine Intelligence*, vol. 38, no. 2, 2016 (SRCNN).
+2. Y. Blau and T. Michaeli, "The Perception-Distortion Tradeoff," *Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*, 2018.
+3. K. C. K. Chan, X. Wang, K. Yu, C. Dong, and C. C. Loy, "BasicVSR: The Search for Essential Components in Video Super-Resolution and Beyond," *Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)*, 2021.
+4. R. Keys, "Cubic Convolution Interpolation for Digital Image Processing," *IEEE Transactions on Acoustics, Speech, and Signal Processing*, vol. 29, no. 6, 1981 (the bicubic `a = −0.5` baseline in Table 13-1).

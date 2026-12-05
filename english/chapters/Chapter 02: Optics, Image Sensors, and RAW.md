@@ -1,6 +1,6 @@
 # Chapter 02: Optics, Image Sensors, and RAW
 
-This chapter answers an apparently simple question: Why do two low-light images with similar average brightness differ in noise and detail? To answer it, we need to follow the path of light: the lens determines how much light reaches the sensor and with what geometry; the sensor converts photons into electrons and then into digital code values; a RAW file records these values, but they have physical meaning only when combined with black level, white level, layout, and exposure metadata; finally, noise means that the same average brightness can correspond to different amounts of information. This chapter establishes a simplified mathematical model of this chain, which is the common foundation for Chapter 3 on the ISP, Chapter 5 on automatic exposure, and Chapter 9 on multi-frame denoising.
+This chapter answers an apparently simple question: Why do two low-light images with similar average brightness differ in noise and detail? To answer it, we need to follow the path of light. The lens determines how much light reaches the sensor and with what geometry. The sensor converts photons into electrons and then into digital code values. A RAW file records these values, but they have physical meaning only together with the black level, white level, layout, and exposure metadata. Finally, noise means that the same average brightness can carry different amounts of information. This chapter establishes a simplified mathematical model of this chain, which is the common foundation for Chapter 3 on the ISP, Chapter 5 on automatic exposure, and Chapter 9 on multi-frame denoising.
 
 **Learning objectives**
 
@@ -10,9 +10,15 @@ After completing this chapter, you should be able to:
 2. Correctly normalize RAW code values using the black level, white level, bit depth, Bayer layout, and metadata, and explain the units and applicable conditions of each quantity.
 3. Calculate SNR and dynamic range using a Poisson–Gaussian noise model, and determine when the simplified model is insufficient to explain observed phenomena.
 
-**Prerequisites and scope.** Complete CH01 and the array/data diagnostic. Core discussion is estimated at 2 hours, L02 arithmetic at 2 hours and measured transfer at 1–2 hours; student timings remain unobserved. The core uses a linear, unsaturated observation model. Advanced work examines fitting uncertainty, correlation and model rejection.
+**Prerequisites and scope.** Complete Chapter 1 and the array/data diagnostic. Core discussion is estimated at 2 hours, L02 arithmetic at 2 hours and measured transfer at 1–2 hours; student timings remain unobserved. The core uses a linear, unsaturated observation model. Advanced work examines fitting uncertainty, correlation and model rejection.
 
 Reading this chapter requires basic concepts of expectation and variance, as well as trigonometric and logarithmic operations; no background in optics or semiconductors is required. Sections marked “Graduate discussion” are for analyzing model assumptions and estimation bias. The parameters in this chapter (focal length, pixel pitch, full-well capacity, conversion gain, etc.) are teaching assumptions intended to make the calculations reproducible, not specifications for any particular phone or sensor.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_02/`](../companion/chapter_02/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_02)) — core modules [`raw_data.py`](../companion/chapter_02/raw_data.py), [`sensor.py`](../companion/chapter_02/sensor.py); lab runner [`run_lab_l02.py`](../companion/chapter_02/run_lab_l02.py); device capture and analysis [`analyze_ch02.py`](../companion/chapter_02/analyze_ch02.py) and [`capture_ch02.py`](../companion/chapter_02/capture_ch02.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch02_p26/`](../data/captures/ch02_p26/) — lightweight summaries, CSVs, and metadata from the Qualcomm `p26` reference phone; read the [Chapter 2 real-device report](../data/captures/ch02_p26/CH02_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 2 dataset folder (`ch02_p26`)](https://drive.google.com/drive/folders/1YPYGoAM_I2UE_sb-fslUjiK2MhoxOzvN) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 2.1 Focal Length, Aperture, Depth of Field, Diffraction, and Sampling
 
@@ -20,31 +26,25 @@ Reading this chapter requires basic concepts of expectation and variance, as wel
 
 Real phone lenses consist of multiple lens elements. To clarify the geometry, we first model an ideal thin lens: the object distance is $`s`$, the image distance is $`s'`$, and the focal length is $`f`$; the three satisfy:
 
-<!-- equation-source
 $$
 \frac{1}{f}=\frac{1}{s}+\frac{1}{s'}\tag{2-1}
 $$
--->
-![Equation (2-1)](../figures/equations/ch02-2-1.svg)
 
 When the object is very far away, $`1/s`$ approaches 0, and the image falls near the focal point; as the object moves closer, the image distance increases, and the lens must move relative to the sensor to focus.
 
 **Worked example 2-1: How much does the lens move to focus?** Take $`f = 5\,\mathrm{mm}`$ and object distance $`s = 1000\,\mathrm{mm}`$. From Equation (2-1), we get $`s' = 1/(1/5 - 1/1000) \approx 5.025\,\mathrm{mm}`$. Compared with focusing at infinity, the image distance increases by only about 0.025 mm, or 25 µm. The magnification of the image is $`s'/s \approx 0.005`$. This shows that the lens displacement required for phone focusing is very small, which is also why actuator position, latency, and calibration require precise handling in Chapter 4.
 
-The range visible to the sensor is described by the field of view (FOV). Let the sensor dimension in a given direction be $`d`$; in that direction:
+The range visible to the sensor is described by the field of view (FOV). Let the sensor dimension in a given direction be $`d`$; in that direction (Equation (2-2)):
 
-<!-- equation-source
 $$
 \mathrm{FOV}=2\arctan\!\left(\frac{d}{2f}\right)\tag{2-2}
 $$
--->
-![Equation (2-2)](../figures/equations/ch02-2-2.svg)
 
 Take $`d = 6.4\,\mathrm{mm}`$ (an assumed teaching value for sensor width): when $`f = 5\,\mathrm{mm}`$, the FOV is about 65.2°; when $`f`$ doubles to 10 mm, it is about 35.5°. Conversely, with a larger sensor, a longer focal length is needed to obtain the same field of view; the two change in the same proportion. When comparing the “focal lengths” of different cameras, the sensor size must also be specified, which is why “equivalent focal length” is commonly used to indicate the same field of view.
 
 ### 2.1.2 F-number, Light Reaching the Sensor, and Exposure
 
-Let the lens entrance pupil diameter be $`D`$; the F-number is defined as $`N = f / D`$. For distant objects, illuminance on the image plane is approximately proportional to $`1/N^2`$. Therefore, with all other conditions equal, changing the aperture from F/1.8 to F/2.5 makes the light on the image plane $`(1.8/2.5)^2 \approx 0.52`$ of its original amount, about one stop less; to obtain the same signal, exposure time needs to be multiplied by about 1.93. Here, “about one stop” means $`\log_2(1.93) \approx 0.95`$.
+Let the lens entrance pupil diameter be $`D`$; the F-number is defined as $`N = f / D`$. For distant objects, illuminance on the image plane is approximately proportional to $`1/N^2`$. Therefore, with all other conditions equal, changing the aperture from F/1.8 to F/2.5 makes the light on the image plane $`(1.8/2.5)^2 \approx 0.52`$ of its original amount, about one stop less. To obtain the same signal, exposure time must be multiplied by about 1.93. Here, “about one stop” means $`\log_2(1.93) \approx 0.95`$.
 
 This relationship describes light per unit area only. The number of photons collected by a pixel also depends on pixel area, exposure time, and transmittance; these are discussed further in Section 2.2. The apertures of most main phone cameras are fixed, so exposure is adjusted mainly through exposure time and gain, which Chapter 5 discusses specifically.
 
@@ -52,49 +52,37 @@ This relationship describes light per unit area only. The number of photons coll
 
 When focused on a plane at distance $`s_0`$, points at other distances form circles of confusion of a certain size on the image plane. For a thin lens, the approximate diameter $`b`$ of the circle of confusion is:
 
-<!-- equation-source
 $$
 b=\frac{f^{2}}{N\,(s_0-f)}\cdot\frac{\lvert s-s_0\rvert}{s}\tag{2-3}
 $$
--->
-![Equation (2-3)](../figures/equations/ch02-2-3.svg)
 
-When $`b`$ is less than some acceptable circle-of-confusion diameter $`c`$, we consider the point “sufficiently sharp”; the range of object distances satisfying this condition is the depth of field. $`c`$ is not a physical constant; it depends on viewing conditions and the task. In engineering, it is often taken as one to two pixel pitches. Introducing the hyperfocal distance $`H = f^2/(N c) + f`$, the near and far limits when focusing at $`s_0 < H`$ are:
+When $`b`$ is less than some acceptable circle-of-confusion diameter $`c`$, we consider the point “sufficiently sharp.” The range of object distances that satisfies this condition is the depth of field. $`c`$ is not a physical constant; it depends on viewing conditions and the task. In engineering, it is often taken as one to two pixel pitches. Introducing the hyperfocal distance $`H = f^2/(N c) + f`$, the near and far limits when focusing at $`s_0 < H`$ are:
 
-<!-- equation-source
 $$
 D_n=\frac{s_0(H-f)}{H+s_0-2f},\qquad D_f=\frac{s_0(H-f)}{H-s_0}\tag{2-4}
 $$
--->
-![Equation (2-4)](../figures/equations/ch02-2-4.svg)
 
 **Worked example 2-2: Close-range depth of field and background blur.** Take $`f = 6\,\mathrm{mm}`$, $`N = 1.8`$, and assume $`c = 5\,\mu\mathrm{m} = 0.005\,\mathrm{mm}`$. Then $`H = 36/(1.8 \times 0.005) + 6 \approx 4006\,\mathrm{mm}`$. When focused at $`s_0 = 1000\,\mathrm{mm}`$, Equation (2-4) gives $`D_n \approx 801\,\mathrm{mm}`$ and $`D_f \approx 1331\,\mathrm{mm}`$, with a depth of field of about 0.53 m. If the background is at 2 m, Equation (2-3) gives a circle-of-confusion diameter of about 10 µm, twice $`c`$; if the pixel pitch is 1 µm, the background point spreads to a width of about 10 pixels. When $`s_0 \ll H`$, the depth of field can be approximated as $`2 N c s_0^2 / f^2`$; in this example, it is about 0.50 m, close to the exact value.
 
-This helps explain the conditions under which “a larger sensor has a shallower depth of field.” Keeping the field of view and F-number constant, if sensor size increases by a factor of $`k`$, focal length also increases by a factor of $`k`$; if the acceptable circle of confusion is also enlarged by a factor of $`k`$ (to maintain the same viewing effect), depth of field decreases approximately by a factor of $`1/k`$. This conclusion depends on “same field of view, same F-number, same viewing conditions”; it should not be written as “the larger the sensor, the better.” Phone bokeh does not depend on optics alone; Chapter 11 discusses bokeh synthesized using depth and segmentation.
+This helps explain the conditions under which “a larger sensor has a shallower depth of field.” Keep the field of view and F-number constant. If the sensor size increases by a factor of $`k`$, the focal length also increases by a factor of $`k`$. If the acceptable circle of confusion is also enlarged by $`k`$ (to keep the same viewing effect), depth of field shrinks approximately by a factor of $`1/k`$. This conclusion depends on the same field of view, F-number, and viewing conditions. It should not be shortened to “the larger the sensor, the better.” Phone bokeh does not depend on optics alone; Chapter 11 discusses bokeh synthesized using depth and segmentation.
 
 ### 2.1.4 Diffraction, Pixel Pitch, and Sampling
 
-Light is a wave, and passing through a finite aperture produces an Airy disk. For an ideal aberration-free lens with wavelength $`\lambda`$ and F-number $`N`$, the radius of the first dark ring of the Airy disk is:
+Light is a wave, and passing through a finite aperture produces an Airy disk. For an ideal aberration-free lens with wavelength $`\lambda`$ and F-number $`N`$, the radius of the first dark ring of the Airy disk is given by Equation (2-5):
 
-<!-- equation-source
 $$
 r=1.22\,\lambda N\tag{2-5}
 $$
--->
-![Equation (2-5)](../figures/equations/ch02-2-5.svg)
 
 Take $`\lambda = 0.55\,\mu\mathrm{m}`$ and $`N = 1.8`$; then $`r \approx 1.21\,\mu\mathrm{m}`$, which is close to the pixel pitch of about 1 µm commonly found in modern phones. This shows that continuing to shrink pixels does not necessarily yield more optical detail.
 
-It is clearer to express this in terms of frequency. The cutoff spatial frequency of an ideal diffraction-limited lens for incoherent light is $`1/(\lambda N)`$; the Nyquist frequency of a pixel sampling grid with pitch $`p`$ is $`1/(2p)`$. Equating the two gives:
+It is clearer to express this in terms of frequency. The cutoff spatial frequency of an ideal diffraction-limited lens for incoherent light is $`1/(\lambda N)`$; the Nyquist frequency of a pixel sampling grid with pitch $`p`$ is $`1/(2p)`$. Equating the two gives Equation (2-6):
 
-<!-- equation-source
 $$
 p=\frac{\lambda N}{2}\tag{2-6}
 $$
--->
-![Equation (2-6)](../figures/equations/ch02-2-6.svg)
 
-For the example above, $`1/(\lambda N) \approx 1010`$ cycles/mm; when $`p = 1\,\mu\mathrm{m}`$, the Nyquist frequency is 500 cycles/mm, so the frequency transmitted by the lens exceeds what the sampling grid can represent. Only when $`p \approx 0.50\,\mu\mathrm{m}`$ are the two equal. This comparison has two implications: first, the diffraction limit and Nyquist frequency are different concepts and have the same numerical value only when $`p = \lambda N/2`$; second, real lenses have aberrations, defocus, and manufacturing errors, and contrast drops significantly well below the cutoff frequency, so actual usable resolution is usually lower. The description of how lens contrast declines with frequency (the modulation transfer function, MTF) is used to evaluate sharpness in Chapter 7.
+For the example above, $`1/(\lambda N) \approx 1010`$ cycles/mm; when $`p = 1\,\mu\mathrm{m}`$, the Nyquist frequency is 500 cycles/mm, so the frequency transmitted by the lens exceeds what the sampling grid can represent. Only when $`p \approx 0.50\,\mu\mathrm{m}`$ are the two equal. This comparison has two implications. First, the diffraction limit and the Nyquist frequency are different concepts and have the same value only when $`p = \lambda N/2`$. Second, real lenses have aberrations, defocus, and manufacturing errors, and contrast drops well below the cutoff frequency, so the usable resolution is usually lower. The description of how lens contrast declines with frequency (the modulation transfer function, MTF) is used to evaluate sharpness in Chapter 7.
 
 Details above the Nyquist frequency do not simply disappear; they appear at a lower, false frequency, a phenomenon called aliasing.
 
@@ -114,7 +102,7 @@ For a Bayer sensor, red and blue are sampled only every other pixel in each dire
 
 ### 2.2.1 The Path from Light to Code Values
 
-The path from light to digital code values can be divided into several steps, as shown in Figure 2-1. The lens focuses light onto the sensor; each pixel’s photodiode converts photons into electrons, with the conversion probability described by quantum efficiency; charge is transferred or read out and converted into voltage; the voltage is amplified and converted by an analog-to-digital converter into integer code values.
+The path from light to digital code values can be divided into several steps, as shown in Figure 2-1. The lens focuses light onto the sensor. Each pixel’s photodiode converts photons into electrons, with a probability described by the quantum efficiency. The charge is read out and converted into a voltage, which is amplified and then converted into integer code values by an analog-to-digital converter.
 
 ```mermaid
 flowchart LR
@@ -127,16 +115,13 @@ flowchart LR
     A -.->|"Quantization"| N1
 ```
 
-*Figure 2-1 Simplified path from photons to RAW code values. Solid lines indicate signal; dashed lines indicate noise sources. The actual order and implementation of each stage vary by sensor.*
+*Figure 2-1: Simplified path from photons to RAW code values. Solid lines indicate signal; dashed lines indicate noise sources. The actual order and implementation of each stage vary by sensor.*
 
 Equation (1-1) in Chapter 1 gives the mean number of photoelectrons $`\mu_e = \eta \Phi t`$. Quantum efficiency $`\eta`$ depends on wavelength; for a pixel with a filter, it also includes the filter’s transmittance. The relationship between electron count and code values can be written as:
 
-<!-- equation-source
 $$
 v=b+K\,n,\quad \text{ clipped to }[0,\,v_{\mathrm{white}}]\tag{2-7}
 $$
--->
-![Equation (2-7)](../figures-en/equations/ch02-2-7.svg)
 
 $`v`$ is the code value, in DN (digital numbers); $`b`$ is the black level; $`n`$ is the electron count; $`K`$ is the total gain, in DN/electron, including conversion gain, analog gain, and digital gain. Equation (2-7) ignores quantization rounding and read noise.
 
@@ -153,11 +138,11 @@ flowchart TB
     G["Increase analog gain → K increases<br/>Electron count corresponding to ADC limit decreases"] -.-> T
 ```
 
-*Figure 2-2 Pixel “bucket” illustration: the two limits of dynamic range.*
+*Figure 2-2: Pixel “bucket” illustration: the two limits of dynamic range.*
 
 **Worked example 2-4: Gain and saturation point.** Take white level 4095 and black level 64; the available ADC range is then 4031 DN. Let $`\mathrm{FWC} = 10{,}000 \mathrm{e^-}`$ and base gain $`K = 0.4\,\mathrm{DN}/\mathrm{e^-}`$; then the ADC saturates at $`4031/0.4 \approx 10{,}077 \mathrm{e^-}`$, close to the FWC, so the upper limit is about 10,000 e⁻. If analog gain is increased by a factor of 4, $`K = 1.6\,\mathrm{DN}/\mathrm{e^-}`$, and the ADC saturation point falls to $`4031/1.6 \approx 2519 \mathrm{e^-}`$. Therefore, increasing gain makes the image brighter, but the pixel reaches the code-value ceiling with fewer photoelectrons.
 
-The main difference between CCD and CMOS lies in their readout architectures: a CCD transfers charge step by step to a shared output node, whereas in CMOS each pixel or group of pixels has an amplifier and can be read out in parallel. This makes CMOS more suitable for high-speed, low-power phone sensors, and is related to the rolling shutter in Section 2.6. A back-illuminated sensor places the wiring on the opposite side of the photosensitive layer, reducing obstruction along the path of light into the photodiode and typically increasing effective light collection; the specific benefit depends on pixel structure and wavelength and cannot be given as a universal value. Implementation details of readout and conversion gain are part of sensor design and are not covered in this chapter.
+CCD and CMOS sensors differ mainly in how they are read out. A CCD moves charge step by step to a shared output node. In CMOS, each pixel or group of pixels has its own amplifier and can be read out in parallel. This makes CMOS more suitable for high-speed, low-power phone sensors, and is related to the rolling shutter in Section 2.6. A back-illuminated sensor places the wiring behind the light-sensitive layer, so less of it blocks light on its way into the photodiode, which usually increases light collection. The size of the benefit depends on the pixel structure and wavelength; there is no universal value. Implementation details of readout and conversion gain are part of sensor design and are not covered in this chapter.
 
 ## 2.3 Concepts of Bayer, Binning, and Remosaic
 
@@ -165,14 +150,14 @@ The main difference between CCD and CMOS lies in their readout architectures: a 
 
 Most phone sensors place red, green, and blue filters in front of the pixels, and each pixel records only one color. The most common arrangement is the Bayer array, with a period of 2×2, containing 1 red, 2 green, and 1 blue filters. Table 2-1 gives a 4×4 example with RGGB phase.
 
+*Table 2-1: Bayer layout with RGGB phase. Green occupies half the pixels; red and blue each occupy one quarter.*
+
 | Row / Column | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | 1 | R | G | R | G |
 | 2 | G | B | G | B |
 | 3 | R | G | R | G |
 | 4 | G | B | G | B |
-
-*Table 2-1 Bayer layout with RGGB phase. Green occupies half the pixels; red and blue each occupy one quarter.*
 
 Phase—the color order in the upper-left 2×2 block—is part of the RAW data. Camera2 uses values such as RGGB, GRBG, GBRG, and BGGR to indicate the colors in the upper-left 2×2 block, and specifies that the value corresponds to the readout order [3]. Interpreting RGGB data as BGGR swaps the red and blue channels, producing an obviously color-shifted image. The other two missing colors at each location must be estimated from the neighborhood; this is demosaicing, discussed in Chapter 3.
 
@@ -194,6 +179,8 @@ Therefore, “combining 4 pixels increases SNR by a factor of 2” holds only wh
 
 Some high-resolution sensors group 2×2 or more same-color pixels together (often called a four-in-one array), as shown in Table 2-2. This layout is convenient for binning, but at full-resolution output, the sampling positions of different colors differ from those of a standard Bayer array, so subsequent processing must handle them under the standard Bayer assumption. **Remosaic** rearranges the samples from this array into a standard Bayer pattern, requiring neighborhood interpolation to estimate values at some positions. Therefore, the full-resolution rearranged output is not equivalent to that of a native Bayer sensor with the same pixel pitch, and may exhibit artifacts and color errors.
 
+*Table 2-2: Four-in-one same-color grouping layout (each 2×2 group has the same color). Binning combines each group; remosaic rearranges the full-resolution samples into a standard Bayer pattern.*
+
 | Row / Column | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | 1 | R | R | G | G |
@@ -201,16 +188,14 @@ Some high-resolution sensors group 2×2 or more same-color pixels together (ofte
 | 3 | G | G | B | B |
 | 4 | G | G | B | B |
 
-*Table 2-2 Four-in-one same-color grouping layout (each 2×2 group has the same color). Binning combines each group; remosaic rearranges the full-resolution samples into a standard Bayer pattern.*
+Some sources also call “reconstructing RGB for each pixel” remosaic. This book calls that process demosaicing (Chapter 3), and uses remosaic only to mean rearranging the array layout. Table 2-3 compares binning and remosaic.
 
-Some sources also call “reconstructing RGB for each pixel” remosaic. This book calls that process demosaicing (Chapter 3), and uses remosaic only to mean rearranging the array layout.
+*Table 2-3: Comparison of binning and remosaic. Their benefits are conditional, not unconditional conclusions.*
 
 | Method | Purpose | Benefit | Cost and conditions |
 |---|---|---|---|
 | binning | Combine same-color pixels | Usually higher SNR per output sample; fewer pixels to read out, which may enable a higher frame rate | Lower resolution; benefit depends on the combining domain and read noise |
 | remosaic | Convert the array to standard Bayer for full-resolution output | Retains more sampling positions | Requires interpolation and may produce artifacts and color errors |
-
-*Table 2-3 Comparison of binning and remosaic. Their benefits are conditional, not unconditional conclusions.*
 
 Another layout-related issue is phase-detection autofocus (PDAF). Chapter 4 will discuss its principles; for now, it is sufficient to know that PDAF requires special pixels whose responses differ from those of ordinary pixels. These locations may require special handling in RAW data. We will return to this issue in Chapter 3 when discussing defective-pixel and defect correction.
 
@@ -220,7 +205,7 @@ Another layout-related issue is phase-detection autofocus (PDAF). Chapter 4 will
 
 ### 2.4.1 Code Values, Bit Depth, and Quantization
 
-RAW code values are integers. A $`B`$-bit sensor can output integer values from $`0`$ to $`2^B - 1`$; 12-bit values range from 0–4095. Bit depth limits the granularity with which code values can be represented, but does not determine dynamic range: dynamic range is determined by the signal ceiling and noise floor in Section 2.5, while bit depth only provides enough numerical space to represent them. At lower bit depths, quantization itself introduces additional error; Section 2.5 provides an estimate.
+RAW code values are integers. A $`B`$-bit sensor can output integer values from $`0`$ to $`2^B - 1`$; 12-bit values range from 0–4095. Bit depth limits how finely code values can be represented, but it does not determine dynamic range. Dynamic range is set by the signal ceiling and the noise floor (Section 2.5); bit depth only provides enough numerical room to represent them. At lower bit depths, quantization itself introduces additional error; Section 2.5 provides an estimate.
 
 ### 2.4.2 Black Level, White Level, and Normalization
 
@@ -228,12 +213,9 @@ Even without light, the sensor's code value is not 0. Manufacturers typically ad
 
 Convert code values into quantities proportional to the amount of light:
 
-<!-- equation-source
 $$
 x=\frac{v-b}{w-b}\tag{2-8}
 $$
--->
-![Equation (2-8)](../figures/equations/ch02-2-8.svg)
 
 Here, $`v`$ is the code value, $`b`$ is the black level, and $`w`$ is the white level. The denominator is the usable range, not $`2^B`$.
 
@@ -249,18 +231,17 @@ RAW storage formats in memory or in a file vary, as does the amount of data. For
 
 There is no single tightly packed format. The following is this book's teaching convention: store two 12-bit pixels, $`P_0`$ and $`P_1`$, in 3 bytes; $`B_0`$ is the upper 8 bits of $`P_0`$, and $`B_1`$ is the upper 8 bits of $`P_1`$. The lower 4 bits of $`B_2`$ are the lower 4 bits of $`P_0`$, and the upper 4 bits are the lower 4 bits of $`P_1`$. For byte `0x14 0x2A 0x8F`:
 
-<!-- equation-source
 $$
 P_0=\mathrm{0x14}\times16+\mathrm{0xF}=335,\qquad P_1=\mathrm{0x2A}\times16+\mathrm{0x8}=680
 $$
--->
-![RAW12 unpacking worked example](../figures/equations/ch02-unnumbered-09.svg)
 
 For actual devices, the packing order, byte order, and row alignment are determined by the device documentation and must be checked before reading the data.
 
 ### 2.4.4 Metadata
 
 Without metadata, RAW code values are just an integer matrix. Table 2-4 lists the information most needed in this chapter and the corresponding Camera2 fields [3][4]. Whether an actual device provides these fields and whether their values are accurate must be verified.
+
+*Table 2-4: Information needed to interpret RAW and the corresponding Camera2 fields.*
 
 | Information | Camera2 field | Consequence if missing |
 |---|---|---|
@@ -273,15 +254,13 @@ Without metadata, RAW code values are just an integer matrix. Table 2-4 lists th
 | Noise-model coefficients | `SENSOR_NOISE_PROFILE` | Cannot directly use the device-provided noise estimate |
 | Difference in start of exposure from row to row | `SENSOR_ROLLING_SHUTTER_SKEW` (ns) | Cannot estimate rolling-shutter distortion |
 
-*Table 2-4 Information needed to interpret RAW and the corresponding Camera2 fields.*
-
 Note that ISO is a standardized sensitivity scale [4]; it does not directly specify how many code values correspond to each electron, so ISO cannot be used to infer $`K`$. Also, the requested exposure time and sensitivity may differ from the values actually used; use the values in the capture result instead. This is the same “request versus result” distinction emphasized in Chapter 1.
 
 **Classroom exercise E03: Code-value normalization.** Given the following metadata: 12 bits, $`b = 64`$, $`w = 4095`$, RGGB. (1) Normalize code values 64, 320, 2000, and 4095; (2) explain the error in the normalized value of shadow code value 100 if the actual black level is 70 but the calculation uses 64; (3) list which missing metadata item would cause the “red channel” to be identified incorrectly.
 
 ### 2.4.5 A measured RAW contract and crop phase
 
-The [RAW crop card](../data/teaching/raw-v1/DATA-CARD.md) describes 101 observed 32×32 center crops from local Vienna/P26 dark/flat captures. Source dimensions are 4096×3072, unsigned 16-bit storage, BGGR, black 64 DN and white 1023 DN. The usable denominator is 959 DN, not 65,535. Code 320 normalizes to 256/959 ≈ 0.26694. The 12-bit RGGB examples elsewhere remain a separate synthetic contract.
+The RAW crop teaching set describes 101 observed 32×32 center crops from local Vienna/P26 dark/flat captures. Source dimensions are 4096×3072, unsigned 16-bit storage, BGGR, black 64 DN and white 1023 DN. The usable denominator is 959 DN, not 65,535. Code 320 normalizes to 256/959 ≈ 0.26694. The 12-bit RGGB examples elsewhere remain a separate synthetic contract.
 
 Each crop records source hash, requested/returned settings, timestamp and active-array origin. For BGGR, even/even x/y offsets retain BGGR; odd/even gives GBRG, even/odd gives GRBG and odd/odd gives RGGB. Shift the black-level 2×2 pattern too. The actual pack has equal black levels, but an unfamiliar exercise uses unequal values to expose indexing mistakes.
 
@@ -293,34 +272,28 @@ All 101 selected exposure/ISO and filename-timestamp associations agree with the
 
 In the imaging pipeline in Section 2.2, noise comes from different stages. Photon arrival is a random event. For a fixed mean number of photoelectrons $`\mu`$, the actual number of electrons $`n`$ approximately follows a Poisson distribution, whose variance equals its mean:
 
-<!-- equation-source
 $$
 \mathrm{Var}(n)=\mu\tag{2-9}
 $$
--->
-![Equation (2-9)](../figures/equations/ch02-2-9.svg)
 
 This is shot noise, which comes from the light itself and cannot be eliminated by improving the circuitry. Read noise is independent of light intensity and is approximately zero-mean Gaussian, with variance $`\sigma_r^2`$ (units: e⁻²). When the two are independent, the total variance is $`\mu + \sigma_r^2`$, and the signal-to-noise ratio is:
 
-<!-- equation-source
 $$
 \mathrm{SNR}=\frac{\mu}{\sqrt{\mu+\sigma_r^{2}}}\tag{2-10}
 $$
--->
-![Equation (2-10)](../figures/equations/ch02-2-10.svg)
 
 Here, SNR is the ratio of the signal mean to the total noise standard deviation, is dimensionless, and is commonly expressed in dB as $`20 \log_{10}(\mathrm{SNR})`$. Equation (2-10) has two limits: when $`\mu \ll \sigma_r^2`$, $`\mathrm{SNR} \approx \mu /\sigma_r`$, increasing linearly with the signal; when $`\mu \gg \sigma_r^2`$, $`\mathrm{SNR} \approx \sqrt{\mu }`$, increasing with the square root of the signal. The point where the two are equal is $`\mu = \sigma_r^2`$.
 
-**Worked example 2-7: Why low-light scenes are harder to see.** Take $`\sigma_r^2 = 25`$ ( $`\sigma_r = 5 \mathrm{e^-}`$).
+**Worked example 2-7: Why low-light scenes are harder to see.** Take $`\sigma_r^2 = 25`$ ( $`\sigma_r = 5 \mathrm{e^-}`$). Table 2-5 compares the SNR at 100 and 400 mean photoelectrons.
+
+*Table 2-5: Comparison of SNR for 100 and 400 mean photoelectrons.*
 
 | Mean number of electrons μ | Shot-noise-only SNR = √μ | SNR with read noise | Main noise source |
 |---|---|---|---|
 | 100 | 10.00 | 8.94 | Shot noise dominates, but read noise is also non-negligible |
 | 400 | 20.00 | 19.40 | Shot noise dominates |
 
-*Table 2-5 Comparison of SNR for 100 and 400 mean photoelectrons.*
-
-The signal increases by a factor of 4. Considering only shot noise, the SNR increases by a factor of 2; with read noise included, it increases by a factor of $`19.40/8.94 \approx 2.17`$, which is closer to linear because read noise accounts for a relatively large share in the shadows.
+The signal increases by a factor of 4. Considering only shot noise, the SNR increases by a factor of 2. With read noise included, it increases by $`19.40/8.94 \approx 2.17`$, which is closer to linear, because read noise is a relatively large share of the noise in the shadows.
 
 **Derivation and transfer for example 2-7.** Standard deviation, not variance, forms the denominator. Read variance contributes 25/125=20% of total at 100 electrons and 25/425≈5.9% at 400. Transfer: estimate the mean where shot and read variances are equal, then explain why the SNR ratio is not exactly two.
 
@@ -328,16 +301,15 @@ The signal increases by a factor of 4. Considering only shot noise, the SNR incr
 
 What is measured is the code value, not the number of electrons. From Equation (2-7), the mean and variance of the code values satisfy:
 
-<!-- equation-source
 $$
 m=K\mu,\qquad \mathrm{Var}(v)=K^{2}(\mu+\sigma_r^{2})=K\,m+K^{2}\sigma_r^{2}\tag{2-11}
 $$
--->
-![Equation (2-11)](../figures/equations/ch02-2-11.svg)
 
 Here, $`m = \mathbb{E}[v] - b`$ is the mean after subtracting the black level. Code-value variance is a linear function of the mean, with slope $`K`$ (DN/e⁻) and intercept $`K^2 \sigma_r^2`$ (DN²). This relationship is the basis of the photon transfer curve and provides the basis for estimating $`K`$ and $`\sigma_r`$ in the experiment in this chapter, L02 [2][5]. This section assumes quantization noise is negligible: with a quantization step of 1 DN, its variance is approximately 1/12 DN². If $`K = 0.4`$, $`\sigma_r = 5 \mathrm{e^-}`$, the read-noise variance is $`0.4^2 \times 25 = 4\,\mathrm{DN}^2`$, and the quantization term is about 2%.
 
-**Worked example 2-8: A mean–variance table.** Take $`K = 0.5\,\mathrm{DN}/\mathrm{e^-}`$, $`\sigma_r = 4 \mathrm{e^-}`$; then the intercept is $`0.25 \times 16 = 4\,\mathrm{DN}^2`$.
+**Worked example 2-8: A mean–variance table.** Take $`K = 0.5\,\mathrm{DN}/\mathrm{e^-}`$, $`\sigma_r = 4 \mathrm{e^-}`$; then the intercept is $`0.25 \times 16 = 4\,\mathrm{DN}^2`$. Table 2-6 tabulates the resulting mean–variance pairs from Equation (2-11).
+
+*Table 2-6: Mean–variance relationship given by Equation (2-11). The points have slope 0.5 and intercept 4.*
 
 | Mean number of electrons μ | Mean after black-level subtraction m (DN) | Variance Var(v) = 0.25 (μ + 16) (DN²) |
 |---|---|---|
@@ -346,16 +318,11 @@ Here, $`m = \mathbb{E}[v] - b`$ is the mean after subtracting the black level. C
 | 400 | 200 | 104 |
 | 1600 | 800 | 404 |
 
-*Table 2-6 Mean–variance relationship given by Equation (2-11). The points have slope 0.5 and intercept 4.*
-
 Camera2 uses a similar form for its noise model: $`N(x) = \sqrt{S x + O}`$, where $`x`$ is the signal normalized to [0, 1], and $`S`$ and $`O`$ are the coefficients for each color channel [4]. Let $`W = w - b`$. Dividing Equation (2-11) by $`W^2`$ shows that under the model in this chapter:
 
-<!-- equation-source
 $$
 S=\frac{K}{W},\qquad O=\left(\frac{K\sigma_r}{W}\right)^{2}\tag{2-12}
 $$
--->
-![Equation (2-12)](../figures/equations/ch02-2-12.svg)
 
 For Worked example 2-8, when $`W = 4031`$, $`S \approx 1.24 \times 10^{-4}`$, $`O \approx 2.5 \times 10^{-7}`$. This correspondence holds only under the simplified model in this chapter; whether device-reported coefficients are defined this way and whether they vary with gain depends on the specific implementation.
 
@@ -363,26 +330,23 @@ For Worked example 2-8, when $`W = 4031`$, $`S \approx 1.24 \times 10^{-4}`$, $`
 
 ### 2.5.3 Does Increasing Gain Add Information?
 
-Increasing the analog gain makes $`K`$ larger, increases the variance slope of the code values, and brightens the image. In Equation (2-10), SNR depends only on the number of electrons $`\mu`$ and $`\sigma_r`$, so in this model, increasing gain alone does not increase SNR. The value of gain is that it raises the signal enough to keep it from being overwhelmed by downstream quantization and processing; it does not increase the number of incident photons, nor can it recover information clipped at the ADC limit (Worked example 2-4). In actual sensors, read noise expressed in electrons often varies with gain, so real performance cannot be inferred from the ISO value alone.
+Increasing the analog gain makes $`K`$ larger, increases the variance slope of the code values, and brightens the image. In Equation (2-10), SNR depends only on the number of electrons $`\mu`$ and $`\sigma_r`$, so in this model, increasing gain alone does not increase SNR. Gain is useful because it raises the signal enough that downstream quantization and processing do not overwhelm it. It does not increase the number of incoming photons, and it cannot recover information clipped at the ADC limit (Worked example 2-4). In actual sensors, read noise expressed in electrons often varies with gain, so real performance cannot be inferred from the ISO value alone.
 
 ### 2.5.4 Dynamic range
 
 By the teaching definition, dynamic range is the ratio of full-well capacity to read noise:
 
-<!-- equation-source
 $$
 \mathrm{DR}=\frac{\mathrm{FWC}}{\sigma_r}\tag{2-13}
 $$
--->
-![Equation (2-13)](../figures/equations/ch02-2-13.svg)
 
 When $`\mathrm{FWC} = 10{,}000 \mathrm{e^-}`$ and $`\sigma_r = 5 \mathrm{e^-}`$, $`\mathrm{DR} = 2000`$, i.e., $`20 \log_{10} 2000 \approx 66.0\,\mathrm{dB}`$, or $`\log_2 2000 \approx 11.0`$ stops. Meanwhile, the SNR limited by the maximum shot noise at saturation is $`\sqrt{10000} = 100`$, i.e., 40 dB. EMVA 1288 uses a stricter definition for the lower limit of dynamic range [2], so values from different sources are not necessarily comparable; the definition needs to be stated before use.
 
 ### 2.5.5 Fixed-pattern noise and random noise
 
-The noise discussed earlier differs from one capture to the next. Fixed-pattern noise remains essentially unchanged in each capture; examples include pixel-to-pixel gain differences (nonuniform response, proportional to the signal) and differences in dark signal (independent of the signal). One way to distinguish them is to repeatedly capture the same static scene for $`N`$ frames: the temporal variance calculated for each pixel reflects random noise; spatial differences between pixels in the frame means persist after averaging and reflect fixed-pattern noise, while the random component decreases in standard deviation by a factor of $`1/\sqrt{N}`$.
+The noise discussed earlier differs from one capture to the next. Fixed-pattern noise remains essentially unchanged in each capture; examples include pixel-to-pixel gain differences (nonuniform response, proportional to the signal) and differences in dark signal (independent of the signal). One way to tell them apart is to capture the same static scene $`N`$ times. The temporal variance of each pixel reflects random noise. Differences between pixels in the averaged frame persist and reflect fixed-pattern noise, while the standard deviation of the random part falls by a factor of $`1/\sqrt{N}`$.
 
-**Worked example 2-9: Multi-frame averaging cannot remove fixed-pattern noise.** Let the mean pixel value be 400 e⁻, random read noise $`\sigma_r = 5\,\mathrm{e^-}`$, and nonuniform response 2% of the mean, so that the spatial standard deviation in the frame means is $`0.02 \times 400 = 8\,\mathrm{e^-}`$. Considering the read-noise component separately from shot noise, averaging the same region over $`N`$ frames reduces the random read-noise standard deviation to $`5/\sqrt{N}`$: it is 2.5 e⁻ when $`N = 4`$ and 1.25 e⁻ when $`N = 16`$, while the fixed-pattern component remains 8 e⁻ throughout. Thus, the spatial standard deviation of the frame means gradually approaches 8 e⁻ and does not decrease further. Conclusion: averaging can reduce random noise but cannot remove fixed-pattern noise; to determine the contribution of each, separately measure temporal variance and spatial differences using the repeated-capture method in this section.
+**Worked example 2-9: Multi-frame averaging cannot remove fixed-pattern noise.** Let the mean pixel value be 400 e⁻, random read noise $`\sigma_r = 5\,\mathrm{e^-}`$, and nonuniform response 2% of the mean, so that the spatial standard deviation in the frame means is $`0.02 \times 400 = 8\,\mathrm{e^-}`$. Considering the read-noise component separately from shot noise, averaging the same region over $`N`$ frames reduces the random read-noise standard deviation to $`5/\sqrt{N}`$. It is 2.5 e⁻ when $`N = 4`$ and 1.25 e⁻ when $`N = 16`$, while the fixed-pattern component stays at 8 e⁻. Thus, the spatial standard deviation of the frame means gradually approaches 8 e⁻ and does not decrease further. Conclusion: averaging can reduce random noise but cannot remove fixed-pattern noise; to determine the contribution of each, separately measure temporal variance and spatial differences using the repeated-capture method in this section.
 
 **Derivation and transfer for example 2-9.** Independent fixed-spatial and residual random components add in variance. For the read-only illustration, after 4/16 averages the spatial standard deviations are √(8² + 2.5²) ≈ 8.382 and √(8² + 1.25²) ≈ 8.097 electrons. Shot noise is deliberately omitted. Transfer: add shot variance 400/N and determine whether the same floor remains.
 
@@ -394,6 +358,8 @@ The measured pack contains 124 phase-specific pair rows. The reference selects e
 
 Equations (2-9) through (2-13) are simplified models; the following conditions make them no longer applicable.
 
+*Table 2-7: Main failure cases of the Poisson–Gaussian model. The phenomena in the table are potential clues and need to be assessed in light of the data.*
+
 | Ignored factor | Effect on the model | Observable phenomenon that can be tested |
 |---|---|---|
 | Dark current | Mean signal and shot noise increase with exposure time and temperature | The mean of a long exposure with no light increases over time |
@@ -402,8 +368,6 @@ Equations (2-9) through (2-13) are simplified models; the following conditions m
 | Correlated noise (e.g., row noise) | Noise in neighboring pixels is not independent, reducing the benefit of averaging | Dark frames show structure along rows or columns |
 | Read noise varies with gain | $`\sigma_r`$ differs at different gains | Intercepts fitted at different ISO settings do not agree |
 | Processing before output | RAW has already undergone partial denoising or correction, changing the noise distribution | Spatially correlated or non-Poisson noise |
-
-*Table 2-7 Main failure cases of the Poisson–Gaussian model. The phenomena in the table are potential clues and need to be assessed in light of the data.*
 
 **Graduate discussion:** For any two items in Table 2-7, design an experiment that changes only one factor, explain how it changes the estimates of the slope and intercept in Equation (2-11), and state what you can and cannot conclude from this.
 
@@ -416,14 +380,14 @@ Equations (2-9) through (2-13) are simplified models; the following conditions m
 
 The brightness of an image is jointly determined by the amount of light, exposure time, and gain, but the same brightness can result from different combinations.
 
-**Worked example 2-10: Same brightness, different captures.** Take the baseline value of 0.4 DN/e⁻ for $`K`$, $`\sigma_r = 5 \mathrm{e^-}`$, and assume that the amount of light in the scene produces a mean of 400 photoelectrons at exposure 1/30 s.
+**Worked example 2-10: Same brightness, different captures.** Take the baseline value of 0.4 DN/e⁻ for $`K`$, $`\sigma_r = 5 \mathrm{e^-}`$, and assume that the amount of light in the scene produces a mean of 400 photoelectrons at exposure 1/30 s. Table 2-8 compares two capture settings that give the same displayed brightness but differ in signal, noise, blur, and saturation.
+
+*Table 2-8: Two capture combinations produce the same displayed brightness, but differ in signal quantity, noise, blur, and saturation point.*
 
 | Setting | Exposure time | Total gain K | Mean electrons | Mean after black-level subtraction | SNR | Relative motion-blur length | Electron count at code-value saturation |
 |---|---|---|---|---|---|---|---|
 | A | 1/30 s | 0.4 | 400 | 160 DN | 19.40 | 1 | about 10,000 (FWC) |
 | B | 1/120 s | 1.6 (gain 4×) | 100 | 160 DN | 8.94 | 1/4 | about 2519 (ADC) |
-
-*Table 2-8 Two capture combinations produce the same displayed brightness, but differ in signal quantity, noise, blur, and saturation point.*
 
 The two settings have the same mean code value, but B's SNR is about half that of A; at the same time, its motion-blur length is reduced to one quarter, and highlights are clipped sooner. Which is more suitable depends on the task: A is preferable for static scenes, while B may be needed when motion is significant, or multi-frame compensation can be used (Chapter 9). This comparison also illustrates that “the same displayed brightness does not mean the same information.”
 
@@ -437,9 +401,11 @@ When the electron count exceeds the saturation point (FWC or the ADC limit), the
 
 CMOS sensors typically read out row by row, with the exposure start time delayed successively for each row; this is called a rolling shutter. Camera2's `SENSOR_ROLLING_SHUTTER_SKEW` describes the time difference between the start of exposure for the first row and the start for the row after the last row, and for a typical rolling-shutter sensor it is approximately equal to the frame readout time [4]. In modes that use binning or cropped readout, this value may be given for the full array and needs to be scaled according to the number of rows actually used. A global shutter exposes all pixels during the same time window and requires an additional storage structure for each pixel; this book does not discuss it further.
 
-**Worked example 2-12: Time difference between rows.** Suppose a frame has 3000 rows and the exposure start times of adjacent rows are separated by 10 µs. With one-based row numbers, t(r)=(r−1)×10µs. The exact first-to-last interval is 2999×10µs=29.99 ms, rounded here to 30 ms. An interval to the hypothetical row after the last spans 3000 line periods; these definitions differ by one line period. If a vertical object moves horizontally at 1000 pixels per second, it moves 30 pixels in 30 ms: row 1 sees the object at position $`x_0`$, while the last row sees it at $`x_0 + 30`$, making the vertical line appear tilted in the image.
+**Worked example 2-12: Time difference between rows.** Suppose a frame has 3000 rows and the exposure start times of adjacent rows are separated by 10 µs. With one-based row numbers, t(r)=(r−1)×10µs. The exact first-to-last interval is 2999×10µs=29.99 ms, rounded here to 30 ms. An interval to the hypothetical row after the last spans 3000 line periods; these definitions differ by one line period. If a vertical object moves horizontally at 1000 pixels per second, it moves 30 pixels in 30 ms. Row 1 sees the object at position $`x_0`$, while the last row sees it at $`x_0 + 30`$, so the vertical line appears tilted.
 
-**Derivation and transfer for example 2-12.** 3000 rows contain 2999 adjacent first-to-last intervals. At 1000 pixels/s the exact displacement is 29.99 pixels. Transfer: if a crop starts at row 1000, which timestamp/origin connects it to a full-array gyro/frame record?
+**Derivation and transfer for example 2-12.** 3000 rows contain 2999 adjacent first-to-last intervals. At 1000 pixels/s the exact displacement is 29.99 pixels. Transfer: if a crop starts at row 1000, which timestamp/origin connects it to a full-array gyro/frame record? Table 2-9 shows how row-by-row exposure start times tilt a moving vertical edge.
+
+*Table 2-9: Tilt caused by row-by-row exposure starts. Values are teaching assumptions.*
 
 | Row | Exposure start time | Object horizontal position (pixels) |
 |---|---|---|
@@ -448,19 +414,21 @@ CMOS sensors typically read out row by row, with the exposure start time delayed
 | 2000 | about 20 ms | $`x_0 + 20`$ |
 | 3000 | about 30 ms | $`x_0 + 30`$ |
 
-*Table 2-9 Tilt caused by row-by-row exposure starts. Values are teaching assumptions.*
-
 Rolling-shutter distortion correction and gyroscope synchronization are discussed in Chapter 12.
 
 ### 2.6.4 Concept of sensor-level HDR readout
 
-Chapter 8 addresses multi-frame HDR. Some sensors achieve a similar effect within a single frame, using roughly two approaches: assigning different exposure times to different pixels or rows in the same frame, or switching pixels between high- and low-conversion-gain readout modes. These methods share the benefit of reducing inter-frame motion, but different exposures within the same frame may be offset in time, and the noise structure after merging also differs from that of an ordinary frame; corresponding metadata is needed to interpret it. Specific schemes vary by manufacturer and model, and this book does not compare specific implementations.
+Chapter 8 addresses multi-frame HDR. Some sensors achieve a similar effect within a single frame, using roughly two approaches: assigning different exposure times to different pixels or rows in the same frame, or switching pixels between high- and low-conversion-gain readout modes. These methods all reduce motion between frames. However, the exposures within one frame may be offset in time, and the merged noise differs from that of an ordinary frame, so the corresponding metadata is needed to interpret it. Specific schemes vary by manufacturer and model, and this book does not compare specific implementations.
 
 **Worked example 2-13: Device example—exposure and gain in a Camera2 RAW scenario.** For a device selected after querying its capabilities, first verify that RAW output and manual sensor control are supported, then select the `RAW_SENSOR` output format and configure a manual capture. `RAW_SENSOR` is a format name, not the manual-control capability. Capture results report the settings used for each frame; `SENSOR_EXPOSURE_TIME` gives the actual exposure time in nanoseconds, and `SENSOR_SENSITIVITY` gives the actual sensitivity [Public documentation]. Suppose one result returns an exposure of 33,333,333 ns (i.e., 1/30 s) and sensitivity 800; another returns 8,333,333 ns (1/120 s) and sensitivity 3200. Using the teaching values from Worked example 2-10, with the scene unchanged, the first has a mean of 400 e⁻ and the second 100 e⁻; taking $`\sigma_r = 5\,\mathrm{e^-}`$, their SNRs are approximately 19.4 and 8.9, respectively [Teaching example values]. The metadata fields themselves have only API semantics; $`\mu`$ and $`\sigma_r`$ in the model in this chapter remain teaching assumptions. The actual noise parameters of R1 need to be measured on the T1/T2 device using the recording methods in Chapters 15–17 and their labs. Classroom question: If the difference in sensitivity between the two captures comes only from digital gain, does the SNR calculation still hold?
 
 ### 2.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
 
-To test the Chapter 2 sensor, RAW contract, Photon Transfer Curve (PTC), saturation, and FPN models on live hardware, we captured a 33-frame full-resolution `4096×3072` `RAW_SENSOR` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Back Camera 0: `f = 3.98 mm`, `f/1.7`, 10-bit `BGGR`, `SENSOR_DYNAMIC_BLACK_LEVEL = [64, 64, 64, 64]`, `white = 1023`, usable span $`W = 959\,\mathrm{DN}`$, `SENSOR_ROLLING_SHUTTER_SKEW = 13.06 ms`, or $`4.25\,\mu\mathrm{s/row}`$ across 3072 active rows) aimed at a stationary printed test target. The session recorded (1) temporal frame pairs (`count = 2` per exposure) from $`0.034\,\mathrm{ms}`$ near-dark through mid-tones to highlight clipping at both **ISO 100** and **ISO 400**, (2) a same-brightness exposure/ISO triad (**ISO 100 @ 40 ms**, **ISO 400 @ 10 ms**, and **ISO 1600 @ 2.5 ms**), and (3) an $`N = 8`$ repeated-capture burst at **ISO 400 @ 10 ms** to separate fixed-pattern noise from random temporal noise. All capture/analysis code lives in [`english/companion/chapter_02/`](../companion/chapter_02/capture_ch02.py), and the complete 33-frame archive is stored on Google Drive (`ch02_p26`).
+**In plain terms.** Photographing a still target many times at different exposures and ISO settings lets you measure the sensor's noise directly. Four results stand out. Raising ISO from 100 to 400 lowers the read noise but reduces how much light a pixel can hold before it saturates. Saturated pixels must be removed before fitting the noise model, or the fit is badly wrong. The noise values the phone reports about itself do not exactly match the measured ones. Finally, some fixed-pattern noise remains no matter how many frames you average.
+
+To test this chapter's sensor, RAW contract, photon transfer curve (PTC), saturation, and FPN models on real hardware, we captured a 33-frame full-resolution `4096×3072` `RAW_SENSOR` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Back Camera 0: `f = 3.98 mm`, `f/1.7`, 10-bit `BGGR`, `SENSOR_DYNAMIC_BLACK_LEVEL = [64, 64, 64, 64]`, `white = 1023`, usable span $`W = 959\,\mathrm{DN}`$, `SENSOR_ROLLING_SHUTTER_SKEW = 13.06 ms`, or $`4.25\,\mu\mathrm{s/row}`$ across 3072 active rows) aimed at a stationary printed test target. The session recorded three groups of frames: (1) temporal frame pairs (`count = 2` per exposure) from $`0.034\,\mathrm{ms}`$ near-dark through mid-tones to highlight clipping at both **ISO 100** and **ISO 400**, (2) a same-brightness exposure/ISO triad (**ISO 100 @ 40 ms**, **ISO 400 @ 10 ms**, and **ISO 1600 @ 2.5 ms**), and (3) an $`N = 8`$ repeated-capture burst at **ISO 400 @ 10 ms** to separate fixed-pattern noise from random temporal noise. All capture/analysis code lives in [`english/companion/chapter_02/`](../companion/chapter_02/capture_ch02.py), and the complete 33-frame archive is stored on Google Drive (`ch02_p26`). Table 2-10 summarizes the measured sensor characterization results.
+
+*Table 2-10: Real-device Chapter 2 sensor characterization summary captured on T1 (`p26`, Camera 0, 10-bit `BGGR` `RAW_SENSOR`). Temporal pair variance cancels spatial non-uniformity; clean ROIs exclude pixels with ≥0.1% saturation or >2 DN inter-frame drift.*
 
 | Experiment / ISO (Gb Phase) | Clean ROIs / Setting | Measured $`K`$ (DN/e⁻) | Read Noise $`\sigma_r`$ (DN / e⁻) | Measured $`S`$ / $`O`$ (Norm.) | HAL `SENSOR_NOISE_PROFILE` $`S`$ / $`O`$ | Key Observation |
 |---|---:|---:|---:|---|---|---|
@@ -471,19 +439,21 @@ To test the Chapter 2 sensor, RAW contract, Photon Transfer Curve (PTC), saturat
 | Same-Brightness 3 | 2.5 ms, ISO 1600 | — | — | Mean = 163.2 DN, $`\sigma_t`$ = 21.70 DN | — | **SNR = 7.5 (17.5 dB)** (−12.4 dB vs. ISO 100) |
 | FPN Burst ($`N=1\to8`$) | 10.0 ms, ISO 400 | — | — | Spatial var: 130.4 → 71.3 → 41.1 → 26.5 DN² | — | Random var decays as $`119.5/N`$; **FPN floor ≈ 11.3 DN²** ($`\sigma_{\mathrm{FPN}}\approx 3.36\,\mathrm{DN}`$) |
 
-*Table 2-10 Real-device Chapter 2 sensor characterization summary captured on T1 (`p26`, Camera 0, 10-bit `BGGR` `RAW_SENSOR`). Temporal pair variance cancels spatial non-uniformity; clean ROIs exclude pixels with ≥0.1% saturation or >2 DN inter-frame drift.*
+Figure 2-3 shows the measured photon transfer curve and noise characterization.
 
-![Figure 2-3 Real p26 Photon Transfer Curve and FPN Floor](../figures-en/ch02/ch02_ptc_p26.png)
+![Real p26 RAW_SENSOR noise characterization (Gb phase)](../figures-en/ch02/ch02_ptc_p26.png)
 
-*Figure 2-3 Real `p26` `RAW_SENSOR` noise characterization (Gb phase). Left: Photon Transfer Curves at ISO 100 ($`K = 0.180\,\mathrm{DN/e^-}`$) and ISO 400 ($`K = 0.681\,\mathrm{DN/e^-}`$) showing clean linear Poisson–Gaussian behavior across uniform patches and the abrupt variance collapse (`×` markers) at the 10-bit white limit ($`W = 959\,\mathrm{DN}`$). Right: averaging $`N = 1, 2, 4, 8`$ identical frames at ISO 400 / 10 ms reduces random temporal variance as $`1/N`$ while detrended spatial variance levels out onto a constant fixed-pattern noise floor ($`\sigma_{\mathrm{FPN}}^2 \approx 11.3\,\mathrm{DN}^2`$, confirming Worked example 2-9).*
+*Figure 2-3: Real `p26` `RAW_SENSOR` noise characterization (Gb phase). Left: Photon Transfer Curves at ISO 100 ($`K = 0.180\,\mathrm{DN/e^-}`$) and ISO 400 ($`K = 0.681\,\mathrm{DN/e^-}`$) showing clean linear Poisson–Gaussian behavior across uniform patches and the abrupt variance collapse (`×` markers) at the 10-bit white limit ($`W = 959\,\mathrm{DN}`$). Right: averaging $`N = 1, 2, 4, 8`$ identical frames at ISO 400 / 10 ms reduces random temporal variance as $`1/N`$ while detrended spatial variance levels out onto a constant fixed-pattern noise floor ($`\sigma_{\mathrm{FPN}}^2 \approx 11.3\,\mathrm{DN}^2`$, confirming Worked example 2-9).*
 
-![Figure 2-4 Real p26 Same-Brightness Different-SNR Triad](../figures-en/ch02/ch02_same_brightness_p26.png)
+Figure 2-4 shows the real-device same-brightness, different-capture experiment.
 
-*Figure 2-4 Real `p26` same-brightness, different-capture experiment (Worked examples 2-10 and 2-13). Top: zoomed linear RAW crops (`Gb` phase) at ISO 100 / 40 ms, ISO 400 / 10 ms, and ISO 1600 / 2.5 ms share virtually identical mean brightness (~168 DN above black) while visible grain doubles with each 4× ISO step. Bottom: corresponding pixel-value histograms and measured SNR dropping by ≈6.2 dB per 4× reduction in exposure time.*
+![Real p26 same-brightness, different-capture experiment (Worked examples 2-10 and 2-13)](../figures-en/ch02/ch02_same_brightness_p26.png)
+
+*Figure 2-4: Real `p26` same-brightness, different-capture experiment (Worked examples 2-10 and 2-13). Top: zoomed linear RAW crops (`Gb` phase) at ISO 100 / 40 ms, ISO 400 / 10 ms, and ISO 1600 / 2.5 ms share virtually identical mean brightness (~168 DN above black) while visible grain doubles with each 4× ISO step. Bottom: corresponding pixel-value histograms and measured SNR dropping by ≈6.2 dB per 4× reduction in exposure time.*
 
 Four empirical findings from T1 directly validate and sharpen this chapter's models:
 
-1. **Analog gain scales $`K`$ and lowers input-referred read noise (Section 2.5.3):** Raising sensitivity 4× from ISO 100 to ISO 400 increases the measured PTC slope by $`3.79\times`$ ($`0.180 \to 0.681\,\mathrm{DN/e^-}`$) while reducing input-referred read noise from $`5.17\,\mathrm{e^-}`$ to $`3.75\,\mathrm{e^-}`$ because higher pre-ADC analog gain suppresses downstream ADC quantization/readout noise—at the cost of shrinking the usable full-well headroom from ≈5,337 e⁻ to ≈1,408 e⁻ (a 8.8 dB drop in single-frame dynamic range).
+1. **Analog gain scales $`K`$ and lowers input-referred read noise (Section 2.5.3):** Raising sensitivity 4× from ISO 100 to ISO 400 increases the measured PTC slope by $`3.79\times`$ ($`0.180 \to 0.681\,\mathrm{DN/e^-}`$) while reducing input-referred read noise from $`5.17\,\mathrm{e^-}`$ to $`3.75\,\mathrm{e^-}`$, because higher analog gain before the ADC suppresses later quantization and readout noise. The cost is a smaller usable full-well headroom, from ≈5,337 e⁻ to ≈1,408 e⁻ (an 8.8 dB drop in single-frame dynamic range).
 2. **Always exclude clipped samples before fitting (Section 2.5.6):** Including the saturated $`278\,\mathrm{ms}`$ (ISO 100) and $`80/180\,\mathrm{ms}`$ (ISO 400) patches collapses the fitted slope $`K`$ from 0.180 to 0.077 DN/e⁻ (ISO 100) and from 0.681 to 0.097 DN/e⁻ (ISO 400), inflating RMSE by 7–10×.
 3. **Verify vendor `SENSOR_NOISE_PROFILE` against temporal pairs (Section 2.4.4):** On `p26`, the HAL-reported `SENSOR_NOISE_PROFILE` lists smaller $`S`$ values and $`O = 0.0`$ across all gains. Real temporal-pair measurements recover both the true shot slope and the nonzero read-noise intercept $`O`$, demonstrating why algorithmic tuning and denoising must audit hardware metadata rather than assuming it is exact for every readout mode.
 4. **Temporal pairs separate FPN from random noise cleanly (Section 2.5.5):** Across $`N = 1, 2, 4, 8`$ averaged frames, subtracting $`\sigma_{\mathrm{temporal}}^2 / N`$ from detrended spatial variance yields a constant FPN floor of $`10.8\text{--}11.6\,\mathrm{DN}^2`$ ($`\sigma_{\mathrm{FPN}} \approx 3.36\,\mathrm{DN}`$), proving that multi-frame averaging cannot remove fixed spatial structure.
@@ -514,7 +484,9 @@ Undergraduate students complete H01—H06; graduate students complete the basic 
 
 **H06 Design: Distinguishing two types of noise.** Design a repeated-capture procedure to distinguish random noise from fixed-pattern noise: specify the capture conditions, the statistics to calculate, and the expected behavior of each type of noise. Explain which conditions must remain unchanged.
 
-**H07 Investigation: Fitting and bias.** The table below contains a set of teaching data (mean $`m`$ after black-level subtraction and code-value variance, in DN and DN²):
+**H07 Investigation: Fitting and bias.** Table 2-11 contains a set of teaching data (mean $`m`$ after black-level subtraction and code-value variance, in DN and DN²):
+
+*Table 2-11: Teaching mean–variance data for the H07 fitting-and-bias investigation (mean m after black-level subtraction in DN; code-value variance in DN²).*
 
 | m | 20 | 80 | 320 | 1280 | 3200 |
 |---|---|---|---|---|---|
@@ -526,7 +498,7 @@ Use Equation (2-11) to perform a linear fit and estimate $`K`$ and $`\sigma_r`$.
 
 ## Lab L02: From Real RAW Code Values to a Photon Transfer Curve
 
-> **Companion code:** All Chapter 02 code lives in `english/companion/chapter_02/`: [`sensor.py`](../companion/chapter_02/sensor.py) (RAW black/white normalization and nonnegative shot/read-noise fitting), [`raw_data.py`](../companion/chapter_02/raw_data.py) (16-bit CFA TIFF/DNG decoding and metadata validation), [`capture_ch02.py`](../companion/chapter_02/capture_ch02.py) (real Android Camera2 capture harness), [`analyze_ch02.py`](../companion/chapter_02/analyze_ch02.py) (PTC, same-brightness triad, and FPN analysis), and [`run_lab_l02.py`](../companion/chapter_02/run_lab_l02.py) (Lab L02 real-data runner). Run: `PYTHONPATH=english python3 -m companion.chapter_02.sensor --output /tmp/ch02-sensor`.
+> **Companion code:** All Chapter 2 code lives in `english/companion/chapter_02/`: [`sensor.py`](../companion/chapter_02/sensor.py) (RAW black/white normalization and nonnegative shot/read-noise fitting), [`raw_data.py`](../companion/chapter_02/raw_data.py) (16-bit CFA TIFF/DNG decoding and metadata validation), [`capture_ch02.py`](../companion/chapter_02/capture_ch02.py) (real Android Camera2 capture harness), [`analyze_ch02.py`](../companion/chapter_02/analyze_ch02.py) (PTC, same-brightness triad, and FPN analysis), and [`run_lab_l02.py`](../companion/chapter_02/run_lab_l02.py) (Lab L02 real-data runner). Run: `PYTHONPATH=english python3 -m companion.chapter_02.sensor --output /tmp/ch02-sensor`.
 
 This lab takes approximately 2 hours and uses **real Android Camera2 `RAW_SENSOR` captures** rather than fabricated teaching tables. The purpose of the lab is to practice converting real Bayer RAW code values into signed physical quantities, extracting temporal-pair mean–variance statistics across exposures and gains, fitting the Poisson–Gaussian noise model, and diagnosing clipping bias and fixed-pattern noise on real sensor silicon.
 
@@ -554,8 +526,8 @@ python3 english/companion/chapter_02/analyze_ch02.py
 
 If you do not have a `RAW_SENSOR`-capable Android device attached, download the verified 33-frame `p26` dataset archive (`ch02_p26_dataset.tar.gz`) from the textbook Google Drive folder (`ch02_p26`, inside the textbook archive root):
 
-- **Chapter 02 Drive folder (`ch02_p26`):** <https://drive.google.com/drive/folders/1YPYGoAM_I2UE_sb-fslUjiK2MhoxOzvN>
-- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx?usp=drive_link>
+- **Chapter 2 Drive folder (`ch02_p26`):** <https://drive.google.com/drive/folders/1YPYGoAM_I2UE_sb-fslUjiK2MhoxOzvN>
+- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx>
 
 Extract into `english/data/captures/` (or use the lightweight measured `temporal-pairs.csv` and `frame-statistics.csv` already stored in `english/data/captures/ch02_p26/` to run Part B without downloading the 454 MB raw archive):
 
@@ -617,6 +589,10 @@ In no more than one page of Markdown, write down the RAW input contract your pro
 For example, P01 can be used as the data contract for the input layer; P02 can use it to design an exposure sequence and estimate the SNR at each exposure. This chapter does not require implementing an ISP or fusion algorithm; these are covered in Chapter 3 and later chapters.
 
 ## Key Terms
+
+Table 2-12 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 2-12: Key terms and abbreviations in Chapter 2.*
 
 | Term / abbreviation | Expansion | Meaning in this chapter |
 |---|---|---|

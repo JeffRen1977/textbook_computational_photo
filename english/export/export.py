@@ -1016,8 +1016,44 @@ def prepare_latex_markdown(chapters: list[Path], projects: list[Path], work: Pat
                 lines.append(ln)
             text = "\n".join(lines)
 
+        # 7b. Render inline code as escaped raw \texttt{} instead of Pandoc's \lstinline.
+        # \lstinline is fragile inside arguments (italic captions, table cells, emphasis) and
+        # cannot typeset unicode-math glyphs such as superscript minus; \texttt has neither problem.
+        # Unicode inside the converted span is then mapped by step 8 like any other prose.
+        def latex_escape_code(code: str) -> str:
+            code = code.replace("\\|", "|")
+            out = []
+            for c in code:
+                out.append({
+                    "\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "$": r"\$", "&": r"\&",
+                    "#": r"\#", "_": r"\_", "%": r"\%", "~": r"\textasciitilde{}",
+                    "^": r"\textasciicircum{}", "|": r"\textbar{}", "<": r"\textless{}", ">": r"\textgreater{}",
+                }.get(c, c))
+            return "".join(out)
+
+        def inline_code_to_texttt(segment: str) -> str:
+            tokens = re.split(r"(\$\$.*?\$\$|`[^`\n]+`|\$[^$\n]+\$)", segment, flags=re.S)
+            for idx in range(1, len(tokens), 2):
+                tok = tokens[idx]
+                if tok.startswith("`"):
+                    body = latex_escape_code(tok[1:-1])
+                    # allow line breaks inside long identifiers, paths, and URLs
+                    body = re.sub(r"(\\_|/|\.|=|,)", lambda m: m.group(1) + r"\allowbreak{}", body)
+                    tokens[idx] = r"\texttt{" + body + "}"
+            return "".join(tokens)
+
+        parts_ic = re.split(r"(```.*?```)", text, flags=re.S)
+        text = "".join(part if i % 2 else inline_code_to_texttt(part) for i, part in enumerate(parts_ic))
+
         # 8. Map Unicode math/Greek/sub/superscript glyphs via \ensuremath{} (never conflicts with Pandoc $ rules)
         UNICODE_MATH_MAP = {
+            "¹": r"\ensuremath{^{1}}",
+            "²": r"\ensuremath{^{2}}",
+            "⁴": r"\ensuremath{^{4}}",
+            "⁵": r"\ensuremath{^{5}}",
+            "⁸": r"\ensuremath{^{8}}",
+            "⁹": r"\ensuremath{^{9}}",
+            "∝": r"\ensuremath{\propto}",
             "ᵀ": r"\ensuremath{^{\mathsf{T}}}",
             "⊙": r"\ensuremath{\odot}",
             "≤": r"\ensuremath{\leq}",
@@ -1156,7 +1192,20 @@ def build_pdf_xelatex(combined_md: Path, out_pdf: Path, work: Path):
   xleftmargin=6pt,
   xrightmargin=6pt,
   aboveskip=8pt,
-  belowskip=8pt
+  belowskip=8pt,
+  % unicode-math treats these glyphs as math-only; map them to text-safe forms inside code
+  literate=
+    {⁻}{{\textsuperscript{-}}}1 {¹}{{\textsuperscript{1}}}1 {²}{{\textsuperscript{2}}}1
+    {⁴}{{\textsuperscript{4}}}1 {⁵}{{\textsuperscript{5}}}1 {⁶}{{\textsuperscript{6}}}1
+    {⁸}{{\textsuperscript{8}}}1 {⁹}{{\textsuperscript{9}}}1
+    {₀}{{\textsubscript{0}}}1 {₁}{{\textsubscript{1}}}1 {−}{{-}}1
+    {→}{{\ensuremath{\rightarrow}}}1 {×}{{\ensuremath{\times}}}1 {±}{{\ensuremath{\pm}}}1
+    {≈}{{\ensuremath{\approx}}}1 {≥}{{\ensuremath{\geq}}}1 {≤}{{\ensuremath{\leq}}}1
+    {√}{{\ensuremath{\surd}}}1 {∈}{{\ensuremath{\in}}}1 {µ}{{\ensuremath{\mu}}}1
+    {Δ}{{\ensuremath{\Delta}}}1 {Φ}{{\ensuremath{\Phi}}}1 {α}{{\ensuremath{\alpha}}}1
+    {β}{{\ensuremath{\beta}}}1 {η}{{\ensuremath{\eta}}}1 {κ}{{\ensuremath{\kappa}}}1
+    {λ}{{\ensuremath{\lambda}}}1 {ρ}{{\ensuremath{\rho}}}1 {σ}{{\ensuremath{\sigma}}}1
+    {τ}{{\ensuremath{\tau}}}1 {∝}{{\ensuremath{\propto}}}1
 }
 
 % Prevent overfull boxes cleanly across long identifiers and URLs
@@ -1293,7 +1342,7 @@ def verify(docx_path: Path, pdf_path: Path, units: list[dict], expected: dict) -
         )
         numbering = etree.fromstring(z.read("word/numbering.xml"))
         restart_ids = set(
-            numbering.xpath('w:num[w:lvlOverride/w:startOverride/@w:val="1"]/@w:numId', namespaces=ns)
+            numbering.xpath('w:num[w:lvlOverride/w:startOverride]/@w:numId', namespaces=ns)
         )
         restarts = len(restart_ids & list_ids)
         if restarts != expected["ordered_lists"]:
@@ -1594,7 +1643,18 @@ if __name__ == "__main__":
         action="store_true",
         help="Verify existing outputs and current input hashes without rebuilding",
     )
+    parser.add_argument(
+        "--skip-lint",
+        action="store_true",
+        help="Do not run lint_book.py (style rules for captions, numbering, references, and links) before exporting",
+    )
     args = parser.parse_args()
+    if not args.check and not args.skip_lint:
+        lint_cmd = [sys.executable, str(SCRIPT_DIR / "lint_book.py")]
+        if args.chapter is not None:
+            lint_cmd += ["--chapter", str(args.chapter)]
+        if subprocess.run(lint_cmd).returncode != 0:
+            sys.exit("lint_book.py reported style issues; fix them or pass --skip-lint.")
     if args.check:
         check(args.output.resolve())
     elif args.chapter is not None:

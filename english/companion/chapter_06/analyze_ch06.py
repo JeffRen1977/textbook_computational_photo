@@ -222,7 +222,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     (data_dir / "ch06_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # -------------------------------------------------------------------------
-    # Figure 6-3: Real Camera2 AWB Presets, Manual Gains & RAW Invariance (kodiak)
+    # Figure 6-2: Real Camera2 AWB Presets, Manual Gains & RAW Invariance (kodiak)
     # -------------------------------------------------------------------------
     plt.rcParams.update({"font.size": 9.0, "axes.titlesize": 10.0, "axes.labelsize": 9.0})
     fig = plt.figure(figsize=(13.2, 7.6))
@@ -290,7 +290,7 @@ def analyze(data_dir: Path, fig_dir: Path) -> dict:
     plt.close(fig)
 
     # -------------------------------------------------------------------------
-    # Figure 6-4: Real-RAW Estimators (Black-Level Trap), Temporal Occlusion & Cross-Sensor CCM
+    # Figure 6-3: Real-RAW Estimators (Black-Level Trap), Temporal Occlusion & Cross-Sensor CCM
     # -------------------------------------------------------------------------
     fig, axes = plt.subplots(1, 3, figsize=(13.4, 4.4))
 

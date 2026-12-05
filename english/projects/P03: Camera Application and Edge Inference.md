@@ -24,7 +24,7 @@ Submit the problem, data/source manifest, code/environment version, configuratio
 
 Every milestone needs a reviewable or runnable artifact and an owner. Reduce scope when resources are limited. Research extensions replace part of the base assignment rather than adding every module to one project.
 
-Development trials may establish thresholds; freeze them before opening independent tests. Without ground truth, report only justified observations/proxies. Without a device, leave device measurements pending. Cross-rerun one baseline and one failure using the methods in [CH18](../chapters/Chapter%2018%3A%20Emerging%20Topics%2C%20Research%20Methods%2C%20and%20Integrated%20Design.md) and L18. Reproduction success and meeting task criteria are separate decisions.
+Development trials may establish thresholds; freeze them before opening independent tests. Without ground truth, report only justified observations/proxies. Without a device, leave device measurements pending. Cross-rerun one baseline and one failure using the methods in [Chapter 18](../chapters/Chapter%2018%3A%20Emerging%20Topics%2C%20Research%20Methods%2C%20and%20Integrated%20Design.md) and L18. Reproduction success and meeting task criteria are separate decisions.
 
 Each student must defend one key assumption, one domain/formula, one failure, and one system tradeoff. Evaluate team output and individual understanding separately; code volume, device price, and the highest absolute score do not automatically earn extra marks.
 

@@ -1,6 +1,6 @@
 # Chapter 05: Auto Exposure and Dynamic Scenes
 
-When a subject by the window is too dark, how can you increase brightness without introducing severe blur or highlight clipping? CH02 explained the relationship between exposure time, gain, and noise, while CH04 explained that a command does not immediately become an effective observation. This chapter connects the two in an auto exposure (AE) feedback loop: obtain statistics for a specified region from one frame, compare them with a fixed target, propose a time-and-gain combination, wait for it to actually take effect, and then evaluate the next frame. The goal is not merely to make a mean value larger; it also includes motion, highlights, frame duration, and explicit decisions when these conditions cannot all be satisfied at once.
+When a subject by the window is too dark, how can you increase brightness without introducing severe blur or highlight clipping? Chapter 2 explained the relationship between exposure time, gain, and noise, while Chapter 4 explained that a command does not immediately become an effective observation. This chapter connects the two in an auto exposure (AE) feedback loop: obtain statistics for a specified region from one frame, compare them with a fixed target, propose a time-and-gain combination, wait for it to actually take effect, and then evaluate the next frame. The goal is not merely to make a mean value larger; it also includes motion, highlights, frame duration, and explicit decisions when these conditions cannot all be satisfied at once.
 
 **Learning objectives**
 
@@ -8,7 +8,13 @@ When a subject by the window is too dark, how can you increase brightness withou
 2. Select time-and-gain combinations under motion, gain, and highlight constraints, and explain the different noise, blur, and saturation consequences of equal brightness.
 3. For a fixed step input, evaluate error, first hit, consecutive confirmation, sustained convergence, overshoot, and clipping; diagnose delay and metering confounds.
 
-Allow 60–90 minutes of reading, 90 minutes of discussion and approximately 2 hours for the core lab; the delayed/periodic extension adds about 1 hour. These estimates await student trials. Core students implement one controller, constrained allocation and an infeasible transfer case; periodic illumination and request-baseline diagnosis are advanced. Prerequisites are exposure and noise from CH02, data domains from CH03, frame correspondence from CH04, and basic ratios and logarithms. All parameters are teaching models, not device exposure calibration. The basic setup fixes the target, focus, color processing, and aperture; joint 3A, flash, and full HDR are not required in this chapter.
+Allow 60–90 minutes of reading, 90 minutes of discussion and approximately 2 hours for the core lab; the delayed/periodic extension adds about 1 hour. Core students implement one controller, constrained allocation and an infeasible transfer case; periodic illumination and request-baseline diagnosis are advanced. Prerequisites are exposure and noise from Chapter 2, data domains from Chapter 3, frame correspondence from Chapter 4, and basic ratios and logarithms. All parameters are teaching models, not device exposure calibration. The basic setup fixes the target, focus, color processing, and aperture; joint 3A, flash, and full HDR are not required in this chapter.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_05/`](../companion/chapter_05/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_05)) — core modules [`ae_control.py`](../companion/chapter_05/ae_control.py); lab runner [`run_lab_l05.py`](../companion/chapter_05/run_lab_l05.py); device capture and analysis [`analyze_ch05.py`](../companion/chapter_05/analyze_ch05.py) and [`capture_ch05.py`](../companion/chapter_05/capture_ch05.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch05_p26/`](../data/captures/ch05_p26/) — lightweight summaries, CSVs, and metadata from the Qualcomm `p26` reference phone; read the [Chapter 5 real-device report](../data/captures/ch05_p26/CH05_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 5 dataset folder (`ch05_p26`)](https://drive.google.com/drive/folders/1UESlbp69Vu2x3IhFnJrfUAXo8jBtQa4u) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 5.1 Brightness Statistics and Metering Regions
 
@@ -18,7 +24,7 @@ The controller first needs to know exactly what Y is. Linear statistics after se
 
 The basic input in this chapter is a single-channel synthetic scene signal, with a fixed normalized scale and range limits. If an image-based route extracts brightness from RGB, it must also record the RGB primaries, white point, linear/encoded state, and statistical weights. The controller reads the value provided by the interface; it does not automatically detect whether the value has already undergone local tone mapping or the previous frame's gain.
 
-**Worked example 5-1: Different display results from the same multiplication.** A linear value increases from 0.10 to 0.20, a twofold increase; under the sRGB encoding of CH03, it changes from approximately 0.3492 to 0.4845, a ratio of about 1.387. If one mistakenly assumes the encoded value must also be doubled, the resulting exposure correction will be too large. The piecewise encoding convention from ICC is used here [2]; changes in display values and changes in captured quantities are explained separately.
+**Worked example 5-1: Different display results from the same multiplication.** A linear value increases from 0.10 to 0.20, a twofold increase; under the sRGB encoding of Chapter 3, it changes from approximately 0.3492 to 0.4845, a ratio of about 1.387. If one mistakenly assumes the encoded value must also be doubled, the resulting exposure correction will be too large. The piecewise encoding convention from ICC is used here [2]; changes in display values and changes in captured quantities are explained separately.
 
 Apply the same piecewise encoder to both values: 1.055×x^(1/2.4)−0.055 above the toe. The encoded ratio is not the physical exposure ratio. Transfer: decode a preview value before using its ratio, and state whether local tone mapping makes that inversion unavailable.
 
@@ -30,14 +36,11 @@ When comparing metering values across devices, the normalization denominator mus
 
 The metering region expresses the objective. A full-frame average answers, “What is the average code value over the entire valid region?” A face average answers, “How bright is the subject region?” These need not produce the same exposure recommendation. When the area outside the window is large and bright, the full-frame average may already meet its target while the face remains very dark; increasing the subject brightness may, in turn, increase clipping outside the window.
 
-For fixed weights w and a valid sample set Ω, this chapter uses the weighted mean:
+For fixed weights w and a valid sample set Ω, this chapter uses the weighted mean (Equation (5-1)):
 
-<!-- equation-source
 $$
 Y=\frac{\sum_{i\in\Omega}w_i x_i}{\sum_{i\in\Omega}w_i}\tag{5-1}
 $$
--->
-![Equation (5-1)](../figures/equations/ch05-5-1.svg)
 
 Weights are nonnegative, and the total valid weight must be greater than zero. If there are no valid samples, return a missing value and the reason; do not treat missing data as Y=0. Freeze the ROI and weights before the comparison; do not change the region on the fly just because a particular result looks better.
 
@@ -61,6 +64,10 @@ The denominator for the saturation ratio must also be fixed. Using all valid sen
 
 ### 5.1.4 Statistical Input Contract
 
+Table 5-1 lists the fields that every metering and control record should contain.
+
+*Table 5-1: Metering and control recording contract. Device observations should additionally specify actual units, time source, and capabilities.*
+
 | Field | Basic convention | Consequence of absence or change |
 |---|---|---|
 | Data domain and scale | Fixed normalized linear input | Ratio-based updates may fail |
@@ -70,22 +77,17 @@ The denominator for the saturation ratio must also be fixed. Using all valid sen
 | Frame and request association | Frame number, applied request number, frame of effect | Delay may produce incorrect feedback |
 | Processing and display | Focus, color, and output mapping fixed | Processing changes may be mistaken for illumination |
 
-*Table 5-1 Metering and control recording contract. Device observations should additionally specify actual units, time source, and capabilities.*
-
 **Classroom exercise E01: Choose a statistic.** Using Worked example 5-2, calculate the full-frame and subject means. If the target in both cases is 0.40, propose the exposure ratio for each and explain where clipping outside the window should be evaluated; name one region that “metering does not use but evaluation must still examine.”
 
 ## 5.2 Exposure Time, Gain, and Aperture Conditions
 
 ### 5.2.1 Linear Unsaturated Exposure Relationship
 
-With aperture and illumination fixed, represent the relationship using relative scene signal L, exposure time t, and gain g at a specified point:
+With aperture and illumination fixed, represent the relationship using relative scene signal L, exposure time t, and gain g at a specified point (Equation (5-2)):
 
-<!-- equation-source
 $$
 Y=Ltg,\qquad E=tg\tag{5-2}
 $$
--->
-![Equation (5-2)](../figures/equations/ch05-5-2.svg)
 
 The unit of L in this chapter is normalized signal/ms, t is in ms, and g is dimensionless. E has units of ms because of t and is an exposure product for convenient comparison; it does not represent the number of photoelectrons. This equation ignores offset, noise, saturation, and processing changes; a real system must verify the applicable range for the statistic in question.
 
@@ -99,7 +101,7 @@ Increasing exposure time allows more photons to be captured from a stable scene,
 
 All products are 8 ms, but at 500 pixels/second the predicted blur lengths are 4, 2 and 3 pixels. The first violates a three-pixel task. Transfer: rank the remaining settings only after stating gain/noise assumptions.
 
-The noise model in CH02 provides an explanation: a longer time may increase the number of photoelectrons and the SNR under shot-noise limitation; pure downstream amplification amplifies both signal and noise, so an increase in brightness cannot be interpreted as necessarily improving SNR. A real gain setting may also be accompanied by a change in readout mode, so this minimal model cannot be used to guess the noise curve of an unmeasured device.
+The noise model in Chapter 2 provides an explanation: a longer time may increase the number of photoelectrons and the SNR under shot-noise limitation; pure downstream amplification amplifies both signal and noise, so an increase in brightness cannot be interpreted as necessarily improving SNR. A real gain setting may also be accompanied by a change in readout mode, so this minimal model cannot be used to guess the noise curve of an unmeasured device.
 
 To understand the cost of gain, one can draw the signal chain: incident photons, electron accumulation, readout, analog amplification, quantization, digital amplification, and output. Place the same twofold multiplication at each of these positions in turn, and ask whether the noise before it is amplified too and whether a downstream limit is reached earlier. Students do not need to know a particular chip’s internal implementation to explain why the final mean alone is insufficient to judge the quality of an exposure scheme. Device experiments must mark on this chain both the positions that are known and those that remain unknown.
 
@@ -113,7 +115,7 @@ In this chapter, L05 explicitly treats g as a relative gain before the teaching 
 
 ### 5.2.4 Aperture and Motion Costs
 
-With a fixed aperture, exposure allocation is mainly between time and gain; a variable aperture adds another control, but also changes depth of field and diffraction conditions. CH02 has already discussed the light-gathering and geometric effects of aperture. This chapter does not assume that all phones provide a variable aperture, nor does it treat aperture as a brightness control without costs.
+With a fixed aperture, exposure allocation is mainly between time and gain; a variable aperture adds another control, but also changes depth of field and diffraction conditions. Chapter 2 has already discussed the light-gathering and geometric effects of aperture. This chapter does not assume that all phones provide a variable aperture, nor does it treat aperture as a brightness control without costs.
 
 Given an image velocity of v pixels/second and an allowed blur of b pixels, t≤b/v can be used as an upper bound on motion-limited exposure time. It ignores complex motion, optical image stabilization, and changes in subject depth; it is used only to express a task constraint as an executable condition. Without a reliable motion estimate, using a conservative upper limit also incurs a cost in gain or brightness.
 
@@ -165,16 +167,13 @@ Insufficient observation and insufficient constraints must also be distinguished
 
 ### 5.4.1 Brightness-Ratio Update
 
-For valid, linear, unsaturated observations, the direct proportional update is:
+For valid, linear, unsaturated observations, the direct proportional update is given by Equation (5-3):
 
-<!-- equation-source
 $$
 E_{\mathrm{new}}=E_{\mathrm{actual}}\frac{Y_{\mathrm{target}}}{\max(Y,\varepsilon)}\tag{5-3}
 $$
--->
-![Equation (5-3)](../figures/equations/ch05-5-3.svg)
 
-The baseline in the equation must be the actual exposure that produced Y. Under stable illumination and an exact model, one correction can propose the target product; whether the next frame reaches it also depends on when the command takes effect, the constraints, and changes in illumination. If Y is near zero or the subject is clipped, first enter the invalid-observation branch; do not blindly use the formula.
+The baseline in the equation must be the actual exposure that produced Y. Under stable illumination and an exact model, one correction can propose the target product; whether the next frame reaches it also depends on when the command takes effect, the constraints, and changes in illumination. If Y is near zero or the subject is clipped, first enter the invalid-observation branch; do not blindly use the formula. Figure 5-1 shows the AE feedback loop used in this chapter.
 
 ```mermaid
 flowchart LR
@@ -188,7 +187,7 @@ flowchart LR
     T -.-> U
 ```
 
-*Figure 5-1 Teaching AE feedback loop. The request queue and actual settings are separate records.*
+*Figure 5-1: Teaching AE feedback loop. The request queue and actual settings are separate records.*
 
 The proportional method can be understood as first estimating the current scene coefficient: divide this frame’s brightness by this frame’s actual product to obtain the scene signal in the linear model; then divide the target by this coefficient to find the required product. Expanding this step makes it clear why using the latest request as the denominator is wrong. A request has not yet produced an image and cannot help explain the current sample. If illumination changes during exposure, the estimate is for the average signal over that window, and is no guarantee of the illumination in the next frame.
 
@@ -196,14 +195,11 @@ When the observation is invalid, the controller still needs to output a complete
 
 ### 5.4.2 Log-Domain Smoothing
 
-Define dimensionless log exposure z=log₂((t/tref)g) using reference time tref; the product ratio then becomes an addition. The update with fixed smoothing coefficient β is:
+Define dimensionless log exposure z=log₂((t/tref)g) using reference time tref; the product ratio then becomes an addition. The update with fixed smoothing coefficient β is given by Equation (5-4):
 
-<!-- equation-source
 $$
 z_{\mathrm{new}}=z_{\mathrm{actual}}+\beta\log_2\!\left(\frac{Y_{\mathrm{target}}}{Y}\right),\quad 0<\beta\le1\tag{5-4}
 $$
--->
-![Equation (5-4)](../figures/equations/ch05-5-4.svg)
 
 β=1 gives a direct update, while β=0.5 corrects half the log error each time. Both groups share the target, samples, constraints, and allocation; do not let the smoothing group use longer exposure or automatic tone adjustment. Smoothing reduces the size of each individual action, but may result in a longer adaptation time and does not automatically improve control quality in every scene.
 
@@ -215,14 +211,14 @@ Log₂(16/4) = 2 stops; correcting half gives one stop, so 4×2 = 8 ms. The arit
 
 In L05, frame numbering starts at 0. A command issued after measurement on frame k takes effect at k+1 with zero additional delay; with an additional delay of two frames, it takes effect at k+3, while k+1 and k+2 still use the old settings. Save the request ID, planned application frame, request ID applied on the current frame, and actual time/gain for every frame.
 
+*Table 5-2: Local timeline for a direct update in a one-step dark-to-dark transition. A repeated recommendation is based on the old actual setting; it is not a reason to double it again.*
+
 | Measurement frame | Current actual E | Measured Y this time | E issued | Application frame with two-frame delay |
 |---|---|---|---|---|
 | 8 | 8 | 0.20 | 16 | 11 |
 | 9 | 8 | 0.20 | 16 | 12 |
 | 10 | 8 | 0.20 | 16 | 13 |
 | 11 | 16 | 0.40 | 16 | 14 |
-
-*Figure 5-2 Local timeline for a direct update in a one-step dark-to-dark transition. A repeated recommendation is based on the old actual setting; it is not a reason to double it again.*
 
 **Worked example 5-9: Error from using the requested value as the baseline.** If frame 9 substitutes the most recently requested 16 for the actual 8, then multiplies by Ytarget/Y=2, it proposes 32; frame 10 may then propose 64. Multiplying an old statistic by a new command creates a growth demand that does not actually exist. L05's `--request-base` is explicitly presented as an error diagnosis, not as a second correct controller.
 
@@ -238,16 +234,15 @@ The exact L05 order is: apply the newest due request; choose this frame's scene 
 
 ### 5.4.4 Error, Overshoot, and Sustained Convergence
 
-Relative error is:
+Relative error is given by Equation (5-5):
 
-<!-- equation-source
 $$
 e_k=\frac{Y_k-Y_{\mathrm{target}}}{Y_{\mathrm{target}}}\tag{5-5}
 $$
--->
-![Equation (5-5)](../figures/equations/ch05-5-5.svg)
 
 The target must be greater than zero. The tolerance in this chapter is |e|≤0.05, inclusive of the boundary; confirmation requires three consecutive frames. The first entry, the start of the three-frame window, and the confirmation frame are three distinct records. If the value later leaves the tolerance after confirmation, the fact that it was once confirmed remains a historical event; one cannot claim that it has remained stable ever since.
+
+*Table 5-3: L05 metric definitions. The initial high value after illumination brightens is also counted as a positive deviation; it is not attributed entirely to additional overshoot caused by the controller.*
 
 | Metric | Frozen definition |
 |---|---|
@@ -258,28 +253,23 @@ The target must be greater than zero. The tolerance in this chapter is |e|≤0.0
 | Positive relative overshoot | After the step, max(0, max(e)) |
 | Clipping cost | Proportion counted by sample number separately for subject and background |
 
-*Table 5-2 L05 metric definitions. The initial high value after illumination brightens is also counted as a positive deviation; it is not attributed entirely to additional overshoot caused by the controller.*
-
 **Worked example 5-10: First hit is not confirmation.** Target 0.40; the brightness values on frames 1—7 are [0.20, 0.32, 0.42, 0.39, 0.41, 0.40, 0.40]. Frame 3 is the first to enter the tolerance, frames 3—5 are within tolerance, and the confirmation frame is 5; the maximum positive relative overshoot is 5%. If the last three frames are used as required by the problem, their mean is 0.403333, with a relative error of approximately 0.8333%; this differs from L05's default last-five-frame definition, so the window must be stated.
 
 **Classroom exercise E02: Exposure allocation.** Starting from 4 ms, g=1, find a combination for twice the brightness, then add t≤6 ms and g≤1.2 and assess feasibility separately.
 
 **Classroom exercise E03: Sustained confirmation.** Recalculate Worked example 5-10; if frame 6 is changed to 0.35, distinguish between having once been confirmed and remaining within tolerance through the end.
 
-**Classroom exercise E04: Delay correspondence.** For every frame in Figure 5-2, fill in the actual request ID and explain why the latest command cannot be recursively doubled.
+**Classroom exercise E04: Delay correspondence.** For every frame in Table 5-2, fill in the actual request ID and explain why the latest command cannot be recursively doubled.
 
 ## 5.5 Flickering Light Sources, Motion, and High Dynamic Range Scenes
 
 ### 5.5.1 Periodic Illumination and Sampling Windows
 
-The brightness of a light source may vary over time. Let L(u)=L₀[1+A sin(2πu/T+φ)] represent the signal using the teaching period T, amplitude A, and phase φ; exposure statistics use the window average:
+The brightness of a light source may vary over time. Let L(u)=L₀[1+A sin(2πu/T+φ)] represent the signal using the teaching period T, amplitude A, and phase φ; exposure statistics use the window average (Equation (5-6)):
 
-<!-- equation-source
 $$
 \overline L(s,t)=\frac{1}{t}\int_s^{s+t}L(u)\,du\tag{5-6}
 $$
--->
-![Equation (5-6)](../figures/equations/ch05-5-6.svg)
 
 Changing exposure time also changes the integration length; changing the frame start changes the phase. A frame that is darker does not necessarily mean that an AE command lowered exposure; it may simply have been captured at a light-source trough. Measuring the illumination waveform, recapturing with fixed exposure, and changing the starting phase are different checks for distinguishing changes in the input.
 
@@ -291,7 +281,7 @@ The average effect of integration over a period depends on phase. When an intege
 
 ### 5.5.2 Rolling Shutter and Banding
 
-The line-by-line start-time offsets of CH02 mean that each row uses a different integration window. Some rows in the same frame may fall at a light-source peak and others at a trough, potentially producing banding; a similar whole-image average does not rule out banding. Evaluation should record not only the frame mean but also row profiles and their temporal relationship.
+The line-by-line start-time offsets of Chapter 2 mean that each row uses a different integration window. Some rows in the same frame may fall at a light-source peak and others at a trough, potentially producing banding; a similar whole-image average does not rule out banding. Evaluation should record not only the frame mean but also row profiles and their temporal relationship.
 
 Anti-flicker settings do not automatically prove that the actual light-source period has been identified. The light source's modulation frequency, frame start, exposure length, and row-by-row time offsets all affect the result. The basic L05 simulates only the average over the same exposure window for each frame; it does not claim to generate actual rolling-shutter bands. The advanced group can add row start times while keeping all other parameters fixed.
 
@@ -305,7 +295,7 @@ Long exposure may suppress statistical fluctuations from a known period, but it 
 
 High dynamic range scenes contain both very dark and very bright regions, and a single-frame range may be insufficient. Meeting the subject target while increasing background clipping is a predictable cost; subjectively preferring a brighter face does not make it valid to call detail already lost in the background “recovered.”
 
-Single-frame statistics, subsequent tone adjustment, and multi-exposure capture are different levels. CH08 discusses complementary exposures, and CH09 discusses multi-frame night scenes; this chapter only requires that unsatisfied requirements be recorded and that the reason for needing additional capture information next be explained, rather than merely changing the controller. For real captures without high-light ground truth, record the original upper limit and saturation mask; do not infer the unclipped magnitude from the displayed image.
+Single-frame statistics, subsequent tone adjustment, and multi-exposure capture are different levels. Chapter 8 discusses complementary exposures, and Chapter 9 discusses multi-frame night scenes; this chapter only requires that unsatisfied requirements be recorded and that the reason for needing additional capture information next be explained, rather than merely changing the controller. For real captures without high-light ground truth, record the original upper limit and saturation mask; do not infer the unclipped magnitude from the displayed image.
 
 **Classroom exercise E05: Causes of fluctuation.** For periodic fluctuation under fixed exposure, changing tracking ROI, and an error in the delayed-request baseline, propose one check for each. Change only one factor and explain what result could rule out a particular hypothesis.
 
@@ -331,11 +321,11 @@ For a minimal manual observation, first verify capabilities and valid keys, then
 
 Record the exposure/sensitivity ranges, available AE modes, and lock capability; then record the device, application version, camera ID, request identifier, result frame number, sensor timestamp, actual settings, AE state, and image timestamp. Mark fields that were not returned as missing; do not fill them in from the request as “measured” values. If clocks differ, first explain their time relationship.
 
-Existing [CamLab](../tools/camlab/README.md) can record 3A and actual exposure, but request-causality fields still need to be added according to the task. An optional experiment can hold the texture and subject fixed and separately observe dark-to-bright, bright-to-dark, and backlit conditions; no device capture was performed for this chapter. The preview Y plane is not known linear data generated by this chapter’s model, so the teaching target 0.40 cannot be directly reused.
+The companion script [`capture_ch05.py`](../companion/chapter_05/capture_ch05.py) records requested and actual exposure, ISO, and frame duration for every frame of the real-device dataset (`ch05_p26`), including a manual exposure step that audits command-to-effect delay. An optional extension can hold the texture and subject fixed and separately observe dark-to-bright, bright-to-dark, and backlit conditions. The preview Y plane is not known linear data generated by this chapter’s model, so the teaching target 0.40 cannot be directly reused.
 
 ### 5.6.4 Connection to Subsequent Systems
 
-When porting to a Qualcomm system, specific evidence is needed for the statistics source, gain path, control application timing, and resource budget. Ordinary application logs cannot identify all internal AE strategies, proprietary flash procedures, or analog/digital allocation; these access topics are continued in CH15—CH17.
+When porting to a Qualcomm system, specific evidence is needed for the statistics source, gain path, control application timing, and resource budget. Ordinary application logs cannot identify all internal AE strategies, proprietary flash procedures, or analog/digital allocation; these access topics are continued in Chapter 15—Chapter 17.
 
 This chapter delivers an interpretable protocol: what to measure, how to update, how to constrain, which frame to verify, and how to report when the target cannot be met. System extensions preserve this evidence chain, then add real noise, calibration, and joint control, rather than writing offline simulator parameters directly to a device.
 
@@ -343,7 +333,11 @@ This chapter delivers an interpretable protocol: what to measure, how to update,
 
 ### 5.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
 
-To test metering domains, `CONTROL_AE_LOCK`, `SENSOR_EXPOSURE_TIME` versus `SENSOR_FRAME_DURATION`, time-priority ISO allocation, backlit clipping limits, and delayed closed-loop convergence on live hardware, we captured a 28-frame `RAW_SENSOR` + `JPEG` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) using standard public Android Camera2 AE controls. The framed scene naturally spans a high dynamic range: an overhead ceiling light fixture at the left edge, a bright white test-target square, and a 4.65× darker matte black target square. All capture and analysis scripts live in [`english/companion/chapter_05/`](../companion/chapter_05/capture_ch05.py), and the complete archive is backed up on Google Drive (`ch05_p26`).
+**In plain terms.** A scene containing a bright lamp, a white card, and a dark card was captured at many exposures to test auto-exposure rules. Brightness must be measured on linear RAW values, because JPEG brightness does not double when exposure doubles. Exposure time and frame duration are separate settings: exposures longer than about 33 ms slow the frame rate. Trading a long exposure for a higher ISO keeps the brightness but adds noise. A controller that updates from the exposure actually applied converges without overshoot, and in a backlit scene no single exposure can satisfy both the dark subject and the bright background.
+
+To test metering domains, `CONTROL_AE_LOCK`, `SENSOR_EXPOSURE_TIME` versus `SENSOR_FRAME_DURATION`, time-priority ISO allocation, backlit clipping limits, and delayed closed-loop convergence on live hardware, we captured a 28-frame `RAW_SENSOR` + `JPEG` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) using standard public Android Camera2 AE controls. The framed scene naturally spans a high dynamic range: an overhead ceiling light fixture at the left edge, a bright white test-target square, and a 4.65× darker matte black target square. All capture and analysis scripts live in [`english/companion/chapter_05/`](../companion/chapter_05/capture_ch05.py), and the complete archive is backed up on Google Drive (`ch05_p26`). Table 5-4 summarizes the real-device auto-exposure measurements.
+
+*Table 5-4: Real-device Chapter 5 Auto Exposure verification summary on T1 (`p26`, Camera 0). Linear RAW values are normalized 10-bit `BGGR` green samples (`black = 64`, `white = 1023`).*
 
 | Experiment / Condition | Returned Exposure / Frame Dur. / ISO | Linear RAW (Dark / White / Full) | HW-ISP JPEG / Clipping | Empirical Finding on Real `p26` |
 |---|---|---|---|---|
@@ -354,15 +348,17 @@ To test metering domains, `CONTROL_AE_LOCK`, `SENSOR_EXPOSURE_TIME` versus `SENS
 | `5C` Equal Product `4000` | `40ms/100`, `10ms/400`, `5ms/800` | Full RAW: `0.1114 / 0.1118 / 0.1100` | White σ: `13.5 → 17.4 → 21.4 DN` | Identical brightness (±1.3%), trading 8× less motion blur & 30 fps for higher noise |
 | Closed-Loop (`delay=2`) | `β=0.5` actual vs. buggy request base | Confirm F25 (`0.22%` err) vs. **no confirm** | Buggy overshoot **+183%** (`20.8%` tail err) | Actual-exposure baseline prevents delay-induced ringing |
 
-*Table 5-3 Real-device Chapter 5 Auto Exposure verification summary on T1 (`p26`, Camera 0). Linear RAW values are normalized 10-bit `BGGR` green samples (`black = 64`, `white = 1023`).*
+Figure 5-2 plots the measured exposure sweep for each metering region.
 
-![Figure 5-3 Real p26 Metering Domains, Backlight Clipping, and Frame Duration](../figures-en/ch05/ch05_ae_metering_p26.png)
+![Real p26 Camera2 exposure sweep (1–250 ms at ISO 100)](../figures-en/ch05/ch05_ae_metering_p26.png)
 
-*Figure 5-3 Real `p26` Camera2 exposure sweep (`1–250 ms` at `ISO 100`). Left: linear RAW trajectories for the dark subject, white card (`4.65×` brighter, 100% saturated at `250 ms`), overhead ceiling lamp (clipping from `10 ms` onward), and full-frame mean contrasted against the strongly compressed non-linear hardware-ISP JPEG luma curve. Right: `SENSOR_FRAME_DURATION` stays flat at the `33.3 ms` (`30 fps`) floor for exposures ≤ 33 ms and expands linearly above `33 ms`, alongside the three equal-product (`4000 ms·ISO`) allocations.*
+*Figure 5-2: Real `p26` Camera2 exposure sweep (`1–250 ms` at `ISO 100`). Left: linear RAW trajectories for the dark subject, white card (`4.65×` brighter, 100% saturated at `250 ms`), overhead ceiling lamp (clipping from `10 ms` onward), and full-frame mean contrasted against the strongly compressed non-linear hardware-ISP JPEG luma curve. Right: `SENSOR_FRAME_DURATION` stays flat at the `33.3 ms` (`30 fps`) floor for exposures ≤ 33 ms and expands linearly above `33 ms`, alongside the three equal-product (`4000 ms·ISO`) allocations.*
 
-![Figure 5-4 Real p26 Delayed Closed-Loop AE Dynamics and Exposure Strip](../figures-en/ch05/ch05_ae_control_p26.png)
+Figure 5-3 shows closed-loop AE trajectories driven by the measured scene radiance.
 
-*Figure 5-4 Top: closed-loop AE trajectories under `delay = 2` frames driven by `p26`'s measured scene radiance through a 4× darkening step at frame 8—both `β = 0.5` and `β = 1.0` converge cleanly with 0% overshoot when using the actual-exposure baseline, whereas using the unapplied request baseline triggers `+183%` ringing. Bottom: real `p26` captures at `5, 20, 80, and 250 ms` (`ISO 100`) illustrating the single-frame dynamic-range trade-off between dark subject brightness and highlight saturation.*
+![Top: closed-loop AE trajectories under delay = 2 frames driven by p26's measured scene radiance through a 4× darkening step at frame 8—both β = 0.5 and β =…](../figures-en/ch05/ch05_ae_control_p26.png)
+
+*Figure 5-3: Top: closed-loop AE trajectories under `delay = 2` frames driven by `p26`'s measured scene radiance through a 4× darkening step at frame 8—both `β = 0.5` and `β = 1.0` converge cleanly with 0% overshoot when using the actual-exposure baseline, whereas using the unapplied request baseline triggers `+183%` ringing. Bottom: real `p26` captures at `5, 20, 80, and 250 ms` (`ISO 100`) illustrating the single-frame dynamic-range trade-off between dark subject brightness and highlight saturation.*
 
 Four practical AE engineering insights follow directly from these `p26` captures:
 
@@ -371,9 +367,17 @@ Four practical AE engineering insights follow directly from these `p26` captures
 3. **Time-priority allocation trades frame rate and motion against noise (Section 5.3.2):** Holding exposure product at `4000 ms·ISO` across `40 ms/ISO 100`, `10 ms/ISO 400`, and `5 ms/ISO 800` preserves brightness within `1.3%`, restores `30 fps` cadence and cuts motion blur `8×`, while increasing white-patch noise σ from `13.5 → 21.4 DN`.
 4. **Actual-exposure baselines stabilize delayed loops, while single-frame backlighting remains fundamentally constrained (Sections 5.4.3 & 5.5.4):** Updating from `applied_E` achieves `0%` overshoot under `delay = 2`, whereas using `latest_cmd` rings to `+183%` overshoot. On the backlit target (`4.65×` white/dark ratio), hitting a `0.30` dark-subject target clips `96.9%` of the white card unless multi-exposure HDR (Chapter 8) is introduced.
 
-## Comprehension Check and Homework
+## Chapter Summary and Comprehension Check
 
-Comprehension check: Which domain does brightness belong to? Does the combination of time and gain satisfy the constraints? Is the current error caused by the input, command, actual settings, or a processing change? How do you distinguish a single hit from sustained confirmation?
+Auto exposure (AE) is a feedback controller: its input is a brightness statistic and its outputs are exposure time and gain. The statistic needs a fixed data domain (linear RAW versus encoded JPEG), ROI, and estimator (mean, percentile, or saturation ratio), because each answers a different question. In the linear, unsaturated region, brightness scales with the product of time and gain, but equal products do not give equal images: longer time adds motion blur, and higher gain adds noise and lowers the saturation point. Allocation therefore follows motion and highlight constraints, and the controller must report when no setting meets the target. Updates should start from the actual (not the requested) settings, account for command delay, and be judged by sustained convergence rather than a first hit. Flicker, rolling-shutter banding, and backlit scenes show the limits of what a single frame can capture.
+
+After completing this chapter, answer the following without looking at the text:
+
+1. Which data domain and ROI does the brightness statistic belong to, and why does that change the exposure recommendation?
+2. Does a given time-and-gain combination satisfy the motion, gain, and highlight constraints? What should be reported when no combination does?
+3. Is the current error caused by the input, the command, the actual settings, or a processing change? How do you tell a single hit from sustained convergence?
+
+## Homework
 
 Undergraduates must complete H01—H06; graduate students additionally complete H07—H08.
 
@@ -395,7 +399,7 @@ Undergraduates must complete H01—H06; graduate students additionally complete 
 
 ## Lab L05: Real-Device AE Metering, Allocation, and Constrained Closed-Loop Control
 
-> **Companion code:** All Chapter 05 code lives in `english/companion/chapter_05/`: [`ae_control.py`](../companion/chapter_05/ae_control.py) (time-priority allocation, log-smoothed proportional updates, and delayed closed-loop evaluation), [`capture_ch05.py`](../companion/chapter_05/capture_ch05.py) (real Android Camera2 AE lock, metering sweep, allocation, flicker, and step-latency harness), [`analyze_ch05.py`](../companion/chapter_05/analyze_ch05.py), and [`run_lab_l05.py`](../companion/chapter_05/run_lab_l05.py) (Lab L05 real-data runner), alongside the T06 baseline controller in [`control.py`](../companion/chapter_04/control.py). Run: `PYTHONPATH=english python3 -m companion.chapter_05.ae_control --output /tmp/ch05-ae`.
+> **Companion code:** All Chapter 5 code lives in `english/companion/chapter_05/`: [`ae_control.py`](../companion/chapter_05/ae_control.py) (time-priority allocation, log-smoothed proportional updates, and delayed closed-loop evaluation), [`capture_ch05.py`](../companion/chapter_05/capture_ch05.py) (real Android Camera2 AE lock, metering sweep, allocation, flicker, and step-latency harness), [`analyze_ch05.py`](../companion/chapter_05/analyze_ch05.py), and [`run_lab_l05.py`](../companion/chapter_05/run_lab_l05.py) (Lab L05 real-data runner), alongside the T06 baseline controller in [`control.py`](../companion/chapter_04/control.py). Run: `PYTHONPATH=english python3 -m companion.chapter_05.ae_control --output /tmp/ch05-ae`.
 
 This lab takes approximately 2 hours and uses **real Android Camera2 AE captures** rather than synthetic 4-pixel arrays. You will verify `CONTROL_AE_LOCK` and `SENSOR_FRAME_DURATION` contracts on real hardware, contrast linear RAW against hardware-ISP JPEG metering curves, test time-priority versus motion-limit ISO allocation, and drive a delayed closed-loop AE controller with real measured `p26` scene radiances.
 
@@ -411,7 +415,7 @@ Mount a Camera2 `RAW`-capable Android phone facing a stationary high-contrast sc
 # 1. Capture 28 frames (AE lock, 1-250 ms sweep, equal-product allocation, flicker, 10->60 ms step)
 python3 english/companion/chapter_05/capture_ch05.py --serial <DEVICE_SERIAL> --out english/data/captures/ch05_p26
 
-# 2. Extract ae-sweep.csv, closed-loop Table 5-2 metrics, and verification figures
+# 2. Extract ae-sweep.csv, closed-loop Table 5-3 metrics, and verification figures
 python3 english/companion/chapter_05/analyze_ch05.py
 ```
 
@@ -419,8 +423,8 @@ python3 english/companion/chapter_05/analyze_ch05.py
 
 If you do not have an Android device attached, download the verified 28-frame `p26` archive (`ch05_p26_dataset.tar.gz`) from the `ch05_p26` folder inside the textbook Google Drive archive root:
 
-- **Chapter 05 Drive folder (`ch05_p26`):** <https://drive.google.com/drive/folders/1UESlbp69Vu2x3IhFnJrfUAXo8jBtQa4u>
-- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx?usp=drive_link>
+- **Chapter 5 Drive folder (`ch05_p26`):** <https://drive.google.com/drive/folders/1UESlbp69Vu2x3IhFnJrfUAXo8jBtQa4u>
+- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx>
 
 Extract into `english/data/captures/` (or run directly on the lightweight measured `ae-sweep.csv` committed in `english/data/captures/ch05_p26/`):
 
@@ -437,9 +441,9 @@ python3 english/companion/chapter_05/run_lab_l05.py --data-dir english/data/capt
 
 **Step 3 — Implement Allocation and Delayed Closed-Loop Control (35 minutes).** Implement `allocate_time_priority(...)`, `propose_exposure(...)`, and `simulate_ae_loop(...)` in [`english/companion/chapter_05/ae_control.py`](../companion/chapter_05/ae_control.py) (alongside `control.py` from Chapter 4). Drive the 40-frame loop using `p26`'s real measured `rad_white` (`0.00559 / ms`) and `rad_dark` (`0.00120 / ms`) radiances under `delay = 2`, comparing `β = 0.5` (actual baseline), `β = 1.0` (actual baseline), and `β = 0.5` with `request_base_bug=True`.
 
-**Step 4 — Backlight Constraint Failure and Highlight Cap (25 minutes).** Run the backlit dark-subject simulation (`target = 0.30`, real `4.65×` white/dark ratio) both unconstrained (`96.9%` highlight clipping) and with `highlight_cap=True` (`0%` clipping, `29.7%` residual subject error). Record both subject error and highlight cost separately according to Table 5-2.
+**Step 4 — Backlight Constraint Failure and Highlight Cap (25 minutes).** Run the backlit dark-subject simulation (`target = 0.30`, real `4.65×` white/dark ratio) both unconstrained (`96.9%` highlight clipping) and with `highlight_cap=True` (`0%` clipping, `29.7%` residual subject error). Record both subject error and highlight cost separately according to Table 5-3.
 
-**Step 5 — Report (15 minutes).** Compile a 1–2-page Markdown report containing your contract, metering/allocation tables, Table 5-2 closed-loop metrics, and backlighting limitations.
+**Step 5 — Report (15 minutes).** Compile a 1–2-page Markdown report containing your contract, metering/allocation tables, Table 5-3 closed-loop metrics, and backlighting limitations.
 
 ### L05.3 Outputs, Failures, and Submission
 
@@ -454,18 +458,20 @@ Device, session ID / SHA-256, exposure/ISO bounds, frame-duration floor, and pre
 ## Metering and allocation evidence
 AE lock check, linear RAW vs. JPEG 2x ratio, and equal-product (4000 ms*ISO) motion/noise table.
 
-## Delayed closed-loop Table 5-2 metrics
+## Delayed closed-loop Table 5-3 metrics
 First entry, sustained confirmation, tail-5 error, and overshoot for actual vs. request baseline under delay=2.
 
 ## Backlighting and limitations
 Unconstrained vs. highlight-capped dark subject on p26 (4.65x ratio), lamp clipping, and motivation for Chapter 8 HDR.
 ```
 
-Grading: predictions 15%, allocation & controller implementation 25%, reproducibility & metadata records 20%, real-device metering & Table 5-2 evaluation 25%, failure & backlighting analysis 15%. Graduate students should additionally compare `5D_flicker_*` consecutive frame pairs (`2.0` to `16.67 ms`) for temporal row-profile fluctuations and test tighter motion bounds (`t_max = 6 ms`, `g_max = 400`) on `simulate_ae_loop`.
+Grading: predictions 15%, allocation & controller implementation 25%, reproducibility & metadata records 20%, real-device metering & Table 5-3 evaluation 25%, failure & backlighting analysis 15%. Graduate students should additionally compare `5D_flicker_*` consecutive frame pairs (`2.0` to `16.67 ms`) for temporal row-profile fluctuations and test tighter motion bounds (`t_max = 6 ms`, `g_max = 400`) on `simulate_ae_loop`.
 
 ## Project Starting Point and Key Terms
 
-Deliver an “AE target, constraints, and timing card”: statistical domain, ROI, target, update, allocation, limits, delay, confirmation, infeasibility, and fallback. P01 integrates offline exposure decisions, P02 uses exposure sequences and a motion limit, P03 reuses request/actual logs, and P04 studies delay; CH07 standardizes evaluation, while CH08 and CH09 add capture information.
+Deliver an “AE target, constraints, and timing card”: statistical domain, ROI, target, update, allocation, limits, delay, confirmation, infeasibility, and fallback. P01 integrates offline exposure decisions, P02 uses exposure sequences and a motion limit, P03 reuses request/actual logs, and P04 studies delay; Chapter 7 standardizes evaluation, while Chapter 8 and Chapter 9 add capture information. Table 5-5 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 5-5: Key terms and abbreviations in Chapter 5.*
 
 | Term | Meaning in this chapter |
 |---|---|
@@ -485,4 +491,4 @@ Deliver an “AE target, constraints, and timing card”: statistical domain, RO
 
 [3] Android Developers. *CaptureRequest*: `https://developer.android.com/reference/android/hardware/camera2/CaptureRequest`, exposure time, AE mode, and actual result values; the interface does not prove that the target device supports every control.
 
-The formulas, allocation, and control thresholds are teaching derivations under the stated conditions. See [Source card](../editorial/ch05-source-card.md) for verification and source scope, and [Instructor materials](../teacher/ch05-notes.md) for answers and run values.
+The formulas, allocation, and control thresholds are teaching derivations under the stated conditions. Answers and reference run values are provided to instructors separately.

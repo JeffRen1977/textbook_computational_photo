@@ -234,7 +234,7 @@ def analyze(data_dir: Path, models_dir: Path, fig_dir: Path) -> dict:
     (data_dir / "ch17_summary.json").write_text(json.dumps(summary, indent=2) + "\n")
 
     # -------------------------------------------------------------------------
-    # Figure 17-6: Qualcomm p26 Backends, Fallback Surgery & End-to-End Budget
+    # Figure 17-4: Qualcomm p26 Backends, Fallback Surgery & End-to-End Budget
     # -------------------------------------------------------------------------
     plt.rcParams.update({"font.size": 9.2, "axes.titlesize": 10.2, "axes.labelsize": 9.2})
     fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.4))
@@ -313,7 +313,7 @@ def analyze(data_dir: Path, models_dir: Path, fig_dir: Path) -> dict:
     plt.close(fig)
 
     # -------------------------------------------------------------------------
-    # Figure 17-7: Quantization Fidelity (FP32 vs QNN GPU vs W8A8 vs DarkCal vs W8A16)
+    # Figure 17-5: Quantization Fidelity (FP32 vs QNN GPU vs W8A8 vs DarkCal vs W8A16)
     # -------------------------------------------------------------------------
     if sr_tensors and ll_tensors and ll_in is not None and ll_gt is not None:
         fig, axes = plt.subplots(2, 3, figsize=(13.2, 8.0), gridspec_kw={"width_ratios": [1.35, 1.0, 1.0]})
@@ -404,7 +404,7 @@ def analyze(data_dir: Path, models_dir: Path, fig_dir: Path) -> dict:
         plt.close(fig)
 
     # -------------------------------------------------------------------------
-    # Figure 17-8: Sustained 45-Second Thermal & Throughput Comparison on p26
+    # Figure 17-6: Sustained 45-Second Thermal & Throughput Comparison on p26
     # -------------------------------------------------------------------------
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 4.3))
 

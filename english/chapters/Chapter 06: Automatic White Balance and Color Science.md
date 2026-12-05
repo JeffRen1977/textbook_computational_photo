@@ -1,6 +1,6 @@
 # Chapter 06: Automatic White Balance and Color Science
 
-How do red walls or mixed light affect the assumption that “the average color should be gray”? In a portrait by a window, indoor lighting and daylight from outside may illuminate the face at the same time; a red background may also occupy most of the image. If the controller interprets all the red in the image as reddish illumination, it may correct the red wall to gray; if it uses only a gray card by the window, the indoor area may still be color-cast. CH03 has already applied the given white balance and color matrix. This chapter goes further to discuss where the parameters come from, which assumptions they rely on, and what conclusions can be supported when ground truth is insufficient.
+How do red walls or mixed light affect the assumption that “the average color should be gray”? In a portrait by a window, indoor lighting and daylight from outside may illuminate the face at the same time; a red background may also occupy most of the image. If the controller interprets all the red in the image as reddish illumination, it may correct the red wall to gray; if it uses only a gray card by the window, the indoor area may still be color-cast. Chapter 3 has already applied the given white balance and color matrix. This chapter goes further to discuss where the parameters come from, which assumptions they rely on, and what conclusions can be supported when ground truth is insufficient.
 
 **Learning objectives**
 
@@ -8,20 +8,23 @@ How do red walls or mixed light affect the assumption that “the average color 
 2. Apply the gray-world method or a given neutral-ROI method to linear input without estimated WB applied, and record the mask, means, gains, matrix, and range.
 3. Evaluate illumination and color against explicit references, diagnose failures involving colorful scenes, mixed light, clipping, and temporal smoothing, and explain the limits when ground truth is unavailable.
 
-Allow 60–90 minutes for reading, 90 minutes for discussion and about 2 hours for core Lab L06. Fitted calibration and temporal recovery add about 1 hour. These estimates await student trials. Core scope is valid-mask estimation, stage ordering and a failure case; least-squares fitting, conditioning and temporal recovery are advanced. Prerequisites are white balance (WB), color correction matrices (CCMs), linear and encoded RGB, and basic means and matrix operations from CH03, together with settings and timing from CH05. The fundamentals use a synthetic diagonal model and fixed output; real spectral calibration, complete chromatic adaptation, trained networks, and proprietary AWB tuning are deferred.
+Allow 60–90 minutes for reading, 90 minutes for discussion and about 2 hours for core Lab L06. Fitted calibration and temporal recovery add about 1 hour. Core scope is valid-mask estimation, stage ordering and a failure case; least-squares fitting, conditioning and temporal recovery are advanced. Prerequisites are white balance (WB), color correction matrices (CCMs), linear and encoded RGB, and basic means and matrix operations from Chapter 3, together with settings and timing from Chapter 5. The fundamentals use a synthetic diagonal model and fixed output; real spectral calibration, complete chromatic adaptation, trained networks, and proprietary AWB tuning are deferred.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_06/`](../companion/chapter_06/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_06)) — core modules [`awb.py`](../companion/chapter_06/awb.py), [`color.py`](../companion/chapter_06/color.py); lab runner [`run_lab_l06.py`](../companion/chapter_06/run_lab_l06.py); device capture and analysis [`analyze_ch06.py`](../companion/chapter_06/analyze_ch06.py) and [`capture_ch06.py`](../companion/chapter_06/capture_ch06.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch06_kodiak/`](../data/captures/ch06_kodiak/) — lightweight summaries, CSVs, and metadata from the Google Pixel 11 Pro XL (`kodiak`); read the [Chapter 6 real-device report](../data/captures/ch06_kodiak/CH06_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 6 dataset folder (`ch06_kodiak`)](https://drive.google.com/drive/folders/14UHNsM5exOYDPMOva4LhSkoBzTs5jygh) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 6.1 Illumination, Reflectance, and Sensor Response
 
 ### 6.1.1 Intuition for Spectra and Channel Integration
 
-A channel reading does not directly measure “how much red light there is.” It is jointly affected by the light source’s energy at different wavelengths, the object’s reflectance, lens transmittance, and sensor response; exposure, offset, and saturation also alter the code value. An ideal linear-channel model is:
+A channel reading does not directly measure “how much red light there is.” It is jointly affected by the light source’s energy at different wavelengths, the object’s reflectance, lens transmittance, and sensor response; exposure, offset, and saturation also alter the code value. An ideal linear-channel model is given by Equation (6-1):
 
-<!-- equation-source
 $$
 x_c=k\int E(\lambda)\rho(\lambda)S_c(\lambda)\,d\lambda\tag{6-1}
 $$
--->
-![Equation (6-1)](../figures/equations/ch06-6-1.svg)
 
 k includes exposure and a common scale, E is the illumination spectrum, ρ is reflectance, and Sc is the channel response; the lens and other effects can be incorporated into the response convention. This integral establishes a conceptual relationship only; students are not expected to calculate it with a spectrometer. This chapter does not provide the actual response curves of a target phone.
 
@@ -35,12 +38,9 @@ Metamerism further illustrates the limitations of coordinates. Two spectra may p
 
 The basic calculations use:
 
-<!-- equation-source
 $$
 x=e\odot\rho\tag{6-2}
 $$
--->
-![Equation (6-2)](../figures/equations/ch06-6-2.svg)
 
 x is the three-channel linear sensor signal before white balance, e is the teaching illumination vector, ρ is the synthetic object signal, and ⊙ denotes element-wise multiplication. These are quantities specified by the generator; an arbitrary RGB triplet is not interpreted as the exact result of spectral integration.
 
@@ -54,7 +54,7 @@ The diagonal model ignores channel crosstalk, complex spectra, and interactions 
 
 CIE XYZ uses color-matching functions for a specified observer to establish tristimulus values, whereas sensor R, G, and B are defined by their own spectral responses. The publicly available 1931 2° dataset from CIE provides the corresponding color-matching functions and source [2]; this chapter reads the dataset description but does not perform full spectral integration or treat it directly as a phone response curve.
 
-The primaries and white point of the target RGB define another set of coordinates. CH03 uses a fixed teaching CCM to transform to a specified target linear representation, then encodes it as sRGB. The reference white point is part of this color representation and viewing condition; it is not the “brightest pixel in the image, ” nor is it automatically the complete spectrum of the brightest light on site.
+The primaries and white point of the target RGB define another set of coordinates. Chapter 3 uses a fixed teaching CCM to transform to a specified target linear representation, then encodes it as sRGB. The reference white point is part of this color representation and viewing condition; it is not the “brightest pixel in the image, ” nor is it automatically the complete spectrum of the brightest light on site.
 
 **Worked example 6-2: Neutral does not mean the same numbers.** In linear target RGB, a neutral patch can be written as (0.2, 0.2, 0.2); in unbalanced sensor RGB, the same generated object is (0.32, 0.20, 0.14). The two describe different stages. Treating the latter directly as a colored object, or forcing any unequal channel values to be equal, ignores the effects of the light source and sensor.
 
@@ -112,14 +112,11 @@ When comparing different methods, the valid mask can be fixed as input, and the 
 
 ### 6.3.2 Gray-World Gains
 
-Let the valid-sample means be μR, μG, and μB, and use green as the reference:
+Let the valid-sample means be μR, μG, and μB, and use green as the reference (Equation (6-3)):
 
-<!-- equation-source
 $$
 g=\left(\frac{\mu_G}{\mu_R},1,\frac{\mu_G}{\mu_B}\right),\qquad D=\mathrm{diag}(g_R,1,g_B)\tag{6-3}
 $$
--->
-![Equation (6-3)](../figures/equations/ch06-6-3.svg)
 
 The denominator must be reliable and greater than the specified threshold. With no samples or a near-zero denominator, the output is invalid; do not use an enormous gain to pretend that estimation succeeded. Multiplying all gains by a common constant changes brightness but not the compensation direction; therefore, record the normalization, and use a consistent scale for color error as well.
 
@@ -145,7 +142,7 @@ If a white-point method is changed to select the brightest pixel, the brightness
 
 ### 6.3.4 Dark Regions, Saturation, and Valid Samples
 
-Black-level errors in dark regions change ratios, and near-zero denominators amplify small errors; saturation, in turn, corrupts the original channel ratios. Adding the same offset to all three channels does not preserve the ratios, even though the added values are identical. The offset handling in CH02 and range recording in CH03 therefore remain part of the AWB contract.
+Black-level errors in dark regions change ratios, and near-zero denominators amplify small errors; saturation, in turn, corrupts the original channel ratios. Adding the same offset to all three channels does not preserve the ratios, even though the added values are identical. The offset handling in Chapter 2 and range recording in Chapter 3 therefore remain part of the AWB contract.
 
 **Worked example 6-7: An offset changes the ratio.** The green-normalized gain for the true neutral observation (0.20, 0.10, 0.05) is (0.5, 1, 2); with residual offset 0.05, it is read as (0.25, 0.15, 0.10), yielding (0.6, 1, 1.5). A common offset is not a common multiplication, so the corrected result retains color error.
 
@@ -169,14 +166,11 @@ The two green sampling channels also involve spatial position and processing ord
 
 ### 6.4.2 Fixed CCM and Target Colors
 
-Keep the column-vector order of CH03:
+Keep the column-vector order of Chapter 3:
 
-<!-- equation-source
 $$
 z=MDx\tag{6-4}
 $$
--->
-![Equation (6-4)](../figures/equations/ch06-6-4.svg)
 
 The three rows of M are (1.1, −0.1, 0), (−0.05, 1.1, −0.05), and (−0, −0.1, 1.1), respectively. In the main AWB comparison, only the method for estimating D changes; M, tone, and encoding are fixed. The separate calibration extension fits M and freezes that fitted matrix before evaluation. M for a real sensor requires calibration; the teaching matrix cannot be transferred directly.
 
@@ -206,7 +200,7 @@ Negative channels after the matrix should not immediately be treated as a progra
 
 ### 6.4.4 Tone, Clipping, and Consistent Display
 
-Negative or out-of-range values after the matrix are recorded separately; display then applies fixed-range clipping, sRGB encoding, and rounding. Illumination angle is computed in parameter space, color MAE in the target linear domain before output clipping, and the PPM is merely a viewing copy of the same mapping.
+Negative or out-of-range values after the matrix are recorded separately; display then applies fixed-range clipping, sRGB encoding, and rounding. Illumination angle is computed in parameter space, color MAE in the target linear domain before output clipping, and the PPM is merely a viewing copy of the same mapping. Figure 6-1 shows how estimation is kept separate from application.
 
 ```mermaid
 flowchart LR
@@ -220,7 +214,7 @@ flowchart LR
     R["Independently generated reference Mρ"] -.-> E
 ```
 
-*Figure 6-1 Estimation and application are separated; the reference is not recomputed based on the estimate.*
+*Figure 6-1: Estimation and application are separated; the reference is not recomputed based on the estimate.*
 
 **Classroom exercise E04: Matrix and range.** Work through Worked example 6-8 by hand, specifying column vectors, gains, and matrix sources; if an output channel exceeds 1, explain linear evaluation and display processing separately.
 
@@ -264,12 +258,9 @@ In dark regions, the issue may be a small signal rather than a different illumin
 
 The direction angle for a single illuminant is:
 
-<!-- equation-source
 $$
 \theta=\arccos\!\left(\frac{\widehat e\cdot e}{\lVert\widehat e\rVert\lVert e\rVert}\right)\frac{180}{\pi}\tag{6-5}
 $$
--->
-![Equation (6-5)](../figures/equations/ch06-6-5.svg)
 
 The vectors must be nonzero, and during floating-point computation the cosine is constrained to [−1, 1]; the result is in degrees. For mixed light, compare by region; for real photographs without an external illumination reference, do not fill in ground-truth angles. A CCT label or automatic WB mode cannot replace ground-truth direction e.
 
@@ -283,12 +274,9 @@ Color error is evaluated separately by comparing z with fixed Mρ. A zero illumi
 
 The unsmoothed estimate comes from this frame's input before white balance; the gain used in practice can be smoothed in the log domain. Let hc=log₂(gc); this chapter's extension uses:
 
-<!-- equation-source
 $$
 h_{k,c}=(1-\beta)h_{k-1,c}+\beta\widehat h_{k,c}\tag{6-6}
 $$
--->
-![Equation (6-6)](../figures/equations/ch06-6-6.svg)
 
 Green is fixed at 1, corresponding to hG=0; β=1 means no smoothing, while β=0.5 means half-step smoothing. Retain both the raw estimate and applied gain for each frame; do not record only the final smoothed value. This extension processes already-acquired RAW, applying the gain offline to the same frame; it does not simulate device-request latency.
 
@@ -296,7 +284,7 @@ Green is fixed at 1, corresponding to hG=0; β=1 means no smoothing, while β=0.
 
 After illumination changes, smoothing may reduce gain jumps but cause color to temporarily deviate from the new reference. Report both gain differences in log₂ and angular adaptation; do not ignore prolonged error just because the color is smoother, and do not judge transition quality by looking only at the final value.
 
-L06 provides 24 frames of a known neutral sequence, with the illumination switching at frame 8; the initial applied gain already corresponds to the old illumination, avoiding mixing initialization with the illumination change. The adaptation criterion can be defined as an angle ≤1° for three consecutive frames; record the window and confirmation, and do not apply the brightness tolerance units of CH05.
+L06 provides 24 frames of a known neutral sequence, with the illumination switching at frame 8; the initial applied gain already corresponds to the old illumination, avoiding mixing initialization with the illumination change. The adaptation criterion can be defined as an angle ≤1° for three consecutive frames; record the window and confirmation, and do not apply the brightness tolerance units of Chapter 5.
 
 Temporal smoothing requires observing both parameters and images. A small change in one channel's gain may simply mean that smoothing is very strong; it does not indicate that the gain is keeping up with the actual illumination. The neutral-patch residual, regional angle, and number of frames to sustained adaptation during the transition respectively address color performance, estimated direction, and the temporal task. This chapter uses known neutral inputs to rule out changes in scene content; subject motion, occlusion, and exposure changes in real video should be listed as separate events and not all counted as illumination changes.
 
@@ -306,7 +294,7 @@ If a region loses its valid samples, the smoothing rule should also have a branc
 
 Learning-based estimation uses illumination, reflectance, sensor, and target priors from the training data; it can go beyond a simple mean, but still requires stating the input domain, label sources, and training distribution. Across sensors, differences in response may change the channel direction for the same spectrum, so input normalization and old labels cannot simply be reused.
 
-The crosstalk extension in this chapter changes the input using a fixed non-diagonal response matrix, while M remains in its original teaching configuration. The gray card may be calibrated to be approximately neutral, but color-object errors remain; this shows that migration of priors and models requires new evidence, not that a particular real learning method must fail. Full training and learning-based ISP are covered in CH14.
+The crosstalk extension in this chapter changes the input using a fixed non-diagonal response matrix, while M remains in its original teaching configuration. The gray card may be calibrated to be approximately neutral, but color-object errors remain; this shows that migration of priors and models requires new evidence, not that a particular real learning method must fail. Full training and learning-based ISP are covered in Chapter 14.
 
 ### 6.6.4 Device requests and actual processing
 
@@ -324,17 +312,21 @@ AWB lock preserves the automatic result; it neither provides spectral ground tru
 
 ### 6.6.5 Live Android Camera2 AWB, Black-Level Offset Trap, and Cross-Sensor CCM Verification
 
-To validate Sections 6.1–6.6 on real camera hardware, [`capture_ch06.py`](../companion/chapter_06/capture_ch06.py) acquired 17 paired `RAW_SENSOR` + `JPEG` frames on a `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37, Camera 0 `FULL`, `4080×3064` 12-bit `GBRG` with `row_stride = 8192 B` = `16 px` row padding, `black = 256`, `white = 4095`) using 100% public Android Camera2 APIs (`6A–6D`). Because the scene places a bright warm wood panel (~75% of the frame) above a dark neutral desk surface, it directly tests Chapter 06's dominant-color wall, black-level offset, manual-gain, and cross-sensor CCM contracts:
+**In plain terms.** Seventeen RAW + JPEG pairs of a warm wooden wall above a dark gray desk test white balance on a real phone. The RAW values stay the same whichever white-balance setting is chosen, which shows that white balance and the color matrix are applied after RAW. A large warm-colored surface pulls the gray-world estimate off, forgetting to subtract the black level ruins the estimate (a 14° error), and a color matrix taken from one phone does not work on another phone's sensor.
 
-1. **Linear 12-bit `RAW_SENSOR` invariance across 15 AWB/manual states (`6A–6C`):** With manual exposure and `ISO 200` locked, switching across `AUTO`, `AWB_LOCK`, five Camera2 presets (`INCANDESCENT`, `FLUORESCENT`, `DAYLIGHT`, `CLOUDY_DAYLIGHT`, `SHADE`), and six manual gain settings kept linear 12-bit `RAW` channel means rock-solid (`RAW_G = 0.1174–0.1179`, `CV = 0.15%`, Figure 6-3a), while hardware `JPEG` RGB swung wildly from `AUTO LOCK (0.573, 0.515, 0.475)` to `SHADE (0.767, 0.296, 0.013)`. This confirms directly that AWB gains and the 3×3 CCM act downstream of linear RAW.
-2. **Camera2 AWB preset locus (`6B`):** Reported `COLOR_CORRECTION_GAINS [R, G_e, G_o, B]` traced the expected physical compensation locus (Figure 6-3b): `INCANDESCENT [1.492, 1.0, 1.0, 2.380]` (low red, high blue for warm tungsten), `FLUORESCENT [2.155, 1.0, 1.0, 2.368]` (high red and blue for greenish discharge light), `DAYLIGHT [2.177, 1.0, 1.0, 1.599]`, `CLOUDY_DAYLIGHT [2.230, 1.0, 1.0, 1.540]`, and `SHADE [2.475, 1.0, 1.0, 1.335]` (high red, low blue for cool blue sky light).
-3. **Sub-unity gains, common-scale brightness shift, and `AWB=AUTO` override (`6C`):** Under `CONTROL_AWB_MODE_OFF` + `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX`, `kodiak` applied sub-unity `[0.625, 1.0, 1.0, 1.429]` verbatim (`JPEG = (0.415, 0.609, 0.171)`) without clamping `g_R` to `1.0`. Rescaling all four gains by `1.6×` to `[1.0, 1.6, 1.6, 2.286]` landed on the exact same normalized chromaticity point `(0.625, 1.429)` in Figure 6-3b while increasing hardware JPEG green luma by `+21%` (`0.609 → 0.737`, Section 6.3.2). Conversely, submitting manual `[2.8, 1.0, 1.0, 1.0]` while leaving `CONTROL_AWB_MODE_AUTO` enabled was completely overridden by the device to `[1.314, 1.0, 1.0, 2.473]`.
-4. **Warm wood-wall bias and real black-level offset collapse (`6A` RAW):** On the locked 12-bit linear RAW frame (`003_shot_1_f01`), estimating from the dark neutral desk ROI with proper black subtraction (`BL = 256`) yielded `g = (1.213, 1.000, 2.690)` (`2.30°` from `kodiak` Auto-AWB `[1.285, 1.0, 2.472]`). Whole-frame Gray-World drifted further to `(1.177, 1.000, 2.774)` (`3.33°`) because the warm wood wall (`7×` brighter than the desk) dominated the mean. Most dramatically, **omitting black-level subtraction (`BL = 0`, leaving a `+0.0625` additive pedestal on all three channels) collapsed the dark-desk gain estimate to `(1.048, 1.000, 1.198)` — a `14.4°` angular failure** confirming Worked Example 6-7 on live sensor data (Figure 6-4a).
-5. **Cross-sensor 3×3 CCM non-transferability (`kodiak` vs. `p26`):** Comparing `Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG`) `COLOR_CORRECTION_TRANSFORM` `[[+1.582, +0.285, −0.867], [−0.629, +1.625, +0.004], [−0.340, −0.766, +2.105]]` against `Qualcomm p26` (`vienna`, 10-bit `BGGR` from Chapter 03) `[[+2.195, −1.281, +0.086], [−0.641, +1.867, −0.227], [−0.156, −1.508, +2.656]]` shows that while both preserve neutral white (row sums `≈ 1.000`), applying `p26`'s CCM directly to 24 `kodiak` linear WB patches yields a transfer `RMSE = 0.263` (vs. `1.26×10⁻¹⁶` self-fit, Figure 6-4c), proving that CCMs are sensor-specific.
+To validate Sections 6.1–6.6 on real camera hardware, [`capture_ch06.py`](../companion/chapter_06/capture_ch06.py) acquired 17 paired `RAW_SENSOR` + `JPEG` frames on a `Google Pixel 11 Pro XL` (`kodiak`, Android 17 API 37, Camera 0 `FULL`, `4080×3064` 12-bit `GBRG` with `row_stride = 8192 B` = `16 px` row padding, `black = 256`, `white = 4095`) using 100% public Android Camera2 APIs (`6A–6D`). Because the scene places a bright warm wood panel (~75% of the frame) above a dark neutral desk surface, it directly tests Chapter 6's dominant-color wall, black-level offset, manual-gain, and cross-sensor CCM contracts:
+
+1. **Linear 12-bit `RAW_SENSOR` invariance across 15 AWB/manual states (`6A–6C`):** With manual exposure and `ISO 200` locked, switching across `AUTO`, `AWB_LOCK`, five Camera2 presets (`INCANDESCENT`, `FLUORESCENT`, `DAYLIGHT`, `CLOUDY_DAYLIGHT`, `SHADE`), and six manual gain settings kept linear 12-bit `RAW` channel means rock-solid (`RAW_G = 0.1174–0.1179`, `CV = 0.15%`, Figure 6-2a), while hardware `JPEG` RGB swung wildly from `AUTO LOCK (0.573, 0.515, 0.475)` to `SHADE (0.767, 0.296, 0.013)`. This confirms directly that AWB gains and the 3×3 CCM act downstream of linear RAW.
+2. **Camera2 AWB preset locus (`6B`):** Reported `COLOR_CORRECTION_GAINS [R, G_e, G_o, B]` traced the expected physical compensation locus (Figure 6-2b): `INCANDESCENT [1.492, 1.0, 1.0, 2.380]` (low red, high blue for warm tungsten), `FLUORESCENT [2.155, 1.0, 1.0, 2.368]` (high red and blue for greenish discharge light), `DAYLIGHT [2.177, 1.0, 1.0, 1.599]`, `CLOUDY_DAYLIGHT [2.230, 1.0, 1.0, 1.540]`, and `SHADE [2.475, 1.0, 1.0, 1.335]` (high red, low blue for cool blue sky light).
+3. **Sub-unity gains, common-scale brightness shift, and `AWB=AUTO` override (`6C`):** Under `CONTROL_AWB_MODE_OFF` + `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX`, `kodiak` applied sub-unity `[0.625, 1.0, 1.0, 1.429]` verbatim (`JPEG = (0.415, 0.609, 0.171)`) without clamping `g_R` to `1.0`. Rescaling all four gains by `1.6×` to `[1.0, 1.6, 1.6, 2.286]` landed on the exact same normalized chromaticity point `(0.625, 1.429)` in Figure 6-2b while increasing hardware JPEG green luma by `+21%` (`0.609 → 0.737`, Section 6.3.2). Conversely, submitting manual `[2.8, 1.0, 1.0, 1.0]` while leaving `CONTROL_AWB_MODE_AUTO` enabled was completely overridden by the device to `[1.314, 1.0, 1.0, 2.473]`.
+4. **Warm wood-wall bias and real black-level offset collapse (`6A` RAW):** On the locked 12-bit linear RAW frame (`003_shot_1_f01`), estimating from the dark neutral desk ROI with proper black subtraction (`BL = 256`) yielded `g = (1.213, 1.000, 2.690)` (`2.30°` from `kodiak` Auto-AWB `[1.285, 1.0, 2.472]`). Whole-frame Gray-World drifted further to `(1.177, 1.000, 2.774)` (`3.33°`) because the warm wood wall (`7×` brighter than the desk) dominated the mean. Most dramatically, **omitting black-level subtraction (`BL = 0`, leaving a `+0.0625` additive pedestal on all three channels) collapsed the dark-desk gain estimate to `(1.048, 1.000, 1.198)` — a `14.4°` angular failure** confirming Worked Example 6-7 on live sensor data (Figure 6-3a).
+5. **Cross-sensor 3×3 CCM non-transferability (`kodiak` vs. `p26`):** Comparing `Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG`) `COLOR_CORRECTION_TRANSFORM` `[[+1.582, +0.285, −0.867], [−0.629, +1.625, +0.004], [−0.340, −0.766, +2.105]]` against `Qualcomm p26` (`vienna`, 10-bit `BGGR` from Chapter 3) `[[+2.195, −1.281, +0.086], [−0.641, +1.867, −0.227], [−0.156, −1.508, +2.656]]` shows that while both preserve neutral white (row sums `≈ 1.000`), applying `p26`'s CCM directly to 24 `kodiak` linear WB patches yields a transfer `RMSE = 0.263` (vs. `1.26×10⁻¹⁶` self-fit, Figure 6-3c), proving that CCMs are sensor-specific.
+
+Table 6-1 summarizes the live Camera2 AWB and color measurements.
 
 *Table 6-1: Live Android Camera2 AWB & color verification on `Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG` RAW, API 37) and cross-sensor CCM check.*
 
-| Experiment | Setting / Estimator | Actual Gains `[R, G, B]` | Linear `RAW (R, G, B)` | Hardware `JPEG (R, G, B)` | Chapter 06 Contract Verified |
+| Experiment | Setting / Estimator | Actual Gains `[R, G, B]` | Linear `RAW (R, G, B)` | Hardware `JPEG (R, G, B)` | Chapter 6 Contract Verified |
 |---|---|---|---|---|---|
 | **6A** `AWB_LOCK` | `AWB=AUTO`, `LOCK=1` (`st=3`) | `[1.285, 1.00, 2.472]` | `(0.1000, 0.1177, 0.0424)` | `(0.573, 0.515, 0.475)` | Locked steady reference (6.6.4) |
 | **6B** `INCANDESCENT` | `CONTROL_AWB_MODE = 2` | `[1.492, 1.00, 2.380]` | `(0.0998, 0.1175, 0.0423)` | `(0.632, 0.486, 0.442)` | RAW invariant; preset shifts ISP (6.1.4) |
@@ -346,19 +338,27 @@ To validate Sections 6.1–6.6 on real camera hardware, [`capture_ch06.py`](../c
 | **RAW** Offset Trap | Desk ROI `BL=256` vs. `BL=0` | `[1.213, 1, 2.690]` vs. **`[1.048, 1, 1.198]`** | — | — | Omitting black level causes **`14.4°`** collapse (Ex 6-7) |
 | **CCM** Cross-Sensor | `p26` CCM on `kodiak` patches | Self-fit `1.26e-16` vs. **`0.263` RMSE** | — | — | CCMs are sensor-specific (6.4.3, 6.6.3) |
 
-![Figure 6-3: Live Camera2 AWB presets, manual gains, RAW invariance, and gain-space locus on Pixel 11 Pro XL kodiak](../figures-en/ch06/ch06_awb_presets_manual_kodiak.png)
+![Live 17-frame Android Camera2 AWB capture on Pixel 11 Pro XL (kodiak, 12-bit GBRG RAW, API 37)](../figures-en/ch06/ch06_awb_presets_manual_kodiak.png)
 
-*Figure 6-3: Live 17-frame Android Camera2 AWB capture on `Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG` RAW, API 37). Top: hardware JPEG shifts across `AUTO LOCK`, `FLUORESCENT`, `SHADE`, and manual `[0.625, 1.0, 1.43]` at fixed exposure/ISO. (a) Linear 12-bit RAW means stay invariant (`CV = 0.15%`) while JPEG RGB swings across all 15 AWB/manual states. (b) Actual reported gains in normalized `(g_R/g_G, g_B/g_G)` space showing the preset locus, `AUTO_OVERRIDE_TEST` snapping back to Auto-AWB, and `[0.625, 1, 1.43]` / `[1.0, 1.6, 2.29]` occupying the exact same chromaticity ray.*
+*Figure 6-2: Live 17-frame Android Camera2 AWB capture on `Pixel 11 Pro XL` (`kodiak`, 12-bit `GBRG` RAW, API 37). Top: hardware JPEG shifts across `AUTO LOCK`, `FLUORESCENT`, `SHADE`, and manual `[0.625, 1.0, 1.43]` at fixed exposure/ISO. (a) Linear 12-bit RAW means stay invariant (`CV = 0.15%`) while JPEG RGB swings across all 15 AWB/manual states. (b) Actual reported gains in normalized `(g_R/g_G, g_B/g_G)` space showing the preset locus, `AUTO_OVERRIDE_TEST` snapping back to Auto-AWB, and `[0.625, 1, 1.43]` / `[1.0, 1.6, 2.29]` occupying the exact same chromaticity ray.*
 
-![Figure 6-4: Real kodiak RAW estimator offset trap, log-domain temporal smoothing with occlusion hold, and cross-sensor CCM comparison](../figures-en/ch06/ch06_awb_theory_and_real_kodiak.png)
+![Chapter 6 color-science contracts](../figures-en/ch06/ch06_awb_theory_and_real_kodiak.png)
 
-*Figure 6-4: Chapter 06 color-science contracts. (a) Real `kodiak` 12-bit RAW estimators: Neutral-Desk ROI (`BL = 256`) tracks Camera2 Auto-AWB within `2.3°`, while skipping black-level subtraction (`BL = 0`) collapses `g_B` from `2.69` to `1.20` (`14.4°` error). (b) Log-domain temporal smoothing (Eq. 6-6) across an illumination step at frame 8 with occluded neutral ROI held on frames 9–11 (`β = 1.0` adapts by frame 10; `β = 0.5` adapts smoothly by frame 18). (c) Cross-sensor 3×3 CCM differences between `Pixel 11 Pro XL` (`kodiak`) and `Qualcomm p26` (`vienna`), producing `0.263` transfer RMSE.*
+*Figure 6-3: Chapter 6 color-science contracts. (a) Real `kodiak` 12-bit RAW estimators: Neutral-Desk ROI (`BL = 256`) tracks Camera2 Auto-AWB within `2.3°`, while skipping black-level subtraction (`BL = 0`) collapses `g_B` from `2.69` to `1.20` (`14.4°` error). (b) Log-domain temporal smoothing (Eq. 6-6) across an illumination step at frame 8 with occluded neutral ROI held on frames 9–11 (`β = 1.0` adapts by frame 10; `β = 0.5` adapts smoothly by frame 18). (c) Cross-sensor 3×3 CCM differences between `Pixel 11 Pro XL` (`kodiak`) and `Qualcomm p26` (`vienna`), producing `0.263` transfer RMSE.*
 
 **Worked example 6-13: Device example—manual white-balance request, common-scale rescaling, and `AWB=AUTO` override on `Pixel 11 Pro XL` (`kodiak`).** On the live `Pixel 11 Pro XL` (`kodiak`, Android 17 API 37), disabling AWB (`CONTROL_AWB_MODE_OFF`) and setting `COLOR_CORRECTION_MODE_TRANSFORM_MATRIX` allows direct testing of the green-normalized gain `g = (0.625, 1.0, 1.0, 1.42857)` from Worked Example 6-6. Unlike devices that clamp gains below `1.0`, `kodiak` accepted and reported `[0.625, 1.0, 1.0, 1.429]` verbatim (`JPEG = (0.415, 0.609, 0.171)`). Rescaling all four gains by `1.6×` to `[1.0, 1.6, 1.6, 2.286]` (bringing every channel inside the universally guaranteed `[1, 3]` Camera2 range) preserved the exact chromaticity ratio while raising JPEG green luma by `+21%` (`0.609 → 0.737`), proving that common rescaling alters brightness and clipping headroom. Finally, submitting manual `[2.8, 1.0, 1.0, 1.0]` while leaving `CONTROL_AWB_MODE_AUTO` enabled resulted in `kodiak` overriding the manual gains and returning `[1.314, 1.0, 1.0, 2.473]` (`JPEG = (0.571, 0.506, 0.464)`). Classroom question: Why does Camera2's `RggbChannelVector` expose two green channels (`G_even`, `G_odd`), while the three-channel model in this chapter uses only one?
 
-## Comprehension Check and Homework
+## Chapter Summary and Comprehension Check
 
-Comprehension check: Which neutral assumption does the current estimate use? What do WB, CCM, white point, and encoding each change? Where does the reference come from? In the absence of ground truth, which observations can still provide support?
+A sensor reading mixes illumination, object reflectance, and the sensor's spectral response, so the same reading can be explained by different light–object pairs; white balance needs an assumption to choose one. Gray world assumes that the scene averages to neutral, whereas a neutral ROI uses a local label. Both must be computed on linear data before white balance is applied, with masks that exclude dark, clipped, or offset-corrupted samples. Estimating the illuminant and applying the correction (gains, then a color correction matrix, then output encoding) are separate steps, and each changes something different. Colorful scenes, mixed lighting, and clipping break the assumptions in predictable ways, and temporal smoothing trades stability for adaptation lag. On the real device, the black-level offset trap and the poor transfer of a CCM between sensors show why these contracts matter.
+
+After completing this chapter, answer the following without looking at the text:
+
+1. Which neutral assumption does the current estimate use, and in which kinds of scenes does it fail?
+2. What do white-balance gains, the CCM, the white point, and output encoding each change?
+3. Where does the reference come from, and without ground truth, which observations can still support a conclusion?
+
+## Homework
 
 Undergraduates must complete H01—H06; graduate students additionally complete H07—H08.
 
@@ -395,7 +395,9 @@ Without a physical phone, download the complete 17-frame `Pixel 11 Pro XL` (`kod
 
 ### L06.1 Data, masks, and reference
 
-Data ID `CH06-L06-V1`, version `CH06-L06-REF-V1`. A 16×24 three-channel linear image, with four object signals: (0.3, 0.3, 0.3), (0.6, 0.15, 0.15), (0.15, 0.6, 0.15), (0.15, 0.15, 0.6). In the neutral-rich scene, the four signals repeat every three columns along x, making the average reflectance neutral both across the entire image and in each half.
+Data ID `CH06-L06-V1`, version `CH06-L06-REF-V1`. A 16×24 three-channel linear image, with four object signals: (0.3, 0.3, 0.3), (0.6, 0.15, 0.15), (0.15, 0.6, 0.15), (0.15, 0.15, 0.6). In the neutral-rich scene, the four signals repeat every three columns along x, making the average reflectance neutral both across the entire image and in each half. Table 6-2 lists the scenes in the Lab L06 input and their known neutral labels.
+
+*Table 6-2: Input table with known labels. The left and right regions are x:[0, 12), [12, 24); regional ground truth is recorded separately.*
 
 | Scene | Object distribution | Illumination | Known neutral labels |
 |---|---|---|---|
@@ -403,8 +405,6 @@ Data ID `CH06-L06-V1`, version `CH06-L06-REF-V1`. A 16×24 three-channel linear 
 | red_wall | Red objects everywhere except for a small gray card | (1.6, 1, 0.7) | y:[4, 8), x:[4, 8) |
 | mixed | Complete sets of four colors in each half | Left (1.6, 1, 0.7), right (0.7, 1, 1.6) | Neutral patches in both halves |
 | saturated | Equal amounts of four colors | (2, 1, 0.7) | Neutral patches; red patch R is clipped |
-
-*Figure 6-2 Input table with known labels. The left and right regions are x:[0, 12), [12, 24); regional ground truth is recorded separately.*
 
 The observation is e⊙ρ restricted to [0, 1]. A common valid sample must have all channels strictly within (0.01, 0.98) and must be unsaturated in the original values; all three channels share the same mask. Unit gain, whole-image gray world, and the given neutral ROI share the same input; `--local` estimates separately from the left and right neutral labels, and explicitly fails if either region lacks samples.
 
@@ -426,8 +426,6 @@ PYTHONPATH=english python3 -m companion.chapter_06.color --output /tmp/l06-color
 PYTHONPATH=english python3 -m companion.chapter_06.run_lab_l06 --data english/data/captures/ch06_kodiak --output /tmp/l06-verify
 ```
 
-
-
 ### L06.3 Outputs, stratification, and submission
 
 `statistics.csv` saves the regional statistic selection, sample count, mean, gains, and validity; the left and right records for a global method share the same estimate. `metrics.csv` saves regional angles, linear MAE, original clipping, processing out-of-range values, and status. If a local method lacks a region, retain empty metrics and a failure status, and do not output an image falsely presented as valid.
@@ -438,7 +436,9 @@ Submit a 1—2-page report, code version, reproduction command, masks and hashes
 
 ## Project Starting Point and Key Terms
 
-The “AWB Estimation and Color Contract Card” includes the input domain, mask, assumptions, gain normalization, CCM, target space, encoding, ground-truth scope, and temporal strategy. P01 replaces CH03 fixed WB with an interpretable estimate; P02 retains multi-frame consistency; P04 studies mixed illumination or cross-sensor cases; CH07 continues with unified evaluation.
+The “AWB Estimation and Color Contract Card” includes the input domain, mask, assumptions, gain normalization, CCM, target space, encoding, ground-truth scope, and temporal strategy. P01 replaces Chapter 3 fixed WB with an interpretable estimate; P02 retains multi-frame consistency; P04 studies mixed illumination or cross-sensor cases; Chapter 7 continues with unified evaluation. Table 6-3 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 6-3: Key terms and abbreviations in Chapter 6.*
 
 | Term | Meaning in this chapter |
 |---|---|

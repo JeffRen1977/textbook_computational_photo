@@ -10,17 +10,23 @@ After completing this chapter, you should be able to:
 2. Design a full scan or coarse-to-fine search for a given stack of focus positions, recording the read order, number of measurements, stopping conditions, and failure fallback.
 3. Diagnose focus problems caused by weak texture, multiple depths, motion, or execution delays based on image, position, and timing records, and propose checks that distinguish among candidate causes.
 
-Prerequisites are the imaging blur and sensor concepts in CH02, and the data domains and local processing in CH03. The fundamentals require only array operations and function curves; control theory or driver development is not required. Allow 60–90 minutes for reading, 90 minutes for discussion and approximately 2 hours for core Lab L04; calibration/recovery adds about 1 hour. These estimates await a student trial. Core scope is CDAF, frame association and failure evidence; fitted PDAF and optional device logging are advanced. The historical L04 route connects to [T06 control](../units/t06-control.md), but AF's lens-position contract differs from AE's exposure controller. All position curves, blur parameters, and control thresholds are instructional constructs; position indices 0–8 are not millimeters, diopters, or motor codes for any particular phone. Device observations are an optional task after checking device capabilities, and student and instructor materials are maintained separately.
+Prerequisites are the imaging blur and sensor concepts in Chapter 2, and the data domains and local processing in Chapter 3. The fundamentals require only array operations and function curves; control theory or driver development is not required. Allow 60–90 minutes for reading, 90 minutes for discussion and approximately 2 hours for core Lab L04; calibration/recovery adds about 1 hour. Core scope is CDAF, frame association and failure evidence; fitted PDAF and optional device logging are advanced. Lab L04 shares its control-loop structure with the AE controller in Chapter 5, but AF's lens-position contract differs from AE's exposure controller. All position curves, blur parameters, and control thresholds are instructional constructs; position indices 0–8 are not millimeters, diopters, or motor codes for any particular phone. Device observations are an optional task after checking device capabilities.
+
+**Chapter resources**
+
+- **Companion code:** [`english/companion/chapter_04/`](../companion/chapter_04/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_04)) — core modules [`autofocus.py`](../companion/chapter_04/autofocus.py), [`control.py`](../companion/chapter_04/control.py); lab runner [`run_lab_l04.py`](../companion/chapter_04/run_lab_l04.py); device capture and analysis [`analyze_ch04.py`](../companion/chapter_04/analyze_ch04.py) and [`capture_ch04.py`](../companion/chapter_04/capture_ch04.py). Device captures use the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/).
+- **Captured data (in this repository):** [`english/data/captures/ch04_p26/`](../data/captures/ch04_p26/) — lightweight summaries, CSVs, and metadata from the Qualcomm `p26` reference phone; read the [Chapter 4 real-device report](../data/captures/ch04_p26/CH04_REPORT.md) first.
+- **Captured data (Google Drive):** [Chapter 4 dataset folder (`ch04_p26`)](https://drive.google.com/drive/folders/1_smNEBoFP_8A9ZtL7O3wGjcmerwVuPqC) holds the full RAW/JPEG/video archive; all chapters are in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
 ## 4.1 Imaging Blur and Sharpness Metrics
 
 ### 4.1.1 Defocus, Motion, and Processed Edges
 
-The thin-lens model in CH02 explains that when the image distance is set for one object distance, a point at another object distance may form a circle of confusion on the sensor. Changing the lens-group position changes which depths have points close to the ideal image plane. The target of focusing must therefore include the subject: focusing on the face and focusing on the buildings outside the window are two different tasks. Lens position is only one control variable; it cannot eliminate all imaging blur.
+The thin-lens model in Chapter 2 explains that when the image distance is set for one object distance, a point at another object distance may form a circle of confusion on the sensor. Changing the lens-group position changes which depths have points close to the ideal image plane. The target of focusing must therefore include the subject: focusing on the face and focusing on the buildings outside the window are two different tasks. Lens position is only one control variable; it cannot eliminate all imaging blur.
 
-Motion blur is caused by relative motion during exposure. Even when the optical focus is correct, the outline of a moving person may streak in the direction of motion; shortening exposure or reducing relative motion changes this, whereas simply moving the lens may not help. Smoothing in CH03 may weaken edges, while unsharp masking may create overshoot and bright halos. These processing differences also change how sharp an image appears, but do not add spatial information actually captured in the same exposure.
+Motion blur is caused by relative motion during exposure. Even when the optical focus is correct, the outline of a moving person may streak in the direction of motion; shortening exposure or reducing relative motion changes this, whereas simply moving the lens may not help. Smoothing in Chapter 3 may weaken edges, while unsharp masking may create overshoot and bright halos. These processing differences also change how sharp an image appears, but do not add spatial information actually captured in the same exposure.
 
-First inspect a local profile, then list possible causes. For example, a narrow edge becoming a broad transition may result from defocus, motion, smoothing, or resizing; bright and dark bands on either side of an edge may be related to sharpening. If only the final JPEGs are compared, and it is unknown whether exposure, processing, and resizing were the same, the difference cannot be uniquely attributed to AF. The following experiment first holds these factors fixed and uses reconstructible images to establish an inspectable observation interface.
+First inspect a local profile, then list possible causes. For example, a narrow edge becoming a broad transition may result from defocus, motion, smoothing, or resizing; bright and dark bands on either side of an edge may be related to sharpening. If only the final JPEGs are compared, and it is unknown whether exposure, processing, and resizing were the same, the difference cannot be uniquely attributed to AF. The following experiment first holds these factors fixed and uses reconstructible images to establish an inspectable observation interface. Figure 4-1 shows the AF closed loop used in this chapter.
 
 ```mermaid
 flowchart LR
@@ -35,29 +41,23 @@ flowchart LR
     W -.-> O
 ```
 
-*Figure 4-1 Instructional AF closed loop. Execution and waiting occur between the position command and a valid observation; disturbances can also change the image.*
+*Figure 4-1: Instructional AF closed loop. Execution and waiting occur between the position command and a valid observation; disturbances can also change the image.*
 
 ### 4.1.2 Sharpness Statistics with a Fixed Domain and ROI
 
-This chapter first computes adjacent differences on a normalized linear-luminance array. For a one-dimensional array x of length n, only interior adjacent elements are used: no zero padding, and the end is not connected to the beginning:
+This chapter first computes adjacent differences on a normalized linear-luminance array. For a one-dimensional array x of length n, only interior adjacent elements are used: no zero padding, and the end is not connected to the beginning (Equation (4-1)):
 
-<!-- equation-source
 $$
 F(x)=\frac{1}{n-1}\sum_{i=0}^{n-2}(x_{i+1}-x_i)^2\tag{4-1}
 $$
--->
-![Equation (4-1)](../figures/equations/ch04-4-1.svg)
 
 This is the average gradient energy and reflects the strength of changes between adjacent samples. If x is dimensionless, F is also dimensionless; if x is in DN, F has a scale of DN². Changing the normalization scale also changes the score, so thresholds for the two scales cannot be directly interchanged.
 
 The two-dimensional statistic uses horizontal and vertical adjacent pairs inside a rectangular region of interest (ROI). Let E be the set of all such adjacent pairs, with each pair counted once:
 
-<!-- equation-source
 $$
 F_\Omega=\frac{1}{\lvert E\rvert}\sum_{(u,v)\in E}(x(v)-x(u))^2\tag{4-2}
 $$
--->
-![Equation (4-2)](../figures/equations/ch04-4-2.svg)
 
 The ROI uses left-inclusive, right-exclusive coordinate ranges, with coordinates starting at 0; differences are formed only within the region, not across the ROI boundary. An h×w rectangle contains h(w−1)+(h−1)w pairs. The L04 16×16 ROI has 480 pairs, with 240 each in the horizontal and vertical directions. Freezing the boundary this way prevents another implementation from producing a different score through zero padding or by counting boundary pairs more than once.
 
@@ -67,14 +67,11 @@ The squared differences are [0, 1] and [0.25, 0.25]. Dividing by two keeps the p
 
 ### 4.1.3 Confounding from Noise, Texture, and Sharpening
 
-**Worked example 4-2: A flat region can also score highly.** [0.5, 0.5, 0.5] has F=0; after adding an alternating perturbation it becomes [0.4, 0.6, 0.4], F=0.04. There are no new subject edges here; the score comes entirely from the perturbation. If independent zero-mean noise with variance σ² is added to each sample, the noise variance in each difference is 2σ²; when the cross-term expectation is zero:
+**Worked example 4-2: A flat region can also score highly.** [0.5, 0.5, 0.5] has F=0; after adding an alternating perturbation it becomes [0.4, 0.6, 0.4], F=0.04. There are no new subject edges here; the score comes entirely from the perturbation. If independent zero-mean noise with variance σ² is added to each sample, the noise variance in each difference is 2σ²; when the cross-term expectation is zero (Equation (4-3)):
 
-<!-- equation-source
 $$
 \mathbb{E}[F(x+e)]=F(x)+2\sigma^2\tag{4-3}
 $$
--->
-![Equation (4-3)](../figures/equations/ch04-4-3.svg)
 
 This expectation assumes independent adjacent noise with equal variance, and does not directly apply to correlated noise created by denoising. The actual score over a finite region still fluctuates. Therefore, an increase in score may be due to stronger edges or increased noise. When exposure, analog gain, or processing changes, check these conditions first before interpreting focus changes.
 
@@ -92,13 +89,13 @@ Contrast-detection autofocus (CDAF) compares image statistics at different posit
 
 Below, discrete positions and scores specified by the agenda are used. Each position corresponds to one stabilized, correctly paired observation; noise is not included initially.
 
+*Table 4-1: Discrete curve table showing a single peak, a plateau, and a double peak. The three rows are instructional inputs, and the scores are in a stipulated arbitrary scale; they cannot be directly compared with the absolute values of image gradients in L04.*
+
 | Position index p | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|---|---|---|
 | Single-peak score | 2 | 5 | 9 | 16 | 25 | 18 | 10 | 6 | 3 |
 | Plateau score | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
 | Double-peak counterexample score | 2 | 22 | 12 | 10 | 18 | 15 | 14 | 8 | 2 |
-
-*Figure 4-2 Discrete curve table showing a single peak, a plateau, and a double peak. The three rows are instructional inputs, and the scores are in a stipulated arbitrary scale; they cannot be directly compared with the absolute values of image gradients in L04.*
 
 “Single peak” here means that, moving along the discrete positions toward the unique maximum, the score strictly increases, and strictly decreases after passing it. Real-world plateaus, noise, and different depths can violate this condition. A search design should first state when the single-peak condition can be used, and then include inputs that violate it in failure diagnosis.
 
@@ -118,7 +115,9 @@ The coarse-to-fine method first reads the even positions 0, 2, 4, 6, 8, then rea
 
 **Worked example 4-5: Candidate with seven observations.** The coarse-stage scores on the single-peak curve are 2, 9, 25, 10, 3, and the coarse candidate is 4. The adjacent positions 3, 5 have not yet been measured; reading them gives 16, 18. The complete trajectory is 0, 2, 4, 6, 8, 3, 5, and the final candidate remains 4. This uses 7 observations at 7 distinct positions, 2 fewer than a full scan. For a strictly single-peaked discrete input, the unmeasured fine positions adjacent to the best coarse position are sufficient to cover any fine position that could be better than it; this conclusion requires the curve to remain unchanged.
 
-There are five coarse captures and two new neighbor captures. A cache lookup at 4 adds no frame, whereas returning and confirming requires a capture and possibly settling. Transfer: if the coarse winner is endpoint 0, why is only neighbor 1 added, and why can six reads still lack separation?
+There are five coarse captures and two new neighbor captures. A cache lookup at 4 adds no frame, whereas returning and confirming requires a capture and possibly settling. Transfer: if the coarse winner is endpoint 0, why is only neighbor 1 added, and why can six reads still lack separation? Table 4-2 traces an example search step by step.
+
+*Table 4-2: Example search trajectory. The last row is confirmation after execution; it cannot be treated as a free cache read.*
 
 | Step | Requested position | Score this time | Current candidate | New measurement/cache | Cumulative search observations |
 |---|---|---|---|---|---|
@@ -128,17 +127,15 @@ There are five coarse captures and two new neighbor captures. A cache lookup at 
 | Candidate check | 4 | 25 | 4 | Cache | 7 |
 | Confirmation after return | 4 | Remeasurement | To be checked | Newly measured | Search 7, confirmation 1 |
 
-*Table 4-1 Example search trajectory. The last row is confirmation after execution; it cannot be treated as a free cache read.*
-
 ### 4.2.4 Stopping, Repetition, and Fallback
 
-**Worked example 4-6: Reading fewer times can still miss a peak.** For the bimodal counterexample in Figure 4-2, the coarse stage selects p=4, F=18, and still selects 4 after the local reads 3 and 5. A complete full scan, however, selects p=1, F=22. The second peak lies between two coarse sampling points, and the local refinement does not visit it. If the generated label defines the valid positions as {1}, the selected position is 3 index steps from the valid set. Even if the measured sample has a prominent peak, this cannot be called a success.
+**Worked example 4-6: Reading fewer times can still miss a peak.** For the bimodal counterexample in Table 4-1, the coarse stage selects p=4, F=18, and still selects 4 after the local reads 3 and 5. A complete full scan, however, selects p=1, F=22. The second peak lies between two coarse sampling points, and the local refinement does not visit it. If the generated label defines the valid positions as {1}, the selected position is 3 index steps from the valid set. Even if the measured sample has a prominent peak, this cannot be called a success.
 
 The stopping protocol must at least specify the search interval, step size, cache validity period, measurement budget, frame budget, and final confirmation. The default protocol for L04 uses the interval [0, 8], coarse step size 2, and fine step size 1; after completing the search trajectory, it confirms the candidate with one independent observation. Each valid measurement consumes one unit of the measurement budget, while waiting for stabilization consumes only frame budget. When the budget is exhausted, return the current candidate and the reason for incompletion; do not silently label it as locked.
 
 Repeated observations are used to estimate variation or to check whether a candidate still holds after returning to it. If three frames are averaged at each position, the number of distinct positions can still be 7, while the total number of measurements is 21; final confirmation must also be counted separately. Repetition measures the same conditions only when the scene, processing, ROI, and temporal correspondence are fixed and reliable. After the subject changes, combining an old cache with new images to form a curve will create a nonexistent peak.
 
-This chapter uses the separation between the peak scores of measured samples as one kind of teaching confidence measure: the difference between the best score and the second-highest score, divided by the absolute value of the best score; when the denominator is close to zero, low texture is assessed separately. This is not a probability of success, nor can it prove that no higher peak exists in an unvisited region. On a plateau, the separation is zero; a high score with a small difference may also indicate a plateau, noise, or multiple valid positions within the depth of field. Thresholds must be reassessed for the statistical domain, noise, and task.
+This chapter uses the separation between the peak scores of measured samples as one kind of teaching confidence measure: the difference between the best score and the second-highest score, divided by the absolute value of the best score. When the denominator is close to zero, low texture is assessed separately. This is not a probability of success, nor can it prove that no higher peak exists in an unvisited region. On a plateau, the separation is zero; a high score with a small difference may also indicate a plateau, noise, or multiple valid positions within the depth of field. Thresholds must be reassessed for the statistical domain, noise, and task.
 
 One explicit fallback is to continue visiting all unmeasured positions after the coarse-to-fine method finishes, completing coverage of the entire interval. If there is no scene change and no need for repetition, the total number of search observations returns to 9, rather than 7+9; this is the value of caching. If the scene or ROI has changed, the cache is invalid and the count must be restarted. For a static plateau, widening the scan will not automatically produce texture; report insufficient evidence or retain the last trusted position.
 
@@ -148,7 +145,7 @@ One explicit fallback is to continue visiting all unmeasured positions after the
 
 ### 4.3.1 Two Observations and Relative Displacement
 
-Phase-detection autofocus (PDAF) uses two observations from different parts of the lens aperture to compare the relative displacement of the same local texture. A conceptual diagram can be understood as two observation channels: when out of focus, the same edge appears at different positions in the two channels; under agreed-upon conditions, the sign of this displacement provides a cue for the direction of adjustment. The two channels are not two color channels in ordinary RGB, nor are they simply two consecutive preview images arbitrarily differenced.
+Phase-detection autofocus (PDAF) uses two observations from different parts of the lens aperture to compare the relative displacement of the same local texture. A conceptual diagram can be understood as two observation channels: when out of focus, the same edge appears at different positions in the two channels. Under agreed-upon conditions, the sign of this displacement provides a cue for the direction of adjustment. The two channels are not two color channels in ordinary RGB, nor are they simply two consecutive preview images arbitrarily differenced. Figure 4-2 is a schematic of phase-detection autofocus (PDAF).
 
 ```mermaid
 flowchart LR
@@ -161,7 +158,7 @@ flowchart LR
     K --> P["Bounded position candidate"]
 ```
 
-*Figure 4-3 PDAF teaching schematic. The left/right naming, matching direction, and positive sign must be specified; the diagram does not specify the PD layout of any particular sensor.*
+*Figure 4-2: PDAF teaching schematic. The left/right naming, matching direction, and positive sign must be specified; the diagram does not specify the PD layout of any particular sensor.*
 
 A Dual-Pixel structure can serve as an intuitive example: the two photodiode signals within the same imaging pixel each participate in phase detection and can also be combined for imaging. Canon's technical materials explain this two-channel signal concept [2]. This chapter does not adopt claims about the coverage, speed, or performance of its specific products, nor does it generalize one manufacturer's structure to all phone implementations.
 
@@ -169,21 +166,15 @@ A Dual-Pixel structure can serve as an intuitive example: the two photodiode sig
 
 First, fix a local model. d is in image pixels, p is the teaching position step, a is in pixels per position step, b is the displacement offset, and ε is the measurement error; p₀ denotes the zero-error position after offset correction:
 
-<!-- equation-source
 $$
 d=a(p-p_0)+b+\varepsilon\tag{4-4}
 $$
--->
-![Equation (4-4)](../figures/equations/ch04-4-4.svg)
 
-If a is nonzero and the current observation is within the calibration interval, the following can be proposed:
+If a is nonzero and the current observation is within the calibration interval, the following can be proposed (Equation (4-5)):
 
-<!-- equation-source
 $$
 \Delta p=-\frac{d-b}{a},\qquad p_{\mathrm{next}}=p+\Delta p\tag{4-5}
 $$
--->
-![Equation (4-5)](../figures/equations/ch04-4-5.svg)
 
 **Worked example 4-7: Direction and units.** At current p=8, with a=0.5 pixels per position step, b=0, and d=3 pixels, we obtain Δp=−6 position steps, giving candidate 2. The negative sign means moving toward a smaller teaching index; it does not automatically mean moving nearer or farther away. The physical direction also requires a position mapping. If the displacement error is ±0.5 pixels, and a and b are accurate, the adjustment error is ±1 position step, and the candidate interval is [1, 3]. If there are also slope or offset errors, this error range cannot be reused.
 
@@ -193,7 +184,7 @@ Pixels divided by pixels per step leaves steps. The measured interval [2.5, 3.5]
 
 ### 4.3.3 Scale, Offset, and Valid Range
 
-The local English source EN04 discusses the mapping between displacement and position using DCC (defocus conversion coefficient), and distinguishes the slope and offset topics [1]. In this chapter, a in Equation (4-4) is explicitly defined as “change in displacement/change in position”; finding the position change from the displacement error uses its reciprocal with a negative sign. A field named `slope` in software may store the mapping in the opposite direction, so the formula and units must be checked; parameters must not be copied based on the abbreviation alone.
+Reference [1] describes the mapping between phase displacement and lens position using the DCC (defocus conversion coefficient), and treats its slope and offset separately. In this chapter, a in Equation (4-4) is explicitly defined as “change in displacement/change in position”; finding the position change from the displacement error uses its reciprocal with a negative sign. A field named `slope` in software may store the mapping in the opposite direction, so the formula and units must be checked; parameters must not be copied based on the abbreviation alone.
 
 Teaching calibration can collect several p, d pairs under a fixed target, stable position, and fixed processing, then fit a local straight line and inspect the residuals and valid interval. Use independent images to check the target position defined after offset correction, while specifying which ROI and image criterion it belongs to. Linearity is only an approximation over part of the working interval; a high density of PD pixels does not constitute mathematical proof of linearity over the entire working interval.
 
@@ -227,6 +218,8 @@ In addition, an image is an observation formed over an exposure. The fact that t
 
 The chapter's “two-frame delay” convention is as follows: issue a command before frame t; frames t and t+1 are waiting frames, and the first frame that can be used as an observation for the new candidate is t+2. Each observation then consumes one additional frame. The waiting count does not include this measurement frame. Repeated measurements at the same stabilized position do not require another move, but still increase the measurement count.
 
+*Table 4-3: Teaching two-frame-delay timeline. Real devices may not remain at the old position for two frames; this is only used here to fix the simulation rules.*
+
 | Frame number | Event before frame | Commanded position | Actual/simulated position | Use of this frame | Score attribution |
 |---|---|---|---|---|---|
 | 0 | Issue command to 2 | 2 | 0 | Wait 1 | Not attributed to 2 |
@@ -235,8 +228,6 @@ The chapter's “two-frame delay” convention is as follows: issue a command be
 | 3 | Issue command to 4 | 4 | 2 | Wait 1 | Not attributed to 4 |
 | 4 | Continue waiting | 4 | 2 | Wait 2 | Not attributed to 4 |
 | 5 | Position stabilized | 4 | 4 | Valid measurement | p=4 |
-
-*Figure 4-4 Teaching two-frame-delay timeline. Real devices may not remain at the old position for two frames; this is only used here to fix the simulation rules.*
 
 **Worked example 4-9: A high score belongs to the previous position.** For a unimodal curve, after issuing a command from 4 to 6, if a waiting frame still at 4 yields F=25 but is labeled as p=6, the controller will believe that 6 is better than its actual F=10. When the search order changes, this mismatching can also alter the shape of the erroneous curve. The check is not merely to increase the score threshold, but to pair commands, actual positions, exposure frames, and validity markers.
 
@@ -261,7 +252,7 @@ flowchart TD
     R --> S
 ```
 
-*Figure 4-5 Minimal teaching state machine. Teaching lock is an output of the declared protocol, not a Camera2 state enumeration.*
+*Figure 4-3: Minimal teaching state machine. Teaching lock is an output of the declared protocol, not a Camera2 state enumeration.*
 
 A lock should specify what has been locked: the subject ROI, candidate position, valid observation times, intervals covered, and criteria. Under the unimodal assumption, a lock produced by the coarse-to-fine method is a conditional conclusion; a lock from a full scan is also only a statistical conclusion over discrete intervals. L04 records `CONDITIONAL_LOCK` and `LOCKED_SCORE` separately; do not map them to a device success state.
 
@@ -275,7 +266,7 @@ Record at least the scene version, ROI, request ID, commanded position, actual o
 
 Count moves from the trace. The double-depth face coarse sequence is 0, 2, 4, 6, 8, 1, 3 and ends at candidate 3. Confirmation stays there: seven moves require 14 waits and eight captures require eight frames, totaling 22. Transfer: can a 20-frame budget complete single-peak search and confirmation?
 
-**Classroom exercise E04: Valid frames after latency.** In Figure 4-4, what error results from attributing the scores of frames 0 and 3 to the new command? If the image-reading code stores only callback arrival order, with no frame numbers or timestamps, can the position curve still be reliably reconstructed? Add the missing fields.
+**Classroom exercise E04: Valid frames after latency.** In Table 4-3, what error results from attributing the scores of frames 0 and 3 to the new command? If the image-reading code stores only callback arrival order, with no frame numbers or timestamps, can the position curve still be reliably reconstructed? Add the missing fields.
 
 ## 4.5 ROI, Tracking, Failure, and Recovery
 
@@ -305,6 +296,10 @@ Motion changes both sharpness and the object being observed. If a person moves f
 
 ### 4.5.4 Hold, Rescan, and Failure Reports
 
+Table 4-4 lists common failure symptoms, how to tell their causes apart, and the fallback for each.
+
+*Table 4-4: Failure and fallback table. Each symptom retains multiple possible causes; checks should be able to change the assessment.*
+
 | Symptom | Possible causes | Checks to distinguish them | Fallback and cost |
 |---|---|---|---|
 | Scores are similar at every position | Weak texture; plateau within depth of field; changes below noise level | Inspect the fixed-ROI profile, repeated variation, and range | Keep a trusted old position; cannot confirm a new subject |
@@ -313,26 +308,21 @@ Motion changes both sharpness and the object being observed. If a person moves f
 | Still recommends moving past the boundary | Insufficient working range; calibration or sign error | Check range, residuals, and constrained commands | Stop within bounds and report; may remain out of focus |
 | Score drops briefly after locking | Occlusion; motion; exposure or processing change | Check subject association, exposure, and region-version logs | Hold briefly before judging again; response is slower |
 
-*Table 4-2 Failure and fallback table. Each symptom retains multiple possible causes; checks should be able to change the assessment.*
-
 **Classroom exercise E05: Choose a fallback for failure.** Choose one fallback each for the plateau and double-peak counterexamples. State the applicable conditions, additional observations, costs, and next check. On a plateau, “choose the smallest index” is only a tie-breaking rule. Why can it not force the outcome to be labeled a successful lock?
 
 ## 4.6 Timing Links with AE/AWB and Observing Camera2 Behavior
 
 ### 4.6.1 Focus Statistics and Exposure/Color Processing
 
-First, use a derivable disturbance to illustrate the coupling. Under conditions with no clipping or noise, if brightness is scaled uniformly by g, the differences are also scaled by g, so:
+First, use a derivable disturbance to illustrate the coupling. Under conditions with no clipping or noise, if brightness is scaled uniformly by g, the differences are also scaled by g, so (Equation (4-6)):
 
-<!-- equation-source
 $$
 F(gx)=g^2F(x)\tag{4-6}
 $$
--->
-![Equation (4-6)](../figures/equations/ch04-4-6.svg)
 
 **Worked example 4-12: An exposure change masquerades as focus improvement.** With the lens stationary, if linear brightness changes from x to 2x, the score becomes 4 times its original value. In real captures, noise, saturation, and processing also alter this relationship. If search direction is judged only by “score increase, ” an exposure action may be mistaken for AF improvement.
 
-AWB changes channel gains and may also change edge amplitude if scoring luminance is derived from a combination of RGB channels. Denoising, sharpening, and tone processing each affect differences and scale in different ways. The basic workflow fixes the input, exposure, gain, ROI, and processing; coordination between the controls in joint 3A is left to CH05 and CH06. Locking AE or AWB must not be interpreted as automatically turning off all image processing.
+AWB changes channel gains and may also change edge amplitude if scoring luminance is derived from a combination of RGB channels. Denoising, sharpening, and tone processing each affect differences and scale in different ways. The basic workflow fixes the input, exposure, gain, ROI, and processing; coordination between the controls in joint 3A is left to Chapter 5 and Chapter 6. Locking AE or AWB must not be interpreted as automatically turning off all image processing.
 
 ### 4.6.2 Isolating One Control Factor
 
@@ -350,13 +340,13 @@ The units of focus distance depend on calibration quality: `APPROXIMATE` and `CA
 
 A single `AUTO` observation can set `CONTROL_AF_TRIGGER_START` for a request in an existing camera session; subsequent repeated requests return to `IDLE`. To cancel, issue `CANCEL` once. Repeatedly including `START` in every frame causes repeated triggering [5]. Triggering and lock semantics differ between continuous-capture and continuous-video modes. Freeze the mode before observing; do not apply the same trigger-time interpretation to both.
 
-In the result, `CONTROL_AF_STATE` is the algorithm state. `ACTIVE_SCAN` and `PASSIVE_SCAN` indicate the corresponding scans; `FOCUSED_LOCKED` and `NOT_FOCUSED_LOCKED` distinguish successful from unsuccessful judgments at lock, and the latter must not be recorded as focused merely because it contains `LOCKED`. `PASSIVE_FOCUSED` is the current judgment in continuous mode and may leave the state again [5]. Record these states separately from the teaching states in Figure 4-5.
+In the result, `CONTROL_AF_STATE` is the algorithm state. `ACTIVE_SCAN` and `PASSIVE_SCAN` indicate the corresponding scans; `FOCUSED_LOCKED` and `NOT_FOCUSED_LOCKED` distinguish successful from unsuccessful judgments at lock, and the latter must not be recorded as focused merely because it contains `LOCKED`. `PASSIVE_FOCUSED` is the current judgment in continuous mode and may leave the state again [5]. Record these states separately from the teaching states in Figure 4-3.
 
 It is recommended to put the request ID, AF mode and trigger, result frame number, `SENSOR_TIMESTAMP`, AF/AE/AWB states, exposure time, sensitivity, focus distance, `LENS_STATE`, white balance gains, and image timestamp in the same observation table. A position-stable field supports only a check of execution state; it does not prove that the face image is sharp. Mark missing results as missing; do not replace them with zero.
 
 ### 4.6.4 Qualcomm Practice Entry Point
 
-The repository’s [CamLab](../tools/camlab/README.md) already has `mode=log`, AF trigger timing parameters, and Y-plane saving. The current source records the result frame number, sensor timestamp, 3A state, focus distance, and related parameters; the basic log does not fully record each request identifier and trigger attribution. Therefore, it can serve as an observation entry point, but if strict causal pairing of requests is required, the logging contract must first be supplemented; the existing CSV cannot be treated as evidence of a complete control chain.
+The companion script [`capture_ch04.py`](../companion/chapter_04/capture_ch04.py) (driving the shared Android app in [`companion/common/android_app/`](../companion/common/android_app/)) logs the requested diopters, returned `LENS_FOCUS_DISTANCE`, `LENS_STATE`, `SENSOR_TIMESTAMP`, and per-frame sharpness. It is a good observation entry point; however, if your task requires strict causal pairing of every request with its result, first confirm that each request identifier and trigger is logged—a CSV without them cannot be treated as evidence of a complete control chain.
 
 The following are optional command examples for an existing application on a connected device whose capabilities have been verified; this chapter did not perform device capture:
 
@@ -365,13 +355,17 @@ cd book/tools/camlab
 ./capture.sh ch04-af-observation mode=log seconds=10 save_every=5 af_trigger_ms=2000
 ```
 
-Fix the static texture, weak texture, and foreground/background targets separately; observe the state and image before and after triggering, and save the device and application versions. Do not count Y-plane screenshots as real dual-channel PDAF data, and do not infer a motor strategy or speed ranking from a single successful state. Qualcomm internal statistics, PD layout, calibration tables, and algorithm extensions are covered in CH15—CH17; the basic L04 does not depend on access to these.
+Fix the static texture, weak texture, and foreground/background targets separately; observe the state and image before and after triggering, and save the device and application versions. Do not count Y-plane screenshots as real dual-channel PDAF data, and do not infer a motor strategy or speed ranking from a single successful state. Qualcomm internal statistics, PD layout, calibration tables, and algorithm extensions are covered in Chapter 15—Chapter 17; the basic L04 does not depend on access to these.
 
-**Worked example 4-13: Device example—relate Camera2 state to a teaching CDAF search.** On the reference device R1 (a publicly sold retail phone on the Snapdragon 8 Gen 3 platform), the application can use Camera2 to read `CONTROL_AF_MODE`, `CONTROL_AF_STATE`, and `LENS_FOCUS_DISTANCE` [Public documentation]: capture results associate these values with a frame. When focus-distance calibration is available, `LENS_FOCUS_DISTANCE` is expressed in diopters (reciprocal meters), not meters; uncalibrated values must not be interpreted as metric distance. The search performed internally by the HAL is implementation-specific, so observing these fields does not reveal the autofocus algorithm. Using the CDAF curve in this chapter, do a hand calculation [Teaching example values]: fine search measures scores 16, 25, and 18 at position indices 3, 4, and 5. The vertex offset of the three-point parabola is (16−18)/(2×(16−2×25+18)) = −2/−32 = 0.0625; the vertex is at p = 4.06, and the rounded candidate remains 4. Measurement boundary: the scores and vertex are constructed for teaching; the actual motor travel, wait frames, and state timing on R1 need to be measured on T1/T2 devices according to L04 and CH15—CH17. Classroom question: if `CONTROL_AF_STATE` still reports a scanning state on frame 3, which position should the score read on frame 4 be attributed to (compare Worked example 4-9)?
+**Worked example 4-13: Device example—relate Camera2 state to a teaching CDAF search.** On the reference device R1 (a publicly sold retail phone on the Snapdragon 8 Gen 3 platform), the application can use Camera2 to read `CONTROL_AF_MODE`, `CONTROL_AF_STATE`, and `LENS_FOCUS_DISTANCE` [Public documentation]: capture results associate these values with a frame. When focus-distance calibration is available, `LENS_FOCUS_DISTANCE` is expressed in diopters (reciprocal meters), not meters; uncalibrated values must not be interpreted as metric distance. The search performed internally by the HAL is implementation-specific, so observing these fields does not reveal the autofocus algorithm. Using the CDAF curve in this chapter, do a hand calculation [Teaching example values]: fine search measures scores 16, 25, and 18 at position indices 3, 4, and 5. The vertex offset of the three-point parabola is (16−18)/(2×(16−2×25+18)) = −2/−32 = 0.0625; the vertex is at p = 4.06, and the rounded candidate remains 4. Measurement boundary: the scores and vertex are constructed for teaching; the actual motor travel, wait frames, and state timing on R1 need to be measured on T1/T2 devices according to L04 and Chapter 15—Chapter 17. Classroom question: if `CONTROL_AF_STATE` still reports a scanning state on frame 3, which position should the score read on frame 4 be attributed to (compare Worked example 4-9)?
 
 ### 4.6.5 Real-Device Verification on T1 (`p26`, Qualcomm Platform)
 
-To test contrast-detection curves, dual-depth ROI competition, weak-texture rejection, and real VCM actuator settling latency on live hardware, we captured a 37-frame `RAW_SENSOR` + `JPEG` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) using standard public Android Camera2 controls (`CONTROL_AF_MODE_OFF`, `LENS_FOCUS_DISTANCE` from `0.0 D` to `9.5 D`, `LENS_STATE`, and locked manual `20 ms / ISO 100 / WB / CCM`). The session recorded (1) an auto-AF baseline (`LENS_FOCUS_DISTANCE = 2.62 D`), (2) a 14-position diopter sweep (`count = 2` per position, allowing direct inspection of both the `LENS_STATE = MOVING` lag frame and the settled `LENS_STATE = STATIONARY` frame), and (3) abrupt `6.5 D` step jumps (`9.52 D → 3.00 D` and `3.00 D → 9.52 D`, 4 consecutive frames each). All scripts live in [`english/companion/chapter_04/`](../companion/chapter_04/capture_ch04.py), and the complete archive is backed up on Google Drive (`ch04_p26`).
+**In plain terms.** The lens was moved through 14 focus positions and made to jump between near and far focus while every frame was logged. The lens always needs at least one frame to move, so the frame captured right after a focus command still shows the old focus. Even after the lens reports that it is stationary, a large jump may need two more frames to settle. The region you measure decides which object ends up sharp, and a coarse-to-fine search found the same best focus while reading 29% fewer frames.
+
+This section tests contrast-detection curves, dual-depth ROI competition, weak-texture rejection, and real VCM actuator settling time on hardware. We captured a 37-frame `RAW_SENSOR` + `JPEG` dataset on our T1 Qualcomm `p26` test device (`AEOTS` / `vienna`, Android 16, Camera 0) using standard public Android Camera2 controls (`CONTROL_AF_MODE_OFF`, `LENS_FOCUS_DISTANCE` from `0.0 D` to `9.5 D`, `LENS_STATE`, and locked manual `20 ms / ISO 100 / WB / CCM`). The session recorded three parts: (1) an auto-AF baseline (`LENS_FOCUS_DISTANCE = 2.62 D`); (2) a 14-position diopter sweep (`count = 2` per position, allowing direct inspection of both the `LENS_STATE = MOVING` lag frame and the settled `LENS_STATE = STATIONARY` frame); and (3) abrupt `6.5 D` step jumps (`9.52 D → 3.00 D` and `3.00 D → 9.52 D`, 4 consecutive frames each). All scripts live in [`english/companion/chapter_04/`](../companion/chapter_04/capture_ch04.py), and the complete archive is backed up on Google Drive (`ch04_p26`). Table 4-5 summarizes the real-device autofocus and VCM measurements.
+
+*Table 4-5: Real-device Chapter 4 Autofocus and VCM verification summary on T1 (`p26`, Camera 0). Gradient-energy focus scores (Equation 4-2, scaled by $`10^4`$) are computed on linear `BGGR` green samples unless noted.*
 
 | ROI / Experiment | Strategy / Frame | Obs. / Returned `LENS_FOCUS_DISTANCE` | Peak / Vertex (D) or `LENS_STATE` | Score / Separability | Decision / Hardware Behavior |
 |---|---|---:|---:|---:|---|
@@ -383,15 +377,17 @@ To test contrast-detection curves, dual-depth ROI competition, weak-texture reje
 | VCM Step `9.5 → 3.0 D` | F30 (1st after cmd) | `act = 9.52 D` | `LENS_STATE = 1` | Fabric = 1.319 | **1-frame command lag (`MOVING`, mid-flight)** |
 | VCM Step `9.5 → 3.0 D` | F31 → F32 → F33 | `act = 2.99 D` | `LENS_STATE = 0` | 1.506 → 1.593 → 1.625 | Optical settling continues ~1 frame after `STATIONARY` |
 
-*Table 4-3 Real-device Chapter 4 Autofocus and VCM verification summary on T1 (`p26`, Camera 0). Gradient-energy focus scores (Equation 4-2, scaled by $`10^4`$) are computed on linear `BGGR` green samples unless noted.*
+Figure 4-4 plots the measured autofocus curves and the VCM step response.
 
-![Figure 4-6 Real p26 CDAF Curves and VCM Step-Response Settling](../figures-en/ch04/ch04_af_curves_p26.png)
+![Real p26 Camera2 autofocus characterization](../figures-en/ch04/ch04_af_curves_p26.png)
 
-*Figure 4-6 Real `p26` Camera2 autofocus characterization. Left: normalized linear-RAW CDAF curves across 14 settled diopters (`0.29–9.52 D`) showing clean dual-depth separation between the farther upper target (`2.02 D`, vertex `2.21 D`) and the closer mid-frame fabric (`2.48 D`, vertex `2.56 D`, matching `p26` Auto-AF's `2.62 D` lock), plus the flat weak-texture white patch. Right: real VCM step jumps (`9.52 D → 2.99 D → 9.52 D`) capturing the 1-frame `LENS_STATE = MOVING (1)` lag on F30 and F34 and continued sharpness settling across F31–F32.*
+*Figure 4-4: Real `p26` Camera2 autofocus characterization. Left: normalized linear-RAW CDAF curves across 14 settled diopters (`0.29–9.52 D`) showing clean dual-depth separation between the farther upper target (`2.02 D`, vertex `2.21 D`) and the closer mid-frame fabric (`2.48 D`, vertex `2.56 D`, matching `p26` Auto-AF's `2.62 D` lock), plus the flat weak-texture white patch. Right: real VCM step jumps (`9.52 D → 2.99 D → 9.52 D`) capturing the 1-frame `LENS_STATE = MOVING (1)` lag on F30 and F34 and continued sharpness settling across F31–F32.*
 
-![Figure 4-7 Real p26 Linear RAW Focus Stack Crops](../figures-en/ch04/ch04_af_crops_p26.png)
+Figure 4-5 shows crops from the measured focus stack.
 
-*Figure 4-7 Real `p26` linear RAW focus stack crops at `0.29 D`, `2.02 D`, `2.48 D`, and `7.04 D`. Top row (farther printed target plane) reaches peak crispness at `2.02 D`, whereas bottom row (closer mid-frame text and woven fabric plane) reaches peak crispness at `2.48 D`—visually confirming why ROI placement determines which plane AF locks onto.*
+![Real p26 linear RAW focus stack crops at 0.29 D, 2.02 D, 2.48 D, and 7.04 D](../figures-en/ch04/ch04_af_crops_p26.png)
+
+*Figure 4-5: Real `p26` linear RAW focus stack crops at `0.29 D`, `2.02 D`, `2.48 D`, and `7.04 D`. Top row (farther printed target plane) reaches peak crispness at `2.02 D`, whereas bottom row (closer mid-frame text and woven fabric plane) reaches peak crispness at `2.48 D`—visually confirming why ROI placement determines which plane AF locks onto.*
 
 Four empirical lessons from T1 directly validate this chapter's control and timing contracts:
 
@@ -400,15 +396,23 @@ Four empirical lessons from T1 directly validate this chapter's control and timi
 3. **ROI placement directly selects the depth plane (Section 4.5.2):** Because the closer woven fabric produces `2.5×` higher gradient energy (`2.041` vs. `0.826`) than the farther printed target, `p26`'s center-weighted Auto-AF locked onto `2.62 D` (fabric) rather than `2.21 D` (upper target).
 4. **Coarse-to-fine + parabolic interpolation saves 29% of frames while separability prevents false locks (Sections 4.2.3 & 4.5.3):** Coarse-to-fine visited `10` positions instead of `14` and recovered the exact same peak and parabolic vertex (`2.21 D` / `2.56 D`), while the `0.55` separability threshold rejected the flat white patch (`0.492`) as `INSUFFICIENT_EVIDENCE`.
 
-## Comprehension Check and Homework
+## Chapter Summary and Comprehension Check
 
-Comprehension check: What observations do CDAF and PDAF each provide? Which position and which subject does the current score correspond to? What assumptions does locking depend on? Which records can distinguish motion, defocus, noise, and timing errors?
+Autofocus is a closed loop: command a lens position, wait for it to settle, capture, score, and decide. Contrast detection (CDAF) compares a sharpness score across positions, so it must search; phase detection (PDAF) measures a signed displacement that maps to a position correction through a calibrated slope and offset, but only inside its valid range and only when the texture gives a confident match. A high score is not the same as a sharp subject: noise, fine texture, sharpening, exposure changes, and background content can all raise it, which is why the ROI must express the task. Because the actuator needs time to settle, every score must be attributed to the position at which the frame was actually exposed, and logs that pair requests, results, and images make that attribution checkable. The real-device focus curves, dual-depth ROIs, and VCM step response show each of these effects on hardware.
+
+After completing this chapter, answer the following without looking at the text:
+
+1. What observation does CDAF provide, and what does PDAF provide? Give one condition under which each needs further checking.
+2. Which lens position and which subject does the current score actually correspond to, given actuator delay and the chosen ROI?
+3. What assumptions does a "locked" state depend on, and which records distinguish motion, defocus, noise, and timing errors?
+
+## Homework
 
 Undergraduates must complete H01—H06; graduate students complete the basic comprehension check and additionally do H07—H08. Open-ended questions allow different approaches but require a contract, verifiable steps, and clear evidence boundaries.
 
 **H01 Concept: two types of observation.** Compare the inputs, candidate decisions, and confidence of CDAF and PDAF; give one condition for each that requires further checking. “Slow” and “fast” alone are not acceptable answers.
 
-**H02 Calculation: two search trajectories.** Use the unimodal curve in Figure 4-2. Full scan proceeds in order 0—8; the coarse-to-fine method first reads even-numbered positions, then reads the unmeasured positions adjacent to the best coarse candidate. List the order, number of observations, number of distinct positions, and candidate; state that the final return confirmation is not included, and explain which assumptions the conclusion depends on.
+**H02 Calculation: two search trajectories.** Use the unimodal curve in Table 4-1. Full scan proceeds in order 0—8; the coarse-to-fine method first reads even-numbered positions, then reads the unmeasured positions adjacent to the best coarse candidate. List the order, number of observations, number of distinct positions, and candidate; state that the final return confirmation is not included, and explain which assumptions the conclusion depends on.
 
 **H03 Calculation: phase and error.** In d=a(p−p₀), a=0.5 pixels per position step and d=3 pixels; find Δp. If displacement measurement error is ±0.5 pixels, find the error in the estimated adjustment. State the local mapping, sign, and units, and explain why this cannot be treated as general object-distance error.
 
@@ -424,7 +428,7 @@ Undergraduates must complete H01—H06; graduate students complete the basic com
 
 ## Lab L04: Real-Device CDAF Search, Dual-Depth ROI, and VCM Timing Diagnosis
 
-> **Companion code:** All Chapter 04 code lives in `english/companion/chapter_04/`: [`autofocus.py`](../companion/chapter_04/autofocus.py) (Equation 4-2 gradient-energy metric, parabolic vertex interpolation, full-scan and coarse-to-fine controllers, and `LENS_STATE` settling gate), [`control.py`](../companion/chapter_04/control.py) (delayed closed-loop update simulation), [`capture_ch04.py`](../companion/chapter_04/capture_ch04.py) (real Android Camera2 focus-sweep and VCM step harness), [`analyze_ch04.py`](../companion/chapter_04/analyze_ch04.py), and [`run_lab_l04.py`](../companion/chapter_04/run_lab_l04.py) (Lab L04 real-data runner). Run: `PYTHONPATH=english python3 -m companion.chapter_04.autofocus --output /tmp/ch04-af`.
+> **Companion code:** All Chapter 4 code lives in `english/companion/chapter_04/`: [`autofocus.py`](../companion/chapter_04/autofocus.py) (Equation 4-2 gradient-energy metric, parabolic vertex interpolation, full-scan and coarse-to-fine controllers, and `LENS_STATE` settling gate), [`control.py`](../companion/chapter_04/control.py) (delayed closed-loop update simulation), [`capture_ch04.py`](../companion/chapter_04/capture_ch04.py) (real Android Camera2 focus-sweep and VCM step harness), [`analyze_ch04.py`](../companion/chapter_04/analyze_ch04.py), and [`run_lab_l04.py`](../companion/chapter_04/run_lab_l04.py) (Lab L04 real-data runner). Run: `PYTHONPATH=english python3 -m companion.chapter_04.autofocus --output /tmp/ch04-af`.
 
 This lab takes approximately 2 hours and uses **real Android Camera2 manual focus-sweep and VCM step-response captures** rather than synthetic checkerboard stacks. You will extract Equation (4-2) gradient-energy curves from real linear RAW frames, compare full-scan versus coarse-to-fine CDAF search with parabolic peak fitting, diagnose dual-depth ROI competition and weak-texture rejection, and audit real `LENS_STATE = MOVING` actuator lag.
 
@@ -448,8 +452,8 @@ python3 english/companion/chapter_04/analyze_ch04.py
 
 If you do not have a manual-focus Android device attached, download the verified 37-frame `p26` archive (`ch04_p26_dataset.tar.gz`) from Google Drive:
 
-- **Chapter 04 Drive folder (`ch04_p26`):** <https://drive.google.com/drive/folders/1_smNEBoFP_8A9ZtL7O3wGjcmerwVuPqC>
-- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx?usp=drive_link>
+- **Chapter 4 Drive folder (`ch04_p26`):** <https://drive.google.com/drive/folders/1_smNEBoFP_8A9ZtL7O3wGjcmerwVuPqC>
+- **Textbook Drive archive root:** <https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx>
 
 Extract into `english/data/captures/` (or run directly on the lightweight measured `af-sweep.csv` and `vcm-step-response.csv` committed in `english/data/captures/ch04_p26/`):
 
@@ -472,14 +476,11 @@ python3 english/companion/chapter_04/run_lab_l04.py --data-dir english/data/capt
 
 ### L04.3 Evaluation Metric and Interpretation
 
-For candidate focus diopter $`p`$ and predeclared valid target interval $`S`$ (for example, within one depth-of-field half-step of the settled peak on the target ROI), evaluate focus error as:
+For candidate focus diopter $`p`$ and predeclared valid target interval $`S`$ (for example, within one depth-of-field half-step of the settled peak on the target ROI), evaluate focus error as in Equation (4-7):
 
-<!-- equation-source
 $$
 e(p,S)=\min_{q\in S}\lvert p-q\rvert\tag{4-7}
 $$
--->
-![Equation (4-7)](../figures/equations/ch04-4-7.svg)
 
 Record a null value (never zero error) when the controller returns `INSUFFICIENT_EVIDENCE`. Always report the AF decision state alongside diopter error: on a flat weak-texture patch (`white_raw`), a low numerical distance by chance does not constitute a valid focus lock.
 
@@ -506,15 +507,19 @@ Dual-depth separation (crosshair vs. fabric vs. hardware Auto-AF) and weak-textu
 F29-F33 step-response settling, attribution-bug impact, fallback cost, and next validation step.
 ```
 
-Suggested grading: problem and predictions 15%, AF primitives and baseline decisions 25%, records and reproducibility 20%, dual-depth/weak-texture/VCM evidence 25%, failure and fallback analysis 15%. Graduate students should additionally compare `coarse_to_fine(..., fallback=True)` on a synthetic bimodal curve from Figure 4-2 and run the delayed feedback loop in [`control.py`](../companion/chapter_04/control.py) (`PYTHONPATH=english python3 -m companion.chapter_04.control --output /tmp/ch04-control`) to contrast damped (`k = 0.35`) versus aggressive (`k = 1.0`) control under `delay = 2`.
+Suggested grading: problem and predictions 15%, AF primitives and baseline decisions 25%, records and reproducibility 20%, dual-depth/weak-texture/VCM evidence 25%, failure and fallback analysis 15%. Graduate students should additionally compare `coarse_to_fine(..., fallback=True)` on a synthetic bimodal curve from Table 4-1 and run the delayed feedback loop in [`control.py`](../companion/chapter_04/control.py) (`PYTHONPATH=english python3 -m companion.chapter_04.control --output /tmp/ch04-control`) to contrast damped (`k = 0.35`) versus aggressive (`k = 1.0`) control under `delay = 2`.
 
 ## Project Starting Point: AF Decision and Timing Card
 
-A one-page card specifies the observation domain, ROI, position units, candidate rules, settling wait, frame association, cache validity period, stopping, confidence, fallback, and failure evidence. P01 Integrate at least one offline capture decision, P03 use a request/result logging contract, P04 and investigate latency and insufficient evidence under a fixed frame budget. CH05, CH06 continue the exposure and white balance loops, CH07 continues unified evaluation, and CH15—CH17 continue access to real systems.
+A one-page card specifies the observation domain, ROI, position units, candidate rules, settling wait, frame association, cache validity period, stopping, confidence, fallback, and failure evidence. P01 Integrate at least one offline capture decision, P03 use a request/result logging contract, P04 and investigate latency and insufficient evidence under a fixed frame budget. Chapter 5, Chapter 6 continue the exposure and white balance loops, Chapter 7 continues unified evaluation, and Chapter 15—Chapter 17 continue access to real systems.
 
 ## Key Terms
 
-| Chinese / Abbreviation | English | Meaning in This Chapter |
+Table 4-6 lists the key terms and abbreviations introduced in this chapter.
+
+*Table 4-6: Key terms and abbreviations in Chapter 4.*
+
+| Term / abbreviation | Expansion | Meaning in this chapter |
 |---|---|---|
 | Autofocus / AF | Autofocus | A position-control loop under specified subject and observation conditions |
 | Contrast detection / CDAF | Contrast-detection autofocus | Comparing image statistics at different positions and searching |
@@ -541,4 +546,4 @@ A one-page card specifies the observation domain, ROI, position units, candidate
 
 [5] Android Open Source Project. *3A modes and state transition*. Trigger, continuous modes, and the AF state machine; states should be interpreted according to mode. Address: `https://source.android.com/docs/core/camera/camera3_3Amodes`.
 
-The formulas, thresholds, discrete curves, and synthetic inputs in this book are teaching designs under explicitly stated conditions. The scope of external materials consulted, differences in the English base text, and verification in this round are described in [Source and Editorial Notes](../editorial/ch04-source-card.md); answers and execution checks are provided in [Instructor Preparation Notes](../teacher/ch04-notes.md).
+The formulas, thresholds, discrete curves, and synthetic inputs in this book are teaching designs under explicitly stated conditions. Answer keys and execution checks are provided to instructors separately.

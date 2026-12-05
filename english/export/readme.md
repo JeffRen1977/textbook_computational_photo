@@ -3,6 +3,7 @@
 Run from the repository root (or any working directory):
 
 ```sh
+python3 english/export/lint_book.py        # must report 0 issues before exporting
 python3 english/export/generate_figures.py
 python3 english/export/export.py
 python3 english/export/export.py --check
@@ -22,6 +23,7 @@ The exporter reads the 18 ordered English chapters in `english/chapters/` (`Chap
 
 - `generate_figures.py`: Deterministically generates all 50 schematic, architectural, and data-plot figures referenced by Chapters 08–18 under `english/figures-en/` (SVG + 240-DPI PNG) and `english/models/l14-raw/learning-curve.png`.
 - `render_diagrams.py`: Renders all 20 Mermaid `flowchart` diagrams from Chapters 01–10 to high-DPI PNG images.
+- `lint_book.py`: Checks every chapter against the book style rules in `english/BOOK_IMPROVEMENT_PLAN.md`: table captions above tables, figure captions below figures, sequential numbering, every table/figure/equation referenced in the prose, visible `$$` math, no broken links, and a **Chapter resources** block.
 - `inspect_export.py`: Renders a representative contact sheet (`inspection/contact.png`), five high-resolution detail proofs (`contents.png`, `diagram.png`, `equation.png`, `training_figure.png`, `java_code.png`), and `inspection/report.json`.
 
 ## Dependencies

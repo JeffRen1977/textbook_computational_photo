@@ -67,7 +67,7 @@ def simulate_ae_loop(
     request_base_bug: bool = False,
     highlight_cap: bool = False,
 ) -> dict:
-    """Simulate constrained closed-loop AE using real p26 scene radiances and Table 5-2 metrics."""
+    """Simulate constrained closed-loop AE using real p26 scene radiances and Table 5-3 metrics."""
     e_bounds = (t_bounds[0] * g_bounds[0], t_bounds[1] * g_bounds[1])
     cmd_queue = [init_product] * (delay + 1)
     latest_cmd = init_product
@@ -112,7 +112,7 @@ def simulate_ae_loop(
             }
         )
 
-    # Table 5-2 metrics computed from step frame 8 onward
+    # Table 5-3 metrics computed from step frame 8 onward
     step_frame = 8
     first_entry = None
     confirm_frame = None

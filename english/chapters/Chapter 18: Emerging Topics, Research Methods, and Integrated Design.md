@@ -1,282 +1,275 @@
 # Chapter 18: Emerging Topics, Research Methods, and Integrated Design
 
-“Make phone photography clearer, faster, and smarter” expresses an aspiration, but does not identify a scene, an input, a baseline, or a result that would refute the hypothesis. Research and integrated design turn aspirations into reproducible tasks. This chapter uses assistance from large models, automotive vision, and AR to explain different imaging constraints, then organizes primary-source reading, baselines, single-factor changes, failures, and project defenses. Emerging topics are not a product catalog: the central questions remain what the input provides, what the output claims, and what the evidence supports.
+Over the past decade, the smartphone served as the primary crucible for computational photography—driving breakthroughs in Bayer demosaicing, 3A control, multi-exposure HDR, low-light burst denoising, multi-camera fusion, video stabilization, super-resolution, neural ISPs, and edge NPU deployment (Chapters 1–17). Today, those same physical and algorithmic foundations are expanding rapidly beyond the handheld screen into four transformative frontiers: **Extended Reality (XR)**, **AI Smart Glasses and Wearable Devices**, **Autonomous Driving**, and **Physical AI (embodied robotics and visuomotor intelligence)**.
+
+In these emerging domains, the camera is no longer merely recording memories for human viewing minutes or hours later. Instead, imaging sits inside a tight **perception-to-action loop**. It may feed a person's visual system through a mixed-reality display within twelve milliseconds, or assist a wearer all day on a milliwatt eyewear battery. It may guide a two-ton vehicle out of a dark tunnel into blinding sunlight, or steer a robot hand that is grasping a transparent glass cup. This final chapter examines the high-impact applications, physical constraints, and imaging architectures of these four frontier domains, and synthesizes the research and co-design methodology needed to turn ambitious product visions into verifiable engineering systems. No companion code or laboratory execution is required for this chapter; instead, the focus is on architectural transfer, application horizons, and system-level synthesis.
 
 **Learning objectives**
 
-1. Distinguish language suggestions, tool execution, generated content, imaging quality, and downstream task performance.
-2. Specify data, a baseline, a variable, success/failure criteria, and reproduction differences.
-3. Rerun baselines and failure cases, audit evidence, contributions, and limitations, and propose the next hypothesis.
+1. Map the core principles of mobile computational photography (Chapters 1–17) onto the distinct latency, power, dynamic-range, and geometric requirements of **XR**, **wearable devices**, **autonomous driving**, and **Physical AI**.
+2. Identify high-value applications in each frontier domain and explain why optimizing human-viewed aesthetic metrics alone fails under spatial-comfort, wearable-thermal, safety-critical, or closed-loop visuomotor constraints.
+3. Formulate refutable co-design hypotheses and tail-risk evaluation protocols when extending imaging pipelines from smartphones to next-generation intelligent machines.
 
-The six theory sections take 15/10/15/20/15/15 minutes, totaling 90 minutes; L18 takes about 2 hours. This corresponds to the project review and defense in week 16, with projects progressing over several preceding weeks. An online model service, a real vehicle, and AR equipment are not required. T0 meets the methodological and evidence objectives; conclusions about real tasks require separate validation.
+**Chapter resources**
 
-Prerequisites: CH01/CH07 experiment design, CH13–CH14 learning and CH15–CH17 resources. Allow 60–90 minutes reading and two hours core L18 audit plus two hours project-package reproduction. Projects retain their separate 12–36 hour estimates, unobserved until student trials. Core scope is bounded evidence/defense; language editing, automotive and AR are research extensions with no deployment claim.
+- **Companion code:** [`english/companion/chapter_18/`](../companion/chapter_18/) ([view on GitHub](https://github.com/JeffRen1977/textbook_computational_photo/tree/main/english/companion/chapter_18)) — optional; no lab is required for this chapter. [`data_pack.py`](../companion/chapter_18/data_pack.py) is the shared versioned data-pack utility used by Chapters 10 and 13 and the Appendix A project runners.
+- **Captured data:** this chapter introduces no new capture; it reuses the Chapter 1–17 datasets, all available in the [textbook data archive](https://drive.google.com/drive/folders/1CbyfWABftmKnuwg_DgoEf7HD7EhR10Cx).
 
-## 18.1 Tasks and Verifiability in Photography Assisted by Large Models
+---
 
-### 18.1.1 The task matters more than the model name
+## 18.1 Beyond the Smartphone: From Human-Viewed Photos to Spatial and Embodied Vision
 
-A language model can help describe scenes, suggest exposure or editing changes, and organize tool calls. It can also work with a generative model in an image-editing workflow. Fluent language does not establish that an observation is correct, and a plausible suggestion does not establish that photography improves. Distinguish the input, permitted actions, target, and available evidence before selecting tools.
+### 18.1.1 When the Consumer of Pixels Changes
 
-**Worked example 18-1: Verifying a suggestion.** “Increase exposure by one stop” must become an action with a checkable range. Record the actual result and a comparison in the same scene. If automatic control did not accept the request, the final brightness change cannot be attributed to the suggestion. CH05/CH16 provide the chain from requests and actual values to saturation and motion evaluation.
+Every pipeline stage studied in Chapters 1–17 was shaped by a tacit assumption: the ultimate consumer of the rendered sRGB image is a human observer looking at a flat display at leisure. Local tone mapping (Chapter 8), aesthetic skin and sky rendering (Chapters 6–7), synthetic bokeh (Chapter 11), and perceptual super-resolution (Chapter 13) all exploit properties of human vision—compressing dynamic range, hiding chroma noise, and trading strict radiometric linearity for pleasing contrast.
 
-**Reasoning and transfer.** One stop means doubling the exposure factor, subject to motion/clipping and supported controls. If the actual returned setting stays unchanged, the intended intervention did not occur. Transfer: distinguish tool acceptance, actual setting and observed image change in three artifacts.
+When cameras move onto **XR headsets**, **always-on smart glasses**, **autonomous vehicles**, and **embodied robots**, the consumer of pixels changes fundamentally (Table 18-1):
 
-### 18.1.2 Suggestions, tools, and results
+*Table 18-1: Operating envelopes of smartphones and the four frontier imaging platforms: camera suite, dynamic range and optics, latency target, power budget, and primary consumer and failure cost.*
 
-Separate executable tool parameters from free text, and verify execution results after they return. A fixed policy is a reasonable baseline; the candidate suggestion changes only one control factor within the allowed range. Retain call failures, clipped parameters, settings that did not take effect, and incorrect judgments of the output. Successful examples do not represent the entire task.
+| Platform Domain | Typical Camera Suite | Dynamic Range & Optics | End-to-End Latency Target | Vision Power Envelope | Primary Consumer & Failure Cost |
+|---|---|---|---|---|---|
+| **Smartphones** *(Ch. 01–17)* | `3–4` rear + `1` front rolling-shutter CMOS (`12–200 MP`) | `70–100 dB` multi-frame burst HDR; OIS + variable focus | `33–100 ms` preview; `200–1500 ms` photo fusion | `2–6 W` peak burst | Human viewer; aesthetic artifacts or missed moment |
+| **Extended Reality (XR)** | `2–6` global-shutter SLAM + `2` high-res RGB passthrough + eye/hand IR | Wide-FoV fisheye/pancake; calibrated stereo + active depth | **`< 10–12 ms`** motion-to-photon (MTP) | `5–12 W` sustained HMD budget | Human visual-vestibular system; cybersickness & spatial drift |
+| **Wearables & Smart Glasses** | `1–2` ultra-compact RGB/monochrome + inertial/audio wake sensors | Tiny aperture, fixed focus, severe head motion | `15–30 ms` stabilization; `100–400 ms` AI assistant | **`50 mW – 0.8 W`** (`< 1 W` skin thermal limit) | Wearer & VLM assistant; battery depletion, overheating, privacy breach |
+| **Autonomous Driving** | `6–12` surround automotive CMOS (`2–8 MP`) + LiDAR + radar | **`120–140 dB`** single-exposure split-pixel LFM HDR; heated/coated optics | `20–50 ms` deterministic (`99.99th` percentile) | `60–250 W` liquid/air-cooled compute | BEV perception & safety planner; missed obstacle or collision |
+| **Physical AI & Robotics** | Head stereo + wrist-in-hand RGB-D + active IR/event/tactile arrays | Close-range (`5 cm – 3 m`) specular/transparent scenes; active 3A | **`5–20 ms`** (`50–200 Hz` closed-loop visuomotor) | `15–60 W` onboard mobile manipulator | World model & VLA motor policy; dropped object, slip, or unsafe contact |
 
-**Worked example 18-2: Correct text does not mean a correct image.** A model reports “the details outside the window are preserved, ” but the corresponding region is saturated. Pixels or annotations and a reference are needed to judge this; the same model's self-evaluation cannot be the only evidence. Text, actions, actual settings, and image evaluation each have their own artifacts, preventing a self-referential loop.
+![Operating envelopes across next-generation computational imaging platforms](../figures-en/ch18/ch18_frontier_domains_operating_envelopes.png)
 
-### 18.1.3 Generated images and support from the input
+*Figure 18-1: Operating envelopes across next-generation computational imaging platforms. (a) Sustained power budget versus end-to-end perception/action latency across wearables, smartphones, XR headsets, Physical AI robots, and autonomous vehicles. (b) Gaze-tracked foveated ISP and neural SR pixel-throughput savings on dual `4K×4K` `90 Hz` XR passthrough displays. (c) Smart-glasses runtime on a `770 mWh` (`200 mAh`) temple battery across continuous versus cascaded wake-up architectures. (d) Unobserved physical travel per frame interval (`30 / 60 / 120 fps`) from dexterous manipulation (`2 m/s`) to highway driving (`30 m/s`).*
 
-Generative editing can change style, add content, or modify objects; its goal may differ from faithful reconstruction. Save the original input, instruction, model version, randomness, and editing scope, and distinguish added content from original observations. Sharper text does not automatically become a fact about the original text. Apply CH13's requirements for evidence supporting detail.
+**Worked example 18-1: Human aesthetics versus machine-actionable fidelity.** Suppose an aggressive generative super-resolution stage sharpens a distant street sign or industrial gauge by synthesizing crisp strokes from a blurred `4×4`-pixel patch, turning an ambiguous box into a plausible digit `8` when the true label is `0`. For creative consumer photo editing, the synthesized sharpness may be desirable if disclosed. For an autonomous vehicle reading a speed limit, a smart-glasses assistant reading a medication dosage for a visually impaired wearer, or a factory robot inspecting a valve state, treating hallucinated prior detail as physical observation causes silent task failure. As established in Chapter 13, downstream decision systems require calibrated uncertainty and faithful evidence preservation rather than plausible hallucination.
 
-**Worked example 18-3: A generated character.** The original low-resolution input supports only a blurred box; the output adds a horizontal line that makes it resemble a box-shaped glyph with an internal horizontal stroke. For creative editing, this can be displayed as generated content. For recognition of the original text, it cannot directly serve as evidence. A task evaluating character correctness requires independent annotations and fixed scoring, rather than inferring ground truth from the generated image.
+### 18.1.2 Multimodal Foundation Models as Camera Copilots and Reasoning Engines
 
-### 18.1.4 Optional services and offline teaching
+Across smartphones, smart glasses, vehicles, and robots, **Vision-Language Models (VLMs)** and **Vision-Language-Action (VLA)** foundation models [R18-4] increasingly sit downstream of the ISP. They interpret scenes, answer spoken questions about what the wearer sees, propose camera settings, or translate visual observations directly into motor commands. Figure 18-2 separates model suggestions, control execution, pixel observations, and independent verification.
 
-This chapter uses fixed offline examples and does not require purchasing an account or calling an API. Research using an online service should record the model/version, request, response, and limits on reproducibility. Service updates or randomness may cause differences; saving actual artifacts matters more than listing a model name. Check the terms governing models and data before choosing an experimental route.
+![Separating multimodal model suggestions, hardware control execution, physical pixel observations, and independent task verification](../figures-en/ch18/model-tasks.svg)
 
-InstructPix2Pix is primary reading on instruction-based editing, illustrating how “input image plus text instruction” differs from faithful imaging. This chapter checks only the original task summary; it does not run the model or inherit its reported results. LLM-assisted photography can be a research starting point, but system conclusions still depend on the task and evidence.
+*Figure 18-2: Separating multimodal model suggestions, hardware control execution, physical pixel observations, and independent task verification.*
 
-![Figure 18-1: Large-model tasks and verification](../figures-en/ch18/model-tasks.svg)
+**Worked example 18-2: Separating VLM reasoning from physical camera verification.** A multimodal assistant on smart glasses inspects a dim restaurant menu, suggests *"increase exposure by one stop to make the fine print legible,"* and subsequently reports *"the text is now clear and unsaturated."* Verifying this chain requires three separate records (Chapters 5 and 16). First, did the Camera2/HAL control loop actually accept `2×` integration time without hitting a motion-blur limit? Second, did RAW/ISP highlight pixels stay below clipping (`u < 1.0`)? Third, did the text really become more legible in the unedited pixels, rather than being guessed by the language model from what menus usually say? Fluent text from the same model can never substitute for independent sensor and pixel verification. Figure 18-3 shows how mobile pipeline stages are recombined in each of the four frontier domains.
 
-*Figure 18-1: Large-model tasks and verification.*
+![Architectural recombination of mobile computational photography stages across (a) Extended Reality video passthrough, (b) AI smart glasses and wearables,…](../figures-en/ch18/ch18_frontier_architectures_xr_wearable_av_physical_ai.png)
 
-## 18.2 Low-Light, HDR, and Temporal Requirements in Automotive Vision
+*Figure 18-3: Architectural recombination of mobile computational photography stages across (a) Extended Reality video passthrough, (b) AI smart glasses and wearables, (c) safety-critical autonomous driving, and (d) embodied Physical AI and visuomotor robotics.*
 
-### 18.2.1 From imaging to downstream tasks
+---
 
-Automotive images may contain tunnel exits, moving objects in darkness, reflections, and rapid motion. Exposure, HDR, multiple frames, noise, and synchronization affect input quality; downstream detection, tracking, and geometry have their own annotations and evaluations. More natural-looking imaging cannot replace task accuracy, and improved task performance does not directly establish overall safety.
+## 18.2 Extended Reality (XR): Spatial Passthrough, Foveated Vision, and Sub-12 ms Synchronization
 
-**Worked example 18-4: Different evaluation levels.** A candidate improves PSNR by 1 dB, but recall for a particular target drops from 0.9 to 0.8. If the task emphasizes that target, an image-quality score cannot offset the task failure. Fix the inputs and annotations, then report image quality and downstream results separately. Without annotations, do not invent detection ground truth.
+### 18.2.1 Potential Applications in Mixed and Spatial Computing
 
-**Reasoning and transfer.** Recall falls by 0.1 absolute, or about 11.1% relative to 0.9, despite higher PSNR. Neither number alone establishes a road-system outcome. Transfer: freeze task thresholds/annotations and keep failure at its evaluation level.
+Modern Mixed Reality (MR) and Extended Reality (XR) headsets replace the direct optical view of the room with **full-color Video See-Through (VST) passthrough**. Outward-facing cameras capture the room and reconstruct its 3D geometry and lighting in real time. The headset then adds virtual workspaces or remote collaborators and shows the merged world on high-density micro-OLED displays millimeters from the eyes. Key computational imaging applications in XR include:
 
-### 18.2.2 Motion and dynamic range
+- **Life-scale mixed-reality passthrough and spatial workspaces:** Blending physical keyboards, whiteboards, surgical instruments, or CAD prototypes seamlessly with high-resolution virtual monitors without geometric swim, chromatic aberration, or motion sickness.
+- **3D Gaussian Splatting, Neural Radiance Fields, and spatial memories:** Turning multi-view handheld or head-worn captures (Chapter 10) into photorealistic, relightable 3D environments for telepresence, architectural walkthroughs, and cultural preservation [R18-1].
+- **Photometric relighting and mutual occlusion:** Estimating real-room illumination spectra and directional shadows (Chapter 6) alongside dense metric depth (Chapters 10–11) so virtual objects cast plausible shadows onto real tables and pass naturally behind real hands.
+- **Egocentric hand, eye, and facial tracking:** Synchronized inward-facing infrared eye/face cameras and outward-facing global-shutter tracking cameras enabling controller-free pinch manipulation and lifelike avatar eye contact.
 
-The exposure span and ghosting in CH08 may matter more in motion-related tasks. CH09's multiframe averaging assumes a shared scene, which fast-moving subjects and occlusion can violate. Specify the time window, target instant, saturation, and failure regions. Selecting good static frames cannot substitute for a complete sequence.
+### 18.2.2 Sub-12 ms Motion-to-Photon Latency and Multi-Camera Synchronization
 
-**Worked example 18-5: The target over an exposure span.** At 30 fps, two observations are separated by approximately 33.33 ms, during which a moving object's position may change. If fusion aligns only the background, ghosting of the subject may affect localization. Report background-error improvement and subject mismatch separately. Do not use average MSE over flat regions to judge the entire task.
+The human vestibulo-ocular reflex couples inner-ear head rotation to eye counter-rotation within milliseconds. If the passthrough world lags behind physical head motion by more than roughly **10–12 ms** (*motion-to-photon, MTP, latency*), the visual scene appears to drag and swim, rapidly inducing eye strain and nausea.
 
-### 18.2.3 Data and representativeness
+Smartphone pipelines violate this constraint in two ways. They buffer full frames across multi-stage queues (`50–80 ms` callback latency, as measured in Chapter 12 when hardware EIS is active). They also rely on loosely synchronized multi-camera streams (`~15 ms` timestamp skew under `APPROXIMATE` sync in Chapters 10 and 13). XR passthrough architectures therefore make three changes. They use **hardware-synchronized global-shutter or ultra-fast rolling-shutter sensors**. They use **line-buffered scanline ISPs**, which process strips of rows as they are read out instead of waiting for the whole frame. Finally, **late-stage pose reprojection (timewarp)**, driven by `1 kHz` IMU data, corrects the image just before the display lights up.
 
-Weather, lighting, roads, and motion are scene factors. Split training/development/test data by independent capture groups before further processing. Primary work such as BDD100K helps explain multitask data and scene coverage, but this book has not downloaded that dataset or trained its models. Obtain the license, annotation protocol, and actual split before reporting measured conclusions.
+**Worked example 18-3: Stereo passthrough desynchronization error.** Suppose left and right XR passthrough cameras are calibrated to sub-pixel static accuracy, but their exposure start times drift apart by `5 ms` (`0.005 s`). While the wearer turns their head so background features sweep across the sensors at `200 px/s`, the right camera samples the world `200 × 0.005 = 1.0 px` further along the motion vector than the left camera. Along the horizontal epipolar axis (Chapter 10), a spurious `1.0 px` disparity shifts the perceived depth `Z = fB / d`. Stationary tabletop objects then seem to float above or sink into the surface, depending on whether the head turns left or right. Static geometric calibration never substitutes for hardware exposure synchronization. Figure 18-4 shows why frame-serial processing exceeds the XR latency budget.
 
-Simulated images support changes under simulated conditions; they cannot replace evaluation of a road system. Retain unknowns when measurements or annotations are missing, rather than presenting generated images as real vehicle data. The introductory class analyzes only offline inputs and the task chain, without controlling real vehicles.
+![Why frame-serial mobile processing exceeds interactive XR frame and motion-to-photon budgets, motivating scanline pipelining and late pose reprojection](../figures-en/ch18/ar-budget.svg)
 
-### 18.2.4 Put limitations into the project protocol
+*Figure 18-4: Why frame-serial mobile processing exceeds interactive XR frame and motion-to-photon budgets, motivating scanline pipelining and late pose reprojection.*
 
-Write the scene, imaging target, downstream task, and timing budget into a problem card. Record failure denominators and uncertainty. If only an imaging reference exists, promise evidence only at that level. If downstream annotations are also available, provide the corresponding protocol. Do not combine the best results from two tasks into a single generalization claim.
+**Worked example 18-4: Frame-serial sum versus scanline motion-to-photon budget.** Consider four serial stages: `8 ms` exposure + readout, `12 ms` SLAM/pose tracking, `10 ms` depth + compositing, and `5 ms` display scan/warp, totaling `35 ms`. Not only does `35 ms` exceed a `30 fps` frame period (`33.33 ms`) by `1.67 ms`, it exceeds a `12 ms` XR motion-to-photon comfort ceiling by nearly `3×`. Achieving `< 12 ms` MTP requires four things: short indoor exposures (`≤ 2–3 ms`, made possible by large pixels and clean high-gain analog readout), line-buffered ISP processing (`~2 ms` per strip), depth estimation running separately in the background, and a `1 kHz` IMU-driven reprojection warp just before the display scans out.
 
-![Figure 18-2: Imaging and downstream evidence](../figures-en/ch18/driving.svg)
+### 18.2.3 Gaze-Contingent Foveated ISP and Neural Super-Resolution
 
-*Figure 18-2: Imaging and downstream evidence.*
+Human visual acuity peaks sharply within the central `~5°` fovea and drops rapidly across the parafovea and periphery. Rendering and processing dual `3840×3840` (`4K×4K` per eye) passthrough streams at `90 Hz` uniformly demands enorme bandwidth and power. XR headsets connect inward-facing **eye-tracking cameras** (`120–240 Hz`) directly to the camera ISP and NPU to perform **gaze-contingent foveated imaging** [R18-1]. Only the patch the eye is looking at is processed at full sensor resolution, helped by lightweight `2×` neural super-resolution (Chapters 13 and 17). Peripheral regions are reduced on the sensor or in early ISP stages.
 
-## 18.3 Multiple Cameras, Synchronization, Latency, and Energy in AR
+**Worked example 18-5: Foveated ISP and neural SR pixel-throughput reduction.** Uniform processing of two `3840×3840` eyes at `90 Hz` requires `2 × 3840 × 3840 × 90 = 2.654 × 10⁹ pixels/s` (`2.65 GPix/s`). Suppose eye-tracked foveation processes the central `15%` area at `1.0×` native density, the surrounding `30%` parafoveal ring at `0.5×` linear scale (`0.25×` area density), and the outer `55%` periphery at `0.25×` linear scale (`0.0625×` area density). The effective pixel fraction is `0.15(1.0) + 0.30(0.25) + 0.55(0.0625) = 0.15 + 0.075 + 0.034375 = 0.2594`. This cuts ISP/NPU pixel throughput by **`74.1%`** (or **`78%`** with the radial corner masking in Figure 18-1b, down to `0.58 GPix/s`), while keeping full sharpness wherever the wearer looks.
 
-### 18.3.1 Geometry and time
+---
 
-AR combines observations, pose, geometry, and display in an interactive task. Accurate static calibration does not ensure that left and right cameras are synchronized during motion, or that displayed content corresponds to the correct instant. Apply CH10's coordinate contract together with CH12's timing contract: define the reference coordinates and target time before comparing image quality.
+## 18.3 Smart Glasses and Wearable Devices: Milliwatt Always-On Egocentric Imaging
 
-**Worked example 18-6: Misalignment from desynchronization.** If the start times of the left and right camera exposures differ by 5 ms and a teaching target moves through the image at 200 pixel/s, the nominal displacement difference is 1 pixel. This example illustrates only a fixed image-velocity model; real 3D projection, exposure integration, and rolling shutter require additional accounting. Small static reprojection error does not establish motion synchronization.
+### 18.3.1 Potential Applications in Everyday Eyewear and Personal AI
 
-**Reasoning and transfer.** Convert 5 ms to 0.005 s; 200 px/s × 0.005 s = 1 px. This displacement can matter even with accurate static calibration. Transfer: add a row-time offset and separate timing from optical geometry and exposure integration.
+Unlike enclosed XR headsets worn for bounded sessions, **AI smart glasses**, clip-on lifelogging cameras, smartwatches, and medical/industrial wearables aim for **all-day, socially unobtrusive wear (`< 40–50 g` total frame mass)**. Embedding an egocentric camera at eye level unlocks applications that a pocketed smartphone cannot smoothly serve [R18-2]:
 
-### 18.3.2 Timing budgets
+- **Hands-free multimodal AI assistants:** Answering *"What ingredient can I substitute for this?"* while cooking, translating street signs and menus in situ, or recalling where keys or tools were set down.
+- **Assistive vision for blind and low-vision wearers:** Real-time scene narration, crosswalk and obstacle alerts, currency/label reading, and facial/social cue assistance delivered discreetly over open-ear audio.
+- **Procedural coaching and field maintenance:** Guiding surgeons, lab scientists, aviation technicians, or logistics workers step-by-step with hands occupied, verifying torque/wiring steps automatically from first-person video.
+- **Action sports and first-person storytelling:** Capturing stabilized, horizon-leveled point-of-view video during cycling, skiing, or climbing without handheld gimbals.
 
-Capture, processing, pose/geometry, and display all have events. Motion-to-photon measurement requires the correct endpoints and tools; model inference is not the complete interaction latency. Overlap, scanning, and queues change a serial budget. Start with a baseline that can be calculated by hand, then calibrate it using actual events.
+### 18.3.2 Cascaded Milliwatt Wake-Up Vision, Head-Motion Stabilization, and Privacy-by-Design
 
-**Worked example 18-7: 35 ms and the frame period.** Serial stages of 16 + 6 + 8 + 5 ms total 35 ms. The period at 30 fps is 33.333 ms, so the budget is exceeded by approximately 1.667 ms. This shows that the stated budget is unmet; it does not establish a measured 35 ms latency on an AR device. Frame rate, responsiveness, and future-frame dependence are also distinct quantities.
+Designing computational photography for smart glasses collides immediately with two unforgiving physical laws: **electrochemical energy density** and **skin-contact thermodynamics**. Eyewear temples typically house a `150–250 mAh` (`~580–960 mWh`) battery, roughly **`20×` smaller** than a smartphone's `4,500–5,000 mAh` cell. The frame also sits directly against the wearer's temple and nose bridge, so continuous heat output is limited to roughly **`0.5–1.0 W`** before the skin becomes uncomfortable (`> 41–43 °C` surface temperature).
 
-**Reasoning and transfer.** The serial sum is 35 ms; frame period 1000/30=33.333 ms, exceedance 1.667 ms. Transfer: allocate shared/independent resources and simulate overlap before interpreting that serial budget as throughput.
+Three system innovations bridge this `20×` energy gap:
 
-### 18.3.3 Sustained resource use
+1. **Cascaded ultra-low-power wake-up sensing:** Running a `12 MP` CMOS sensor, full ISP, and NPU continuously costs more than `1.2 W`. Smart glasses instead use a **tiered hierarchy**. A sub-milliwatt IMU/voice wake gate, or an **always-on ultra-low-power vision sensor** (a `~0.5–2 mW` coarse motion detector), watches continuously. Only when the user or the context triggers it does it wake the high-resolution RGB sensor, the multi-frame ISP (Chapters 8–9), and the `W4A8`/`W8A8` quantized VLM encoder (Chapter 17), for bursts of `1–3 s`.
+2. **Gyro-fused head-motion deblurring and horizon leveling:** Head-mounted cameras experience continuous walking bob (`1.5–2.5 Hz`), rapid saccadic head turns (`> 150 °/s`), and tiny optical apertures without room for bulky mechanical OIS. Tightly synchronized `400–1000 Hz` IMU streams (Chapter 12) drive short-shutter burst alignment (Chapter 9) and wide-FoV electronic horizon leveling without multi-frame lookahead lag.
+3. **Hardware-enforced privacy-by-design:** Wearable cameras are welcome in public only if bystanders trust them. Modern eyewear therefore uses **hardwired LED capture indicators** tied electrically to the sensor power rail. It applies **face and license-plate redaction on the sensor or inside the ISP**, in temporary SRAM buffers (Chapter 15), so unredacted images of bystanders never reach flash storage or the cloud. It also enforces strict opt-in rules for how long data is kept.
 
-Multiple cameras, models, geometry, rendering, and display may share resources, and sustained performance also depends on thermal state and scheduling. The live-buffer, copying, and backend records in CH15/CH17 help explain bottlenecks. Energy measurement requires tools, boundaries, and repeated trials. Mark missing data as awaiting measurement; do not infer battery life from a single fps value.
+**Worked example 18-6: Continuous capture versus cascaded wake-up eyewear runtime.** A pair of AI smart glasses carries a `770 mWh` (`200 mAh @ 3.85 V`) battery. Running `30 fps` HDR video + continuous VLM scene encoding draws `1,250 mW`, exhausting the battery in `770 / 1250 = 0.616 h` (`~37 minutes`) while overheating the temple. A cascaded architecture instead runs an always-on `4 mW` wake-up subsystem (voice, IMU, and context gate) for `95%` of the time. It triggers full `1,200 mW` capture + ISP + VLM bursts for the remaining `5%` (for example, three `3 s` queries per minute). Average power drops to `0.95(4) + 0.05(1200) = 3.8 + 60.0 = 63.8 mW`, extending runtime nearly `20×` to **`770 / 63.8 ≈ 12.1 hours`**—crossing the all-day threshold without enlarging the battery.
 
-AR quality includes imagery, geometric alignment, timing, and task experience. A clearer but later result may fail the interaction goal; lower latency with an incorrect scene is also not success. Freeze thresholds and data first, then check each requirement on independent tests.
+**Worked example 18-7: Temple skin-contact thermal ceiling.** Suppose a lightweight titanium/polymer eyewear temple can safely shed at most `P_max = 0.80 W` continuously before the skin beneath it becomes uncomfortably warm. Peak `4K` stabilized video recording draws `2.40 W` across the sensor, ISP, encoder, and Wi-Fi/BLE. Even if battery capacity were doubled, continuous recording exceeds steady-state thermal capacity by `3.0×`, restricting full-power recording clips to bounded thermal time constants (`~1–3 minutes`) before duty-cycling or downscaling resolution/frame rate (Chapters 15 and 17).
 
-### 18.3.4 Primary reading and teaching models
+---
 
-Azuma's original AR survey provides research context for registration and real-time operation. This chapter checks task definitions and sources only; it does not treat a 1997 paper as a current product specification. The time sources, calibration, and tools for actual cameras, IMUs, and displays require separate verification. This chapter contains no AR-device measurements.
+## 18.4 Autonomous Driving and ADAS: Extreme HDR, Adverse Weather, and Safety-Critical Perception
 
-![Figure 18-3: AR timing and budgets](../figures-en/ch18/ar-budget.svg)
+### 18.4.1 Potential Applications in Intelligent Vehicles
 
-*Figure 18-3: AR timing and budgets.*
+Modern Advanced Driver-Assistance Systems (ADAS) and Autonomous Vehicles (AVs) surround the vehicle with `6` to `12` automotive-grade cameras. Narrow forward telephoto cameras see signs and obstacles `200–300 m` ahead, wide forward and side cameras (`120°`) watch cross-traffic and lanes, and `190°` fisheye cameras cover the curb for parking. These cameras are often fused with LiDAR, `4D` imaging radar, and ultrasonic sensors. High-impact computational imaging applications include:
 
-## 18.4 Reading Papers, Reproduction, and Source Verification
+- **Extreme-contrast tunnel-exit and night oncoming-headlamp perception:** Simultaneously resolving a dark pedestrian or black tire tread in `0.5 lux` shadow beside `100,000+ lux` oncoming halogen/LED headlamps or sunlit tunnel exits (`120–140 dB` intra-scene dynamic range).
+- **LED Flicker Mitigation (LFM) for traffic signals and digital road signs:** LED brake lights, turn signals, and variable speed-limit signs pulse at `90–400 Hz`. A short exposure can fall entirely inside an LED's dark off-phase, so the light seems to be off, unless the sensor is designed to suppress flicker.
+- **360° Bird's-Eye-View (BEV) and 4D occupancy reconstruction:** Projecting multi-camera image features (Chapter 10) into a unified metric 3D occupancy grid around the vehicle for lane-free urban navigation, construction-zone negotiation, and automated parking.
+- **In-cabin driver monitoring (DMS) and occupant safety:** Near-infrared (`850/940 nm`) global-shutter cameras with active illumination tracking driver gaze distraction, microsleep eyelid closure, and child-seat occupancy invariant to sunglasses and pitch-black night cabins.
 
-### 18.4.1 Start with the original problem
+### 18.4.2 Split-Pixel HDR, Task-Driven ISPs, and Adverse-Weather Resilience
 
-Extract the task, key assumptions, input/target domains, model, and experimental protocol before reading headline results. Save the paper version, sources, code/weights, and licenses. Secondary descriptions do not replace the original method. List missing conditions as questions; do not infer unspecified training configurations from figures or tables.
+In consumer smartphones, multi-frame HDR (Chapter 8) brackets sequential short and long exposures separated by `16–33 ms`. On a highway, sequential exposure bracketing introduces severe **motion ghosting** and **PWM LED dropouts**. Automotive image sensors therefore pioneer **single-frame spatial/charge-domain HDR**—such as **split-pixel (large photodiode + masked small photodiode read simultaneously)** and **Dual Conversion Gain (DCG)** architectures [R18-3]—delivering **`120–140 dB` linear dynamic range in a single simultaneous exposure** with LED flicker mitigation.
 
-**Worked example 18-8: Reproduction differences.** The original paper uses linear RAW, scene-based grouping, and a fixed high-resolution reference; the actual implementation uses JPEG, random frame-level splits, and a target from another camera. Even if both metrics are called PSNR, the task has changed. Build a difference card first, then decide what an approximate reproduction can support. A lower score is not always an implementation error.
+Equally important, Chapter 7 and Chapter 14's distinction between human visual appeal and task performance becomes a life-safety mandate in automotive vision. Aggressive spatial denoising that boosts PSNR by smoothing low-contrast road debris, or S-curve tone mapping that crushes shadow contrast to look "punchy" on an infotainment screen, directly degrades downstream neural detector recall. Newer automotive systems feed **12- to 16-bit companded or log-linear ISP outputs** (or jointly trained **task-driven neural ISPs**) directly into BEV perception networks. They also produce real-time **confidence masks for lens soiling, raindrops, fog, and sun glare**, so the safety planner knows at once when a camera's view is degraded.
 
-**Reasoning and transfer.** RAW/JPEG differ in signal processing; frame split leaks original scenes; another-camera target adds registration/color changes. Three protocol differences cannot be explained solely by a new network. Transfer: construct a one-factor reproduction-difference experiment.
+![Why higher aesthetic PSNR from aggressive denoising can degrade safety-critical night pedestrian recall—requiring task-level evaluation rather than…](../figures-en/ch18/driving.svg)
 
-### 18.4.2 Baselines and single-factor changes
+*Figure 18-5: Why higher aesthetic PSNR from aggressive denoising can degrade safety-critical night pedestrian recall—requiring task-level evaluation rather than pixel-beauty proxies alone.*
 
-A runnable conventional baseline and a paper's baseline have different roles: the former checks the task and a simple reference, while the latter checks method reproduction. Change only one main factor in a new candidate, keeping other data, training volume, targets, and evaluation fixed. Necessary differences, such as insufficient resources, must be disclosed as conditions of approximate reproduction.
+**Worked example 18-8: Aesthetic PSNR improvement versus safety-critical recall.** Suppose an aggressive spatial denoiser replaces a baseline linear ISP. Night-highway PSNR rises by `+2.2 dB`, because sky and asphalt make up `95%` of the image. Yet the denoiser blurs distant pedestrians in dark clothing, so pedestrian recall at `100 m` drops from `0.90` to `0.80` (an `11.1%` relative drop, Figure 18-5). Full-frame PSNR is dominated by low-risk background pixels (Worked Example 13-11); safety-critical evaluation must report stratified recall, false-negative distance bounds, and calibration error on annotated hazard classes without ever trading hazard recall for cosmetic smoothness.
 
-**Worked example 18-9: Attribution when several factors change.** If error falls after doubling the model, increasing training data, and adding postprocessing, the improvement cannot be attributed solely to a new loss. Independent ablations or controlled experiments are needed. If resources permit only one change, narrowing the question is more credible than claiming a single contribution from multiple changes.
+**Worked example 18-9: Highway kinematics across a single frame interval.** A vehicle traveling at `30 m/s` (`108 km/h`) covers `30 × 0.03333 = 1.00 m` during a single `30 fps` (`33.33 ms`) camera frame. An oncoming vehicle closing at `60 m/s` relative speed moves **`2.00 m` between consecutive frames**. If a sequential 3-exposure HDR bracket spans `45 ms`, a `60 m/s` closing target moves `2.70 m` across the bracket, smearing vehicle edges and corrupting monocular time-to-collision estimates. This kinematic reality explains why automotive cameras mandate single-exposure split-pixel HDR, hardware-triggered microsecond multi-camera sync across all `8–12` surround cameras, and deterministic worst-case ISP-to-planner latency bounds.
 
-### 18.4.3 Method inputs and evaluation labels
+---
 
-References, motion ground truth, validity masks, and targets may be available only for scoring; they must not secretly enter the method. L13 fits weights using training references, while test inference sees only the input and artifact; L18 audits that same protocol. Training/test boundaries and available information are central to evidence validity, beyond file organization.
+## 18.5 Physical AI and Embodied Robotics: Active Perception, Visuomotor Control, and World Models
 
-Report simulated ground truth, manual annotations, and proxy metrics separately. Missing ground truth does not prevent observation, but it limits conclusions. More realistic generated imagery adds no real-device evidence. Primary sources, independent data, and execution artifacts together form a reviewable chain.
+### 18.5.1 Potential Applications in Embodied Manipulation and Mobile Robotics
 
-### 18.4.4 Reproduction packages and locating differences
+**Physical AI**—intelligence that perceives, reasons about, and physically interacts with the 3D world through embodied machines—represents one of the most consequential frontiers for computational imaging [R18-4]. General-purpose humanoid robots, dexterous bimanual manipulators, autonomous mobile robots (AMRs), surgical robotics, agricultural harvesters, and agile inspection drones rely heavily on compact, low-power camera modules directly inherited from the smartphone ecosystem, deployed in radically new configurations:
 
-A minimal package includes the problem, protocol, sources, input/weight checksums, versions, commands, baseline, variants, metrics, failures, and resources. Screenshots or the fastest single timing are insufficient. Separate deterministic quality from variable timing, explain the error tolerance, and identify unreproducible parts when artifacts are missing.
+- **Head-plus-wrist multi-view dexterous manipulation:** Wide-baseline **head stereo cameras** give the overall workspace view and help avoid obstacles. **Wrist cameras** mounted centimeters from the gripper fingers resolve millimeter-scale tasks such as cable insertion, cloth folding, food preparation, and lab pipetting, without the robot's own arms blocking the view.
+- **Vision-Language-Action (VLA) foundation policies and 3D world models:** Feeding calibrated multi-view RGB-D streams directly into end-to-end visuomotor transformers and predictive **physical world models** that anticipate rigid/deformable dynamics, liquid pouring, and contact forces before executing actions.
+- **Challenging non-Lambertian industrial and domestic perception:** Transparent glassware, shiny steel surgical tools, wet surfaces, and glossy plastic packaging routinely break ordinary stereo and structured-light depth sensors (Chapter 10). This motivates **polarization imaging**, **learned depth completion for shiny and transparent objects**, and **event cameras** (`µs` time resolution, `> 120 dB` dynamic range). It also motivates **visuotactile sensors**, in which a tiny internal camera images how a soft fingertip skin deforms on contact.
+- **Photorealistic Sim-to-Real digital twins:** Robot policies are trained over millions of simulated trials and then transferred directly to physical robots. This works only if the simulation reproduces **physically accurate camera optics and ISP pipelines**: shot and read noise (Chapter 2), demosaicing and sharpening (Chapter 3), auto-exposure transients (Chapter 5), rolling-shutter skew (Chapter 12), and lens distortion and flare (Chapters 10–14).
 
-L18 runs a fixed repository script rather than arbitrary commands in a manifest. The manifest records work; it does not authorize automation. Rerun known baselines and difficult cases, compare configurations and values, then audit conclusions. Successful reproduction and success at the algorithm's task are different results.
+### 18.5.2 Active Vision, Closed-Loop Visuomotor Latency, and Sim-to-Real Physics
 
-![Figure 18-4: The paper, actual reproduction, and changes](../figures-en/ch18/research.svg)
+Physical AI transforms computational photography from a *passive* observation pipeline into an **active, closed-loop control system**:
 
-*Figure 18-4: The paper, actual reproduction, and changes.*
+1. **Active vision and embodied 3A control:** A smartphone photographer is stuck with whatever reflection or occlusion sits in front of the lens. An embodied robot can **move its wrist camera by `3 cm`** to shift a blinding reflection off a shiny screw head, or adjust an LED light mounted on its gripper. It can also aim **auto-exposure and focus** (Chapters 4–5) at the `8 cm` zone where it will grasp, rather than at the bright window behind the workbench.
+2. **Deterministic low-jitter visuomotor timing (`50–200 Hz`):** In dynamic catching, slip recovery, or compliant assembly, variable frame drops or `80 ms` lookahead buffers destabilize feedback control loops. Physical AI vision pipelines prioritize **zero-lookahead causal processing** (Chapter 12), **bounded zero-copy `HardwareBuffer`/DMA rings** (Chapters 15–16), and predictable NPU execution (Chapter 17).
+3. **Causal physical grounding versus visual hallucination:** Predictive video world models generate future visual frames conditioned on candidate robot actions. Just as in Chapters 13 and 18.1, evaluation must separate visually plausible texture synthesis from **physically valid geometry, mass/contact consistency, and collision safety**.
 
-## 18.5 Project Selection, Milestones, and Team Responsibilities
+**Worked example 18-10: Visuomotor latency and incipient grasp-slip recovery.** Suppose a robot hand lifts a smooth glass bottle that begins slipping downward at `v = 0.25 m/s` (`250 mm/s`), and the gripper must increase normal force before the bottle slips more than `4.0 mm`. With a `30 fps` consumer camera + frame-buffered ISP (`33.3 ms` frame interval + `15 ms` processing = `48.3 ms` loop delay), the bottle slips `250 × 0.0483 = 12.1 mm`—**`3×` past the failure limit** before the motor command even arrives! Switching to a `120 Hz` global-shutter wrist camera and a zero-copy `3 ms` NPU reflex loop gives `8.33 + 3.0 = 11.33 ms` total delay. Slip before actuation is then `250 × 0.01133 = 2.83 mm`, inside the `4.0 mm` margin. Visuotactile and event sensors aim for even faster, sub-millisecond slip reflexes.
 
-### 18.5.1 Refutable questions
+**Worked example 18-11: Closing the sim-to-real gap via sensor and ISP physics.** A VLA manipulation policy trained in a clean game-engine renderer achieves `94%` grasp success in simulation, yet drops to `58%` on a real warehouse robot under dim `150 lux` shelving light. Inspection reveals three imaging effects that the simulation ignored. First, the simulation rendered noise-free pinhole sRGB, whereas the real wrist camera ran at `ISO 1600` with demosaiced color noise (Chapters 2–3). Second, fast arm sweeps caused `6 ms` of rolling-shutter skew on vertical bin edges (Chapter 12). Third, moving from bright aisle light into a dark shelf triggered a `250 ms` auto-exposure transient (Chapter 5). Injecting physically calibrated sensor noise, rolling shutter, lens distortion, and 3A dynamics into training rollouts—while locking exposure or using fast active wrist LEDs on the robot—directly bridges the sim-to-real gap.
 
-Specify the scene and input, baseline, one variable, quality/latency/buffer thresholds, independent tests, and failure conditions. Thresholds can be frozen after development trials and must remain fixed during final testing. Threshold exercises on previously viewed data are retrospective audits, not preregistration or new independent validation.
+---
 
-**Worked example 18-10: Rewriting an aspiration.** Replace “better night scenes” with “under the given three-frame/buffer budget and motion range, a single change in weighting reduces static error relative to direct averaging, while degradation in the motion ROI stays below the threshold frozen during development.” Experimental design becomes possible when inputs, controls, and possible failure are explicit.
+## 18.6 Research Methodology and Integrated System Co-Design
 
-### 18.5.2 Minimum project artifacts
+### 18.6.1 Turning Frontier Aspirations into Refutable Co-Design Specifications
 
-P01 uses RAW/ISP/3A and diagnosis for an explainable camera; P02 chooses HDR or night imaging as one multiframe theme; P03 implements camera data flow and a fixed model; P04 investigates one question from an original paper. Each route has a minimum runnable baseline, a single-factor change, failure analysis, and reproduction. The projects do not mechanically concatenate all 18 chapters.
+Across XR, wearables, autonomous driving, and Physical AI, marketing aspirations (*"seamless spatial passthrough," "all-day AI glasses," "human-like robot vision"*) are easy to state and impossible to test directly. Scientific engineering translates every system aspiration into a **refutable co-design specification** that binds optics, sensor hardware, ISP algorithms, neural models, and system budgets together:
 
-The [integrated project briefs](../projects/README.md) provide student entry points and audit templates, following the planned durations and individual workloads: P01, four weeks and 12–16 hours; P02, five weeks and 16–24 hours; P03, five weeks and 18–26 hours; P04, six weeks and 24–36 hours. These are suggested per-person workloads. The two-hour L18 audits a project already in progress.
+- **Input & physical contract:** Sensor readout mode (global vs. rolling shutter, split-pixel HDR), timestamp clock base (`REALTIME` / PTP hardware sync), radiometric domain, and calibration provenance.
+- **Baseline & single-factor intervention:** Change one well-defined module or co-design knob at a time (Worked Example 14-11) while holding scene splits, thermal state, and downstream policy weights fixed.
+- **Multi-axis pass/fail thresholds frozen before testing:** Jointly bound task accuracy (recall, 3D pose error, grasp success), latency (`99th`-percentile MTP or control-loop delay), and sustained power/thermal dissipation.
 
-### 18.5.3 Milestones and resources
+**Worked example 18-12: Rewriting a frontier aspiration as a refutable specification.** Replace the vague goal *"improve smart-glasses text reading"* with: *"Under handheld/head-mounted walking motion (`1–4 °/s` RMS gyro rate) at `100 lux` indoor illumination and a `< 80 mJ` per-query energy ceiling, fusing a `4`-frame `6 ms` short-shutter burst with `400 Hz` gyro-guided alignment increases downstream menu-OCR character recall by at least `+8%` over single-frame `24 ms` auto-exposure capture while keeping end-to-end query latency below `250 ms`."* Every term in it can be measured and could be shown false: the motion regime, light level, energy ceiling, baseline, intervention, task metric, and latency bound.
 
-Complete the minimal baseline first, then changes and evaluation, and finally generalization, resources, and defense. Weekly milestones require actual artifacts and a responsible person. Adjust tasks promptly when devices or data are unavailable. Preserve T0 objectives and pending-measurement tables when resources are missing; inability to access the target NPU does not justify fabricated deployment results.
+### 18.6.2 Tail Risk, Per-Scenario Auditing, and Avoiding Pseudoreplication
 
-Projects may share engineering work, but research assessment requires independent questions and evidence. List contributions to P03's system implementation and P04's methodological research separately. A single code commit cannot count twice as two research contributions. Source code, parameters, runs, and analysis each have clear responsibility boundaries.
+In consumer photography, improving average PSNR across a benchmark of `50` holiday photos is often celebrated even if two tricky backlit scenes degrade slightly. In **XR comfort**, **autonomous driving safety**, and **Physical AI manipulation**, **tail risk governs system viability**:
 
-### 18.5.4 Individual defense
+- One `45 ms` frame stall per minute in an XR headset triggers immediate visual judder and discomfort, even when mean latency is `9.2 ms`.
+- Failing on `1%` of night-rain tunnel exits in autonomous driving is unacceptable regardless of how high daytime clear-weather precision climbs.
+- Treating `1,000` consecutive `30 fps` frames from the same `33-second` hallway walk or driving clip as `1,000` independent test samples commits **pseudoreplication** (Chapters 7 and 14), dramatically understating true scene-to-scene uncertainty.
 
-Each member explains a key assumption, a domain/formula, a failure, and a resource tradeoff. Record individual contributions through verifiable artifacts and understanding, rather than scoring by lines of code or equipment cost. Separate team results from individual defenses. Open-ended tasks allow different implementations, but require evidence for the same task.
+Evaluate paired candidate-versus-baseline differences at the level of **independent scenes or operating episodes** (Equation (18-1)):
 
-A failed project can still pass: its method, differences, counterexamples, and reruns are complete, and its conclusions stay within the evidence. If a paper's results are not reproduced, locate the relevant conditions rather than hiding failures. Derive the next question from reproducible differences; “use a larger network later” does not replace a hypothesis.
-
-## 18.6 Defense, Failure Analysis, and Further Research
-
-### 18.6.1 Match each conclusion to evidence
-
-Organize the defense around the problem, protocol, baseline, single-factor change, results, failures, resources, and limitations. Each conclusion has corresponding files, commands, metrics, and scope. Display images use common cropping and presentation; numerical results come from actual arrays. Steps that have not run remain marked as awaiting validation.
-
-**Worked example 18-11: A mean hiding failure.** Baseline errors for three scenes are [0.04, 0.02, 0.01], and candidate errors are [0.02, 0.03, 0.01]. The differences are [−0.02, 0.01, 0], averaging −0.003333. The mean improves, but if the criterion requires non-increasing error in every scene, the second scene fails. Do not hide it by changing averaging weights, or claim population-wide significance from three scenes.
-
-**Reasoning and transfer.** Paired differences are −0.02, +0.01, 0, with mean −1/300. Scene 2 violates a per-scene nonincrease criterion. Transfer: select the independent unit first and retain both mean and every-scene decisions.
-
-<!-- equation-source
 $$
 \Delta_i=e_i^{\rm candidate}-e_i^{\rm baseline},\qquad\overline\Delta=\frac1N\sum_i\Delta_i.\tag{18-1}
 $$
--->
-<img src="../figures/equations/ch18-18-1.png" width="453" height="65" alt="Equation (18-1): \Delta_i=e_i^{\rm candidate}-e_i^{\rm baseline},\qquad\overline\Delta=\frac1N\sum_i\Delta_i.">
 
-The independent unit is a scene or a capture group defined by the protocol. Correlated patches or consecutive frames are not additional independent samples. Report the mean, per-scene criteria, and uncertainty separately; repeated crops do not increase the independent sample size.
+Always report **both** the paired mean $`\overline\Delta`$ across independent scene groups and **worst-case / tail-stratum non-regression gates** (`P99` latency, minimum hazard recall, zero safety-envelope violations). Figure 18-6 shows a per-stratum audit alongside the aggregate mean.
 
-### 18.6.2 Successful reproduction and task failure
+![Auditing per-stratum and worst-case scene outcomes alongside the aggregate mean so high-volume easy scenes never mask failures on safety- or…](../figures-en/ch18/evidence.svg)
 
-Matching configurations, weights, and quality tables across reruns shows that the specified implementation is reproducible; reconstruction may still miss the task threshold. L18 reruns a saved difficult-texture case from L13 and applies an explicit retrospective classroom threshold, without pretending it was specified before the original experiment. Retain separate columns for algorithm failure and audit success.
+*Figure 18-6: Auditing per-stratum and worst-case scene outcomes alongside the aggregate mean so high-volume easy scenes never mask failures on safety- or comfort-critical edge cases.*
 
-**Worked example 18-12: Two kinds of success.** Two model outputs match and both have error 0.026, meeting the reproduction tolerance of 1e−12, but missing the classroom limit of 0.01. Successful reproduction does not mean successful reconstruction. This threshold is an audit exercise on an already observed case; new research must freeze thresholds before independent testing.
+**Worked example 18-13: Aggregate mean improvement hiding a tail-stratum failure.** Suppose a new quantized neural ISP reduces perception error across three operating strata—daylight (`e: 0.04 → 0.02`), dusk (`0.02 → 0.01`), and night oncoming glare (`0.03 → 0.045`)—yielding paired differences `Δ = [−0.02, −0.01, +0.015]` and an improved unweighted mean $`\overline\Delta = -0.015/3 = -0.005`$. Despite the favorable mean, error increased by `+50%` in the safety-critical night-glare stratum! Under a safety or XR-comfort gate requiring non-regression (`Δ_i ≤ 0`) in every critical stratum, the candidate must be rejected or paired with a targeted glare-handling mechanism rather than shipped on the strength of its aggregate average.
 
-### 18.6.3 Limitations and the next hypothesis
+---
 
-Begin failure analysis with distinguishable causes: data domain, registration, training, model, evaluation, or resources. Change one factor in the next experiment and state in advance what result would refute the explanation. If the claim is “the new kernel causes texture failure, ” keep the scene/model fixed and change only the kernel in testing. Do not add both data and model capacity and call the explanation confirmed.
+## 18.7 Conceptual Synthesis, Discussion Questions, and Further Reading
 
-Retain unchecked conditions in the reproduction-difference card, and do not describe future resources as already available. Real devices, more scenes, licensing, and teaching trials belong to later acceptance. Update emerging-topic sources by verification date, avoiding the treatment of marketing or market predictions in the original manuscript as facts.
+### 18.7.1 Unifying Thread Across All 18 Chapters
 
-### 18.6.4 Complete project delivery
+This book has moved from photon noise and Bayer mosaics (Chapters 1–3) through 3A control (Chapters 4–6) and evaluation (Chapter 7). It continued with HDR, night bursts, stereo depth, bokeh, and stabilization (Chapters 8–12), then super-resolution and learned ISPs (Chapters 13–14), and finally Camera2 pipelines and NPU deployment (Chapters 15–17). Across all of it, one principle stands out:
 
-The final package includes a problem card, source card, authoritative manifest, code/configuration/artifacts, baselines/variants/failures, resource and rerun instructions, and team and individual contributions. Acceptance checks both numerical results and the boundaries of input information and conclusions. The P01–P04 briefs are executable specifications; they do not mean this book has already completed every integrated project for students.
+> **Computational photography succeeds when physical optics, sensor electronics, signal-processing priors, learned representations, and silicon resource budgets are co-designed around an explicit, verifiable task contract.**
 
-![Figure 18-5: Per-scene and audit results](../figures-en/ch18/evidence.svg)
+Cameras are becoming the main eyes of headsets, everyday eyewear, vehicles, and robots. Engineers who understand **both** the physics of light reaching the sensor **and** the systems discipline of real-time edge computing will shape the next generation of these devices.
 
-*Figure 18-5: Per-scene and audit results.*
+### 18.7.2 Discussion and System-Design Questions
 
-**Worked example 18-13: Device example—freezing a reproducible experiment card on R1.** On reference device R1 (a publicly sold Snapdragon 8 Gen 3 phone), public Camera2 semantics support decomposing end-to-end timing into verifiable events [Public documentation]: read the start of first-row exposure from `SENSOR_TIMESTAMP` and verify its timebase, obtain exposure time and sensor readout interval from `SENSOR_EXPOSURE_TIME` (nanoseconds) and `SENSOR_FRAME_DURATION`, and associate requests with CaptureResult results. This decomposition is supported, but actual durations must be measured on the device with the CH16/CH17 and L18 tools; this book cites no measured durations. The teaching experiment card freezes three design elements [Teaching example values]: baseline = default request, variable = change one control only, ablation = rerun under the same protocol and report separately. Calculate sample size using scenes rather than frames as independent units. For four scenes with baseline-minus-candidate differences [−8, −6, −10, 0] ms (negative values mean the candidate is slower), the mean is $`(-8-6-10+0)/4=-6`$ ms. For a separate uncertainty illustration, assume a per-scene standard deviation of 5 ms; this is a teaching assumption, not the sample standard deviation calculated from the four differences above. With that assumption, the standard error of the mean is approximately $`5/\sqrt{4}=2.5`$ ms. The illustrative band −6±5 ms is the mean plus or minus two assumed standard errors; it is not a justified 95% confidence interval estimated from four scenes. Such an interval requires an explicit sampling model and treatment of the estimated variance. These selected teaching scenes do not establish population-wide performance. Treating 40 consecutive frames as 40 independent scene samples would understate uncertainty through pseudoreplication (18.6.1). Classroom question: which timing terms can still change during an ablation rerun, and which must be frozen?
+Table 18-2 lists the discussion and system-design questions.
 
-**Reasoning and transfer.** Baseline-minus-candidate mean is −6 ms, so this sign convention means the candidate is slower. Assumed standard deviation 5 ms gives SE = 2.5 ms; it is separate from the actual sample SD≈4.3205 ms of the four values. Transfer: change from this illustrative two-assumed-SE band to a declared estimated-variance sampling model before claiming confidence coverage.
+*Table 18-2: Discussion and system-design questions for Chapter 18.*
 
-## 18.7 Classroom Exercises and Homework
-
-Classroom activities are interleaved with the 90-minute lecture. Predict first, then check using small arrays or a program.
-
-| Activity | Section | Student activity | Observable artifact |
-|---|---|---|---|
-| E01 Rewrite a vague goal | 18.1, 18.5 | Add a task, actions, baseline, and criteria to “smarter photography” | Testable problem card |
-| E02 From images to tasks | 18.2 | Identify missing evidence in “better image quality therefore improves detection” | Imaging/task evaluation table |
-| E03 AR timing budget | 18.3 | Calculate 35 ms and the difference from the frame period; mark missing measurements | Timing and synchronization contract |
-| E04 Paper/reproduction differences | 18.4 | Tabulate differences between an example paper and implementation conditions | Source and gap card |
-| E05 A mean hiding failure | 18.6 | Calculate three-scene differences and check the preset success criteria | Per-scene results and limitations |
-
-H01–H06 are core homework; H07–H08 are research extensions. Graduate students also provide ablations and evidence. Teacher answers are maintained separately and are not included in the student chapter.
-
-| Question/type | Task | Assessment focus |
+| Question | Domain Focus | Key Co-Design Trade-Off to Analyze |
 |---|---|---|
-| H01/Concept | Distinguish large-model suggestions, tool execution, generated images, measured imaging quality, and downstream task performance; give the evidence needed for each. | Tasks and verification |
-| H02/Calculation | Calculate the total of serial 16/6/8/5 ms stages and the difference from a 30 fps period; list overlap/queue/display events still requiring measurement. | Budget conditions and timing boundaries |
-| H03/Calculation | Calculate the three-scene baseline/candidate differences and their mean. Judge success under “no increase in any scene, ” explaining the independent unit and limits on population inference. | Means, failures, and evidence scope |
-| H04/Concept | Compare automotive and AR requirements for exposure, synchronization, geometry, latency, and sustained load; explain why image metrics cannot directly establish task performance or safety. | Constraints and evaluation levels |
-| H05/Diagnosis | List possible data/domain, training, implementation, evaluation, and resource differences when a paper's results are not reproduced; propose a minimal check for each category. | Locating differences |
-| H06/Design | Turn a vague imaging goal into a task, data, baseline, one variable, thresholds, test groups, budget, and reproducible milestones. | Refutable, implementable protocol |
-| H07/Research | Choose an original paper and build a source card covering actual reproduction differences, two independent ablations, generalization groups, failures, and handling of missing resources. | Primary evidence and experimental organization |
-| H08/Research | Derive the next hypothesis from a reproducible project failure. Prespecify the variable, counterexample, success criteria, and resources, and explain what result would refute the hypothesis. | A new, refutable question |
+| **D01 / XR Passthrough** | Extended Reality | Why does a `30 fps` frame-buffered smartphone ISP with `+24 ms` EIS lookahead induce cybersickness in mixed reality, and how do global-shutter sync, scanline ISPs, and `1 kHz` IMU late reprojection solve it? |
+| **D02 / Foveated Vision** | XR & Neural SR | Design a gaze-tracked foveated ISP + `2×` neural SR budget for dual `4K×4K` `90 Hz` displays. What happens when an eye-tracking blink or `300 °/s` saccade briefly invalidates the gaze estimate? |
+| **D03 / AI Smart Glasses** | Wearable Devices | Architect a cascaded wake-up vision + burst ISP + quantized VLM pipeline for `45 g` smart glasses on a `750 mWh` battery and `< 0.8 W` temple thermal ceiling, including hardware privacy guarantees for bystanders. |
+| **D04 / Automotive HDR** | Autonomous Driving | Compare `3`-frame sequential exposure bracketing against single-exposure split-pixel LFM HDR when exiting a dark tunnel at `110 km/h` toward PWM LED brake lights. Why can a tone-mapped sRGB ISP hurt `3D` occupancy recall? |
+| **D05 / Physical AI** | Embodied Robotics | A bimanual robot with head stereo and wrist cameras must grasp transparent cups and shiny metal tools at `100 Hz`. How can active 3A/viewpoint control, polarization/active-IR fusion, and physics-accurate ISP simulation close the sim-to-real gap? |
+| **D06 / Tail-Risk Audit** | Cross-Domain Methodology | Explain why frame-level random splits and unweighted mean PSNR fail as release gates for XR, autonomous driving, and Physical AI, and specify a stratified independent-episode audit protocol. |
 
-### Assigned evidence audit and completed project connections
+### 18.7.3 Further Reading
 
-Implement [the claim/artifact student audit](../student/research_audit.py). Validate nonempty unique claim IDs, scope, status and hashed nonempty artifacts; a completed claim without files fails. Independently reviewed status also needs a named reviewer and a separate hashed review artifact. A manifest records provenance; it does not authorize running arbitrary commands. Compare numerical data using the specific frozen tolerance, with timing excluded from deterministic identity.
+The bracketed labels [R18-1]–[R18-4] in Sections 18.2–18.5 refer to the entries below.
 
-Core L18 reruns the declared original L13 package and keeps its failed retrospective texture threshold. T18-A extends this to [completed P02](../projects/p02/REPORT.md) or [completed P03](../projects/p03/REPORT.md), using the specific repository module; T18-B investigates a retained failure; T18-C builds the implemented/local/independent/pending claim register and individual defense. Complete programs are distributed via instructor notes. Remove a checksum/artifact from a copy and prove that the audit rejects it rather than approving the same incomplete records on both sides.
+- **[R18-1] Extended Reality & Spatial Computing:** R. T. Azuma, *"A Survey of Augmented Reality,"* Presence, 1997 (foundational registration and latency taxonomy); A. Patney et al., *"Towards Foveated Rendering for Gaze-Tracked Virtual Reality,"* ACM SIGGRAPH Asia, 2016; B. Kerbl et al., *"3D Gaussian Splatting for Real-Time Radiance Field Rendering,"* ACM TOG, 2023.
+- **[R18-2] Egocentric Wearables & Smart Glasses:** K. Engel et al., *"Project Aria: A New Tool for Egocentric Multi-Modal AI Research,"* arXiv:2308.13561, 2023 (synchronized multi-sensor eyewear architecture, calibration, power, and privacy-by-design).
+- **[R18-3] Autonomous Driving & Task-Driven HDR Imaging:** F. Yu et al., *"BDD100K: A Diverse Driving Dataset for Heterogeneous Multitask Learning,"* CVPR, 2020; Robey et al. & IEEE P2020 Automotive System Image Quality Working Group standards on split-pixel HDR, LED flicker mitigation (LFM), and task-based perception metrics.
+- **[R18-4] Physical AI, Visuomotor Policies & Sim-to-Real Vision:** A. Brohan et al., *"RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control,"* CoRL, 2023; C. Chi et al., *"Diffusion Policy: Visuomotor Policy Learning via Action Diffusion,"* RSS, 2023; W. Yuan et al., *"GelSight: High-Resolution Robot Tactile Sensors for Estimating Geometry and Force,"* Sensors, 2017.
 
-P02 uses development 1005 to freeze τ = 0.06 and held-out 1105/1205 generated scene groups. It retains single, direct, aligned, reject-all, and intervention trials; local motion trades accepted support against current-object fidelity. Input hashes/numerical rows are comparable across reruns; three unwarmed process-call timings vary and are not end-to-end device evidence.
+## Chapter Summary and Comprehension Check
 
-P03 uses padded generated scalar byte planes, bounded timestamp association and frozen T15/T17 quantized CPU inference. It retains injected inference failure 302, missing-result timeout 303, reset/recovery, and every buffer close_count1. It compares float and quantized inference on the same copied bytes, not physical YUV. Camera2 APK build and native CPU verification are separate completed artifacts; live capture/accelerators remain pending.
+Frontier platforms reuse smartphone imaging but change who consumes the pixels and what a failure costs. XR passthrough needs motion-to-photon latency below roughly 12 ms, hardware-synchronized cameras, scanline processing, and late reprojection, and gaze-driven foveation cuts pixel throughput. Smart glasses must fit a sub-watt thermal and battery budget, which favors cascaded wake-up sensing and privacy by design. Automotive cameras need single-exposure HDR, LED flicker mitigation, and task-driven evaluation in which hazard recall matters more than PSNR. Physical AI closes the loop between vision and action, so latency, active viewpoint control, and realistic sensor simulation decide success. Across all four domains, turn aspirations into refutable specifications and audit tail risk per independent scenario, not only on average.
 
-P01/P04 [project briefs](../projects/README.md) are specifications with answers/rubrics, not completed exemplars. CH14 now supplies an actual packed-RAW training package whose matched-baseline negative result can be audited separately. None of these editor-run packages constitutes another person's peer reproduction or individual student defense.
+After completing this chapter, answer the following without looking at the text:
 
-A staged submission assigns a responsible person and concrete artifact:proposal/protocol, baseline, controlled change, held-out table/failure, resource record, individual defense. Each person explains one domain/formula, one failure and one budget decision. Future hypothesis must predict a discriminating test; known failure thresholds selected retrospectively cannot become preregistration.
+1. In Worked example 18-3, what spurious disparity does a 5 ms exposure offset create when features move at 200 px/s, and why can static calibration not remove it? (Answer: 1.0 px; it is a timing error, not a geometric one.)
+2. Repeat Worked example 18-6 with the full-power duty cycle raised from 5% to 10%. What are the average power and the runtime? (Answer: 0.90 × 4 + 0.10 × 1200 = 123.6 mW; 770 / 123.6 ≈ 6.2 h.)
+3. In Worked example 18-13, why is a candidate with a better mean error still rejected under a per-stratum non-regression gate?
+4. Using Worked example 18-10, what is the longest total loop delay that keeps slip below 4.0 mm at 250 mm/s? Would a 60 Hz camera (16.7 ms frame interval) with the same 3 ms processing be fast enough? (Answer: 4.0 / 250 = 16 ms; 16.7 + 3.0 = 19.7 ms gives about 4.9 mm of slip, so no.)
 
-## 18.8 Lab L18: Rerunning and Auditing Evidence
+## Key Terms
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 18: [`project_core.py`](../companion/projects/project_core.py) (P02 burst/motion runner), [`project_systems.py`](../companion/projects/project_systems.py) (P03 replay + quantized SR runner), [`evaluation.py`](../companion/chapter_07/evaluation.py) (paired statistical audit), and [`data_pack.py`](../companion/chapter_18/data_pack.py) (versioned dataset manifests).
+Table 18-3 lists the key terms and abbreviations introduced in this chapter.
 
-Approximately 2 hours: 20/35/30/20/15 minutes for sources and protocol, baseline, failure, evidence, and defense. The project should already have a minimal baseline. Without a personal project, use this book's L13 reference package; a two-hour audit is not a complete P04 project.
+*Table 18-3: Key terms and abbreviations in Chapter 18.*
 
-```sh
-python book/tools/labs/l18_audit.py --output /tmp/ch18-l18-v1
-python -m unittest discover -s book/tools/tests -v
-```
-
-The program calls the repository's fixed l13_sr.py to rerun training, bicubic interpolation, the model, and difficult textures. It compares the submitted 60-row quality snapshot, groups, kernels, regularization, and input/weight hashes. It reads existing project evidence and does not execute arbitrary manifest commands. Timing files are excluded from equality comparisons because PC timings vary between reruns.
-
-*Table 18-1: The audit contract.*
-
-| Item | Actual agreement |
-|---|---|
-| Project | L13 teaching SR; no claim of a complete P01–P04 project or paper reproduction |
-| Baseline/change | Fixed bicubic interpolation/trained four-phase head, common inputs and crop |
-| Sources | Independently generated data and existing source card; record SHA256 for scripts/artifacts/CSV |
-| Reproduction | Row key group/seed/domain/method/roi; absolute quality tolerance 1e−12; exact count comparison; empty tables/missing columns/missing rows/duplicates/invalid values fail |
-| Difficult scene | Saved test 307 blur_mismatch texture, selected from previous evidence rather than a new independent test |
-| Classroom criterion | MSE≤0.01 is only a retrospective audit exercise, not an originally preregistered threshold |
-| Additional examples | Three-scene mean/per-scene checks and a 35 ms AR budget, explicitly teaching data |
-
-Outputs include config, audit, metrics, report, and complete rerun-l13 artifacts. Retain zero/nonzero reproduction differences, difficult cases, failure criteria, and limitations. The default reproduction difference should be zero. Changed values, missing rows, or duplicates fail, while unmet task thresholds remain reported failures. The audit script exits nonzero for reproduction inconsistencies; quality-criterion failures are report outcomes, not grounds for deleting rows.
-
-Matching invalid strings on both sides are not reproduction evidence. Before comparison, the audit requires finite, nonnegative MSE and low-resolution MSE, positive integer pixels, and nonnegative integer out_of_range. PSNR must be finite; only the zero-MSE convention used by L13 permits blank PSNR. NaN, infinity, or blank error fields fail even when identical on both sides. Error records identify the field and whether the reference or rerun side is corrupt.
-
-Submit 2–3 Markdown pages, a conclusion/evidence table, source/difference cards, baseline and failure reruns, verification records, per-scene results, individual contributions, and the next hypothesis. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%. Complete integrated projects are graded separately according to their briefs.
-
-## 18.9 Integrated Design and Further Reading
-
-Combine the chapters' RAW/ISP, control, evaluation, geometry/video, model, and resource cards into one task-evidence chain. Being able to explain an assumption, rerun a counterexample, and distinguish models from devices provides the foundation for further research. The [project template](../projects/evidence-template.md) supports final review; primary topic sources and actual runs are documented in the [source card](../editorial/ch18-source-card.md).
+| Term / abbreviation | Expansion | Meaning in this chapter |
+|---|---|---|
+| XR / MR | Extended / mixed reality | Headsets that blend virtual content with the physical world |
+| VST | Video see-through | Passthrough in which cameras capture the room and displays show it |
+| MTP | Motion-to-photon latency | Delay from head motion to the updated image on the display |
+| Late reprojection (timewarp) | — | Warping a rendered frame with the newest pose just before display |
+| Foveated imaging | — | Full detail only where the eye looks, with reduced processing elsewhere |
+| Global shutter | — | All pixels expose at the same time; no rolling-shutter skew |
+| Cascaded wake-up | — | Low-power sensing that wakes high-power capture only when needed |
+| ADAS / AV | Advanced driver-assistance systems / autonomous vehicles | Vehicle systems that use cameras for safety-critical perception |
+| LFM | LED flicker mitigation | Sensor design that captures pulsed LED lights reliably |
+| Split-pixel / DCG HDR | Dual conversion gain | Single-exposure HDR from two photodiodes or two gains read simultaneously |
+| BEV | Bird's-eye view | Top-down representation built from surround cameras |
+| VLM / VLA | Vision-language model / vision-language-action model | Foundation models that reason about images or map them to actions |
+| Sim-to-real gap | — | Performance drop when a policy trained in simulation meets real sensors |
+| Pseudoreplication | — | Treating correlated samples, such as frames of one clip, as independent |
+| Tail risk | — | Rare but costly failures that averages hide |

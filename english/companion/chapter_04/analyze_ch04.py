@@ -112,7 +112,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
     bug_cross = full_scan(req_pos_bug, [r["crosshair_raw"] for r in sweep_unsettled], sep_threshold=0.55)
     bug_fab = full_scan(req_pos_bug, [r["fabric_raw"] for r in sweep_unsettled], sep_threshold=0.55)
 
-    # Plot Figure 4-6: Real p26 CDAF Curves (Dual-Depth + Weak Texture + Coarse-to-Fine) & VCM Step Settling
+    # Plot Figure 4-4: Real p26 CDAF Curves (Dual-Depth + Weak Texture + Coarse-to-Fine) & VCM Step Settling
     plt.rcParams.update({"font.size": 9.2, "axes.edgecolor": "#334E68", "axes.linewidth": 0.9})
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 4.4), dpi=200)
 
@@ -173,7 +173,7 @@ def analyze(data_dir: Path, fig_out_dir: Path | None = None) -> dict:
     fig.savefig(curves_fig, dpi=200, facecolor="white")
     plt.close(fig)
 
-    # Plot Figure 4-7: Visual Focus Stack Crops (Crosshair vs. Fabric across 4 Diopters)
+    # Plot Figure 4-5: Visual Focus Stack Crops (Crosshair vs. Fabric across 4 Diopters)
     # Pick settled frames at 0.29 D (idx 3), 2.02 D (idx 11), 2.48 D (idx 13), 7.04 D (idx 27)
     pick_indices = [3, 11, 13, 27]
     fig2, axes = plt.subplots(2, 4, figsize=(11.4, 5.2), dpi=200)
