@@ -228,13 +228,41 @@ Tiled processing requires a neighborhood halo, with boundaries handled in full-i
 
 L13 records the inference kernel for this PC run on a small array, excluding training, generation, evaluation, and saving. It validates numerical behavior and the teaching mechanism; it cannot prove real-time performance on a phone. Before integrating the model into P03, reuse the weights and input contract, and check conversion, quantization, the actual backend, and the complete runtime; a faster model does not necessarily make the application proportionally faster overall.
 
-**Worked example 13-13: Device example—estimating the work before deployment.** Consider deploying this chapter's 40-parameter convolutional head on R1, the Snapdragon 8 Gen 3 reference-phone scenario. Establish the CPU reference first, then verify model conversion and the available target runtime before comparing measured execution times; neither a platform name nor an advertised backend proves that this model runs there. The model in Section 13.4.1 reads nine scalar neighborhood values and produces four phase outputs per low-resolution pixel. Excluding bias additions, this requires 9×4=36 multiply-accumulates per input pixel. A 1280×720 input has 921,600 pixels, so the model requires 921,600×36=33,177,600 multiply-accumulates, approximately 33.18 million, plus four bias additions per input pixel [Teaching example values]. The four phase outputs already give 2× enlargement in each dimension, or 4× as many output pixels. This operation count is not a device timing estimate: quantization, transfers, synchronization, and scheduling require measurements on T1/T2 devices using CH15–CH17 and their labs. Remote profiling and local application timing have different measurement boundaries. Classroom question: if the same 3×3 input neighborhood instead produces sixteen phases for 4× enlargement in each dimension, how do the operation count and output storage change?
+**Worked example 13-13: Device example—estimating work before deployment and comparing linear vs. nonlinear SR heads.** Consider deploying this chapter's 40-parameter linear convolutional head (`sr.py`) versus the 228-parameter T15 `tanh` MLP (`learning.py`) at `1280×720 → 2560×1440` (`2×` scale, `921,600` low-resolution input pixels, `4×` output RGB float32 payload jumping from `10.55 MiB` to `42.19 MiB` as in Worked Example 13-12). Excluding bias additions, the linear head reads `9` neighborhood pixels and outputs `4` phases: `9 × 4 = 36 MAC/pixel`, or `921,600 × 36 = 33,177,600` (`33.18 million`) MACs plus `4` bias additions per pixel. The T15 MLP (`16` hidden units) requires `(9 × 16) + (16 × 4) = 208 MAC/pixel`, or `191.69 million` MACs (`5.78×` more arithmetic). Benchmarked on the same CPU runtime (`analyze_ch13.py`), the `40`-parameter linear head completes a `1280×720 → 2560×1440` frame in `~31–38 ms` versus `~127–142 ms` for T15 MLP, even though on disjoint real `kodiak` linear-RAW test ROIs the linear head matches or slightly outperforms the nonlinear MLP (`35.85` vs. `35.84 dB` on printed text; `37.32` vs. `37.18 dB` on woven fabric). As demonstrated in Chapter 17's on-device Qualcomm QNN profiling of `QuickSRNet-2×`, actual mobile latency depends on quantization, memory bandwidth, and backend operator coverage, not MAC count alone. Classroom question: if the same `3×3` input neighborhood instead produces `16` phases for `4×` enlargement in each dimension, how do the operation count and output storage change?
 
 **Reasoning and transfer.** The baseline has 9×4=36 MAC/pixel, 33,177,600 total. Sixteen outputs give 144 MAC/pixel, 132,710,400 total and 16 times input pixel count. Teacher/source notes previously counted only 18 MAC/pixel; this is corrected. Transfer: count the nonlinear hidden layer separately and measure its actual CPU implementation rather than scaling milliseconds from this formula.
 
 ![Figure 13-5 Degradation and Resource Evidence](../figures-en/ch13/evidence.svg)
 
 *Figure 13-5 Degradation and Resource Evidence.*
+
+### 13.6.5 Real-Device Empirical Study: Google Pixel 11 Pro XL (`kodiak`)
+
+To test Chapter 13's single-image SR, degradation mismatch, optical high-resolution reference caveats, multi-frame complementary sampling, and video temporal consistency on real camera data using 100% public Android APIs, we captured two datasets on **Google Pixel 11 Pro XL (`kodiak`, Camera 0)** targeting a printed research article (*"Harness Engineering for Self-Improvement"*), woven cubicle fabric, a marbled composition notebook, and a flat frosted panel:
+
+- **`13A_wide_raw` & `13A_wide_tele` (Stationary Reference):** Four averaged `4080×3064` 12-bit `GBRG` linear RAW frames (`8.31 ms`, `ISO 194`, `1.154 D` focus) yielding a clean zero-demosaic `1532×2040` linear green-luminance ground truth (`G_norm`) alongside hardware ISP JPEGs (`EDGE_MODE = 2`, `NR_MODE = 2`), plus `3` simultaneous Wide (`2`, `6.90 mm`) + Telephoto (`4`, `19.52 mm`, `2.83×`) optical pairs (`2048×1536`).
+- **`13B_handheld_burst` (Handheld Sub-Pixel Burst):** `60` consecutive lossless `1280×960` `I420` frames (`2.0 s` @ `30.003 fps`, `Δt = 33.330 ms`, `ISO 56`, `OIS/EIS OFF`) where natural hand tremor provides real sub-pixel phase diversity across all **`4/4` sub-pixel quadrants**.
+
+Training `sr.py`'s `40`-parameter linear head (`2.4 ms` closed-form fit) and `learning.py`'s `228`-parameter T15 MLP (`49` epochs, validation-only selection) on **six strictly scene-disjoint linear-RAW crops** (`38,400` training patches, `12,800` validation patches) and evaluating on **four held-out test ROIs** (`MAX = 1.0`, `2`-pixel border removed) yields:
+
+| Degradation Condition | Held-Out Test ROI | Nearest (dB) | Bilinear (dB) | Keys Bicubic `a=−0.5` (dB) | Linear-40 `sr.py` (dB) | T15 MLP-228 `learning.py` (dB) |
+|---|---|---|---|---|---|---|
+| Matched (`3×3` blur, `p00`) | Printed text (strokes) | `32.79` | `34.34` | `34.91` | **`35.85`** | `35.84` |
+| Matched (`3×3` blur, `p00`) | Woven fabric (fine texture) | `34.63` | `34.75` | `35.17` | **`37.32`** | `37.18` |
+| Matched (`3×3` blur, `p00`) | Marbled notebook (step edges) | `40.09` | `42.77` | `43.70` | `44.10` | **`44.13`** |
+| Matched (`3×3` blur, `p00`) | Frosted panel (flat) | `43.23` | `43.53` | `43.62` | **`43.76`** | `43.53` |
+| Wrong phase (`p11`, Ex. 13-2) | Printed text (strokes) | **`32.75`** | `31.09` | `31.11` | `30.58` *(−5.27)* | `30.60` *(−5.24)* |
+| No-blur alias (Sec. 13.6.1) | Printed text (strokes) | `31.67` | `35.19` | **`35.37`** | `31.58` *(−4.27)* | `31.93` *(−3.91)* |
+| No-blur alias (Sec. 13.6.1) | Woven fabric (fine texture) | `33.57` | `36.13` | **`36.76`** | `31.48` *(−5.84)* | `32.61` *(−4.57)* |
+| Cross-domain ISP JPEG (`jpg_half`) | Woven fabric (fine texture) | `22.36` | `22.84` | `23.23` | `24.56` *(JPEG-fit: `25.02`)* | `24.52` |
+
+![Single-image 2x SR, degradation mismatch, text crops, and Wide vs. Telephoto optical reference](../figures-en/ch13/ch13_real_kodiak_single_image_sr_and_mismatch.png)
+
+*Figure 13-6 Real-device single-image `2×` SR and degradation mismatch on Google Pixel 11 Pro XL (`kodiak`). (a) In-domain linear-RAW PSNR across four disjoint test ROIs: Linear-40 beats Keys bicubic (`a=−0.5`) by `+0.94 dB` on printed text and `+2.15 dB` on fine woven fabric while matching the `5.8×` heavier T15 MLP. (b) Single-factor degradation mismatch on printed text: wrong sampling phase `(1,1)` drops Linear-40 by `−5.27 dB` (below nearest-neighbor), while no-blur aliasing drops it `−4.27 dB` and causes `81` out-of-range overshoots on flat regions. (c) Zoomed printed-text strokes (`100×100` crop). (d) Simultaneous Wide (`6.90 mm`, `7.67 ms`) vs. Telephoto (`19.52 mm`, `2.83×`, `23.90 ms`, `Δt = 15.6 ms` skew) proving Section 13.1.4's optical ground-truth caveat: Telephoto resolves the foreground notebook sharply while optically defocusing the rear article.*
+
+![Handheld multi-frame sub-pixel SR, phase diversity, and video temporal consistency](../figures-en/ch13/ch13_real_kodiak_multiframe_sr_and_temporal.png)
+
+*Figure 13-7 Real-device handheld multi-frame SR and video temporal consistency on Pixel 11 Pro XL (`13B_handheld_burst`, `1280×960` @ `30.003 fps`). (a) Natural handheld micro-tremor across 16 consecutive frames populates all `4/4` sub-pixel quadrants. (b) On point-sampled aliased text (Worked Ex. 13-5), `4`-frame blind multi-frame SR improves PSNR by `+3.03 dB` (`27.23 → 30.26 dB`; `+5.47 dB` with oracle alignment, exposing the `0.304` LR-pixel blind-alignment cost), whereas adding `3×3` pre-blur before downsampling collapses the interleaving gain to `+0.49 dB` (Worked Ex. 13-5 Transfer). (c) Zoomed printed paragraph visibly snapping into sharp legibility from 1-frame bilinear to 4-frame multi-frame SR. (d) Video SR across 8 target frames: centered 5-frame (`66.7 ms` lookahead, Worked Ex. 13-9) achieves the highest target PSNR (`28.62 dB`) and lowest motion-compensated flicker (`0.0247`), while the frozen Frame-0 cheat (`0.000` raw diff, Worked Ex. 13-10) collapses to `22.65 dB`.*
 
 ## 13.7 Classroom Exercises and Homework
 
@@ -273,36 +301,49 @@ The retained run selects epoch 97, validation MSE 0.00057745097 and W1 change no
 
 Submit finite-difference evidence for feature/bias/head gradients, curves and selected checkpoint, frozen/augmentation ablations, grouped test rows, a phase or blur transfer, and retained text/support failures. Predictions reload within 1e−8 on declared CPU; timing is measured separately. This scalar low-resolution model supplies optimization pedagogy for CH14, but is not a RAW-to-RGB ISP.
 
-## 13.8 Lab L13: Fixed Degradation, Training, and Mismatch
+## 13.8 Lab L13: Fixed Degradation, Training, Mismatch, and Multi-Frame SR
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 13: [`sr.py`](../companion/chapter_13/sr.py) (T14 2× forward degradation, patch assembly, and linear phase fitting), [`learning.py`](../companion/chapter_14/learning.py) (T15 explicit NumPy backprop and Adam), and [`data_pack.py`](../companion/chapter_18/data_pack.py). Run: `PYTHONPATH=english python3 -m companion.chapter_13.sr --output /tmp/ch13-sr` and `PYTHONPATH=english python3 -m companion.chapter_14.learning --output /tmp/ch13-learning`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 13:
+- [`sr.py`](../companion/chapter_13/sr.py) — T14 declared `2×` forward degradation (`degrade`), patch extraction/assembly (`patches`, `assemble`), and closed-form ridge linear phase fitting (`fit_linear`).
+- [`learning.py`](../companion/chapter_14/learning.py) — T15 `228`-parameter `tanh` MLP with explicit NumPy backpropagation (`loss_grad`) and Adam optimization (`train`).
+- [`capture_ch13.py`](../companion/chapter_13/capture_ch13.py) — live Android Camera2 capture harness (`13A` 4× `4080×3064` 12-bit RAW + JPEG & simultaneous Wide+Telephoto optical pair; `13B` 60-frame `1280×960` handheld sub-pixel burst).
+- [`analyze_ch13.py`](../companion/chapter_13/analyze_ch13.py) — full real-device linear-RAW single-image SR, mismatch, optical Wide/Tele comparison, handheld multi-frame SR, video temporal consistency, and Figure 13-6 / 13-7 generator.
+- [`run_lab_l13.py`](../companion/chapter_13/run_lab_l13.py) — offline & real-device 8-check Lab L13 verification runner (executes directly on the lightweight repository CSVs/JSONs and compact `ch13_kodiak_compact.npz` pack without requiring raw `.raw16` or `I420` binaries).
 
-Core route about 4 hours: protocol 25, input/interpolation 45, model 65, evaluation/mismatch 70, report 35 minutes. T0 The standard library is sufficient to run this; larger networks or video training can be covered in a research project.
+**Real-device dataset (`ch13_kodiak`, Google Pixel 11 Pro XL):** The complete archive (`ch13_kodiak_dataset.tar.gz`, `129 MB` containing `4×` `4080×3064` 12-bit RAW+JPEG, `3×` simultaneous Wide+Telephoto pairs, and `60`-frame `1280×960` handheld `I420` + `396.1 Hz` gyro burst) plus summary CSVs, report, and figures is hosted on Google Drive: [Chapter 13 Dataset Folder (`ch13_kodiak`)](https://drive.google.com/drive/folders/1wcMLwP3mdtqFXJj10jU9I5oHRWR6ggzw). Lightweight CSVs, JSON summaries, and `ch13_kodiak_compact.npz` (`676 KB`) are checked directly into `english/data/captures/ch13_kodiak/`.
+
+Core route about 4 hours: protocol 25, input/interpolation 45, model fitting & backprop 65, mismatch & multi-frame evaluation 70, report 35 minutes:
 
 ```sh
-python book/tools/labs/l13_sr.py --output /tmp/ch13-l13-v1
-python -m unittest discover -s book/tools/tests -v
+# 1. Optional live Android capture on an attached Camera2 device (uses installed BookCamCapture APK)
+PYTHONPATH=english python3 -m companion.chapter_13.capture_ch13 --take 13A
+PYTHONPATH=english python3 -m companion.chapter_13.capture_ch13 --take 13B
+
+# 2. Deterministic synthetic T14 linear SR & T15 NumPy MLP backprop baselines
+PYTHONPATH=english python3 -m companion.chapter_13.sr --output /tmp/ch13-sr
+PYTHONPATH=english python3 -m companion.chapter_14.learning --output /tmp/ch13-learning
+
+# 3. Full 8-check offline + real kodiak Lab L13 verification (runs without raw binaries)
+PYTHONPATH=english python3 -m companion.chapter_13.run_lab_l13 --data-dir english/data/captures/ch13_kodiak
 ```
 
-The program independently generates 24×24 high-resolution scenes and 12×12 inputs, then splits by scene before extracting training samples. Training reads three groups of references; the inference function reads only the low-resolution arrays and frozen weights, while evaluation reads reference.json. The model convolves 3×3 inputs into four phases and trains on 300 internal low-resolution positions; λ=0.01. The instructor can seal the validation/test sets; students must not modify the weights based on test results.
+*(If you downloaded `ch13_kodiak_dataset.tar.gz` or ran live captures, regenerate all CSVs, reports, and Figures 13-6 / 13-7 via `PYTHONPATH=english python3 -m companion.chapter_13.analyze_ch13`.)*
 
-*Table 13-1 specifies the reproduction contract.*
+*Table 13-1 specifies the reproduction contract across both the deterministic synthetic T14/T15 track and the real-device `ch13_kodiak` track.*
 
 | Item | Frozen values and records |
 |---|---|
-| Data and license | CH13-L13-V1, independently generated for this book; seed, scene groups, generation code version |
-| Signal domain | Normalized scalar teaching signal; PNG is for direct eight-bit viewing and is not used as metric input |
-| Degradation | 2×2 block averaging; mismatch initially adds only 3×3 box blur, with replicate boundaries |
-| Interpolation | a=−0.5 cubic kernel, half-pixel coordinates, replicate boundaries, same output size |
-| Training | Three train scenes, 300 samples, 40 parameters, sum of squares + ridge regularization; bias is also decayed |
-| Evaluation | Full HR, excluding an edge margin of 2; fixed stroke/texture regions; MAX=1; same-domain and mismatch reported separately |
-| Resources | One warm-up and three kernel timings; float32 payload and device to be measured separately |
+| Data & split | Synthetic T14/T15 (`100–119` train, `200–204` val, `300–304` test) and real `ch13_kodiak` (`6` disjoint linear-RAW train ROIs, `2` val ROIs, `4` held-out test ROIs: text, woven fabric, marbled edges, flat panel) |
+| Signal domain | Normalized linear-light scalar (`G_norm` in `[0, 1]`, `MAX = 1.0`, zero demosaicing); ISP sRGB JPEG (`jpg_half`) audited separately |
+| Degradation | Matched `3×3` blur + phase `(0,0)` `2×`; single-factor mismatches: wrong phase `(1,1)`, no-blur alias, and cross-domain ISP JPEG |
+| Interpolation | Nearest, bilinear (`sr.py`), and Keys cubic (`a = −0.5`, replicate boundaries, constant-`0.4` error `0.00`) |
+| Models | `40`-parameter ridge linear head (`sr.py`, `λ = 0.01`) and `228`-parameter `tanh` MLP (`learning.py`, Adam, validation-only selection, finite-diff backprop check `< 1e−7`) |
+| Multi-frame & video | `13B_handheld_burst` (`60` frames @ `30.003 fps`, `4/4` sub-pixel quadrants): point-sampled vs. pre-blurred `N = 1..16`, causal `0 ms` vs. centered `66.7 ms` lookahead vs. frozen Frame-0 cheat |
+| Resources | `1280×720 → 2560×1440` RGB float32 payload (`10.55 → 42.19 MiB`), exact MAC counts (`33.18M` linear / `191.69M` MLP / `132.71M` `4×`), and 3-rep median CPU timings |
 
-After completing the steps, check the configuration, hashes, and input dimensions. First inspect the bicubic constant/edge behavior, then compare the model phases and full range. Explain failures region by region: do the stroke edges, averaged fine textures, and mismatch blur each match the prediction? Do not change the criteria based on a single viewing image. Store reference arrays and method outputs in separate files, and save the weights separately.
+After completing the steps, verify constant-signal bicubic reproduction (`0.00` error), finite-difference gradient agreement (`< 1e−7`), and out-of-range pixel counts (`out_of_range` on full unclipped arrays). Explain failures region by region: why wrong-phase `(1,1)` drops below nearest-neighbor, why no-blur aliasing triggers ringing and `81` out-of-range overshoots, why pre-sampling blur limits multi-frame interleaving (`+0.49 dB` vs. `+3.03 dB`), and why the frozen Frame-0 cheat exhibits `0.000` raw frame difference while collapsing in target PSNR.
 
-Deliverables include inputs.json, reference.json, weights.json, config.json, stages.json, metrics.csv, resources.json, and PNGs for same-domain/mismatch cases. The quality table has three ROIs for each case/method, for a total of 60 rows; low-resolution consistency is repeated for each region, but in summaries it is counted only once per method/case. out_of_range is the number of pixels in the full output, not the ROI proportion. See the answer directory for the instructor snapshot.
-
-Submit a 2–3-page report, data/weight sources and checksums, comparisons using the same crop, same-domain and mismatch tables, stroke failures, resources, and reproduction commands. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%. The training script can serve as an inference artifact generator; if a research extension modifies the model or video, it must independently specify the training volume, motion, temporal, and evaluation conditions.
+Submit a 2–3-page report containing data/weight provenance, same-crop in-domain and mismatch tables, printed-text stroke crops, optical Wide/Tele caveat inspection, multi-frame phase scatter and temporal flicker audit, compute/memory budgets, and exact reproduction commands. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%.
 
 ## 13.9 Project Transfer and Reading
 
