@@ -222,7 +222,36 @@ Cross-sensor work requires information about layout, response, noise, saturation
 The RAW input, traditional B, features φ, output head, and display together form the application task. When CH17 performs conversion/quantization, first compare outputs of the entire path on fixed inputs, then quantize an individual module; counting only matrix multiplication while omitting RAW reading, demosaicing, and feature generation overstates the benefit.
 
 List layer outputs, temporary buffers, weights, and copies separately; PC execution supports only numerical checks and teaching reruns. The actual device backend, operator support, SDK version, and sustained runtime must be measured separately. Small training weights do not mean that a camera’s full-resolution pipeline can run in real time.
-**Worked example 14-13: Device example—division of labor between Spectra ISP and learning modules on R1.** The platform components of reference device R1 (a publicly sold retail phone with Snapdragon 8 Gen 3) include both Spectra ISP and Hexagon NPU: the teaching design here combines fixed processing with a learned residual stage. This is a possible hybrid design, not a verified account of R1's internal pipeline. The division of labor in Lab L14—a fixed traditional B plus a residual output head with 45 coefficients—is a teaching-scale illustration of this boundary. Hand calculation [Teaching example values]: suppose full-resolution RAW is 12 MP, and the residual output is three-channel float32 per pixel. Then the output tensor alone occupies 12×10⁶×3×4 B = 144 MB; the weights W themselves are only 45×4 B = 180 B (see Section 14.3.1). “A small model” does not mean that the full-resolution camera pipeline has a small memory footprint, consistent with the complete-task accounting in 14.6.3. Measurement boundary: the platform component names are drawn from [Public documentation], while the fixed-plus-residual design is the teaching implementation; 144 MB is a teaching example value, not a measured value for R1; actual runtime must be measured on T1/T2 devices (see Chapters 15–17 and their labs). Classroom prompt: if the residual head is replaced by a 3×3 convolution producing 64 output channels, how much do the output tensor and weights change?
+**Worked example 14-13: Device example—hybrid ISP division of labor and full-resolution memory on Pixel 11 Pro XL (`kodiak`).** Mobile imaging platforms pair a fixed hardware ISP (e.g., Spectra ISP on Snapdragon 8 Gen 3 or Tensor ISP on Pixel) with an NPU accelerator for learned residual or packed-RAW modules. Consider the exact full-resolution sensor dimensions of **Google Pixel 11 Pro XL (`kodiak`, Camera 0: `4080×3064 = 12,501,120` pixels, `12.50 MP`)** alongside the textbook `12 MP` (`12×10⁶`) hand calculation:
+- **Weights vs. full-resolution activation payload:** The `45` trainable weights of Lab L14's hybrid residual head occupy just **`180 B`** (`101` total fixed+trainable weights = `404 B`), and even the `1,188`-parameter full packed-RAW MLP (`W1 [37×24]`, `W2 [25×12]`) occupies only **`4.75 KB`**. By contrast, a single full-resolution 3-channel float32 output tensor occupies **`144.0 MB`** at `12 MP` (`12×10⁶×3×4 B`) and **`150.0 MB`** on `kodiak` (`12.50M×3×4 B`) — **`833,000×` larger** than the hybrid weights!
+- **Classroom prompt:** If the residual head is replaced by a `3×3` convolution producing `64` output channels, the full-resolution float32 activation tensor jumps `21.3×` to **`3,200.3 MB` (`3.20 GB`)** on `kodiak` (`3,072 MB` at `12 MP`), proving why full-resolution mobile neural ISPs must rely on tiling, INT8/FP16 quantization, or half-resolution packed-RAW processing (see Chapters 15–17).
+
+### 14.6.5 Real-Device Empirical Study: Google Pixel 11 Pro XL (`kodiak`)
+
+To validate Chapter 14's RAW contract, hybrid vs. full packed-RAW learning, two independent ablations, contract-failure diagnostics, and target-domain caveats on real sensor data using 100% public Android Camera2 APIs, we captured a pixel-aligned 12-frame stationary exposure ladder (`14A_primary`) on **Google Pixel 11 Pro XL (`kodiak`, Camera 0, `4080×3064` 12-bit `GBRG` RAW, `row_stride = 8192 B`, `bl = 255.82`, `wl = 4095`, effective span `3839.2`, locked focus `2.461 D`, locked `WB = [1.907, 1.0, 1.965]`, `0.0%` saturated pixels)**:
+- **Clean linear target (`14A_clean_ref`):** `4×` averaged `ISO 50 / 32.75 ms` RAW frames demosaiced with `GBRG` bilinear + Camera2 WB gains (and its corresponding hardware ISP JPEG with `NR=2, Edge=2` as the Phone Teacher ISP reference).
+- **Real noisy inputs (verified linear within `2.1%` of metadata EV ratios):** `ISO 400` at `1.0×` (`4.08 ms`), held-out `0.7×` (`2.86 ms`), and `0.4×` (`1.62 ms`), plus high-noise **`ISO 3200 / 0.51 ms`** (`64×` shorter integration).
+
+Splitting strictly into **6 non-overlapping training ROIs**, **2 validation ROIs**, and **4 sealed held-out `256×256` test ROIs** (`color_patches`, `neutral_gray`, `checker_edges`, `woven_fabric`) yields:
+
+| Eval Shot | Held-Out Test ROI | Trad. `B(u)` (dB) | Hybrid-45 Base (dB) | Hybrid `η=0` (dB) | Hybrid No-Aug (dB) | Packed Lin-37 (dB) | Packed MLP-1188 (dB) | Packed Frozen-`W1` (dB) |
+|---|---|---|---|---|---|---|---|---|
+| `0.7× ISO 400` (`2.86 ms`) | Color patches | `33.14` | `36.73` | `36.87` | `38.05` | **`38.57`** | `36.94` | `35.15` |
+| `0.7× ISO 400` (`2.86 ms`) | Neutral gray | `33.63` | `38.54` | `38.54` | `38.98` | `39.83` | **`41.17`** | `35.81` |
+| `0.7× ISO 400` (`2.86 ms`) | Checkerboard edges | `31.33` | `36.73` | `36.74` | `36.36` | `37.95` | **`39.79`** | `33.14` |
+| `0.7× ISO 400` (`2.86 ms`) | Woven fabric | `36.06` | `40.97` | `41.07` | `40.78` | `42.71` | **`43.29`** | `38.17` |
+| `ISO 3200` (`0.51 ms`) | Color patches | `25.65` | `31.81` | `31.82` | `30.32` | `33.71` | **`34.33`** | `27.91` |
+| `ISO 3200` (`0.51 ms`) | Neutral gray | `26.19` | `32.56` | `32.53` | `30.98` | `34.30` | **`35.62`** | `28.63` |
+| `ISO 3200` (`0.51 ms`) | Checkerboard edges | `24.23` | `30.73` | `30.69` | `28.68` | `32.37` | **`34.04`** | `26.52` |
+| `ISO 3200` (`0.51 ms`) | Woven fabric | `27.94` | `33.94` | `33.94` | `32.66` | `35.79` | **`36.07`** | `30.36` |
+
+![Real-device Learning-Based ISP vs. Traditional Baseline, Learning Curves, Ablations & ISO 3200 Crops](../figures-en/ch14/ch14_real_kodiak_isp_models_and_ablations.png)
+
+*Figure 14-6 Real-device Learning-Based ISP evaluation on Google Pixel 11 Pro XL (`kodiak`, 12-bit `GBRG` RAW). (a) On real `ISO 3200 / 0.51 ms` noisy RAW, Hybrid-45 adds `+6.3 dB` over Traditional `B(u)`, Packed Lin-37 adds `+8.0 dB`, and Full Packed-RAW MLP-1188 adds **`+9.0 dB` mean (`+9.8 dB` on sharp checkerboard edges)** while Frozen-`W1` collapses by `−6.7 dB`. (b) `L14-RAW` validation curve selecting epoch `58` (`||ΔW1|| = 3.47`, `5.0×` lower validation MSE than Frozen-`W1`). (c) Two independent Hybrid-45 ablations (Sec. 14.5.2 & Worked Ex. 14-11): dropping exposure augmentation (`1.0×`-only training) loses `−1.3 to −2.0 dB` on `ISO 3200`, while dropping the horizontal edge term (`η = 0`) remains neutral (`±0.04 dB`, retained honestly). (d) Real `ISO 3200` checkerboard edge crops in common sRGB display showing dramatic chroma-noise removal and crisp edge recovery.*
+
+![RAW Contract Failures, Cross-Illumination Transfer, Teacher Target Domain & 12.5 MP Memory](../figures-en/ch14/ch14_contract_failures_illum_and_memory.png)
+
+*Figure 14-7 RAW contract diagnostics, cross-illumination transfer, teacher-target domain audit, and full-resolution memory on Pixel 11 Pro XL (`kodiak`). (a–b) On held-out `color_patches`, violating the RAW contract breaks Packed MLP-1188 far more severely than any architectural difference: missing `[1.6, 0.8, 0.6]` illuminant metadata drops PSNR from `36.94 → 16.80 dB` (warm cast, Worked Ex. 14-12), a `+1 px` Bayer phase shift (`GBRG → BGGR`) drops PSNR to `15.19 dB` (magenta cast, Worked Ex. 14-3), and omitting black-level subtraction (`b = 0` vs. `255.82`) collapses PSNR to `7.52 dB` (bright haze, Worked Ex. 14-4). (c) Comparing clean linear RAW against standard sRGB and Pixel's Teacher ISP JPEG across the 6 neutral gray steps proves two real-device caveats (Sec. 14.1.1 & 14.1.3): raw sensor data lacks lens-shading correction (corner falloff on `white`), whereas Pixel's Teacher JPEG applies LSC plus a strong S-curve tone map. (d) Full-resolution `12.50 MP` activation tensors (`150 MB` 3-ch, `3,200 MB` 64-ch) dwarf model weight storage (`180 B` Hybrid-45, `4.75 KB` Packed MLP-1188) by `5–6` orders of magnitude (Worked Ex. 14-13).*
 
 ### 14.6.4 Conclusions and Further Questions
 
@@ -277,37 +306,48 @@ Measured selected epoch 122 gives validation MSE .00007689636 and feature change
 
 *Figure L14-RAW. Locally measured training and validation curves; selection precedes test evaluation. Lower training loss does not imply better test performance than the interpretable ISP.*
 
-## 14.8 Lab L14: Residual Models, Ablations, and New Lighting
+## 14.8 Lab L14: Residual Models, Packed-RAW Training, Ablations, and Contract Audits
 
-**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 14: [`learning.py`](../companion/chapter_14/learning.py) (learned residual feature training), [`isp.py`](../companion/chapter_03/isp.py) (interpretable baseline ISP), and [`raw_data.py`](../companion/chapter_02/raw_data.py) (16-bit CFA RAW parsing). Run: `PYTHONPATH=english python3 -m companion.chapter_14.learning --output /tmp/ch14-learning`.
+**Companion code:** Companion modules in [`english/companion/`](../companion/README.md) for Chapter 14:
+- [`learning.py`](../companion/chapter_14/learning.py) — explicit NumPy backpropagation and Adam optimization baseline, paired with [`isp.py`](../companion/chapter_03/isp.py) (interpretable baseline ISP) and [`raw_data.py`](../companion/chapter_02/raw_data.py) (16-bit CFA RAW parsing).
+- [`capture_ch14.py`](../companion/chapter_14/capture_ch14.py) — live Android Camera2 paired `4080×3064` 12-bit `GBRG` RAW + Teacher JPEG exposure ladder harness (`14A_primary`: `4× ISO 50` clean ref + `ISO 400` `1.0×/0.7×/0.4×` + `ISO 3200`; optional `14B_new_illum`).
+- [`analyze_ch14.py`](../companion/chapter_14/analyze_ch14.py) — full real-device Hybrid-45 (Eq. 14-2/14-3), Full Packed-RAW MLP-1188 (`L14-RAW`), independent ablations (`η=0`, `No-Exp-Aug`, `Frozen-W1`), contract-failure & cross-illumination audits, Teacher ISP tone audit, and Figure 14-6 / 14-7 generator.
+- [`run_lab_l14.py`](../companion/chapter_14/run_lab_l14.py) — offline & real-device 8-check Lab L14 verification runner (executes directly on the lightweight repository CSVs/JSONs and compact `ch14_kodiak_compact.npz` crop pack without requiring the raw `.raw16` or `.jpg` binaries).
 
-Approximately 6 hours; complete the contract, baseline, training, two ablations, transfer, and report in 40/50/100/90/50/30 minutes. The standard library can run the entire basic workflow; large networks or real paired data are separate research extensions.
+**Real-device dataset (`ch14_kodiak`, Google Pixel 11 Pro XL):** The complete 12-frame `4080×3064` 12-bit `GBRG` RAW + Teacher ISP JPEG archive (`ch14_kodiak_dataset.tar.gz`) plus summary CSVs, report, and figures is hosted on Google Drive: [Chapter 14 Dataset Folder (`ch14_kodiak`)](https://drive.google.com/drive/folders/1MwoQO4gOMZB5XXuT7jkYF4hpxrF__0JG). Lightweight CSVs, learning curves, JSON summaries, and `ch14_kodiak_compact.npz` are checked directly into `english/data/captures/ch14_kodiak/`.
+
+Approximately 6 hours (can be split across two sessions): contract verification 40 min, baseline & hybrid fitting 50 min, packed-RAW MLP training 100 min, independent ablations 90 min, contract/illuminant transfer audit 50 min, report 30 min:
 
 ```sh
-python book/tools/labs/l14_isp.py --output /tmp/ch14-l14-v1
-python -m unittest discover -s book/tools/tests -v
+# 1. Optional live Android Camera2 paired RAW+JPEG capture (uses installed BookCamCapture APK)
+PYTHONPATH=english python3 -m companion.chapter_14.capture_ch14 --take 14A
+
+# 2. Deterministic T15 NumPy backprop baseline & Ch03 interpretable ISP contract
+PYTHONPATH=english python3 -m companion.chapter_14.learning --output /tmp/ch14-learning
+PYTHONPATH=english python3 -m companion.chapter_03.isp --output /tmp/ch14-isp
+
+# 3. Full 8-check offline + real kodiak Lab L14 verification (runs without raw binaries)
+PYTHONPATH=english python3 -m companion.chapter_14.run_lab_l14 --data-dir english/data/captures/ch14_kodiak
 ```
 
-The program generates 16×16 linear RGB targets, integer RGGB RAW, and public teaching metadata. Three groups for training, two for validation, and three for testing; the basic setup uses training exposures 1/0.4 and evaluation exposure 0.7. Noise is Gaussian with σ=0.01 before normalized sampling, then clipped to 0–1 and quantized; this is not a full Poisson sensor model. Targets are saved independently; the method reads only RAW, metadata, and frozen artifacts.
+*(If you downloaded `ch14_kodiak_dataset.tar.gz` or ran live captures, regenerate all models, CSVs, reports, and Figures 14-6 / 14-7 via `PYTHONPATH=english python3 -m companion.chapter_14.analyze_ch14`.)*
 
-*Table 14-1. Reproduction contract.*
+*Table 14-1. Reproduction contract for real-device `ch14_kodiak` and L14-RAW experiments.*
 
-| Item | Actual implementation and limitations |
+| Item | Frozen values and records |
 |---|---|
-| RAW | black 64, white 1024, RGGB; no packed-data/row-alignment simulation |
-| Target | Linear RGB before generation, with no encoding/local tone mapping; not claimed to be a real-phone reference |
-| Traditional B | 3×3 same-color averaging, preserving observed colors; teaching exposure/lighting are known |
-| Neural module | Fixed 8 local ReLU features, 15-feature output head, 45 trainable coefficients; predicts residuals |
-| Training | Sum of squares + λ0.01, η0.2 horizontal differences; basic, no-edge-loss, and no-augmentation variants are independent |
-| Data | Scenes 41/43/47 for training, 59/61 for validation, and 71/73/79 for testing |
-| Transfer | Change only the teaching lighting to [1.6, 0.8, 0.6]; metadata is identical for both |
-| Evaluation | Linear RGB, trim 2, fixed boundary band; MSE/RGB bias/full out-of-range count |
+| RAW contract | `Google Pixel 11 Pro XL` (`kodiak`), `4080×3064` (`12.50 MP`), `row_stride = 8192 B`, 12-bit `GBRG`, `bl = 255.82`, `wl = 4095` (`span = 3839.2`), `0.0%` saturated |
+| Supervision target | `4×` averaged `ISO 50 / 32.75 ms` clean linear RGB (zero LSC/tone distortion); Phone Teacher ISP JPEG audited separately for LSC + S-curve domain shift |
+| Traditional `B(u)` | Exact `GBRG` bilinear demosaicing + metadata exposure ratio + locked Camera2 `COLOR_CORRECTION_GAINS = [1.907, 1.0, 1.965]` |
+| Hybrid-45 (`L14`) | `[RGB, 3×3 mean RGB, 8 fixed ReLU, 1]` (`56` fixed + `45` trainable = `101` weights); closed-form ridge (`λ = 0.01`) + horizontal edge term (`η = 0.2`) |
+| Packed-RAW MLP (`L14-RAW`) | `2×2` packed `GBRG` (`3×3×4 + 1 = 37` inputs) → `W1 [37×24]` (`tanh`) → `W2 [25×12]` (`1,188` trainable weights), Adam (`lr = 0.003`), validation-only early stopping (`< 1e−8` finite-diff backprop check) |
+| Splits & ablations | `6` disjoint train ROIs, `2` val ROIs, `4` sealed `256×256` test ROIs; independent ablations: `η = 0`, `No-Exp-Aug` (`1.0×`-only), and `Frozen-W1` (`||ΔW1|| = 0`) |
+| Contract & transfer | Deliberate `+1 px` phase shift (`GBRG → BGGR`), `b = 0` black level, and `[1.6, 0.8, 0.6]` new illumination (with vs. without metadata) |
+| Evaluation & memory | Unclipped linear RGB (`trim 2`), MSE/MAE/PSNR/RGB bias/OOR count; common sRGB encoding for display only; `12.50 MP` full-res payload (`150 MB` 3-ch vs. `3.20 GB` 64-ch) |
 
-First check the layout, normalization, and baseline on noise-free color patches; then run training and verify that the two variants change only the specified factor. For display, clip all images to the same range, 0–1, and map directly to 8-bit; calculate metrics from the never-quantized arrays. In the report, state predictions first, then interpret each group's MSE and color bias; do not remove bad regions or change the lighting or η based on the test results.
+First verify the RAW layout, normalization, zero-saturation linear response, and finite-difference backpropagation (`< 1e−8`), then run both Hybrid-45 and Packed-RAW MLP-1188 along with their independent ablations. Clip only inside the common sRGB display function; compute all numerical metrics on unclipped linear arrays.
 
-Output inputs, reference, weights, config, stages, metrics, and resources; 5 scenes × 2 domains × 4 methods × 2 ROIs = 80 rows of regional results. The weights file contains three output heads; fixed features are defined by code seed 1401. For PC inference, perform one warm-up and three repetitions; exclude training and generation. Teacher artifacts may be used for demonstration before the course begins, but graduate students must still rerun training.
-
-Submit a 3–4-page report, split and input-target contract, training configuration/artifacts, same-input traditional comparison, two ablations, new-lighting failure, resources, and commands. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%. The new packed-RAW full-training route has its own evidence above; real paired-data and device results remain unmeasured.
+Submit a 3–4-page report documenting the RAW/target contract, disjoint scene splits, validation learning curves, same-input traditional vs. hybrid vs. packed-RAW comparison, all three ablations (`η = 0`, `No-Exp-Aug`, `Frozen-W1`), contract-failure and cross-illumination diagnosis cards, full-resolution memory accounting, and exact reproduction commands. Grading: problem 15%, method 25%, reproduction 20%, evaluation 25%, limitations 15%.
 
 ## 14.9 Project Transfer and Reading
 
